@@ -1,0 +1,46 @@
+// Testes unitários (`npm test`): arquivos `*.spec.ts` dentro de `src/`.
+
+/**
+ * Pacotes de `node_modules` publicados só como ESM. No Node 22, o Jest não
+ * carrega ESM a partir de código CommonJS (só a partir do Node 24.9), então
+ * estes pacotes passam pelo ts-jest e viram CommonJS antes do teste.
+ * Hoje: o `path-to-regexp` 9, que o `@fastify/middie` usa por dentro do
+ * adaptador Fastify do NestJS. Ao subir para o Node 24.9 ou mais novo, a lista
+ * pode sair.
+ */
+const ESM_ONLY_PACKAGES = ['path-to-regexp'];
+
+const SEP = '[\\\\/]';
+const esmOnly = ESM_ONLY_PACKAGES.join('|');
+
+/** @type {import('jest').Config} */
+const config = {
+  moduleFileExtensions: ['js', 'json', 'ts'],
+  rootDir: 'src',
+  testRegex: '.*\\.spec\\.ts$',
+  transform: {
+    '^.+\\.ts$': 'ts-jest',
+    // Só os pacotes ESM da lista chegam aqui (ver transformIgnorePatterns).
+    '^.+\\.js$': [
+      'ts-jest',
+      {
+        tsconfig: {
+          allowJs: true,
+          module: 'commonjs',
+          target: 'ES2023',
+          isolatedModules: true,
+        },
+      },
+    ],
+  },
+  // Ignora `node_modules`, menos os pacotes ESM da lista, mesmo quando estão
+  // dentro do `node_modules` de outro pacote.
+  transformIgnorePatterns: [
+    `^(?!.*${SEP}node_modules${SEP}(${esmOnly})${SEP}).*${SEP}node_modules${SEP}`,
+  ],
+  collectCoverageFrom: ['**/*.ts', '!main.ts', '!**/*.spec.ts'],
+  coverageDirectory: '../coverage',
+  testEnvironment: 'node',
+};
+
+export default config;
