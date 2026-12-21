@@ -9,6 +9,8 @@ import base from './jest.config.mjs';
 const config = {
   ...base,
   testRegex: '.*\\.int-spec\\.ts$',
+  // O piso de cobertura vale para os unitários.
+  coverageThreshold: undefined,
   setupFiles: ['<rootDir>/test/integration/setup-env.ts'],
   testTimeout: 60_000,
 };

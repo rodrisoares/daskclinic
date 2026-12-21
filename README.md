@@ -79,8 +79,11 @@ Rodam dentro de `backend/` e de `frontend/`:
 | Padrões do código | `npm run lint` | `npm run lint` |
 | Testes | `npm test` | `npm run test:run` |
 | Testes no banco (`daskclinic_test`) | `npm run test:int` | — |
+| Cobertura dos testes, com piso na API | `npm run test:cov` | `npm run test:coverage` |
 | Formatação (Prettier) | `npm run format` | `npm run format` |
 | Falhas conhecidas nas dependências | `npm run audit` | `npm run audit` |
+
+Para testar pelo navegador sem mexer no banco de desenvolvimento, suba a API de teste, em `backend/`, com `npm run start:test`. Ela usa o banco `daskclinic_test` e a porta 3012, e aceita o front em `http://localhost:5183`. Encerre-a antes de rodar o `npm run test:int`.
 
 ## Documentação
 

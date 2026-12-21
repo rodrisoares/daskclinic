@@ -87,12 +87,20 @@ export function testDatabaseUrl(): string {
   return url;
 }
 
-/**
- * A URL do banco de teste que entra como o papel dos testes (`-c role=...`),
- * como a API entra com o papel dela.
- */
-export function testAppRoleUrl(role: string = TEST_APP_ROLE): string {
-  const url = new URL(testDatabaseUrl());
+/** A URL trocada para entrar como o papel dos testes (`-c role=...`). */
+export function withTestAppRole(
+  value: string,
+  role: string = TEST_APP_ROLE,
+): string {
+  const url = new URL(value);
   url.searchParams.set('options', `-c role=${role}`);
   return url.toString();
+}
+
+/**
+ * A URL do banco de teste que entra como o papel dos testes, como a API entra
+ * com o papel dela.
+ */
+export function testAppRoleUrl(role: string = TEST_APP_ROLE): string {
+  return withTestAppRole(testDatabaseUrl(), role);
 }

@@ -38,8 +38,20 @@ const config = {
   transformIgnorePatterns: [
     `^(?!.*${SEP}node_modules${SEP}(${esmOnly})${SEP}).*${SEP}node_modules${SEP}`,
   ],
-  collectCoverageFrom: ['**/*.ts', '!main.ts', '!**/*.spec.ts'],
+  // Só o código da API: os testes e os ajudantes deles ficam de fora.
+  collectCoverageFrom: [
+    '**/*.ts',
+    '!main.ts',
+    '!**/*.spec.ts',
+    '!**/*.int-spec.ts',
+    '!test/**',
+  ],
   coverageDirectory: '../coverage',
+  // Piso do `npm run test:cov`, um pouco abaixo da cobertura de 21/12/2026
+  // (95, 92, 91 e 95). Sobe junto com ela; não baixa para um código passar.
+  coverageThreshold: {
+    global: { statements: 93, branches: 90, functions: 89, lines: 93 },
+  },
   testEnvironment: 'node',
   globalSetup: '<rootDir>/../jest.global-setup.mjs',
 };

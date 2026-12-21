@@ -92,7 +92,9 @@ backend/
 │   │   ├── rls-catalog.ts      # RLS_CATALOG: cada modelo e o tipo da sua tabela
 │   │   ├── rls-policies.ts     # expectedPolicies(): o texto da política de cada tipo
 │   │   └── rls-check.ts        # findRlsProblems(): a conferência do RLS no banco
-│   └── test/integration/       # preparo e ajudantes dos testes de integração
+│   └── test/
+│       ├── api/                # a API de teste: npm run start:test e os testes pela rede
+│       └── integration/        # preparo e ajudantes dos testes de integração
 ├── .env.example                # modelo do .env (o .env fica fora do git)
 ├── prisma.config.ts            # configuração do CLI do Prisma (usa a DIRECT_URL)
 ├── jest.config.mjs             # Jest dos testes unitários (ver seção 11)
@@ -362,12 +364,14 @@ Todos rodam dentro de `backend/`.
 | Comando | O que faz |
 |---|---|
 | `npm run start:dev` | sobe a API em modo de observação, na porta 3002 |
+| `npm run start:test` | prepara o banco `daskclinic_test` e sobe a API de teste, na porta 3012 (seção 11) |
 | `npm run build` | gera o cliente do Prisma e compila para `dist/` |
 | `npm run start:prod` | roda o que está em `dist/` |
 | `npm run typecheck` | checa os tipos (`tsc --noEmit`) |
 | `npm run lint` | ESLint em `src/` (`lint:fix` corrige o que der) |
 | `npm run format` | Prettier em `src/` |
-| `npm test` | testes unitários (`test:watch` e `test:cov` também existem) |
+| `npm test` | testes unitários (`test:watch` também existe) |
+| `npm run test:cov` | os unitários com a cobertura. Falha abaixo do piso (seção 11) |
 | `npm run test:int` | prepara o banco `daskclinic_test` e roda os testes de integração, em série |
 | `npm run test:int:db` | só prepara o banco `daskclinic_test` |
 | `npm run db:role` | cria ou atualiza o papel `daskclinic_app` com a senha da `DATABASE_URL` |
@@ -375,14 +379,14 @@ Todos rodam dentro de `backend/`.
 | `npx prisma migrate status` | diz se o banco está em dia com as migrations |
 | `npm run audit` | `npm audit` só das dependências de produção, a partir de "high" |
 
-O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa porta de teste: `PORT=3012`, por exemplo.
+O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra porta: `PORT=3010`, por exemplo.
 
 ## 11. Testes
 
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 498 testes em 36 arquivos.
+- **Hoje:** 506 testes em 37 arquivos.
   - `config/port.spec.ts`: a porta padrão, os valores válidos e os recusados.
   - `config/env-file.spec.ts`: a leitura do `.env`, o ambiente que vale mais, o arquivo ausente.
   - `config/env.validation.spec.ts`: cada variável recusada, a lista com todos os problemas e as mensagens sem URL.
@@ -408,6 +412,10 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa port
   - `common/context/request-context.plugin.spec.ts`: o contexto em requisições de verdade, com um guard que grava a clínica. Inclui corpo grande, 25 requisições ao mesmo tempo e uma pela rede.
   - `database/app-role.spec.ts`, `database/database-url.spec.ts` e `database/connection-error.spec.ts`: o papel e os comandos dele, as URLs e as mensagens de conexão. Conferem também que nenhuma mensagem repete a senha.
   - `test/integration/test-database.spec.ts`: as travas do banco de teste.
+  - `test/api/test-api.spec.ts`: o ambiente da API de teste (banco, porta e CORS) e a recusa de uma porta ocupada.
+- **Cobertura** (`npm run test:cov`): o piso é de 93% das instruções, 90% dos desvios, 89% das funções e 93% das linhas, um pouco abaixo da cobertura de 21/12/2026 (95, 92, 91 e 95).
+  - Contam só os arquivos da API: os testes, a pasta `test/` e o `main.ts` ficam de fora.
+  - O `npm test` não confere o piso. Ele sobe junto com a cobertura, e não baixa para um código passar.
 - **Fuso:** o `jest.global-setup.mjs` põe `TZ=UTC` antes dos testes, como a API. Mudar o `process.env.TZ` dentro de um teste não muda o fuso das datas, porque o Jest isola o `process.env` de cada arquivo. O teste do fuso roda num processo à parte.
 - **Pacotes só em ESM:** no Node 22, o Jest não carrega ESM a partir de código CommonJS (só a partir do Node 24.9). Por isso o `jest.config.mjs` tem a lista `ESM_ONLY_PACKAGES`: os pacotes dela passam pelo ts-jest e viram CommonJS antes do teste.
   - Hoje a lista tem só o `path-to-regexp` 9, que o `@fastify/middie` usa por dentro do adaptador Fastify.
@@ -419,7 +427,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa port
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 102 testes em 9 arquivos.
+- **Hoje:** 112 testes em 10 arquivos.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.
   - `prisma/prisma.service.int-spec.ts`: a subida com o papel dos testes e as recusas (superusuário, BYPASSRLS, senha errada, banco fora do ar, banco que não existe).
@@ -448,7 +456,22 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa port
     - a API inteira: o 500 de uma rota chega ao banco, agrupado e sem dados pessoais, e o 404 não.
   - `modules/rate-limit/rate-limit-hits.int-spec.ts`: as recusas gravadas no desligamento e somadas na mesma linha, e o aviso de CSP agrupado, que só a plataforma lê.
   - `test/integration/test-prisma.int-spec.ts`: os clientes do Prisma dos testes no `daskclinic_test`, em UTC, e o papel dos testes.
+  - `test/api/test-api.int-spec.ts`: a API como ela roda de verdade, num processo à parte, com pedidos pela rede:
+    - a saúde, os erros, os cabeçalhos, o CORS e a gravação no banco de teste;
+    - o limite de tentativas, as recusas gravadas no desligamento e a porta solta;
+    - a subida recusada por um ambiente errado, pelo superusuário e pelo banco fora do ar, sem mostrar a senha.
 - A configuração está no `jest.int.config.mjs`: a mesma dos unitários, com o `setup-env.ts` e até 60 s por teste.
+
+### API de teste (`npm run start:test`)
+
+A API de verdade, num processo à parte, para testar pelo navegador sem tocar no banco de desenvolvimento. O código está em `src/test/api/`.
+
+- **Banco:** sempre o `daskclinic_test`, com o papel `daskclinic_test_app` e as travas da doc do banco. O comando prepara o banco antes.
+- **Porta:** 3012, ou a da `TEST_API_PORT`. A `PORT` do `.env` não vale aqui. Com a porta ocupada, ela não sobe.
+- **CORS:** aceita só `http://localhost:5183`, ou o endereço da `TEST_CORS_ORIGIN`. O front de teste sobe com `VITE_API_URL=http://localhost:3012` e `npm run dev -- --port 5183`.
+- **Compilação:** vai para `node_modules/.cache/test-api/`, e não para a `dist/`. Uma mudança no código pede para subir de novo.
+- **Desligamento:** o Ctrl+C desliga a API normalmente. Se o processo que a subiu morrer, ela também desliga e solta a porta. No Windows, um sinal de outro processo mataria a API sem o desligamento do Nest. Por isso o pedido vai por mensagem e vira um SIGTERM dentro dela.
+- **Junto com o `npm run test:int`:** não. Os testes sobem a API na mesma porta e apagam dados do mesmo banco. Encerre a API de teste antes.
 
 ## 12. Convenções
 

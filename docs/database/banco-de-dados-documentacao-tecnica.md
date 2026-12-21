@@ -264,11 +264,11 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 
 ## 9. Banco de teste
 
-- **Nome:** `daskclinic_test`, no mesmo servidor da `DIRECT_URL`. Os testes de integração nunca rodam no `daskclinic`.
+- **Nome:** `daskclinic_test`, no mesmo servidor da `DIRECT_URL`. Os testes de integração nunca rodam no `daskclinic`. A API de teste (`npm run start:test`, na doc do backend) usa o mesmo banco.
 - **Travas** (`src/test/integration/test-database.ts`):
   - o banco de destino precisa se chamar exatamente `daskclinic_test`;
   - e não pode ser o mesmo (host, porta e nome) da `DATABASE_URL` ou da `DIRECT_URL`.
-- **Preparo** (`npm run test:int:db`, também no começo do `npm run test:int`). Pode rodar de novo:
+- **Preparo** (`npm run test:int:db`, também no começo do `npm run test:int` e do `npm run start:test`). Pode rodar de novo:
   1. cria o banco, se faltar;
   2. aplica as migrations;
   3. garante o papel `daskclinic_test_app`;
