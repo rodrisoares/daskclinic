@@ -259,6 +259,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **Versão do Prisma:**
   - o `prisma` e o `@prisma/client` ficam em `^7.10.1`. Desde 17/12/2026, o `latest` do npm aponta para o Prisma 8.0 RC, que é outro produto por dentro. Um `npm install prisma` sem versão traria ele;
   - o `overrides` do `package.json` força o `effect` `^3.22.6`. O `@prisma/config` 7.10.1 fixa o 3.20.0, que tem uma falha alta (ReDoS). Ele sai quando o Prisma atualizar o `effect`;
+  - o `overrides` também força o `mysql2` `^3.27.0`. O `prisma` 7.10.1 fixa o 3.24.4, que tem uma falha alta (SQL injection num modo do MySQL). O projeto não usa MySQL, mas o `npm run audit` falharia. Ele sai quando o Prisma atualizar o `mysql2`;
   - o `postinstall` roda o `prisma generate`, então o cliente é gerado a cada `npm ci`.
 
 ## 9. Banco de teste

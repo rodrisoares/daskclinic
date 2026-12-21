@@ -35,7 +35,7 @@ As únicas tabelas são as três do registro de erros, a das recusas do limite d
 | ESLint + typescript-eslint | 10 + 8 | regras com checagem de tipos |
 | Prettier | 3 | aspas simples e vírgula no fim |
 
-O `overrides` do `package.json` força o `effect` `^3.22.6`, por causa de uma falha alta no 3.20.0 que o CLI do Prisma traz. Os detalhes estão na doc do banco.
+O `overrides` do `package.json` força o `effect` `^3.22.6`, por causa de uma falha alta no 3.20.0 que o CLI do Prisma traz, e o `mysql2` `^3.27.0`, pelo mesmo motivo (o 3.24.4). Os detalhes estão na doc do banco.
 
 ## 3. Estrutura de pastas
 
