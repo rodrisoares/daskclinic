@@ -2,13 +2,13 @@
 
 Sistema online (SaaS) de gestão para clínicas de estética: agenda, pacientes, atendimento, financeiro e vendas. Cada clínica tem os seus dados isolados das demais, e o paciente não tem login: ele usa só os links públicos da clínica.
 
-> **Situação:** em construção. Hoje o repositório tem a estrutura da API e do front, com as checagens e os testes. Ainda não há banco, login nem as telas do sistema.
+> **Situação:** em construção. Hoje o repositório tem a estrutura da API e do front, com as checagens e os testes, e a API já conecta no banco. Ainda não há tabelas, login nem as telas do sistema.
 
 ## Tecnologias
 
 - **API** (`backend/`): NestJS 11 sobre Fastify 5, em TypeScript 6. Testes com Jest.
 - **Front** (`frontend/`): React 19, Vite 8, Tailwind CSS 4 e shadcn/ui com Base UI, em TypeScript 6. Testes com Vitest e Testing Library.
-- **Banco:** PostgreSQL 16 com Prisma, ainda não ligado.
+- **Banco:** PostgreSQL 16 com Prisma 7. Cada clínica é isolada no próprio banco (Row Level Security).
 - **Nas duas pastas:** TypeScript estrito, ESLint e Prettier.
 
 ## Pastas
@@ -24,20 +24,38 @@ mockup-registro/  cópia das telas do mockup que não foram escolhidas
 
 - **Node.js 22.22.2** ou mais novo, com o npm 10.
 - **Git.**
-
-O PostgreSQL 16 só vai ser preciso quando o banco entrar.
+- **PostgreSQL 16,** com um banco vazio chamado `daskclinic` e a senha do usuário `postgres` em mãos. As extensões que o sistema usa (`unaccent` e `pg_trgm`) já vêm com ele.
 
 ## Como rodar
+
+### Primeira vez: o banco
+
+Dentro de `backend/`:
+
+1. Copie o `.env.example` para `.env` e preencha as duas senhas.
+   - Na `DATABASE_URL`, escolha uma senha forte para o papel `daskclinic_app`, que a API usa.
+   - Na `DIRECT_URL`, ponha a senha do `postgres`.
+   - O `.env` fica fora do git.
+2. Instale as dependências e prepare o banco:
+
+```
+npm ci
+npm run db:role
+npx prisma migrate deploy
+```
+
+O `db:role` cria o papel `daskclinic_app`, sem superusuário, com a senha da `DATABASE_URL`. O `migrate deploy` aplica as migrations. Os dois podem rodar de novo sem problema.
+
+### Dia a dia
 
 API, num terminal:
 
 ```
 cd backend
-npm ci
 npm run start:dev
 ```
 
-Ela sobe em `http://localhost:3002`, com as rotas sob `/api`. Para usar outra porta, defina a variável `PORT`.
+Ela sobe em `http://localhost:3002`, com as rotas sob `/api`. Para usar outra porta, defina a variável `PORT`. Se o banco não responder ou o `.env` estiver errado, ela não sobe e diz o motivo.
 
 Front, em outro terminal:
 
@@ -58,6 +76,7 @@ Rodam dentro de `backend/` e de `frontend/`:
 | Tipos | `npm run typecheck` | `npm run typecheck` |
 | Padrões do código | `npm run lint` | `npm run lint` |
 | Testes | `npm test` | `npm run test:run` |
+| Testes no banco (`daskclinic_test`) | `npm run test:int` | — |
 | Formatação (Prettier) | `npm run format` | `npm run format` |
 | Falhas conhecidas nas dependências | `npm run audit` | `npm run audit` |
 
@@ -66,6 +85,7 @@ Rodam dentro de `backend/` e de `frontend/`:
 - [`docs/especificacao.md`](docs/especificacao.md): o que o sistema faz e como deve se comportar.
 - [`docs/database/modelo-geral.md`](docs/database/modelo-geral.md): as tabelas, as ligações e o isolamento entre clínicas.
 - [`docs/backend/backend-documentacao-tecnica.md`](docs/backend/backend-documentacao-tecnica.md) e [`docs/frontend/frontend-documentacao-tecnica.md`](docs/frontend/frontend-documentacao-tecnica.md): como cada pasta é montada, os comandos e os testes.
+- [`docs/database/banco-de-dados-documentacao-tecnica.md`](docs/database/banco-de-dados-documentacao-tecnica.md): as conexões, os papéis, as funções, as migrations e o banco de teste.
 - [`mockup-registro/`](mockup-registro/): o registro das telas que não foram escolhidas, só para consulta.
 
 ## Convenções

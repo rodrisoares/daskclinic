@@ -5,6 +5,7 @@ import {
 } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { API_PREFIX, configureApp, createApp } from './app.factory';
+import { PrismaService } from './prisma/prisma.service';
 
 @Controller('exemplo')
 class ExampleController {
@@ -60,6 +61,47 @@ describe('configureApp', () => {
 });
 
 describe('createApp', () => {
+  const originalUrl = process.env.DATABASE_URL;
+
+  beforeEach(() => {
+    // Sem banco nos testes unitários: a URL só monta o pool, que não conecta
+    // sem uma consulta, e a conferência do papel é trocada por uma vazia.
+    process.env.DATABASE_URL =
+      'postgresql://daskclinic_app:x@127.0.0.1:1/daskclinic';
+    jest
+      .spyOn(PrismaService.prototype, 'checkAppRole')
+      .mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    if (originalUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = originalUrl;
+  });
+
+  it('confere o banco ao subir', async () => {
+    const app = await ready(await createApp({ logger: false }));
+
+    try {
+      expect(PrismaService.prototype.checkAppRole).toHaveBeenCalledTimes(1);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('não sobe quando a conferência do banco recusa', async () => {
+    jest
+      .spyOn(PrismaService.prototype, 'checkAppRole')
+      .mockRejectedValue(new Error('A API não sobe sem o RLS: teste'));
+    const app = await createApp({ logger: false });
+
+    try {
+      await expect(app.init()).rejects.toThrow('A API não sobe sem o RLS');
+    } finally {
+      await app.close();
+    }
+  });
+
   it('sobe a API sobre o Fastify e responde 404 em JSON a uma rota que não existe', async () => {
     const app = await ready(await createApp({ logger: false }));
 

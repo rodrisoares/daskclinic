@@ -32,7 +32,7 @@ O modelo é revisado em 5 grupos, um de cada vez:
 
 ### RLS
 
-Vem do DaskFinances: Prisma com um proxy que grava os GUCs a cada transação, e o papel `dask_app` sem `BYPASSRLS`. O que muda aqui são os GUCs e os tipos de tabela.
+Vem do DaskFinances: Prisma com um proxy que grava os GUCs a cada transação, e um papel da aplicação sem `BYPASSRLS`, aqui o `daskclinic_app` (o DaskFinances usa o `dask_app` no mesmo servidor, e um papel vale para o servidor inteiro). O que muda aqui são o nome do papel, os GUCs e os tipos de tabela.
 
 **GUCs gravados pela API em cada pedido:**
 
@@ -845,7 +845,7 @@ erDiagram
 - **Dados pessoais à parte:** `personalChanges` (JSON) guarda o antes e o depois dos campos pessoais do paciente (nome, CPF, contatos, endereço, nascimento, responsável). Isso foi decidido em 17/12/2026.
 - **Onde e quando:** `ip`, `userAgent`, `createdAt`.
 - **Ninguém altera nem apaga** (RN-AUD-01):
-  - o papel `dask_app` só tem `INSERT` e `SELECT` nesta tabela, e um gatilho recusa `UPDATE` e `DELETE`;
+  - o papel `daskclinic_app` só tem `INSERT` e `SELECT` nesta tabela, e um gatilho recusa `UPDATE` e `DELETE`;
   - a única exceção é uma função do banco usada pela anonimização, que troca o `personalChanges` daquele paciente por "[anonimizado]" e não mexe em mais nada;
   - o registro da própria anonimização guarda só "Paciente anonimizado nº N" (RN-PAC-04).
 - Na eliminação 90 dias depois do cancelamento (RN-PLT-09), a auditoria da clínica sai junto com o resto dos dados.

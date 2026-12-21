@@ -47,7 +47,7 @@ export default defineConfig(
     // Testes: os mocks do Jest (`jest.fn()`, `as any` nos dados de exemplo e
     // `expect(mock.metodo)`) esbarram nessas regras sem risco real. O resto
     // vale igual ao código de produção.
-    files: ['**/*.spec.ts'],
+    files: ['**/*.spec.ts', '**/*.int-spec.ts'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/unbound-method': 'off',

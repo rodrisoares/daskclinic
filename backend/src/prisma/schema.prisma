@@ -1,0 +1,19 @@
+// Esquema do banco da DaskClinic (PostgreSQL 16).
+//
+// As convenções valem para todas as tabelas (docs/database/modelo-geral.md):
+// IDs em UUID guardados como texto (`String @id @default(uuid())`), datas em
+// UTC, dinheiro em centavos (`...Cents Int`), percentuais em centésimos de
+// ponto (`...Bps Int`) e nada se apaga. Toda tabela com dados de clínica tem
+// `clinicId` e entra com a sua política de RLS na mesma migration.
+//
+// As extensões e as funções de apoio do banco (busca sem acento, leitura dos
+// GUCs do RLS e o gatilho das tabelas só de inclusão) ficam nas migrations,
+// em SQL: o Prisma não as representa aqui.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
