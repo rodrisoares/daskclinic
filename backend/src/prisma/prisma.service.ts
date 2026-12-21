@@ -12,6 +12,7 @@ import {
   describeConnectionError,
 } from '../database/connection-error';
 import { parseDatabaseUrl } from '../database/database-url';
+import { createRlsClient } from './rls-client';
 
 /** Teto de conexões do pool sem `DATABASE_POOL_MAX`. */
 export const DEFAULT_POOL_MAX = 10;
@@ -85,6 +86,12 @@ export function requireDatabaseUrl(env: Env = process.env): string {
  * Acesso ao banco pela DATABASE_URL, com o papel da API. Na subida, confere a
  * conexão e o papel: a API não sobe se o banco não responder ou se o papel
  * passar por cima do RLS (superusuário ou BYPASSRLS).
+ *
+ * Quem injeta o `PrismaService` recebe o cliente pelo proxy do RLS
+ * (`rls-client.ts`): cada consulta grava antes os GUCs do contexto, e uma
+ * consulta sem contexto é recusada. Os métodos desta classe rodam no cliente
+ * original, sem o proxy, porque a conferência da subida acontece fora de
+ * qualquer contexto.
  */
 @Injectable()
 export class PrismaService
@@ -101,6 +108,7 @@ export class PrismaService
       transactionOptions: { maxWait: TRANSACTION_MAX_WAIT_MS },
     });
     this.target = connectionTarget(new URL(url));
+    return createRlsClient(this);
   }
 
   async onModuleInit(): Promise<void> {

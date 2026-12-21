@@ -1,3 +1,4 @@
+import { runAsSystem } from '../common/context/request-context';
 import {
   DEFAULT_POOL_MAX,
   DEFAULT_STATEMENT_TIMEOUT_MS,
@@ -8,6 +9,7 @@ import {
   requireDatabaseUrl,
   statementTimeoutMs,
 } from './prisma.service';
+import { MissingRlsContextError } from './rls-client';
 
 describe('poolOptions', () => {
   it('usa os padrões sem variáveis', () => {
@@ -105,8 +107,12 @@ describe('PrismaService', () => {
     else process.env.DATABASE_URL = originalUrl;
   });
 
+  // O `service` é o cliente pelo proxy do RLS, e os métodos da classe rodam
+  // no cliente original. Por isso os espiões ficam no protótipo.
   function roleIs(rows: unknown[]) {
-    return jest.spyOn(service, '$queryRaw').mockResolvedValue(rows);
+    return jest
+      .spyOn(PrismaService.prototype, '$queryRaw')
+      .mockResolvedValue(rows);
   }
 
   it('não é criado sem a DATABASE_URL', () => {
@@ -140,7 +146,7 @@ describe('PrismaService', () => {
 
   it('não sobe sem o banco, com o motivo', async () => {
     jest
-      .spyOn(service, '$queryRaw')
+      .spyOn(PrismaService.prototype, '$queryRaw')
       .mockRejectedValue(new Error('connect ECONNREFUSED 127.0.0.1:1'));
 
     await expect(service.onModuleInit()).rejects.toThrow(
@@ -149,7 +155,7 @@ describe('PrismaService', () => {
   });
 
   it('explica em português o banco fora do ar', async () => {
-    jest.spyOn(service, '$queryRaw').mockRejectedValue(
+    jest.spyOn(PrismaService.prototype, '$queryRaw').mockRejectedValue(
       Object.assign(new Error('\nInvalid `prisma.$queryRaw()` invocation:'), {
         code: 'ECONNREFUSED',
       }),
@@ -160,9 +166,41 @@ describe('PrismaService', () => {
     );
   });
 
+  it('entrega o cliente pelo proxy do RLS: sem contexto, a consulta é recusada', async () => {
+    const query = jest.spyOn(PrismaService.prototype, '$transaction');
+
+    await expect(service.$queryRaw`SELECT 1`).rejects.toBeInstanceOf(
+      MissingRlsContextError,
+    );
+    await expect(
+      service.$transaction(async () => undefined),
+    ).rejects.toBeInstanceOf(MissingRlsContextError);
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('com contexto, a consulta vai numa transação com os GUCs', async () => {
+    const transaction = jest
+      .spyOn(PrismaService.prototype, '$transaction')
+      .mockResolvedValue(['gucs', [{ ok: 1 }]] as never);
+
+    const rows = await runAsSystem(() => service.$queryRaw`SELECT 1 AS ok`);
+
+    expect(rows).toEqual([{ ok: 1 }]);
+    expect(transaction).toHaveBeenCalledTimes(1);
+    expect(transaction.mock.calls[0][0] as unknown as unknown[]).toHaveLength(
+      2,
+    );
+  });
+
+  it('recusa o $extends, que sairia do proxy do RLS', () => {
+    expect(() => service.$extends({})).toThrow(
+      'O $extends criaria um cliente do Prisma sem o RLS',
+    );
+  });
+
   it('fecha as conexões quando a API desliga', async () => {
     const disconnect = jest
-      .spyOn(service, '$disconnect')
+      .spyOn(PrismaService.prototype, '$disconnect')
       .mockResolvedValue(undefined);
 
     await service.onApplicationShutdown();

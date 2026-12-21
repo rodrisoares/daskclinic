@@ -1,4 +1,5 @@
 import type { Client } from 'pg';
+import { runAsSystem } from '../common/context/request-context';
 import {
   TEST_APP_ROLE,
   testAppRoleUrl,
@@ -59,8 +60,10 @@ describe('PrismaService no banco', () => {
   it('sobe com o papel da API e consulta como ele', async () => {
     const service = await startWith(testAppRoleUrl());
     try {
-      const rows = await service.$queryRaw<{ me: string }[]>`
-        SELECT current_user AS me`;
+      // Pelo proxy do RLS, toda consulta precisa de contexto.
+      const rows = await runAsSystem(
+        () => service.$queryRaw<{ me: string }[]>`SELECT current_user AS me`,
+      );
 
       expect(rows[0].me).toBe(TEST_APP_ROLE);
     } finally {

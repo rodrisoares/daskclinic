@@ -5,6 +5,7 @@ import {
   type NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import { AppModule } from './app.module';
+import { registerRequestContext } from './common/context/request-context.plugin';
 
 /** Prefixo de todas as rotas da API: `/api/...`. */
 export const API_PREFIX = 'api';
@@ -16,6 +17,8 @@ export const API_PREFIX = 'api';
  */
 export function configureApp(app: NestFastifyApplication): void {
   app.setGlobalPrefix(API_PREFIX);
+  // O contexto do RLS nasce em toda requisição, antes dos guards.
+  registerRequestContext(app);
 }
 
 /** Cria a API sobre o Fastify, já configurada, sem abrir a porta. */

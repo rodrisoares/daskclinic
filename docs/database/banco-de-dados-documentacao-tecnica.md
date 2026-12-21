@@ -78,7 +78,17 @@ As duas vêm com o PostgreSQL (o instalador do Windows e a imagem oficial do Doc
 - **GUCs do RLS:** as políticas leem os GUCs por estas funções.
   - Valor ausente ou vazio vira `NULL`, e uma comparação com `NULL` não libera nenhuma linha: sem contexto, o banco nega.
   - Um papel de plataforma desconhecido também vira `NULL`.
-  - A API grava os GUCs com `set_config(..., true)`, que vale só até o fim da transação. Essa gravação ainda não existe: ela chega antes da primeira tabela com dados.
+  - A API grava os GUCs com `set_config(..., true)`, que vale só até o fim da transação. Quem grava é o proxy do Prisma (`backend/src/prisma/rls-client.ts`), no começo de cada transação, a partir do contexto da requisição ou de um `runAs...()`. Sem contexto, a consulta é recusada antes de chegar ao banco. Os detalhes estão na seção 5 da doc do backend.
+  - Cada contexto grava assim:
+
+    | Contexto | `app.user_id` | `app.clinic_id` | `app.platform_role` | `app.support_access` |
+    |---|---|---|---|---|
+    | requisição, antes do login | vazio | vazio | vazio | `false` |
+    | requisição de quem está logado | o usuário | a clínica ativa | vazio, `SUPER_ADMIN` ou `ATTENDANT` | `true` só no acesso de suporte |
+    | `runAsSystem()` | vazio | vazio | `SYSTEM` | `false` |
+    | `runAsClinic()` | vazio | a clínica | vazio | `false` |
+    | `runAsUser()` | o usuário | vazio | vazio | `false` |
+
   - As quatro funções são `STABLE`.
 - **Busca:** `normalize_for_search('  JOSÉ  da Conceição ')` devolve `'jose da conceicao'`. As duas funções de busca são `IMMUTABLE`, então servem num índice:
 
@@ -113,7 +123,7 @@ As duas vêm com o PostgreSQL (o instalador do Windows e a imagem oficial do Doc
 - **Regras:**
   - migration aplicada não se edita, porque o checksum quebra;
   - extensões, funções, gatilhos e políticas de RLS entram em SQL na migration, porque o Prisma não os representa no `schema.prisma`;
-  - toda tabela nova entra com a sua política de RLS na mesma migration.
+  - toda tabela nova entra com a sua política de RLS na mesma migration, e o modelo dela entra no `RLS_CATALOG` (`backend/src/prisma/rls-catalog.ts`) com o tipo. O typecheck do backend recusa um modelo fora do catálogo.
 - **Versão do Prisma:**
   - o `prisma` e o `@prisma/client` ficam em `^7.10.1`. Desde 17/12/2026, o `latest` do npm aponta para o Prisma 8.0 RC, que é outro produto por dentro. Um `npm install prisma` sem versão traria ele;
   - o `overrides` do `package.json` força o `effect` `^3.22.6`. O `@prisma/config` 7.10.1 fixa o 3.20.0, que tem uma falha alta (ReDoS). Ele sai quando o Prisma atualizar o `effect`;

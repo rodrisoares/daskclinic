@@ -54,13 +54,19 @@ Vem do DaskFinances: Prisma com um proxy que grava os GUCs a cada transação, e
 | **T · por token, antes do login** | sem GUC de clínica, acessada só pelas rotas públicas de autenticação, pelo hash do token | `PendingSignup` |
 
 Decisões de 17/12/2026:
-- **Tarefas agendadas:** cada uma lê a lista de clínicas como `SYSTEM` e processa uma clínica de cada vez, com o `app.clinic_id` daquela clínica. Nenhum papel do banco tem `BYPASSRLS`.
+- **Tarefas agendadas:** cada uma lê a lista de clínicas como `SYSTEM` e processa uma clínica de cada vez, com o `app.clinic_id` daquela clínica e o `app.platform_role` vazio, vendo só ela, como alguém da clínica (decidido em 21/12/2026). Nenhum papel do banco tem `BYPASSRLS`.
 - **Conteúdo clínico no acesso de suporte:** a trava fica no banco e na API (RN-ADM-03).
   - Nas tabelas do tipo CC, o banco responde vazio quando `app.support_access` é `true`. Assim, uma rota que esqueça a checagem não mostra dados de saúde.
   - A API mostra "conteúdo clínico oculto no acesso de suporte" no lugar do conteúdo.
   - Um teste automático tenta ler cada tabela CC no "ver como" e precisa voltar vazio.
 
-A lista das tabelas protegidas fica num catálogo, como o `RLS_GUARDED_MODELS` do DaskFinances. Um teste automático confere que toda tabela com `clinicId` tem policy (RNF-01). Outro tenta ler os dados de outra clínica e precisa falhar.
+A lista das tabelas fica num catálogo, o `RLS_CATALOG` (`backend/src/prisma/rls-catalog.ts`), com o tipo de cada uma. Ele faz o papel do `RLS_GUARDED_MODELS` do DaskFinances. Um teste automático confere que toda tabela com `clinicId` tem policy (RNF-01). Outro tenta ler os dados de outra clínica e precisa falhar.
+
+Decisões de 21/12/2026, sobre como a API grava os GUCs:
+- o contexto nasce no começo de cada requisição, antes dos guards. Assim, o login já consulta a `Session` e o `ClinicMember` com o RLS valendo;
+- o proxy grava os GUCs em todos os modelos, menos os do tipo T;
+- uma consulta sem contexto (fora de uma requisição e sem `runAsSystem`, `runAsClinic` ou `runAsUser`) é recusada com erro;
+- os ids que viram GUC precisam ser UUID em minúsculas.
 
 ---
 
