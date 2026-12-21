@@ -55,3 +55,21 @@ export function decodeComponent(value: string): string {
     );
   }
 }
+
+/** Fuso das sessões da API no banco, o mesmo do processo. */
+export const DB_SESSION_TIME_ZONE = 'UTC';
+
+/**
+ * A URL com a sessão do banco em UTC (`-c timezone=UTC` no `options`),
+ * somada ao que a URL já pede, como o `-c role=...` dos testes. O adaptador
+ * do Prisma manda as datas em UTC, sem o fuso; com a sessão em outro fuso
+ * (o Postgres instalado no Windows usa o do sistema), um `DEFAULT
+ * CURRENT_TIMESTAMP` gravaria a hora local numa coluna sem fuso.
+ */
+export function withUtcSession(value: string): string {
+  const url = new URL(value);
+  const current = url.searchParams.get('options')?.trim();
+  const utc = `-c timezone=${DB_SESSION_TIME_ZONE}`;
+  url.searchParams.set('options', current ? `${current} ${utc}` : utc);
+  return url.toString();
+}

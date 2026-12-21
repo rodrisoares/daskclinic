@@ -290,7 +290,7 @@ describe('findRlsProblems', () => {
     ).toEqual([]);
   });
 
-  it.each(['U', 'P', 'PO'] as const)(
+  it.each(['U', 'P'] as const)(
     'recusa clinicId numa tabela do tipo %s',
     (type) => {
       const relation = table('Mistake', {
@@ -303,10 +303,23 @@ describe('findRlsProblems', () => {
           rules({ types: { Mistake: type } }),
         ),
       ).toEqual([
-        `Mistake: tem "clinicId", mas é do tipo ${type}. Tabela com dados de clínica é C, CC ou CP (ou T, se for por token)`,
+        `Mistake: tem "clinicId", mas é do tipo ${type}. Tabela com dados de clínica é C, CC ou CP (ou T, se for por token; ou PO, se só a plataforma lê)`,
       ]);
     },
   );
+
+  it('aceita clinicId numa tabela do tipo PO, que só a plataforma lê', () => {
+    const relation = table('PlatformNote', {
+      columns: ['id', 'clinicId', 'createdById'],
+    });
+
+    expect(
+      findRlsProblems(
+        snapshot([relation], policiesOf('PlatformNote', 'PO')),
+        rules({ types: { PlatformNote: 'PO' } }),
+      ),
+    ).toEqual([]);
+  });
 
   describe('tabelas só de inclusão', () => {
     const audit = (overrides: Partial<RlsRelation>) =>

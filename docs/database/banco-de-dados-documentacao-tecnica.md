@@ -7,7 +7,7 @@
 - **Banco:** PostgreSQL 16.
 - **Acesso:** Prisma 7.10, com o gerador `prisma-client-js` e o adaptador `@prisma/adapter-pg`, que usa o `pg` 8.
 - **Arquivos:** o esquema fica em `backend/src/prisma/schema.prisma`, as migrations em `backend/src/prisma/migrations/` e a configuração do CLI em `backend/prisma.config.ts`.
-- **Hoje:** o banco ainda não tem tabelas, só as extensões e as funções de apoio. As tabelas entram com as funcionalidades, cada uma com a política de RLS do seu tipo (C, CC, CP, U, P, PO ou T, no modelo geral) na mesma migration, pela função `enable_rls()` (seção 6).
+- **Hoje:** as extensões, as funções de apoio e as três tabelas do registro de erros da API (seção 7). As outras tabelas entram com as funcionalidades, cada uma com a política de RLS do seu tipo (C, CC, CP, U, P, PO ou T, no modelo geral) na mesma migration, pela função `enable_rls()` (seção 6).
 - **Convenções:** as do modelo geral. IDs em UUID guardados como texto (`String @id @default(uuid())`), datas em UTC, dinheiro em centavos (`...Cents`), percentuais em centésimos de ponto (`...Bps`), e nada se apaga.
 
 ## 2. Conexões
@@ -22,6 +22,10 @@ As URLs ficam no `backend/.env`, que está fora do git. O modelo é o `backend/.
 
 - **O `.env` não passa por cima do ambiente.** Uma variável já definida no terminal vale mais que a do arquivo. A API, o Prisma e os scripts carregam o `.env` pelo `loadEnvFile()` (`src/config/env-file.ts`).
 - **Senha com `@ : / # ? %`:** o caractere vira o código dele na URL (`@` = `%40`, `%` = `%25`).
+- **Sessão em UTC:** a API abre toda conexão com `-c timezone=UTC` (o `withUtcSession()`, somado ao `options` que a URL já tiver). As colunas de data são `TIMESTAMP(3)`, sem fuso, e guardam a hora em UTC.
+  - O motivo: o adaptador do pg manda as datas do Prisma como texto em UTC, sem o fuso, e lê as colunas de data como UTC. Mas o `DEFAULT CURRENT_TIMESTAMP` usa o fuso da sessão. O Postgres local da máquina está no fuso de Brasília, e sem a sessão em UTC o padrão gravaria a hora local, 3 horas fora.
+  - O `psql` e o pgAdmin abrem a sessão no fuso do servidor: a hora que eles mostram nas colunas é a de UTC, sem conversão.
+  - A API também roda com `TZ=UTC` (doc do backend, seção 4).
 - **Pool da API:**
   - até 10 conexões (`DATABASE_POOL_MAX`), com 2 mantidas abertas;
   - uma conexão parada fecha em 60 s;
@@ -134,6 +138,7 @@ A migration da tabela chama a função `enable_rls()`, que liga o RLS, força o 
 | **T** | sem RLS: a rota pública acha a linha pelo hash do token | | nenhuma |
 
 - **Coluna do dono:** `"clinicId"` em C, CC e CP, e `"userId"` em U. Outra coluna vai no terceiro argumento, como o `id` na própria `Clinic`. P e PO não têm coluna do dono.
+- **`clinicId` no PO:** é aceito. Só a plataforma lê, e a coluna só anota de qual clínica veio o caso (o registro de erros, os acessos de suporte). Nos tipos U e P, a conferência recusa a coluna, porque ela sugeriria um isolamento que a política não faz.
 - **As políticas valem para todos os papéis** (`PUBLIC`) e são `PERMISSIVE`. O `rls_write` é `FOR ALL`, e o Postgres soma as políticas no `SELECT`: onde a leitura é mais larga, o `rls_read` abre só a leitura.
 - **Exemplo da regra C,** como o Postgres a guarda:
 
@@ -207,12 +212,30 @@ O teste `backend/src/prisma/rls-catalog.int-spec.ts` lê o `daskclinic_test`, co
 
 O teste `rls-policies.int-spec.ts` confere o comportamento de cada tipo com o papel dos testes, em 9 contextos, numa tabela provisória.
 
-## 7. Migrations
+## 7. Tabelas
+
+### Registro de erros da API (tipo PO)
+
+As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o sistema. Só a plataforma lê. A tela de leitura (RF-ADM-09) vem com o painel da plataforma.
+
+| Tabela | O que guarda | Chave |
+|---|---|---|
+| `ErrorLog` | um erro agrupado: método, rota normalizada, status, mensagem sem dados pessoais e o hash dela, o stack, a contagem, o estado (`OPEN`, `IN_PROGRESS`, `RESOLVED`), o responsável, as datas (primeira, última, resolução, reabertura), as versões e o último ID de requisição | `id`; único em método + rota + status + hash |
+| `ErrorLogHourly` | a contagem de cada erro por hora (UTC) | `errorLogId` + `hour` |
+| `ErrorLogUser` | a contagem por pessoa atingida e clínica, com a última vez | `id`; único em `errorLogId` + `userId` + `clinicId` |
+
+- **Clínica vazia:** o índice único do `ErrorLogUser` é `NULLS NOT DISTINCT` (Postgres 15 ou mais novo), para a mesma pessoa sem clínica somar numa linha só. O `ON CONFLICT` da gravação acha esse índice. O `schema.prisma` não tem como dizer isso; a migration diz, e o `prisma migrate diff` não aponta diferença.
+- **Ligações:** as duas filhas apontam para o `ErrorLog` com `ON DELETE CASCADE`. O `userId`, o `clinicId` e o `assigneeId` não têm chave estrangeira: a pessoa e a clínica são só anotação, e as tabelas delas ainda não existem.
+- **Índices:** `lastSeenAt` (decrescente), `status` e `assigneeId` no `ErrorLog`; `hour` no `ErrorLogHourly`; pessoa e clínica, cada uma com a última vez decrescente, no `ErrorLogUser`.
+- **Tetos das colunas:** método 8, rota 300, mensagem 500, hash 64, versões 40 e ID da requisição 64 caracteres. A API corta antes de gravar.
+
+## 8. Migrations
 
 | Migration | O que faz |
 |---|---|
 | `20261221120000_init` | as extensões `unaccent` e `pg_trgm` e as 7 funções de apoio. Nenhuma tabela |
 | `20261221190000_rls_policies` | as funções `enable_rls()` e `make_insert_only()`, sem `EXECUTE` para PUBLIC. Nenhuma tabela |
+| `20261221210000_error_log` | o tipo `ErrorLogStatus` e as tabelas `ErrorLog`, `ErrorLogHourly` e `ErrorLogUser`, do tipo PO, com o índice `NULLS NOT DISTINCT` (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;
@@ -227,7 +250,7 @@ O teste `rls-policies.int-spec.ts` confere o comportamento de cada tipo com o pa
   - o `overrides` do `package.json` força o `effect` `^3.22.6`. O `@prisma/config` 7.10.1 fixa o 3.20.0, que tem uma falha alta (ReDoS). Ele sai quando o Prisma atualizar o `effect`;
   - o `postinstall` roda o `prisma generate`, então o cliente é gerado a cada `npm ci`.
 
-## 8. Banco de teste
+## 9. Banco de teste
 
 - **Nome:** `daskclinic_test`, no mesmo servidor da `DIRECT_URL`. Os testes de integração nunca rodam no `daskclinic`.
 - **Travas** (`src/test/integration/test-database.ts`):
@@ -244,7 +267,7 @@ O teste `rls-policies.int-spec.ts` confere o comportamento de cada tipo com o pa
   - `test-pg.ts` tem o `connectTestClient()`, o `inRollback()` (transação que sempre volta atrás) e o `sqlState()`.
 - **Papéis provisórios:** os testes criam papéis só dentro de uma transação que volta atrás, ou criam e apagam no mesmo arquivo. Eles nunca rodam o `db:role`, que mudaria a senha do `daskclinic_app` de verdade.
 
-## 9. Comandos
+## 10. Comandos
 
 Todos rodam dentro de `backend/`.
 

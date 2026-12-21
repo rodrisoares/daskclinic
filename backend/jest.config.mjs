@@ -41,6 +41,7 @@ const config = {
   collectCoverageFrom: ['**/*.ts', '!main.ts', '!**/*.spec.ts'],
   coverageDirectory: '../coverage',
   testEnvironment: 'node',
+  globalSetup: '<rootDir>/../jest.global-setup.mjs',
 };
 
 export default config;

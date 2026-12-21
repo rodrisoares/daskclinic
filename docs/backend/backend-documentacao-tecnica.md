@@ -4,13 +4,17 @@
 
 ## 1. Visão geral
 
-A API da DaskClinic serve o front (`frontend/`) e, mais tarde, o link público das clínicas. Hoje ela tem a estrutura e o banco ligado:
-- sobe e responde sob o prefixo `/api`;
+A API da DaskClinic serve o front (`frontend/`) e, mais tarde, o link público das clínicas. Hoje ela tem a base:
+- confere o ambiente na subida e recusa um `.env` errado com a lista de todos os problemas (seção 4);
+- sobe e responde sob o prefixo `/api`, com as datas em UTC;
 - conecta no PostgreSQL pelo Prisma e confere a conexão e o papel na subida;
 - diz ao banco, em cada consulta, quem pede e de qual clínica, pelo contexto da requisição e o proxy do RLS (seção 5);
+- responde todo erro num formato comum, com código, mensagem em português, horário e o ID da requisição, e guarda as falhas inesperadas no registro de erros (seção 6);
+- escreve o log pelo pino, sem cookies, senhas nem a query string (seção 7);
+- tem a conferência de saúde e o ping (seção 8);
 - tem a checagem e os testes prontos, unitários e de integração.
 
-Ainda não há tabelas, rotas de negócio nem autenticação.
+As únicas tabelas são as três do registro de erros, da plataforma. Ainda não há rotas de negócio nem autenticação.
 
 ## 2. Tecnologias
 
@@ -23,6 +27,8 @@ Ainda não há tabelas, rotas de negócio nem autenticação.
 | `@prisma/adapter-pg` + `pg` | 7.10 + 8.23 | conexão do Prisma com o PostgreSQL, com o pool do `pg` |
 | TypeScript | 6.0 | o 7 ainda não funciona com o typescript-eslint nem com o ts-jest |
 | Jest + ts-jest | 30 + 29 | testes unitários e de integração |
+| nestjs-pino + pino + pino-http | 5.3 + 10 + 11 | log das requisições e do Nest. O `pino-pretty` 13 deixa o log legível no desenvolvimento |
+| class-validator + class-transformer | 0.15 + 0.5 | validação dos corpos (DTOs) pelo `ValidationPipe` global |
 | tsx | 4 | roda os scripts em TypeScript (`db:role` e o preparo do banco de teste) |
 | ESLint + typescript-eslint | 10 + 8 | regras com checagem de tipos |
 | Prettier | 3 | aspas simples e vírgula no fim |
@@ -34,23 +40,43 @@ O `overrides` do `package.json` força o `effect` `^3.22.6`, por causa de uma fa
 ```
 backend/
 ├── src/
-│   ├── main.ts                 # carrega o .env, confere a DATABASE_URL e sobe a API
-│   ├── app.factory.ts          # createApp() e configureApp(): Fastify + prefixo /api
+│   ├── main.ts                 # carrega o .env, confere o ambiente, fixa o UTC e sobe a API
+│   ├── app.factory.ts          # createApp(), configureApp() e createFastifyAdapter()
 │   ├── app.module.ts           # módulo raiz; cada área entra como um módulo próprio
 │   ├── cli/
 │   │   └── db-role.ts          # npm run db:role: cria ou atualiza o papel daskclinic_app
-│   ├── common/context/
-│   │   ├── request-context.ts        # o contexto do RLS: runAs...(), setRequestIdentity()
-│   │   └── request-context.plugin.ts # gancho do Fastify que abre o contexto em toda requisição
+│   ├── common/
+│   │   ├── context/
+│   │   │   ├── request-context.ts        # o contexto do RLS: runAs...(), setRequestIdentity()
+│   │   │   └── request-context.plugin.ts # gancho do Fastify que abre o contexto em toda requisição
+│   │   ├── errors/
+│   │   │   ├── error-codes.ts            # ErrorCode e as mensagens padrão de cada status
+│   │   │   ├── domain.exception.ts       # DomainException: a recusa da regra de negócio
+│   │   │   ├── describe-exception.ts     # traduz qualquer erro em status, código e mensagem
+│   │   │   └── api-exception.filter.ts   # o filtro global: formato comum, log e registro
+│   │   ├── logging/
+│   │   │   ├── logger-options.ts         # as opções do pino
+│   │   │   ├── request-id.ts             # o X-Request-Id de cada requisição
+│   │   │   ├── scrub-pii.ts              # tira e-mail, CPF, telefone e tokens de um texto
+│   │   │   └── error-for-log.ts          # a mensagem e o stack de um erro, sem dados pessoais
+│   │   └── validation/
+│   │       ├── validation-pipe.ts        # o ValidationPipe global
+│   │       └── validation-messages.ts    # as mensagens do class-validator em português
 │   ├── config/
 │   │   ├── env-file.ts         # loadEnvFile(): lê o .env sem passar por cima do ambiente
+│   │   ├── env.validation.ts   # validateEnv(): confere o ambiente inteiro na subida
+│   │   ├── timezone.ts         # o fuso da API, sempre UTC
+│   │   ├── app-version.ts      # a versão da API, para o registro de erros
 │   │   └── port.ts             # resolvePort(): lê e valida PORT
 │   ├── database/
 │   │   ├── app-role.ts         # o papel da API: nome, conferência e comandos de criação
 │   │   ├── connection-error.ts # mensagens em português para as falhas de conexão
 │   │   └── database-url.ts     # leitura e comparação das URLs do Postgres
+│   ├── modules/
+│   │   ├── error-log/          # ErrorLogService: grava as falhas inesperadas no banco
+│   │   └── health/             # /api/health, /api/health/live e /api/ping
 │   ├── prisma/
-│   │   ├── schema.prisma       # esquema do banco (ainda sem tabelas)
+│   │   ├── schema.prisma       # esquema do banco (hoje, as tabelas do registro de erros)
 │   │   ├── migrations/         # migrations em SQL
 │   │   ├── prisma.module.ts    # PrismaModule global
 │   │   ├── prisma.service.ts   # PrismaService: pool, conferência na subida, desligamento e o proxy
@@ -61,7 +87,8 @@ backend/
 │   └── test/integration/       # preparo e ajudantes dos testes de integração
 ├── .env.example                # modelo do .env (o .env fica fora do git)
 ├── prisma.config.ts            # configuração do CLI do Prisma (usa a DIRECT_URL)
-├── jest.config.mjs             # Jest dos testes unitários (ver seção 7)
+├── jest.config.mjs             # Jest dos testes unitários (ver seção 10)
+├── jest.global-setup.mjs       # põe os testes em UTC, como a API
 ├── jest.int.config.mjs         # Jest dos testes de integração
 ├── eslint.config.mjs
 ├── nest-cli.json
@@ -72,29 +99,42 @@ backend/
 ## 4. Subida
 
 1. **`.env`:** o `main.ts` carrega o `backend/.env` com o `loadEnvFile()`. O que já está no ambiente vale mais: `PORT=3012` no terminal ganha do `PORT` do arquivo.
-2. **Porta:** lida com `resolvePort(process.env.PORT)`.
-   - Sem `PORT`, a porta é a **3002**.
-   - Um valor que não seja um inteiro entre 1 e 65535 derruba a subida com a mensagem "PORT inválida".
-3. **`DATABASE_URL`:** conferida antes de criar a aplicação.
-   - Sem ela, a subida para com "DATABASE_URL não definida".
-   - Se ela não for uma URL `postgresql://` com o nome do banco, a subida para com "DATABASE_URL não é uma URL válida".
-   - A mensagem nunca repete a URL.
-4. **Aplicação:** o `createApp()` cria a API sobre o Fastify e chama o `configureApp()`, que põe todas as rotas sob `/api` e liga o gancho que abre o contexto do RLS em toda requisição.
-   - O `createApp()` não abre a porta: os testes usam a mesma função e mandam as requisições por `inject`.
+2. **Ambiente:** o `validateEnv()` confere tudo antes de qualquer conexão. Ele junta os problemas e recusa a subida com a lista inteira ("Configuração inválida no ambiente da API"), para o `.env` ser acertado de uma vez. Nenhuma mensagem repete uma URL.
+
+| Variável | Regra |
+|---|---|
+| `PORT` | inteiro de 1 a 65535; sem ela, **3002** |
+| `DATABASE_URL` | obrigatória, URL `postgresql://` com o nome do banco |
+| `NODE_ENV` | `development` (padrão, também quando vazia), `test` ou `production` |
+| `LOG_LEVEL` | um nível do pino (`fatal` a `trace`, ou `silent`); sem ela, `info` (`silent` com `NODE_ENV=test`) |
+| `DATABASE_POOL_MAX`, `DATABASE_STATEMENT_TIMEOUT_MS`, `HEALTH_HEAP_LIMIT_MB` | opcionais; inteiros maiores que zero |
+| `APP_VERSION` | opcional, até 40 caracteres; sem ela, a versão do `package.json` |
+| `TZ` | vazia, `UTC` ou `Etc/UTC`. Outro fuso recusa a subida |
+
+3. **Fuso:** o `applyAppTimeZone()` fixa `TZ=UTC` no processo. A API grava e devolve as datas em UTC, e cada clínica as vê no próprio fuso, no front. O banco também fica em UTC (doc do banco, seção 2).
+4. **Aplicação:** o `createApp()` cria a API sobre o Fastify, pelo `createFastifyAdapter()`, e chama o `configureApp()`, que liga, nesta ordem:
+   - o prefixo `/api` em todas as rotas;
+   - o `X-Request-Id` em toda resposta (seção 7);
+   - o gancho que abre o contexto do RLS em toda requisição;
+   - o `ValidationPipe` global (seção 6);
+   - o filtro global de erros (seção 6).
+   O `createApp()` não abre a porta: os testes usam a mesma função e mandam as requisições por `inject`. Ele cria a API com `bufferLogs` e liga o log do pino logo depois, para as linhas da subida saírem no mesmo formato das requisições.
    - O `main.ts` passa `abortOnError: false`, para um erro na subida chegar à mensagem final em vez de encerrar o processo com `abort`.
 5. **Banco:** o `PrismaModule` é global, e o `PrismaService` confere a conexão no `onModuleInit`.
+   - A conexão abre a sessão em UTC (`-c timezone=UTC`, pelo `withUtcSession()`), somada ao que a URL já pedir.
    - Ele lê `rolsuper` e `rolbypassrls` do papel conectado. Se o papel for superusuário ou tiver BYPASSRLS, a API não sobe, em nenhum ambiente: "A API não sobe sem o RLS: ...".
    - Sem conexão, a API não sobe e diz o motivo em português, pelo `describeConnectionError()`: Postgres fora do ar (com o host e a porta), servidor não encontrado, senha recusada, banco que não existe, papel sem permissão, excesso de conexões.
    - O texto do Postgres local não é usado, porque chega com os acentos quebrados. Um caso desconhecido mostra o texto original, sem o cabeçalho do Prisma.
    - A conferência roda no cliente original, sem o proxy do RLS, porque a subida acontece fora de qualquer contexto.
 6. **Escuta:** o `listen` sem `host` faz o Fastify escutar só em `localhost` (`::1` e `127.0.0.1`). A primeira versão roda apenas na máquina de quem desenvolve ou testa.
-7. **Erro na subida:** o processo registra só a mensagem do erro, nunca o objeto (que pode trazer a URL com a senha), e sai com o código 1.
+7. **Erro na subida:** o `Logger.flush()` escreve o que o `bufferLogs` guardou, e o processo registra só a mensagem do erro, nunca o objeto (que pode trazer a URL com a senha), e sai com o código 1.
    - Com a porta ocupada, o Nest também registra o `EADDRINUSE`, então o erro aparece duas vezes.
+   - Atenção: o "Nest application successfully started" sai antes do `listen`. Ele não quer dizer que a porta abriu.
 8. **Desligamento:** o `enableShutdownHooks()` faz o `PrismaService` fechar o pool quando a API para.
 
 Outros comportamentos:
-- Uma rota que não existe responde 404 em JSON, no formato padrão do NestJS. O envelope de erros com código próprio ainda não existe.
-- O corpo das requisições segue o limite padrão do Fastify (1 MB, resposta 413).
+- O corpo das requisições segue o limite padrão do Fastify: 1 MB, com resposta 413. O Fastify responde e fecha a conexão de propósito (`connection: close`), sem ler o resto. Um cliente como o curl lê o 413; o Chrome, que ainda está enviando, vê só a queda ("Failed to fetch"). Por isso, o cliente da API do front confere o tamanho antes de mandar.
+- Os horários do log saem em UTC, como as datas da API.
 
 ## 5. Contexto da requisição e RLS
 
@@ -146,7 +186,7 @@ O `PrismaService` devolve o cliente do Prisma embrulhado pelo `createRlsClient()
   - `RLS_KEY_COLUMNS`: a coluna do dono, quando não é a padrão do tipo (`clinicId` em C, CC e CP; `userId` em U). Na própria `Clinic`, é o `id`.
   - `RLS_OWN_RULES`: as tabelas com regra própria, no lugar da do tipo, com as políticas esperadas.
   - `INSERT_ONLY_MODELS`: as tabelas só de inclusão, como a auditoria.
-- **Hoje** o catálogo e as listas estão vazios, porque o banco ainda não tem tabelas.
+- **Hoje** o catálogo tem as três tabelas do registro de erros (`ErrorLog`, `ErrorLogHourly` e `ErrorLogUser`), do tipo PO. As três listas estão vazias.
 
 ### Conferência do RLS (`prisma/rls-policies.ts` e `prisma/rls-check.ts`)
 
@@ -160,7 +200,7 @@ A política de cada tipo é criada no banco pela função `enable_rls()`, chamad
   - a política diferente da do tipo (ou da regra própria), a RESTRICTIVE e a que vale só para um papel;
   - a falta da coluna do dono;
   - o tipo T com RLS ou com política;
-  - uma tabela com `clinicId` nos tipos U, P ou PO;
+  - uma tabela com `clinicId` nos tipos U ou P. No PO, a coluna é aceita: só a plataforma lê, e o `clinicId` ali só anota de qual clínica veio o caso, como no registro de erros;
   - a tabela só de inclusão sem o gatilho, ou com UPDATE, DELETE ou TRUNCATE para o papel da API (até UPDATE numa coluna só);
   - a visão sem `security_invoker` e a visão materializada, que passariam por cima do RLS;
   - a chave estrangeira entre tabelas da clínica que não leva o `clinicId` junto;
@@ -172,7 +212,93 @@ A política de cada tipo é criada no banco pela função `enable_rls()`, chamad
 
 Cada consulta vira uma transação curta. No banco local, um `SELECT 1` em série foi de 0,3 a 0,4 ms para 1,1 a 1,3 ms, e 60 consultas ao mesmo tempo, com o pool de 10, levaram cerca de 0,2 s. A medição com o seed grande fica para a etapa de desempenho.
 
-## 6. Comandos
+## 6. Erros e registro de erros
+
+### Formato comum
+
+Toda resposta de erro tem o mesmo corpo, montado pelo `ApiExceptionFilter` (`@Catch()` global):
+
+```json
+{
+  "error": { "code": "NOT_FOUND", "message": "Endereço não encontrado na API.", "details": null },
+  "statusCode": 404,
+  "path": "/api/pacientes",
+  "timestamp": "2026-12-21T20:25:17.423Z",
+  "requestId": "0f8c2a6e-4b1d-4c3a-9e2f-123456789abc"
+}
+```
+
+- **`path`:** sem a query string, que pode trazer dado pessoal.
+- **`timestamp`:** em UTC (ISO 8601, com `Z`). O front mostra no fuso da clínica.
+- **`requestId`:** o mesmo do cabeçalho `X-Request-Id` (seção 7).
+- **`code`:** um dos `ErrorCode` (`common/errors/error-codes.ts`): `VALIDATION_ERROR`, `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `ALREADY_EXISTS`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `RATE_LIMITED`, `INTERNAL_ERROR` e `SERVICE_UNAVAILABLE`.
+
+### Como cada erro vira resposta (`describeException()`)
+
+- **`DomainException`:** a recusa da regra de negócio. Leva o código, a mensagem em português, os detalhes e, se quiser, o status. É a única exceção cuja mensagem chega ao cliente como veio.
+- **Outras `HttpException` do Nest:** saem com a mensagem padrão do status, em português. O texto em inglês do Nest nunca chega ao cliente. Três casos têm texto próprio: a rota que não existe ("Endereço não encontrado na API."), o id que não é UUID no `ParseUUIDPipe` ("Identificador inválido.") e o JSON quebrado ou vazio.
+- **Erros do Prisma:** P2002 vira 409 `ALREADY_EXISTS`, com os campos em `details.fields`. P2025 vira 404, P2003 vira 409 e P2000 e P2020 viram 400. Os outros códigos viram 500.
+  - No Prisma 7 com o adaptador do pg, o P2002 traz só o nome do índice. Os campos saem do nome padrão do Prisma (`<Tabela>_<campo>_<campo>_key`, pelo `fieldsFromIndexName()`). Um índice com nome próprio, ou cortado no teto de 63 caracteres do Postgres, sai sem os campos.
+- **Erros do Fastify antes da rota:** 413 (corpo grande), 415 (tipo de conteúdo que a API não lê) e 400 (JSON quebrado, JSON vazio, `Content-Length` inválido). Saem com o status deles e a mensagem em português.
+  - A URL com um `%` inválido (`/api/%FF`) é recusada pelo Fastify antes de qualquer gancho. O `frameworkErrors` do adaptador manda ela pelo mesmo formato, com o `X-Request-Id`. Ela não entra no log por requisição.
+- **Qualquer outro erro:** 500 `INTERNAL_ERROR`, com a mensagem genérica. O detalhe fica só no servidor.
+
+### Falha inesperada
+
+São os 5xx, menos o 503 `SERVICE_UNAVAILABLE`, que é uma recusa esperada (como a saúde com o banco fora).
+
+- **Log:** uma linha de erro (`[Erros] GET /api/rota → 500: mensagem`), com o stack, sem e-mail, CPF, CNPJ, telefone, sequências longas de dígitos nem tokens (`scrubPii()`).
+- **Registro de erros:** o `ErrorLogService.record()` grava o caso no banco, sem esperar (a resposta não atrasa). Os 4xx não vão para o registro.
+
+### Registro de erros (`modules/error-log/`)
+
+- **Grupo:** o mesmo erro soma numa linha só do `ErrorLog`, pela chave método + rota + status + hash da mensagem.
+  - A rota é normalizada: UUIDs e trechos só de números viram `:id`, e a query sai (`normalizeEndpoint()`).
+  - A mensagem já vai sem dados pessoais, então o mesmo erro com e-mails diferentes soma junto.
+- **Por hora:** o `ErrorLogHourly` conta os casos de cada hora (UTC), para o gráfico do painel.
+- **Por pessoa:** o `ErrorLogUser` conta os casos de cada pessoa atingida, em cada clínica. Sem clínica (antes de escolher uma), conta numa linha só. Sem pessoa (antes do login), não há linha.
+- **Versão:** a primeira, a última e a da reabertura vêm do `APP_VERSION`, ou da versão do `package.json`.
+- **Reabertura:** o erro marcado como resolvido que volta é reaberto sozinho, com a hora e a versão.
+- **Uma instrução só:** as três gravações vão num único SQL, com `ON CONFLICT`, rodado como o sistema (`runAsSystem`). As tabelas são do tipo PO.
+- **Tetos:** método 8, rota 300, mensagem 500, stack 8000 e ID 64 caracteres, os das colunas.
+- **Nunca lança:** uma falha ao gravar vira só um aviso no log ("Não foi possível gravar o erro no registro de erros: ..."). O erro original segue respondido.
+- A tela que lê o registro (RF-ADM-09) vem com o painel da plataforma. O erro de tela do front (`client-errors`) entra com o cliente da API do front.
+
+### Validação
+
+O `ValidationPipe` global (`createValidationPipe()`) vale para todo DTO com o `class-validator`:
+- `whitelist` e `forbidNonWhitelisted`: um campo fora do DTO recusa o envio ("Campo não permitido.");
+- `transform`: o corpo chega como a classe do DTO, com os tipos dela. Um número em texto não passa como número;
+- a recusa é um 400 `VALIDATION_ERROR` com `details.fields` (campo → mensagens, também os aninhados, como `itens.0.quantidade`) e `details.validation` (a lista plana). A mensagem do topo é a primeira, com o campo;
+- as mensagens do `class-validator` saem em português (`translateValidationMessage()`). A mensagem própria do DTO passa como veio.
+
+## 7. Log e ID da requisição
+
+- **pino** (`nestjs-pino`), ligado no `AppModule` pelo `forRootAsync`, para ler o ambiente depois do `.env`. O Nest também escreve por ele.
+- **Formato:** em `development` (ou `NODE_ENV` vazia), uma linha legível por evento, pelo `pino-pretty`. Em `production` e `test`, JSON.
+- **Uma linha por requisição,** com o nível pelo status: `info` até 3xx, `warn` nos 4xx, `error` nos 5xx.
+  - A query string e os parâmetros ficam fora (`urlForLog()`).
+  - Os cabeçalhos `authorization`, `cookie`, `x-csrf-token` e `set-cookie` aparecem como `[Redacted]`.
+  - A saúde e o ping ficam fora, para não encher o log.
+- **`X-Request-Id`:** toda resposta leva o cabeçalho, também os erros e o 404.
+  - Um `X-Request-Id` que chega é aceito só se for seguro: até 64 letras, números, `.`, `_` e `-`. Fora disso, a API gera um UUID.
+  - O mesmo ID vai na linha do log, no corpo do erro e no registro de erros (`lastRequestId`). Com ele, um print do usuário leva à linha certa.
+
+## 8. Saúde
+
+| Rota | Resposta | Para quê |
+|---|---|---|
+| `GET /api/health` | 200 `{ status: "ok", checks: { database, memory } }`; 503 no formato comum quando o banco não responde ou a memória passa do teto | monitor externo e o painel da plataforma |
+| `GET /api/health/live` | 200 `{ status: "ok", uptimeSeconds }`, sem ir ao banco | saber se o processo responde |
+| `GET /api/ping` | 200 `{ ok: true, db: "up" ou "down", timestamp }`, sempre | o front saber se a API está no ar |
+
+- **Banco:** um `SELECT 1` como o sistema, com teto de 2 s. O resultado vale por 3 s, e só uma conferência roda por vez: muitas chamadas ao mesmo tempo fazem uma consulta só.
+- **Memória:** o heap usado contra o `HEALTH_HEAP_LIMIT_MB` (padrão 1024).
+- **Sem números:** as rotas são públicas, então não mostram o uso de memória nem a versão.
+- **Log:** a queda do banco gera um aviso, e a volta, uma linha de informação (`[Saúde]`), uma vez por mudança.
+- Sem o `@nestjs/terminus`: as duas conferências cabem num serviço curto.
+
+## 9. Comandos
 
 Todos rodam dentro de `backend/`.
 
@@ -194,15 +320,24 @@ Todos rodam dentro de `backend/`.
 
 O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa porta de teste: `PORT=3012`, por exemplo.
 
-## 7. Testes
+## 10. Testes
 
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 227 testes em 14 arquivos.
+- **Hoje:** 382 testes em 28 arquivos.
   - `config/port.spec.ts`: a porta padrão, os valores válidos e os recusados.
   - `config/env-file.spec.ts`: a leitura do `.env`, o ambiente que vale mais, o arquivo ausente.
-  - `app.factory.spec.ts`: o prefixo `/api`, o 404 em JSON e a conferência do banco na subida (com o `checkAppRole` trocado por um falso).
+  - `config/env.validation.spec.ts`: cada variável recusada, a lista com todos os problemas e as mensagens sem URL.
+  - `config/timezone.spec.ts`: os fusos aceitos e recusados, e o UTC aplicado num processo à parte.
+  - `config/app-version.spec.ts`: a ordem das fontes da versão e o teto.
+  - `app.factory.spec.ts`: o prefixo `/api`, o 404 no formato comum, a saúde e o ping ligados e a conferência do banco na subida (com o `checkAppRole` trocado por um falso).
+  - `common/errors/error-codes.spec.ts` e `describe-exception.spec.ts`: o status de cada código, as mensagens padrão, cada erro do Nest, do Prisma e do Fastify, e os campos do P2002.
+  - `common/errors/api-exception.filter.spec.ts`: o formato comum numa API de verdade, com rotas que falham. Cobre a recusa de negócio, a falha inesperada (log e registro sem dados pessoais, com a pessoa e a clínica do contexto), o Prisma, o 404, o UUID, o JSON quebrado e vazio, o 415, o 413 (e a API seguindo no ar) e a URL inválida.
+  - `common/logging/*.spec.ts`: o `X-Request-Id` (aceito, recusado, no 404), as opções do pino (formato, redação, query, rotas quietas, nível) e a limpeza dos dados pessoais.
+  - `common/validation/validation-messages.spec.ts`: a tradução das mensagens e o `ValidationPipe` global numa rota de verdade.
+  - `modules/error-log/error-log.service.spec.ts`: a gravação como o sistema, numa instrução, sem dados pessoais, com os tetos e sem lançar.
+  - `modules/health/*.spec.ts`: o banco no ar, fora e lento, o cache e a consulta única, a memória e as três rotas.
   - `prisma/prisma.service.spec.ts`: o pool, a `DATABASE_URL` ausente ou inválida, as recusas da subida (com o `$queryRaw` falso) e o cliente entregue pelo proxy.
   - `prisma/rls-client.spec.ts`: o proxy sobre um cliente falso. Cobre cada caminho, os GUCs de cada contexto, o tipo T, a recusa sem contexto e o `$extends`.
   - `prisma/rls-catalog.spec.ts`: os tipos, o catálogo e os delegates embrulhados.
@@ -212,6 +347,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa port
   - `common/context/request-context.plugin.spec.ts`: o contexto em requisições de verdade, com um guard que grava a clínica. Inclui corpo grande, 25 requisições ao mesmo tempo e uma pela rede.
   - `database/app-role.spec.ts`, `database/database-url.spec.ts` e `database/connection-error.spec.ts`: o papel e os comandos dele, as URLs e as mensagens de conexão. Conferem também que nenhuma mensagem repete a senha.
   - `test/integration/test-database.spec.ts`: as travas do banco de teste.
+- **Fuso:** o `jest.global-setup.mjs` põe `TZ=UTC` antes dos testes, como a API. Mudar o `process.env.TZ` dentro de um teste não muda o fuso das datas, porque o Jest isola o `process.env` de cada arquivo. O teste do fuso roda num processo à parte.
 - **Pacotes só em ESM:** no Node 22, o Jest não carrega ESM a partir de código CommonJS (só a partir do Node 24.9). Por isso o `jest.config.mjs` tem a lista `ESM_ONLY_PACKAGES`: os pacotes dela passam pelo ts-jest e viram CommonJS antes do teste.
   - Hoje a lista tem só o `path-to-regexp` 9, que o `@fastify/middie` usa por dentro do adaptador Fastify.
   - Um teste que falhe com "Must use import to load ES Module" pede o pacote nessa lista.
@@ -222,7 +358,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa port
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 79 testes em 6 arquivos.
+- **Hoje:** 99 testes em 8 arquivos.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.
   - `prisma/prisma.service.int-spec.ts`: a subida com o papel dos testes e as recusas (superusuário, BYPASSRLS, senha errada, banco fora do ar, banco que não existe).
@@ -239,15 +375,28 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa port
     - o `make_insert_only()`, também depois de rodar de novo as permissões do `db:role`;
     - que o papel da API não roda as duas funções.
   - `prisma/rls-catalog.int-spec.ts`: a conferência no banco de teste, com todas as migrations, sem problemas. Com tabelas provisórias, prova que ela acha cada erro, e que a chave estrangeira com o `clinicId` recusa a ligação com outra clínica.
+  - `modules/error-log/error-log.int-spec.ts`: o registro de erros com o papel dos testes:
+    - a soma numa linha, por hora e por pessoa, também sem clínica;
+    - os grupos por método, rota e mensagem, com os ids normalizados;
+    - a reabertura do erro resolvido, com a versão;
+    - a falha ao gravar que não chega a quem chamou;
+    - o RLS do tipo PO: o sistema lê, a clínica e a pessoa não veem nada, e a clínica não grava;
+    - a sessão em UTC e as datas que voltam iguais, também o padrão `CURRENT_TIMESTAMP`;
+    - o P2002 de verdade do Prisma 7, com os campos;
+    - a saúde com o banco de teste e com um banco fora do ar;
+    - a API inteira: o 500 de uma rota chega ao banco, agrupado e sem dados pessoais, e o 404 não.
+  - `test/integration/test-prisma.int-spec.ts`: os clientes do Prisma dos testes no `daskclinic_test`, em UTC, e o papel dos testes.
 - A configuração está no `jest.int.config.mjs`: a mesma dos unitários, com o `setup-env.ts` e até 60 s por teste.
 
-## 8. Convenções
+## 11. Convenções
 
 - TypeScript estrito (`strict: true`). A exceção é `strictPropertyInitialization: false`, como no padrão do NestJS, porque os DTOs são preenchidos pelo `class-transformer`.
 - Nomes em inglês; comentários e mensagens em português.
 - **Toda consulta ao banco roda num contexto:** numa requisição ou dentro de um `runAs...()` (seção 5).
 - **Modelo novo:** entra no `RLS_CATALOG`, e a migration chama o `enable_rls()` com o tipo. A chave estrangeira para outra tabela da clínica leva o `clinicId` junto. O teste `rls-catalog.int-spec.ts` aponta o que faltar.
 - `_nome` marca o que fica sem uso de propósito, e o ESLint aceita.
-- Nos testes (`*.spec.ts` e `*.int-spec.ts`), as regras de "unsafe" e `any` do typescript-eslint ficam desligadas, porque os mocks esbarram nelas sem risco real.
+- Nos testes (`*.spec.ts` e `*.int-spec.ts`), parte das regras do typescript-eslint fica desligada (`no-explicit-any`, `unbound-method`, `no-unsafe-argument`, `no-unsafe-return` e `require-await`), porque os mocks esbarram nelas sem risco real. As de atribuição, chamada e acesso "unsafe" seguem como aviso, e o lint fica sem avisos: o corpo da resposta é lido com tipo (`res.json<ErrorResponseBody>()`).
+- **Recusa de negócio:** `throw new DomainException({ code, message, details })`, com a mensagem em português para a tela. As outras exceções saem com a mensagem padrão do status.
+- **Datas:** em UTC na API e no banco. O fuso da clínica só entra na tela e nos relatórios.
 - **Segredos:** nenhuma mensagem, log ou erro repete uma URL do banco ou uma senha. Os scripts mostram só o host, a porta e o nome do banco.
 - Fim de linha LF em todo o repositório (`.gitattributes` na raiz).

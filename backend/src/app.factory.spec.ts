@@ -5,6 +5,8 @@ import {
 } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { API_PREFIX, configureApp, createApp } from './app.factory';
+import { ErrorLogService } from './modules/error-log/error-log.service';
+import { HealthService } from './modules/health/health.service';
 import { PrismaService } from './prisma/prisma.service';
 
 @Controller('exemplo')
@@ -102,7 +104,7 @@ describe('createApp', () => {
     }
   });
 
-  it('sobe a API sobre o Fastify e responde 404 em JSON a uma rota que não existe', async () => {
+  it('sobe a API sobre o Fastify e responde 404 no formato comum a uma rota que não existe', async () => {
     const app = await ready(await createApp({ logger: false }));
 
     try {
@@ -110,7 +112,33 @@ describe('createApp', () => {
 
       expect(res.statusCode).toBe(404);
       expect(res.headers['content-type']).toMatch(/application\/json/);
-      expect(res.json()).toMatchObject({ statusCode: 404 });
+      expect(res.json()).toMatchObject({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Endereço não encontrado na API.',
+        },
+        statusCode: 404,
+        path: '/api/nao-existe',
+        requestId: res.headers['x-request-id'],
+      });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('tem a saúde, o ping e o registro de erros', async () => {
+    // Só a ligação das rotas: a consulta ao banco tem o teste de integração.
+    jest.spyOn(HealthService.prototype, 'database').mockResolvedValue('up');
+    const app = await ready(await createApp({ logger: false }));
+
+    try {
+      const health = await app.inject({ method: 'GET', url: '/api/health' });
+      const ping = await app.inject({ method: 'GET', url: '/api/ping' });
+
+      expect(health.statusCode).toBe(200);
+      expect(health.json<{ status: string }>().status).toBe('ok');
+      expect(ping.json()).toMatchObject({ ok: true, db: 'up' });
+      expect(app.get(ErrorLogService)).toBeInstanceOf(ErrorLogService);
     } finally {
       await app.close();
     }

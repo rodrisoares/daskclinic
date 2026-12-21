@@ -58,6 +58,8 @@ describe('catálogo do RLS no banco', () => {
         `SELECT enable_rls('fx_parent', 'C')`,
         `CREATE TABLE fx_child_ok (id text, "clinicId" text, "parentId" text, FOREIGN KEY ("clinicId", "parentId") REFERENCES fx_parent ("clinicId", id))`,
         `SELECT enable_rls('fx_child_ok', 'C')`,
+        `CREATE TABLE fx_platform_ref (id text, "clinicId" text)`,
+        `SELECT enable_rls('fx_platform_ref', 'PO')`,
         // Erradas.
         `CREATE TABLE fx_outside (id text)`,
         `CREATE TABLE fx_no_policy (id text, "clinicId" text)`,
@@ -100,6 +102,7 @@ describe('catálogo do RLS no banco', () => {
           fx_parent: 'C',
           fx_child_ok: 'C',
           fx_child: 'C',
+          fx_platform_ref: 'PO',
         },
         keyColumns: { ...real.keyColumns, 'Fx Clinic': 'id' },
         insertOnly: [...real.insertOnly, 'fx_audit_ok', 'fx_audit'],
@@ -107,7 +110,7 @@ describe('catálogo do RLS no banco', () => {
     });
 
     expect(problems.map((p) => p.split('\n')[0])).toEqual([
-      'fx_account: tem "clinicId", mas é do tipo U. Tabela com dados de clínica é C, CC ou CP (ou T, se for por token)',
+      'fx_account: tem "clinicId", mas é do tipo U. Tabela com dados de clínica é C, CC ou CP (ou T, se for por token; ou PO, se só a plataforma lê)',
       'fx_audit: só de inclusão, mas sem o gatilho que recusa UPDATE e DELETE (make_insert_only)',
       'fx_audit: só de inclusão, mas o papel da API ainda tem UPDATE, DELETE',
       'fx_no_force: sem FORCE ROW LEVEL SECURITY',

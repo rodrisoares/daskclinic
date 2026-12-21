@@ -19,7 +19,7 @@ O modelo é revisado em 5 grupos, um de cada vez:
 - **Nomes em inglês:** modelos em PascalCase (`Clinic`) e campos em camelCase (`clinicId`), como no DaskFinances. Telas e mensagens ficam em português.
 - **IDs em UUID** (`@default(uuid())`).
 - **Datas:**
-  - um momento é um `DateTime` em UTC, mostrado no fuso da clínica (`Clinic.timezone`, RNF-06);
+  - um momento é um `DateTime` em UTC, mostrado no fuso da clínica (`Clinic.timezone`, RNF-06). A coluna é `TIMESTAMP(3)`, sem fuso, e a API e a sessão do banco ficam em UTC (decidido em 21/12/2026, detalhes na `banco-de-dados-documentacao-tecnica.md`, seção 2);
   - um dia do calendário (aniversário, feriado) é um `@db.Date`.
 - **Dinheiro em centavos inteiros:** campos `...Cents Int` (RNF-07). Aqui não se usa o `Decimal` do DaskFinances.
 - **Percentuais em centésimos de ponto:** campos `...Bps Int` (1,99% = 199). As quantidades de estoque, que podem ser frações (0,1 bisnaga), usam `Decimal(12,3)`.
@@ -76,6 +76,8 @@ Decisões de 21/12/2026, sobre como a API grava os GUCs:
 - o proxy grava os GUCs em todos os modelos, menos os do tipo T;
 - uma consulta sem contexto (fora de uma requisição e sem `runAsSystem`, `runAsClinic` ou `runAsUser`) é recusada com erro;
 - os ids que viram GUC precisam ser UUID em minúsculas.
+
+Decisão de 21/12/2026, sobre o `clinicId` no tipo PO: a coluna é aceita. Só a plataforma lê, e ela só anota de qual clínica veio o caso (`ErrorLogUser`, `ClinicRiskFlag`, os acessos de suporte). Nos tipos U e P, a conferência automática segue recusando a coluna.
 
 ---
 
@@ -992,7 +994,7 @@ A **eliminação** 90 dias depois do cancelamento (RF-PLT-10) é uma tarefa agen
 Vêm do DaskFinances, todas do tipo PO, menos o `RateLimitHit`:
 - `CronExecution`: as tarefas agendadas;
 - `SystemHealthEvent` e `AdminAlert`: a situação e os alertas;
-- `ErrorLog`: os erros registrados;
+- `ErrorLog`, `ErrorLogHourly` e `ErrorLogUser`: os erros inesperados da API (5xx), agrupados por método, rota, status e mensagem, com a contagem por hora e por pessoa atingida (com a clínica). Criadas em 21/12/2026; os campos estão na `banco-de-dados-documentacao-tecnica.md`, seção 7. O erro de tela do front entra no mesmo registro, com o cliente da API do front;
 - `EmailLog` e `EmailSuppression`: os envios de e-mail;
 - `CspViolation`;
 - `RateLimitHit`: as tentativas de login, de cadastro, do link público e da abertura de chamados. É do tipo T, porque é usado antes do login.

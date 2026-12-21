@@ -23,10 +23,11 @@ export type RlsTableType = keyof typeof RLS_TABLE_TYPES;
  * exige todos os modelos do `schema.prisma`, então uma tabela nova só compila
  * depois de entrar aqui, com a política do tipo na migration.
  */
-export const RLS_CATALOG = {} as const satisfies Record<
-  Prisma.ModelName,
-  RlsTableType
->;
+export const RLS_CATALOG = {
+  ErrorLog: 'PO',
+  ErrorLogHourly: 'PO',
+  ErrorLogUser: 'PO',
+} as const satisfies Record<Prisma.ModelName, RlsTableType>;
 
 /**
  * A coluna do dono, quando não é a padrão do tipo (`clinicId` em C, CC e CP;

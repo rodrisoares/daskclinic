@@ -3,6 +3,7 @@ import {
   decodeComponent,
   parseDatabaseUrl,
   sameDatabase,
+  withUtcSession,
 } from './database-url';
 
 describe('parseDatabaseUrl', () => {
@@ -80,5 +81,35 @@ describe('decodeComponent', () => {
 
   it('recusa um % solto com a instrução', () => {
     expect(() => decodeComponent('100%')).toThrow('troque % por %25');
+  });
+});
+
+describe('withUtcSession', () => {
+  const options = (url: string) => new URL(url).searchParams.get('options');
+
+  it('põe a sessão do banco em UTC', () => {
+    expect(
+      options(withUtcSession('postgresql://app:s@localhost:5432/daskclinic')),
+    ).toBe('-c timezone=UTC');
+  });
+
+  it('soma ao que a URL já pede, e o UTC vem por último', () => {
+    const url = withUtcSession(
+      'postgresql://app:s@localhost:5432/daskclinic?options=-c%20role%3Dteste&sslmode=disable',
+    );
+
+    expect(options(url)).toBe('-c role=teste -c timezone=UTC');
+    expect(new URL(url).searchParams.get('sslmode')).toBe('disable');
+  });
+
+  it('mantém o usuário, a senha com código e o banco', () => {
+    const url = new URL(
+      withUtcSession('postgresql://app:p%40ss@db:5433/daskclinic'),
+    );
+
+    expect(url.username).toBe('app');
+    expect(url.password).toBe('p%40ss');
+    expect(url.host).toBe('db:5433');
+    expect(url.pathname).toBe('/daskclinic');
   });
 });

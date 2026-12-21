@@ -55,7 +55,7 @@ cd backend
 npm run start:dev
 ```
 
-Ela sobe em `http://localhost:3002`, com as rotas sob `/api`. Para usar outra porta, defina a variável `PORT`. Se o banco não responder ou o `.env` estiver errado, ela não sobe e diz o motivo.
+Ela sobe em `http://localhost:3002`, com as rotas sob `/api`. Para usar outra porta, defina a variável `PORT`. Se o banco não responder ou o `.env` estiver errado, ela não sobe e diz o motivo. Para conferir se ela está no ar e falando com o banco, abra `http://localhost:3002/api/health`.
 
 Front, em outro terminal:
 

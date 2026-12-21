@@ -253,12 +253,15 @@ export function findRlsProblems(
       problems.push(...guardedTableProblems(relation, type, policies, rules));
     }
 
+    // Na PO, o "clinicId" é só uma referência (a auditoria da plataforma, as
+    // clínicas em risco, o registro de erros): só a plataforma lê. Na U e na
+    // P, ele deixaria dados da clínica com quem não é dela.
     if (
       relation.columns.includes('clinicId') &&
-      (type === 'U' || type === 'P' || type === 'PO')
+      (type === 'U' || type === 'P')
     ) {
       problems.push(
-        `${name}: tem "clinicId", mas é do tipo ${type}. Tabela com dados de clínica é C, CC ou CP (ou T, se for por token)`,
+        `${name}: tem "clinicId", mas é do tipo ${type}. Tabela com dados de clínica é C, CC ou CP (ou T, se for por token; ou PO, se só a plataforma lê)`,
       );
     }
 

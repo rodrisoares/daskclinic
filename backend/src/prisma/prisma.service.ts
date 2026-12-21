@@ -11,7 +11,7 @@ import {
   connectionTarget,
   describeConnectionError,
 } from '../database/connection-error';
-import { parseDatabaseUrl } from '../database/database-url';
+import { parseDatabaseUrl, withUtcSession } from '../database/database-url';
 import { createRlsClient } from './rls-client';
 
 /** Teto de conexões do pool sem `DATABASE_POOL_MAX`. */
@@ -104,7 +104,10 @@ export class PrismaService
   constructor() {
     const url = requireDatabaseUrl();
     super({
-      adapter: new PrismaPg({ connectionString: url, ...poolOptions() }),
+      adapter: new PrismaPg({
+        connectionString: withUtcSession(url),
+        ...poolOptions(),
+      }),
       transactionOptions: { maxWait: TRANSACTION_MAX_WAIT_MS },
     });
     this.target = connectionTarget(new URL(url));

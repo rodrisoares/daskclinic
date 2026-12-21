@@ -17,3 +17,80 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ---------------------------------------------------------------------------
+// Registro de erros (tipo PO: só a plataforma lê e grava)
+// ---------------------------------------------------------------------------
+
+/// A situação de um erro na tela de erros do super admin.
+enum ErrorLogStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+/// Os erros inesperados da API (5xx), agrupados por método, rota, status e
+/// mensagem. A mensagem e o stack chegam sem dados pessoais. Cada repetição
+/// soma no `count`, na hora (`ErrorLogHourly`) e em quem foi atingido
+/// (`ErrorLogUser`). Um erro resolvido que volta é reaberto.
+model ErrorLog {
+  id               String           @id @default(uuid())
+  method           String           @db.VarChar(8)
+  /// A rota sem a query string, com os ids trocados por `:id`.
+  endpoint         String           @db.VarChar(300)
+  statusCode       Int
+  message          String           @db.VarChar(500)
+  /// SHA-256 da mensagem, para agrupar as repetições.
+  messageHash      String           @db.VarChar(64)
+  stack            String?
+  count            Int              @default(1)
+  status           ErrorLogStatus   @default(OPEN)
+  /// Quem da equipe da plataforma está olhando o erro.
+  assigneeId       String?
+  firstSeenAt      DateTime         @default(now())
+  lastSeenAt       DateTime         @default(now())
+  resolvedAt       DateTime?
+  firstSeenVersion String?          @db.VarChar(40)
+  lastSeenVersion  String?          @db.VarChar(40)
+  reopenedAt       DateTime?
+  reopenedVersion  String?          @db.VarChar(40)
+  /// O `X-Request-Id` da última ocorrência, para achar a linha do log.
+  lastRequestId    String?          @db.VarChar(64)
+  hourly           ErrorLogHourly[]
+  users            ErrorLogUser[]
+
+  @@unique([method, endpoint, statusCode, messageHash])
+  @@index([lastSeenAt(sort: Desc)])
+  @@index([status])
+  @@index([assigneeId])
+}
+
+/// Quantas vezes cada erro aconteceu em cada hora (UTC).
+model ErrorLogHourly {
+  errorLogId String
+  hour       DateTime
+  count      Int      @default(0)
+  errorLog   ErrorLog @relation(fields: [errorLogId], references: [id], onDelete: Cascade)
+
+  @@id([errorLogId, hour])
+  @@index([hour])
+}
+
+/// Quem foi atingido por cada erro, e em qual clínica. A clínica fica vazia
+/// fora de uma clínica (equipe da plataforma, antes de escolher a clínica).
+/// Sem chave estrangeira para o usuário e a clínica: é um registro de
+/// diagnóstico, que não pode impedir nada.
+model ErrorLogUser {
+  id         String   @id @default(uuid())
+  errorLogId String
+  userId     String
+  clinicId   String?
+  count      Int      @default(0)
+  lastSeenAt DateTime @default(now())
+  errorLog   ErrorLog @relation(fields: [errorLogId], references: [id], onDelete: Cascade)
+
+  /// No banco, com NULLS NOT DISTINCT: sem clínica também conta como uma só.
+  @@unique([errorLogId, userId, clinicId])
+  @@index([userId, lastSeenAt(sort: Desc)])
+  @@index([clinicId, lastSeenAt(sort: Desc)])
+}
