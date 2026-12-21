@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Escolha a clínica · DaskClinic</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+svg{flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1565C0;outline-offset:2px}
+.dk-it:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-ic{position:relative}
+.dk-ic:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;font:500 12px/1.3 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:40;pointer-events:none}
+.dk-ic:hover .dk-tip,.dk-ic:focus-visible .dk-tip{display:block}
+.dk-it:focus-visible,.dk-ic:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.dv-m{position:relative;outline:none}
+.dv-m:focus-visible{outline:2px solid #1565C0;outline-offset:2px;border-radius:4px}
+.dv-tip{display:none;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:6px 10px;border-radius:8px;background:#1A1A2E;color:#FFFFFF;font:400 12px/1.4 'Roboto',sans-serif;box-shadow:0 6px 16px rgba(16,24,40,0.22);z-index:20;pointer-events:none}
+.dv-m:hover .dv-tip,.dv-m:focus-visible .dv-tip{display:block}
+.dv-m:hover .dv-bar,.dv-m:focus-visible .dv-bar{filter:brightness(0.88)}
+.dk-card-a:hover{border-color:#90CAF9!important;box-shadow:0 4px 14px rgba(16,24,40,0.08)}
+
+.dk-in{outline:none}
+.dk-in:focus-visible,.dk-in:focus{outline:2px solid #1976D2;outline-offset:-2px}
+button:focus-visible,a:focus-visible,input[type=checkbox]:focus-visible,input[type=radio]:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.dk-pri:hover{background:#1565C0!important}
+.dk-sec:hover{background:#F5F7FA!important}
+.dk-row:hover{background:#F5FAFF!important}
+</style>
+</helmet>
+<div style="min-height:900px;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-direction:column;position:relative"><header style="min-height:64px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px 24px"><span style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:30px;height:30px;flex:none;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</span><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span></span><span style="font-size:14px;color:#3D4250"></span><div style="margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="width:34px;height:34px;border-radius:50%;background:#F3C6DA;color:#6B1D45;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">AL</span><span style="display:flex;flex-direction:column"><span style="font-size:13px;font-weight:500">Ana Lima</span><span style="font-size:12px;color:#616161">ana.lima@exemplo.com</span></span></span><a href="r7a-login.dc.html" class="dk-sec" style="height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:9px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3"></path></svg>Sair</a></div></header><main style="flex:1;display:flex;justify-content:center;padding:36px 24px 32px"><div style="width:100%;max-width:860px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-family:'Sora',sans-serif;font-size:26px;font-weight:600;line-height:1.25">Em qual clínica você quer entrar?</h1><p style="margin:0;font-size:15px;color:#3D4250">Bom dia, Ana. Você tem acesso a 3 clínicas. Depois, dá para trocar pelo seletor no topo, sem sair.</p></div>
+<ul aria-label="Suas clínicas" style="list-style:none;margin:0;padding:0;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;overflow:hidden"><sc-for list="{{ clinicas }}" as="c" hint-placeholder-count="3"><li><a href="{{ c.href }}" class="dk-row" style="display:flex;align-items:center;gap:16px;padding:16px 18px;text-decoration:none;color:#1A1A2E;background:#FFFFFF;border-top:{{ c.borda }}">
+<span aria-hidden="true" style="width:48px;height:48px;flex:none;border-radius:12px;background:{{ c.cor }};color:{{ c.ink }};font:700 16px 'Sora',sans-serif;display:flex;align-items:center;justify-content:center">{{ c.ini }}</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:16px;font-weight:600">{{ c.nome }}</strong><span style="padding:2px 8px;border-radius:6px;background:#F2F4F7;color:#344054;font-size:12px;font-weight:500">{{ c.papel }}</span><sc-if value="{{ c.temSit }}" hint-placeholder-val="{{ true }}"><span style="padding:2px 8px;border-radius:6px;font-size:12px;font-weight:500;{{ c.sitCss }}">{{ c.sit }}</span></sc-if></span><span style="font-size:13px;color:#475467">{{ c.detalhe }}</span></span>
+<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:150px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:{{ c.avPeso }};color:{{ c.avCor }}"><span aria-hidden="true" style="min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:11px;background:{{ c.avBg }};color:{{ c.avInk }};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ c.avN }}</span>{{ c.avTxt }}</span><span style="font-size:12px;color:#616161">{{ c.ultimo }}</span></span>
+<span aria-hidden="true" style="color:#98A2B3;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+</a></li></sc-for></ul>
+<p style="margin:0;font-size:13px;color:#475467;display:flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 11v5M12 8v.01"></path></svg>Os números mostram os avisos não lidos de cada clínica. Cada clínica tem os próprios avisos, pacientes e dados.</p>
+<section aria-labelledby="t-seletor" style="border:1.5px dashed #98A2B3;border-radius:14px;padding:14px 16px 16px;background:#FFFFFF;display:flex;flex-direction:column;gap:12px">
+<h2 id="t-seletor" style="margin:0;font-size:13px;color:#344054;font-weight:600"><span style="font-weight:700">Protótipo</span> · depois de entrar, o seletor fica na barra do topo</h2>
+<div style="position:relative;border:1px solid #E1E4E8;border-radius:12px;background:#F0F2F5;height:330px;overflow:hidden"><div style="height:60px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;align-items:center;gap:14px;padding:0 18px"><span style="height:36px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;border:1px solid #1976D2;background:#E3F2FD;font-size:14px;font-weight:500"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#B42318"></span>Clínica Modelo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></span><span style="flex:1;max-width:320px;height:36px;border-radius:8px;background:#F0F2F5;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:13px;color:#616161"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.2-4.2"></path></svg>Buscar paciente por nome, CPF ou celular</span><span style="margin-left:auto;position:relative;width:38px;height:38px;border-radius:50%;border:1px solid #E1E4E8;background:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"></path></svg><span style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">5</span></span><span style="width:34px;height:34px;border-radius:50%;background:#F3C6DA;color:#6B1D45;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">AL</span></div><div style="position:absolute;top:66px;left:18px;width:370px;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16)"><div style="padding:12px 16px 6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#616161">Suas clínicas</div><ul aria-label="Exemplo do seletor de clínicas" style="list-style:none;margin:0;padding:0 6px 6px;display:flex;flex-direction:column;gap:2px"><li style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;background:#F5FAFF"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:9px;background:#DCEBFB;color:#0D47A1;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">CM</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:500">Clínica Modelo</span><span style="font-size:12px;color:#616161">Dona titular</span></span><span style="min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:11px;background:#B42318;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">5<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> avisos não lidos</span></span><span style="color:#1565C0;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">clínica atual</span></span></li><li style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;background:transparent"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:9px;background:#DDF3E4;color:#0B5A36;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">CJ</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:500">Clínica Modelo Jardins</span><span style="font-size:12px;color:#616161">Dona · em teste, faltam 3 dias</span></span><span style="min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:11px;background:#B42318;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">2<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> avisos não lidos</span></span></li><li style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;background:transparent"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:9px;background:#F6E3D3;color:#7A3E00;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">IA</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:500">Instituto Aurora</span><span style="font-size:12px;color:#616161">Profissional</span></span></li></ul><div style="border-top:1px solid #E1E4E8;padding:10px 16px;font-size:12px;color:#616161">Os avisos são de cada clínica. O número mostra os não lidos.</div></div><div style="position:absolute;left:410px;top:90px;right:24px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5;color:#3D4250"><strong style="font-family:'Sora',sans-serif;font-size:16px;font-weight:600;color:#1A1A2E">Trocar de clínica sem sair</strong><span>O ponto vermelho no seletor avisa que outra clínica tem avisos não lidos. O sino mostra só os avisos da clínica aberta.</span><span>Ao trocar, o menu muda conforme o seu papel naquela clínica: no Instituto Aurora, a Ana vê o menu de profissional.</span><span>Funciona de verdade na tela <a href="r7a-meu-perfil.dc.html">Meu perfil</a>: clique em "Clínica Modelo" no topo.</span></div></div>
+</section>
+</div></main>
+<sc-if value="{{ temToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;max-width:calc(100% - 32px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:#1A1A2E;color:#FFFFFF;font-size:14px;box-shadow:0 12px 32px rgba(16,24,40,0.3)"><span>{{ toast }}</span><button type="button" onClick="{{ fecharToast }}" style="border:0;background:transparent;color:#90CAF9;font:500 14px 'Roboto',sans-serif;min-height:32px">OK</button></div>
+</sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const val = (e) => (e && e.target ? e.target.value : '');
+const chk = (e) => !!(e && e.target && e.target.checked);
+const OK_IC = 'M5 12.5l4.5 4.5L19 7.5', NAO_IC = 'M8 12h8';
+const regrasSenha = (s) => {
+  s = s || '';
+  const r = [['8 caracteres ou mais', s.length >= 8], ['Uma letra maiúscula', /[A-ZÀ-Ý]/.test(s)], ['Uma letra minúscula', /[a-zà-ý]/.test(s)], ['Um número', /[0-9]/.test(s)], ['Um símbolo, como ! @ # $', /[^A-Za-zÀ-ÿ0-9]/.test(s)]];
+  const n = r.filter((x) => x[1]).length;
+  return { itens: r.map((x) => ({ t: x[0], estado: x[1] ? ': atendida' : ': falta', ic: x[1] ? OK_IC : NAO_IC, cor: x[1] ? '#067647' : '#475467', bola: x[1] ? 'background:#DCFCE7;color:#067647' : 'background:#F2F4F7;color:#475467' })), ok: n === 5, resumo: n === 5 ? 'A senha atende às 5 regras.' : 'Faltam ' + (5 - n) + ' de 5 regras.' };
+};
+const campo = (st, set, k, erro) => ({ v: (st.v || {})[k] || '', on: (e) => set({ v: Object.assign({}, st.v, { [k]: val(e) }) }), bd: erro ? '#B42318' : '#D0D5DD', inval: erro ? 'true' : 'false' });
+const campoSenha = (st, set, k, erro) => { const vis = !!(st.ver || {})[k]; return Object.assign(campo(st, set, k, erro), { tipo: vis ? 'text' : 'password', visivel: vis ? 'true' : 'false', olho: vis ? 'M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2' : 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z', ver: () => set({ ver: Object.assign({}, st.ver, { [k]: !vis }) }) }); };
+const protoDe = (opcoes, atual, set, chave, extra) => opcoes.map((o) => { const on = atual === o[0]; return { t: o[1], on: on ? 'true' : 'false', css: on ? 'background:#E3F2FD;color:#0D47A1;border-color:#1976D2;font-weight:600' : 'background:#FFFFFF;color:#344054;border-color:#D0D5DD;font-weight:500', pick: () => set(Object.assign({ [chave]: o[0] }, extra || {})) }; });
+const CLINICAS = [
+  { id: 'modelo', nome: 'Clínica Modelo', papel: 'Dona titular', avisos: 5, ini: 'CM', cor: '#DCEBFB', ink: '#0D47A1', href: 'r6b-inicio-dono.dc.html' },
+  { id: 'jardins', nome: 'Clínica Modelo Jardins', papel: 'Dona · em teste, faltam 3 dias', avisos: 2, ini: 'CJ', cor: '#DDF3E4', ink: '#0B5A36', href: 'r6b-inicio-dono.dc.html' },
+  { id: 'aurora', nome: 'Instituto Aurora', papel: 'Profissional', avisos: 0, ini: 'IA', cor: '#F6E3D3', ink: '#7A3E00', href: 'r6b-inicio-profissional.dc.html' }
+];
+function cliVals(st, set, todas) {
+  const lista = (todas ? CLINICAS : CLINICAS.slice(0, 1)).map((c) => { const atual = c.id === 'modelo'; return { nome: c.nome, papel: c.papel, ini: c.ini, cor: c.cor, ink: c.ink, href: atual ? '#' : c.href, cur: atual ? 'page' : 'false', bg: atual ? '#F5FAFF' : 'transparent', atual: atual, temAvisos: c.avisos > 0, avisos: String(c.avisos), sr: (c.avisos ? ', ' + c.avisos + ' avisos não lidos' : ', sem avisos novos') + (atual ? ', clínica atual' : '') }; });
+  const outros = todas ? 2 : 0;
+  return { aberto: st.cli ? 'true' : 'false', abertoB: !!st.cli, bg: st.cli ? '#E3F2FD' : '#FFFFFF', ponto: outros ? '#B42318' : 'transparent', sr: outros ? ', outras clínicas têm avisos não lidos' : '', lista: lista, alternar: () => set({ cli: !st.cli, sino: false }) };
+}
+function sinoVals(st, set, AVISOS, NOVOS) {
+  const lidos = st.lidos;
+  const lista = AVISOS.map((a, i) => { const novo = !lidos && i < NOVOS; return { titulo: a[0], texto: a[1], quando: a[2], href: a[3], bg: novo ? '#F5FAFF' : '#FFFFFF', dot: novo ? '#1976D2' : 'transparent' }; });
+  const n = lidos ? 0 : NOVOS;
+  return { avisos: lista, sino: !!st.sino, sinoBg: st.sino ? '#E3F2FD' : '#FFFFFF', temNovos: n > 0, nNovos: String(n), sinoAria: n ? 'Avisos, ' + n + ' não lidos' : 'Avisos, nenhum novo',
+    toggleSino: () => set({ sino: !st.sino, cli: false }), lerTodos: () => set({ lidos: true }),
+    temToast: !!st.toast, toast: st.toast || '', fecharToast: () => set({ toast: '' }) };
+}
+
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const L = [
+      { nome: 'Clínica Modelo', ini: 'CM', cor: '#DCEBFB', ink: '#0D47A1', papel: 'Dona titular · também atende', sit: '', sitCss: '', detalhe: 'Rua das Palmeiras, 450 · Centro, São Paulo', n: 5, ultimo: 'Último acesso: hoje, 08:58', href: 'r6b-inicio-dono.dc.html' },
+      { nome: 'Clínica Modelo Jardins', ini: 'CJ', cor: '#DDF3E4', ink: '#0B5A36', papel: 'Dona titular', sit: 'Em teste · faltam 3 dias', sitCss: 'background:#FEF0C7;color:#7A2E0E', detalhe: 'Criada pelo suporte. O teste começou quando você aceitou o convite, em 04/12, e vai até 11/12/2026', n: 2, ultimo: 'Último acesso: ontem, 18:20', href: 'r6b-inicio-dono.dc.html' },
+      { nome: 'Instituto Aurora', ini: 'IA', cor: '#F6E3D3', ink: '#7A3E00', papel: 'Profissional', sit: '', sitCss: '', detalhe: 'Você atende às quintas. A assinatura é da dona da clínica.', n: 0, ultimo: 'Último acesso: 03/12/2026', href: 'r6b-inicio-profissional.dc.html' }
+    ];
+    return {
+      clinicas: L.map((c, i) => ({ nome: c.nome, ini: c.ini, cor: c.cor, ink: c.ink, papel: c.papel, temSit: !!c.sit, sit: c.sit, sitCss: c.sitCss, detalhe: c.detalhe, ultimo: c.ultimo, href: c.href, borda: i ? '1px solid #E1E4E8' : '0',
+        avN: String(c.n), avTxt: c.n ? (c.n === 1 ? 'aviso não lido' : 'avisos não lidos') : 'sem avisos novos', avBg: c.n ? '#B42318' : '#F2F4F7', avInk: c.n ? '#FFFFFF' : '#475467', avCor: c.n ? '#912018' : '#475467', avPeso: c.n ? '600' : '400' })),
+      temToast: false, toast: '', fecharToast: () => {},
+    };
+  }
+}
+</script>
+</body>
+</html>

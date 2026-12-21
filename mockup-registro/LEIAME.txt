@@ -1,0 +1,11 @@
+Registro do mockup da DaskClinic
+
+Em 15/12/2026, as 153 telas não escolhidas das rodadas 1 a 11 e do site de vendas
+(versão A do site) foram apagadas do canvas "Mockups da DaskClinic", para liberar espaço.
+Esta pasta guarda a cópia delas, conferida arquivo por arquivo antes de apagar.
+
+- nao-escolhidas/: as 153 telas (arquivos .dc.html do canvas, só como registro).
+- canvas-antes-de-apagar.json: o índice do canvas antes da exclusão (versão 1797358523-e8f0).
+
+A referência para a construção das telas continua sendo a página "Versão final" do canvas
+(as telas vf-). As escolhas de cada rodada estão na seção 6 de docs/especificacao.md.

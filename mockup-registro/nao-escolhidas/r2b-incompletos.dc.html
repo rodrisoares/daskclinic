@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cadastros incompletos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;min-height:100vh;box-sizing:border-box;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex">
+
+<nav aria-label="Menu principal" style="width:64px;flex:none;background:#FFFFFF;border-right:1px solid #E1E4E8;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;box-sizing:border-box">
+<div aria-hidden="true" style="width:36px;height:36px;border-radius:10px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:18px;font-weight:700;margin-bottom:12px">D</div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+<a href="{{n.href}}" title="{{n.label}}" aria-label="{{n.label}}" aria-current="{{n.cur}}" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;{{n.css}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg></a>
+</sc-for>
+</nav>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+<header style="min-height:60px;flex:none;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 20px;box-sizing:border-box">
+<button type="button" style="height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid #E1E4E8;border-radius:10px;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Clínica Modelo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<label style="flex:1 1 180px;min-width:0;max-width:420px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;background:#F0F2F5;color:#616161"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"></path></svg><input type="search" aria-label="Buscar paciente" placeholder="Buscar paciente por nome, CPF ou celular" style="flex:1;min-width:0;border:0;background:transparent;outline:none;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+<button type="button" aria-label="Avisos, 4 não lidos" style="position:relative;width:40px;height:40px;border-radius:10px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font:700 11px 'Roboto',sans-serif;display:flex;align-items:center;justify-content:center">4</span></button>
+<div style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#FDE7C8;color:#7A3E00;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">FL</span><span style="display:flex;flex-direction:column;line-height:1.2"><span style="font-size:13px;font-weight:500">Fernanda Lopes</span><span style="font-size:12px;color:#616161">Recepção</span></span></div>
+</div>
+</header>
+
+<main style="flex:1;padding:16px 24px 24px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box">
+<a href="r2b-lista.dc.html" style="align-self:flex-start;font-size:13px;font-weight:500;text-decoration:none">← Pacientes</a>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px">
+<div style="flex:1 1 420px;display:flex;flex-direction:column;gap:4px">
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600">Cadastros incompletos</h1>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#4B5563">Quem vem primeiro aparece primeiro, para você completar na chegada. Conta como incompleto quem está sem CPF ou sem data de nascimento, e o menor de idade que ainda não tem responsável.</p>
+</div>
+<div style="flex:0 1 300px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:13px;font-weight:500">{{progTxt}}</span>
+<div role="progressbar" aria-valuemin="0" aria-valuemax="{{total}}" aria-valuenow="{{feitos}}" aria-label="Cadastros completados hoje" style="height:8px;border-radius:4px;background:#E1E4E8;overflow:hidden"><div style="height:8px;border-radius:4px;background:#16A34A;width:{{progPct}}"></div></div>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="4">
+<article style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:12px;align-items:center">
+<span aria-hidden="true" style="width:44px;height:44px;flex:none;border-radius:50%;background:{{c.av}};color:{{c.avt}};font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center">{{c.ini}}</span>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><h2 style="margin:0;font-size:16px;font-weight:700">{{c.nome}}</h2><span style="font-size:12px;color:#616161">{{c.origem}}</span></div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;{{c.quandoCss}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 7v5l3 2"></path></svg><span style="display:flex;flex-direction:column;gap:1px;font-size:13px"><strong>{{c.quando}}</strong><span>{{c.quandoTxt}}</span></span></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{c.falta}}" as="f" hint-placeholder-count="2"><span style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#FEF3C7;color:#92400E">Falta {{f}}</span></sc-for></div>
+<sc-if value="{{c.dup}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#F0F2F5;font-size:13px;color:#344054"><span style="flex:1 1 200px">Pode ser a mesma pessoa que <strong>Mariana Alves</strong> (mesmo celular). Junte antes de completar.</span><a href="r2b-duplicados.dc.html" style="font-weight:500">Revisar duplicado</a></div></sc-if>
+<sc-if value="{{c.fechado}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{c.abrir}}" style="align-self:flex-start;height:38px;padding:0 16px;border-radius:10px;border:0;background:{{c.btnBg}};color:{{c.btnCor}};font:500 14px 'Roboto',sans-serif;{{c.btnBd}}">Completar agora</button></sc-if>
+<sc-if value="{{c.aberto}}" hint-placeholder-val="{{ false }}">
+<form onSubmit="{{c.salvar}}" style="display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid #F0F1F4">
+<sc-if value="{{c.pedeCpf}}" hint-placeholder-val="{{ true }}"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">CPF<input type="text" inputmode="numeric" value="{{c.cpf}}" onChange="{{c.setCpf}}" aria-invalid="{{c.cpfInv}}" placeholder="000.000.000-00" style="height:40px;border-radius:10px;border:1px solid {{c.cpfBd}};padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><sc-if value="{{c.errCpf}}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{c.errCpf}}</span></sc-if></label></sc-if>
+<sc-if value="{{c.pedeResp}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:#F5F9FF;border:1px solid #90CAF9;font-size:13px;line-height:1.45;color:#344054"><span>{{c.respTxt}} O atendimento só começa com os dados do responsável: nome, parentesco, CPF e celular. Pode ser alguém que já é paciente.</span><a href="r2b-novo.dc.html" style="align-self:flex-start;font-weight:500">Abrir o cadastro completo</a></div></sc-if>
+<sc-if value="{{c.pedeNasc}}" hint-placeholder-val="{{ true }}"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">Data de nascimento<input type="text" inputmode="numeric" value="{{c.nasc}}" onChange="{{c.setNasc}}" aria-invalid="{{c.nascInv}}" placeholder="dd/mm/aaaa" style="height:40px;border-radius:10px;border:1px solid {{c.nascBd}};padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><sc-if value="{{c.errNasc}}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{c.errNasc}}</span></sc-if></label></sc-if>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><sc-if value="{{c.temCampos}}" hint-placeholder-val="{{ true }}"><button type="submit" style="height:38px;padding:0 16px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif">Salvar</button></sc-if><button type="button" onClick="{{c.fechar}}" style="height:38px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Agora não</button><sc-if value="{{c.temCampos}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{c.exemplo}}" style="height:38px;padding:0 10px;border-radius:10px;border:1px dashed #D0D5DD;background:#F7F8FA;color:#4B5563;font:500 12px 'Roboto',sans-serif">Preencher exemplo (protótipo)</button></sc-if></div>
+</form>
+</sc-if>
+</article>
+</sc-for>
+</div>
+
+<sc-if value="{{nada}}" hint-placeholder-val="{{ false }}">
+<div style="padding:28px;border-radius:16px;background:#FFFFFF;border:1px solid #E1E4E8;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Nenhum cadastro incompleto</span><span style="font-size:14px;color:#4B5563">Todo mundo que vem nos próximos dias está com CPF e data de nascimento, e quem é menor de idade já tem responsável.</span></div>
+</sc-if>
+
+<sc-if value="{{temFeitos}}" hint-placeholder-val="{{ false }}">
+<section style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:15px;font-weight:700">Completados agora</h2>
+<sc-for list="{{feitosLista}}" as="f" hint-placeholder-count="1"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:#F0FDF4;border:1px solid #BBF7D0;font-size:13px;color:#166534"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17l9-10"></path></svg><strong>{{f.nome}}</strong><span>{{f.txt}}</span></div></sc-for>
+</section>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { aberto: 'lc', form: {}, tentou: {}, feitos: [], virouMenor: {} };
+}
+renderVals() {
+const st = this.state;
+const set = (o) => this.setState(o);
+const NAVD = [
+['Início', 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+['Agenda', 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18'],
+['Pacientes', 'M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2'],
+['Caixa e cobranças', 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2'],
+['Vendas', 'M3 4h18l-7 8.5V19l-4 2v-8.5z']
+];
+const HREF = { 'Agenda': 'r1b-agenda-dia.dc.html', 'Pacientes': 'r2b-lista.dc.html' };
+const nav = NAVD.map((n) => ({ label: n[0], d: n[1], href: HREF[n[0]] || '#', cur: n[0] === 'Pacientes' ? 'page' : 'false', css: n[0] === 'Pacientes' ? 'background:#E3F2FD;color:#1565C0' : 'color:#4B5262' }));
+const dig = (s) => (s || '').replace(/\D/g, '');
+const cpfOk = (s) => { const d = dig(s); if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false; const c = (n) => { let t = 0; for (let i = 0; i < n; i++) t += Number(d[i]) * (n + 1 - i); const r = (t * 10) % 11; return r === 10 ? 0 : r; }; return c(9) === Number(d[9]) && c(10) === Number(d[10]); };
+const USADOS = { '12345678909': 'Juliana Prado', '98765432100': 'Mariana Alves', '52998224725': 'Paula Nunes' };
+const nascOk = (s) => { const m = (s || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return !!m && Number(m[2]) >= 1 && Number(m[2]) <= 12 && Number(m[1]) >= 1 && Number(m[1]) <= 31 && Number(m[3]) > 1900 && Number(m[3]) <= 2026; };
+const AGORA = 'background:#FEE4E2;color:#7A271A', HOJE = 'background:#DBEAFE;color:#1E40AF', DEPOIS = 'background:#F0F2F5;color:#344054';
+const C = [
+  { id: 'lc', nome: 'Larissa Costa', ini: 'LC', av: '#FCEFF5', avt: '#6B1D45', origem: 'Cadastrada pelo Instagram em out/2026', quando: 'Agora', quandoTxt: 'Chegou às 09:25 e está na sala de espera', css: AGORA, falta: ['nasc'], ex: { nasc: '17/06/1988' } },
+  { id: 'hd', nome: 'Helena Duarte', ini: 'HD', av: '#F0F2F5', avt: '#344054', origem: 'Cadastro rápido por Fernanda em 04/12', quando: 'Hoje, 10:00', quandoTxt: 'Avaliação facial com Dra. Ana Lima', css: HOJE, falta: ['cpf', 'nasc'], ex: { cpf: '935.411.347-80', nasc: '30/08/1988' } },
+  { id: 'cr', nome: 'Camila Reis', ini: 'CR', av: '#F0F2F5', avt: '#344054', origem: 'Cadastro rápido por Fernanda em 05/12', quando: 'Hoje, 10:30', quandoTxt: 'Depilação a laser com Carla Souza', css: HOJE, falta: ['cpf', 'nasc'], ex: { cpf: '286.255.878-87', nasc: '12/01/1996' } },
+  { id: 'ms', nome: 'Mariana Alves Souza', ini: 'MS', av: '#EAF3FD', avt: '#123E6B', origem: 'Cadastro rápido por telefone em 05/12', quando: 'Sex 18/12, 09:00', quandoTxt: 'Avaliação facial com Dra. Ana Lima', css: DEPOIS, falta: ['cpf', 'nasc'], dup: true, ex: { cpf: '987.654.321-00', nasc: '03/05/1997' } },
+  { id: 'sm', nome: 'Sofia Martins', ini: 'SM', av: '#F0F2F5', avt: '#344054', origem: 'Agendou pelo link em 06/12 · 15 anos', quando: 'Sáb 12/12, 11:00', quandoTxt: 'Limpeza de pele com Carla Souza', css: DEPOIS, falta: ['resp'], idade: 15, ex: {} }
+];
+const NOME = { cpf: 'CPF', nasc: 'data de nascimento', resp: 'responsável (menor de idade)' };
+const idadeDe = (s) => { const p = String(s || '').split('/').map(Number); if (p.length !== 3 || !p[2]) return null; let a = 2026 - p[2]; if (p[1] === 12 && p[0] > 8) a -= 1; return a; };
+const feitosIds = st.feitos.map((f) => f.id);
+const pend = C.filter((c) => feitosIds.indexOf(c.id) < 0);
+const cards = pend.map((c0, i) => {
+  const vm = st.virouMenor[c0.id];
+  const c = vm ? Object.assign({}, c0, { falta: ['resp'], idade: vm }) : c0;
+  const fm = vm ? {} : (st.form[c.id] || {});
+  const tentou = !!st.tentou[c.id];
+  const errCpf = c.falta.indexOf('cpf') >= 0 ? (!fm.cpf ? 'Informe o CPF.' : !cpfOk(fm.cpf) ? 'CPF inválido. Confira os números.' : USADOS[dig(fm.cpf)] ? 'Este CPF já é de ' + USADOS[dig(fm.cpf)] + '. Se for a mesma pessoa, junte os cadastros.' : '') : '';
+  const errNasc = c.falta.indexOf('nasc') >= 0 ? (!fm.nasc ? 'Informe a data.' : !nascOk(fm.nasc) ? 'Use o formato dd/mm/aaaa.' : '') : '';
+  const aberto = st.aberto === c.id;
+  const upd = (k) => (e) => set({ form: Object.assign({}, st.form, { [c.id]: Object.assign({}, fm, { [k]: e.target.value }) }) });
+  const primeiro = i === 0;
+  return {
+    nome: c.nome, ini: c.ini, av: c.av, avt: c.avt, origem: c.origem, quando: c.quando, quandoTxt: c.quandoTxt, quandoCss: c.css,
+    falta: c.falta.map((k) => NOME[k]), dup: !!c.dup,
+    aberto: aberto, fechado: !aberto,
+    btnBg: primeiro ? '#1976D2' : '#FFFFFF', btnCor: primeiro ? '#FFFFFF' : '#1A1A2E', btnBd: primeiro ? '' : 'border:1px solid #D0D5DD',
+    pedeCpf: c.falta.indexOf('cpf') >= 0, pedeNasc: c.falta.indexOf('nasc') >= 0,
+    pedeResp: c.falta.indexOf('resp') >= 0, temCampos: c.falta.indexOf('resp') < 0,
+    respTxt: c.nome.split(' ')[0] + ' tem ' + c.idade + ' anos.',
+    cpf: fm.cpf || '', nasc: fm.nasc || '', setCpf: upd('cpf'), setNasc: upd('nasc'),
+    errCpf: tentou || (dig(fm.cpf).length === 11) ? errCpf : '', errNasc: tentou ? errNasc : '',
+    cpfInv: tentou && errCpf ? 'true' : 'false', nascInv: tentou && errNasc ? 'true' : 'false',
+    cpfBd: (tentou || dig(fm.cpf).length === 11) && errCpf ? '#B42318' : '#D0D5DD', nascBd: tentou && errNasc ? '#B42318' : '#D0D5DD',
+    abrir: () => set({ aberto: c.id }), fechar: () => set({ aberto: '' }),
+    exemplo: () => set({ form: Object.assign({}, st.form, { [c.id]: Object.assign({}, c.ex) }) }),
+    salvar: (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      if (c.falta.indexOf('resp') >= 0) return;
+      if (errCpf || errNasc) { set({ tentou: Object.assign({}, st.tentou, { [c.id]: true }) }); return; }
+      const id2 = fm.nasc ? idadeDe(fm.nasc) : null;
+      if (id2 !== null && id2 < 18) { set({ virouMenor: Object.assign({}, st.virouMenor, { [c.id]: id2 }) }); return; }
+      const prox = pend.filter((x) => x.id !== c.id)[0];
+      set({ feitos: st.feitos.concat([{ id: c.id, nome: c.nome, txt: 'Cadastro completo. Registrado por Fernanda Lopes às 09:31.' }]), aberto: prox ? prox.id : '' });
+    }
+  };
+});
+const total = C.length;
+const nf = st.feitos.length;
+return {
+  nav: nav, cards: cards, nada: cards.length === 0, temFeitos: nf > 0, feitosLista: st.feitos,
+  total: total, feitos: nf, progPct: Math.round((nf / total) * 100) + '%', progTxt: nf + ' de ' + total + ' completados hoje'
+};
+}
+}
+</script>
+</body>
+</html>

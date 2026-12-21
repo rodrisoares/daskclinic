@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Caixa no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#17191C}
+input::placeholder,textarea::placeholder{color:#9DA1A8;opacity:1}
+
+a{color:#00C8FF}a:hover{color:#5FE0FF}
+button{cursor:pointer}
+svg{flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #00C8FF;outline-offset:2px}
+.dk-conta-it:hover{background:#22252B}.dk-conta-it:focus-visible{outline:2px solid #00C8FF;outline-offset:-2px}.dk-conta-av:focus-visible{outline:2px solid #00C8FF;outline-offset:2px}
+.k-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#17191C;font-family:'Roboto',sans-serif;color:#FFFFFF;display:flex;flex-direction:column">
+
+<header style="height:56px;flex:none;background:#25272C;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #3A3D44">
+<span aria-hidden="true" style="width:30px;height:30px;border-radius:8px;background:#00C8FF;color:#0B0D10;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</span>
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:19px;font-weight:600">Caixa de hoje</h1>
+<a href="r4b-cel-caixa.dc.html" aria-label="Mudar para o tema claro" title="Tema claro" style="margin-left:auto;flex:none;box-sizing:border-box;text-decoration:none;width:44px;height:44px;border-radius:10px;border:0;background:transparent;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"></path></svg></a>
+<button type="button" onClick="{{toggleSino}}" aria-label="{{sinoAria}}" aria-expanded="{{sino}}" style="position:relative;width:44px;height:44px;border-radius:10px;border:0;background:transparent;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"></path></svg><sc-if value="{{temNovos}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#FF5252;color:#0B0D10;font:700 10px 'Roboto',sans-serif;display:flex;align-items:center;justify-content:center">{{nNovos}}</span></sc-if></button>
+<div data-dk-conta="1" onKeyDown="{{ contaMenu.tecla }}" style="position:relative;display:flex;flex:none;margin:-4px"><button type="button" id="dk-conta-btn" class="dk-conta-av" onClick="{{ contaMenu.alternar }}" aria-expanded="{{ contaMenu.expandida }}" aria-controls="dk-conta" aria-label="Sua conta, Fernanda Lopes" style="width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer"><span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#42290F;color:#FBC98A;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">FL</span></button>
+<div id="dk-conta" style="display:{{ contaMenu.disp }};position:absolute;right:4px;top:48px;width:260px;box-sizing:border-box;background:#25272C;border:1px solid #3A3D44;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,0.45);padding:6px;font-size:15px;line-height:1.35;color:#FFFFFF;text-align:left;z-index:12"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #3A3D44;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">Fernanda Lopes</span><span style="font-size:12px;color:#AAAAAA">{{ contaMenu.cab }}</span></p>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column"><li><a href="r11a-meu-perfil.dc.html" class="dk-conta-it" style="display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:#FFFFFF">Meu perfil</a></li><li><a href="r11a-meu-perfil.dc.html" class="dk-conta-it" style="display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:#FFFFFF">Preferências de avisos</a></li><li><button type="button" class="dk-conta-it" onClick="{{ aj.alternar }}" aria-expanded="{{ aj.exp }}" aria-controls="cel-ajuda" style="width:100%;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#FFFFFF;font:400 15px 'Roboto',sans-serif;text-align:left;cursor:pointer"><span style="flex:1;min-width:0">Ajuda e suporte</span><span aria-hidden="true" style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#FF5252;color:#0B0D10;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span><span class="k-sr">, 1 chamado espera você</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{ aj.giro }})"><path d="m6 9 6 6 6-6"></path></svg></button><ul id="cel-ajuda" aria-label="Ajuda e suporte" style="display:{{ aj.disp }};flex-direction:column;list-style:none;margin:0 0 4px;padding:0"><sc-for list="{{ aj.itens }}" as="h" hint-placeholder-count="5"><li><a href="{{ h.href }}" class="dk-conta-it" style="display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px 0 24px;border-radius:10px;font-size:14px;text-decoration:none;color:#FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ h.icone }}"></path></svg><span style="flex:1;min-width:0">{{ h.nome }}</span><sc-if value="{{ h.temBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#3A1D1F;color:#FF9E96;white-space:nowrap">{{ h.badge }}</span><span class="k-sr">, espera você</span></sc-if></a></li></sc-for></ul></li><li><a href="r11a-login.dc.html" class="dk-conta-it" style="display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:#FF5252">Sair</a></li></ul></div></div>
+</header>
+
+<div style="flex:1;overflow-y:auto;padding:14px 14px 84px;display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{fechado}}" hint-placeholder-val="{{ false }}"><div role="status" style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:#19261E;border:1px solid #2E6B45;color:#9BE5B0;font-size:14px;line-height:1.4"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><span style="font-weight:600">Fechado às 19:12</span><br>{{fxTexto}}</span></div></sc-if>
+
+<section aria-label="Dinheiro na gaveta" style="background:#1C3350;color:#FFFFFF;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:13px;opacity:0.9">{{gavetaRot}}</span>
+<span style="font-family:'Sora',sans-serif;font-size:34px;font-weight:600;letter-spacing:-0.5px">{{gaveta}}</span>
+<span style="font-size:13px;line-height:1.4;color:#C9DDF3">{{gavetaSub}}</span>
+</section>
+
+<section aria-label="Por forma de pagamento" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<sc-for list="{{formas}}" as="f" hint-placeholder-count="4"><div style="background:#25272C;border:1px solid #3A3D44;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px"><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#E4E6EA"><span style="color:#AAAAAA;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{f.d}}"></path></svg></span>{{f.t}}</span><span style="font-size:17px;font-weight:700">{{f.v}}</span></div></sc-for>
+</section>
+<div style="display:flex;justify-content:space-between;font-size:13px;color:#E4E6EA;padding:0 4px"><span>Recebido {{recebido}} · saídas {{saidas}}</span><span style="font-weight:700">Total {{total}}</span></div>
+
+<sc-if value="{{aberto}}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<button type="button" onClick="{{retirada}}" style="height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid #70757E;background:#25272C;color:#FFFFFF;font:500 15px 'Roboto',sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>Retirada</button>
+<button type="button" onClick="{{reforco}}" style="height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid #70757E;background:#25272C;color:#FFFFFF;font:500 15px 'Roboto',sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>Reforço</button>
+</div>
+<button type="button" onClick="{{abrirFechar}}" style="flex:none;height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:0;background:#00C8FF;color:#0B0D10;font:500 16px 'Roboto',sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>Fechar o caixa</button>
+</sc-if>
+<sc-if value="{{temPend}}" hint-placeholder-val="{{ true }}"><a href="r4b-cobrar.dc.html" style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:#2A2416;border:1px solid #7A5A1A;color:#FBC98A;font-size:14px;line-height:1.4;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 7v5l3 2"></path></svg><span style="flex:1">1 cobrança ficou para depois: Renata Dias, aguardando a Dra. Ana.</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a></sc-if>
+
+<section aria-labelledby="t-mov" style="display:flex;flex-direction:column;gap:8px">
+<h2 id="t-mov" style="margin:4px 0 0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Movimento do dia</h2>
+<ol style="list-style:none;margin:0;padding:0;background:#25272C;border:1px solid #3A3D44;border-radius:14px;display:flex;flex-direction:column">
+<sc-for list="{{linha}}" as="e" hint-placeholder-count="7"><li style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #3A3D44"><span aria-hidden="true" style="width:30px;height:30px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;{{e.icCss}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{e.ic}}"></path></svg></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{e.t}}</span><span style="font-size:12px;color:#AAAAAA">{{e.h}} · {{e.forma}}</span></span><span style="font-size:14px;font-weight:600;white-space:nowrap;{{e.valorCss}}">{{e.valor}}</span></li></sc-for>
+</ol>
+</section>
+</div>
+
+<nav aria-label="Menu principal" style="position:absolute;left:0;right:0;bottom:0;height:64px;background:#25272C;border-top:1px solid #3A3D44;display:grid;grid-template-columns:repeat(5,1fr);z-index:4">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="5"><a href="{{n.href}}" aria-current="{{n.cur}}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:11px;font-weight:500;{{n.css}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>{{n.label}}</a></sc-for>
+</nav>
+
+<sc-if value="{{ contaMenu.aberta }}" hint-placeholder-val="{{ false }}"><div onClick="{{ contaMenu.fechar }}" aria-hidden="true" style="position:absolute;inset:0;z-index:9"></div></sc-if>
+<sc-if value="{{sino}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{toggleSino}}" aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,0.62);z-index:10"></div>
+<div role="dialog" aria-label="Avisos" style="position:absolute;left:0;right:0;bottom:0;max-height:640px;overflow-y:auto;z-index:11;background:#25272C;border-radius:20px 20px 0 0;padding:10px 0 16px;box-sizing:border-box;display:flex;flex-direction:column">
+<span aria-hidden="true" style="align-self:center;width:40px;height:4px;border-radius:2px;background:#5A5F69"></span>
+<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px"><span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Avisos</span><button type="button" onClick="{{lerTodos}}" style="min-height:40px;border:0;background:transparent;color:#00C8FF;font:500 14px 'Roboto',sans-serif">Marcar como lidos</button></div>
+<sc-for list="{{avisos}}" as="v" hint-placeholder-count="5"><a href="{{v.href}}" style="display:flex;gap:10px;padding:12px 16px;border-top:1px solid #3A3D44;text-decoration:none;color:#FFFFFF;background:{{v.bg}}"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:{{v.dot}}"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500">{{v.titulo}}</span><span style="font-size:13px;color:#C4C8CF;line-height:1.4">{{v.texto}}</span><span style="font-size:12px;color:#AAAAAA">{{v.quando}}</span></span></a></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{folhaMov}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{fechar}}" aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,0.62);z-index:10"></div>
+<div role="dialog" aria-label="{{mv.titulo}}" style="position:absolute;left:0;right:0;bottom:0;max-height:700px;overflow-y:auto;z-index:11;background:#25272C;border-radius:20px 20px 0 0;padding:10px 16px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<span aria-hidden="true" style="align-self:center;width:40px;height:4px;border-radius:2px;background:#5A5F69"></span>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="display:flex;flex-direction:column;gap:3px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">{{mv.titulo}}</h2><span style="font-size:13px;color:#AAAAAA">{{mv.sub}}</span></div><button type="button" onClick="{{fechar}}" aria-label="Fechar" style="width:40px;height:40px;flex:none;border-radius:10px;border:0;background:#1A1C20;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div role="group" aria-label="Tipo" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{tipos}}" as="t" hint-placeholder-count="2"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-height:48px;border-radius:12px;font:500 15px 'Roboto',sans-serif;{{t.css}}">{{t.t}}</button></sc-for></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#E4E6EA">Valor em dinheiro (R$)<input type="text" inputmode="decimal" value="{{mv.valor}}" onChange="{{setMvValor}}" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #70757E;padding:0 12px;background:#33363C;font:400 15px 'Roboto',sans-serif;color:#FFFFFF;font-size:20px;height:52px"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#E4E6EA">Motivo<input type="text" value="{{mv.motivo}}" onChange="{{setMvMotivo}}" placeholder="{{mv.ph}}" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #70757E;padding:0 12px;background:#33363C;font:400 15px 'Roboto',sans-serif;color:#FFFFFF;height:48px"></label>
+<span style="font-size:13px;color:{{mv.infoCor}}">{{mv.info}}</span>
+<button type="button" onClick="{{salvarMov}}" aria-disabled="{{mv.nao}}" style="height:50px;border-radius:12px;border:0;color:#FFFFFF;font:500 16px 'Roboto',sans-serif;{{mv.css}}">Registrar {{mv.tipoTxt}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{folhaFechar}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{fechar}}" aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,0.62);z-index:10"></div>
+<div role="dialog" aria-label="Fechar o caixa" style="position:absolute;left:0;right:0;bottom:0;top:48px;overflow-y:auto;z-index:11;background:#25272C;border-radius:20px 20px 0 0;padding:10px 16px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<span aria-hidden="true" style="align-self:center;width:40px;height:4px;border-radius:2px;background:#5A5F69"></span>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="display:flex;flex-direction:column;gap:3px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Fechar o caixa</h2><span style="font-size:13px;color:#AAAAAA">{{passoTxt}}</span></div><button type="button" onClick="{{fechar}}" aria-label="Fechar" style="width:40px;height:40px;flex:none;border-radius:10px;border:0;background:#1A1C20;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<sc-if value="{{fp1}}" hint-placeholder-val="{{ true }}">
+<span style="font-size:14px;color:#E4E6EA;line-height:1.45">Conte a gaveta e confira PIX e cartões no extrato e na maquininha.</span>
+<sc-for list="{{conta}}" as="c" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #3A3D44;border-radius:12px">
+<div style="display:flex;align-items:center;gap:8px"><span style="color:#AAAAAA;display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.d}}"></path></svg></span><span style="flex:1;font-size:15px;font-weight:500">{{c.t}}</span><span style="font-size:13px;color:#AAAAAA">esperado {{c.esp}}</span></div>
+<sc-if value="{{c.conta}}" hint-placeholder-val="{{ true }}"><input type="text" inputmode="decimal" aria-label="{{c.aria}}" value="{{c.v}}" onChange="{{c.set}}" placeholder="{{c.rot}}" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #70757E;padding:0 12px;background:#33363C;font:400 15px 'Roboto',sans-serif;color:#FFFFFF;height:48px;font-size:17px;text-align:right"></sc-if>
+<span style="font-size:13px;font-weight:500;{{c.difCss}}">{{c.dif}}</span>
+</div></sc-for>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 6px 6px 10px;border:1px dashed #2D5A80;border-radius:10px;background:#222F37;align-self:flex-start"><span style="font-size:12px;color:#9EDCF2;font-weight:500">Protótipo</span><button type="button" onClick="{{preencher}}" style="height:32px;padding:0 10px;border-radius:8px;border:1px solid #2D5A80;background:#25272C;color:#9EDCF2;font:500 13px 'Roboto',sans-serif">Preencher como foi contado</button></div>
+</sc-if>
+<sc-if value="{{fp2}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{difs}}" as="d" hint-placeholder-count="4"><div style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:#1A1C20;font-size:14px"><span>{{d.t}}</span><span>{{d.cont}} <span style="font-weight:600;{{d.css}}">{{d.dif}}</span></span></div></sc-for>
+<sc-if value="{{temDif}}" hint-placeholder-val="{{ true }}"><div role="status" style="padding:12px;border-radius:12px;background:#2A2416;border:1px solid #7A5A1A;color:#FBC98A;font-size:14px;line-height:1.45">{{difTxt}} Escreva a justificativa para fechar.</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#E4E6EA">Justificativa (obrigatória)<textarea rows="3" onChange="{{setJust}}" value="{{justEd}}" style="background:#33363C;width:100%;box-sizing:border-box;border-radius:12px;border:1px solid {{justBorda}};padding:10px 12px;font:400 15px/1.5 'Roboto',sans-serif;color:#FFFFFF;resize:none">{{justEd}}</textarea></label>
+<span style="font-size:12px;color:{{justCor}}">{{justAjuda}}</span></sc-if>
+<sc-if value="{{semDif}}" hint-placeholder-val="{{ false }}"><div role="status" style="padding:12px;border-radius:12px;background:#19261E;color:#9BE5B0;font-size:14px">Tudo bateu. Nenhuma diferença para justificar.</div></sc-if>
+</sc-if>
+<sc-if value="{{fp3}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:24px 0 8px"><span aria-hidden="true" style="width:56px;height:56px;border-radius:50%;background:#1E4029;color:#9BE5B0;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span style="font-family:'Sora',sans-serif;font-size:21px;font-weight:600">Caixa fechado às 19:12</span><span style="font-size:14px;color:#E4E6EA;line-height:1.45">{{fxTexto}}</span></div>
+</sc-if>
+<div style="margin-top:auto;display:flex;gap:8px;padding-top:8px">
+<button type="button" onClick="{{fVoltar}}" style="flex:1;height:50px;border-radius:12px;border:1px solid #70757E;background:#25272C;color:#FFFFFF;font:500 15px 'Roboto',sans-serif">{{fVoltarTxt}}</button>
+<sc-if value="{{fTemAvancar}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{fAvancar}}" aria-disabled="{{fNao}}" style="flex:1.4;height:50px;border-radius:12px;border:0;color:#FFFFFF;font:500 15px 'Roboto',sans-serif;{{fAvancarCss}}">{{fAvancarTxt}}</button></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{temToast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:12px;right:12px;bottom:76px;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#44474F;color:#FFFFFF;font-size:14px;box-shadow:0 12px 32px rgba(0,0,0,0.55)"><span style="flex:1">{{toast}}</span><button type="button" onClick="{{fecharToast}}" style="min-height:36px;border:0;background:transparent;color:#00C8FF;font:500 14px 'Roboto',sans-serif">OK</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"etapa":{"editor":"enum","default":"Resumo","options":["Resumo","Retirada","Fechar: contar","Fechar: conferir","Fechado"]},"$preview":{"width":390,"height":844}}'>
+function dkConta(self, chave) {
+  // Lista do avatar da barra do topo (rodada 1): Meu perfil, Preferências de avisos, Ajuda e suporte e Sair.
+  const st = self.state || {};
+  const aberta = !!st.menuConta;
+  const CAB = { dono: 'Dona titular · atende como Dra. Ana Lima', recepcao: 'Recepção · Clínica Modelo', lucas: 'Recepção · Clínica Modelo', profissional: 'Profissional · Clínica Modelo', marina: 'Profissional · Clínica Modelo' };
+  const voltar = (w) => { const ir = () => { const b = w && w.querySelector ? w.querySelector('#dk-conta-btn') : null; if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  return {
+    aberta: aberta, expandida: aberta ? 'true' : 'false', disp: aberta ? 'block' : 'none', cab: CAB[chave] || CAB.dono,
+    alternar: () => self.setState(aberta ? { menuConta: false } : { menuConta: true, sino: false }),
+    fechar: () => self.setState({ menuConta: false }),
+    tecla: (e) => {
+      if (!aberta || !e || e.key !== 'Escape') return;
+      const w = e.currentTarget && e.currentTarget.querySelector ? e.currentTarget : (e.target && e.target.closest ? e.target.closest('[data-dk-conta]') : null);
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      self.setState({ menuConta: false });
+      voltar(w);
+    }
+  };
+}
+const NAV = [{"label":"Início","d":"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z","href":"r6b-cel-inicio-recepcao.dc.html","cur":"false","css":"color:#C4C8CF"},{"label":"Agenda","d":"M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18","href":"r11a-cel-agenda.dc.html","cur":"false","css":"color:#C4C8CF"},{"label":"Pacientes","d":"M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2","href":"r2a-lista.dc.html","cur":"false","css":"color:#C4C8CF"},{"label":"Caixa","d":"M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2","href":"r11a-cel-caixa.dc.html","cur":"page","css":"color:#00C8FF"},{"label":"Vendas","d":"M3 4h18l-7 8.5V19l-4 2v-8.5z","href":"r5b-orcamentos-recepcao.dc.html","cur":"false","css":"color:#C4C8CF"}];
+const brl = (v) => { const n = Math.round((Number(v) || 0) * 100) / 100; const s = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '−' : '') + 'R$ ' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + s[1]; };
+const num = (s) => { const t = String(s == null ? '' : s).replace(/[^\d,.-]/g, ''); const u = t.indexOf(',') >= 0 ? t.replace(/\./g, '').replace(',', '.') : t; const n = parseFloat(u); return isNaN(n) ? 0 : Math.round(n * 100) / 100; };
+const vstr = (n) => brl(n).replace('R$ ', '').replace('−', '-');
+const val = (e) => (e && e.target ? e.target.value : '');
+const chk = (e) => !!(e && e.target && e.target.checked);
+const AVISOS = [["","Pronto para cobrar","Juliana Prado finalizou com a Dra. Ana: R$ 1.050,00.","agora","r4b-cobrar.dc.html"],["","Pedido online para aprovar","Sofia Martins pediu avaliação facial hoje, 11:00.","10 min","r1b-filas.dc.html"],["","Próximo do horário","Larissa Costa às 10:00 com Beatriz. Ainda não chegou.","5 min","r11a-agenda-dia.dc.html"],["","Paciente confirmou presença","Paula Nunes confirmou pelo link: hoje, 09:15.","40 min","r11a-agenda-dia.dc.html"],["","Orçamento parado","O orçamento de Camila Reis está aberto há 7 dias.","seg","#"],["","Segurança","Sua senha foi alterada.","sex","#"]];
+const NOVOS = 4;
+function sinoVals(st, set) {
+  const lidos = st.lidos;
+  const lista = AVISOS.map((a, i) => {
+    const novo = !lidos && i < NOVOS;
+    const decidido = a[0] === 'desconto' && st.respDona;
+    return { titulo: a[1], texto: decidido ? (st.respDona === 'aprovou' ? 'Você aprovou 15% para Renata Dias. A cobrança voltou para a fila da recepção.' : 'Você recusou 15% para Renata Dias. A recepção cobra com até 10%.') : a[2], quando: a[3], href: a[4], bg: novo ? '#222F37' : '#25272C', dot: novo ? '#00C8FF' : '#5A5F69', decide: a[0] === 'desconto' && !st.respDona,
+      aprovar: () => set({ respDona: 'aprovou', toast: 'Desconto de 15% aprovado. A Fernanda já pode cobrar a Renata: R$ 1.275,00.' }),
+      recusar: () => set({ respDona: 'recusou', toast: 'Pedido recusado. A Fernanda recebe o aviso e cobra com até 10%.' }) };
+  });
+  const n = lidos ? 0 : NOVOS;
+  return { avisos: lista, sino: !!st.sino, sinoBg: st.sino ? '#32343B' : '#25272C', temNovos: n > 0, nNovos: String(n), sinoAria: n ? 'Avisos, ' + n + ' não lidos' : 'Avisos, nenhum novo',
+    toggleSino: () => set({ menuConta: false, sino: !st.sino }), lerTodos: () => set({ lidos: true }),
+    temToast: !!st.toast, toast: st.toast || '', fecharToast: () => set({ toast: '' }) };
+}
+
+const IC = {"din":"M3 7h18v10H3zM12 14.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM6.5 10v4M17.5 10v4","pix":"M12 3 21 12 12 21 3 12zM8 12h8","deb":"M3 6h18v12H3zM3 10h18M7 15h3","cav":"M3 6h18v12H3zM3 10h18M7 15h3","parc":"M3 8h15v10H3zM6 5h15v10M3 12h15","up":"M12 19V5M6 11l6-6 6 6","down":"M12 5v14M6 13l6 6 6-6","lock":"M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3","undo":"M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12h-1","plus":"M12 5v14M5 12h14","minus":"M5 12h14","check":"M5 12.5l4.5 4.5L19 7.5"};
+const MT = { din: 'Dinheiro', pix: 'PIX', deb: 'Débito', cav: 'Crédito à vista', parc: 'Crédito parcelado' };
+const MCURTO = { din: 'Dinheiro', pix: 'PIX', deb: 'Débito', cav: 'Crédito', parc: 'Crédito 3x' };
+const CXS = [['ana', 'Dra. Ana Lima', 'AL'], ['carla', 'Carla Souza', 'CS'], ['bea', 'Beatriz Melo', 'BM']];
+const ABERTURA = { u: 200, ana: 50, carla: 50, bea: 100 };
+const CONTADO = { u: { din: '240,00', pix: '150,00', deb: '-30,00', parc: '1.050,00' }, bea: { din: '140,00', deb: '-30,00' }, ana: { din: '50,00', parc: '1.050,00' }, carla: { din: '50,00', pix: '150,00' } };
+const JUST = 'Faltaram R$ 10,00 em dinheiro. Contado duas vezes; provável troco dado a mais à tarde.';
+const ENT = [
+  { id: 'e1', h: '08:47', tipo: 'entrada', t: 'Mariana Alves', s: 'Drenagem linfática · Carla Souza', m: 'pix', v: 150, cx: 'carla', taxa: 0 },
+  { id: 'e2', h: '09:21', tipo: 'estorno', t: 'Estorno · Renata Dias', s: 'Cobrança em dobro de 07/12 · caixa de 07/12 já fechado · por Ana Lima', m: 'deb', v: -180, cx: 'bea', taxa: 0, link: 'r4b-estorno.dc.html' },
+  { id: 'e3', h: '09:22', tipo: 'entrada', t: 'Juliana Prado', s: 'Toxina botulínica · Dra. Ana Lima · 3x de R$ 350,00 · crédito da avaliação usado', m: 'parc', v: 1050, cx: 'ana', taxa: 61.95 },
+  { id: 'e4', h: '09:50', tipo: 'entrada', t: 'Paula Nunes', s: 'Avaliação facial · Beatriz Melo · virou crédito', m: 'deb', v: 150, cx: 'bea', taxa: 2.25 },
+  { id: 'e5', h: '10:35', tipo: 'entrada', t: 'Larissa Costa', s: 'Limpeza de pele · Beatriz Melo · entregou R$ 150,00, troco R$ 50,00 · ficou devendo R$ 80,00', m: 'din', v: 100, cx: 'bea', taxa: 0 },
+  { id: 'e6', h: '15:30', tipo: 'retirada', t: 'Retirada', s: 'Café e copos descartáveis · por Fernanda Lopes', m: 'din', v: -50, cx: 'bea', taxa: 0 }
+];
+// cedo: só a abertura (logo depois de abrir). extra: retiradas e reforços feitos no protótipo.
+function caixaDe(st, K) {
+  const unico = K === 'u';
+  const base = st.cedo ? [] : ENT.filter((e) => unico || e.cx === K);
+  const lista = [{ id: 'ab', h: st.cedo ? '08:02' : '08:02', tipo: 'abertura', t: 'Abertura do caixa', s: 'Troco inicial em dinheiro · por Fernanda Lopes', m: 'din', v: st.abre && st.abre[K] != null ? num(st.abre[K]) : ABERTURA[K], taxa: 0 }].concat(base, (st.extra || []).filter((e) => e.cx === K));
+  let gav = 0;
+  const itens = lista.map((e) => { if (e.m === 'din') gav = Math.round((gav + e.v) * 100) / 100; return Object.assign({}, e, { gav: e.m === 'din' ? gav : null }); });
+  const porForma = { din: 0, pix: 0, deb: 0, cav: 0, parc: 0 };
+  lista.forEach((e) => { porForma[e.m] = Math.round((porForma[e.m] + e.v) * 100) / 100; });
+  const ent = lista.filter((e) => e.tipo === 'entrada');
+  const sai = lista.filter((e) => e.v < 0);
+  return { itens: itens, porForma: porForma, gaveta: porForma.din, recebido: ent.reduce((a, e) => a + e.v, 0), nRec: ent.length,
+    saidas: -sai.reduce((a, e) => a + e.v, 0), saidasTxt: sai.map((e) => (e.tipo === 'estorno' ? 'estorno ' : e.tipo === 'retirada' ? 'retirada ' : '') + brl(-e.v)).join(' + '),
+    taxas: lista.reduce((a, e) => a + (e.taxa || 0), 0), total: Object.keys(porForma).reduce((a, k) => a + porForma[k], 0) };
+}
+function itemVis(e) {
+  const sai = e.v < 0, ab = e.tipo === 'abertura';
+  return { h: e.h, t: e.t, s: e.s, forma: MT[e.m], valor: ab ? brl(e.v) : (sai ? '−' : '+') + brl(Math.abs(e.v)).replace('−', ''),
+    valorCss: sai ? 'color:#FF9E96' : ab ? 'color:#E4E6EA' : 'color:#9BE5B0', ic: ab ? IC.lock : e.tipo === 'estorno' ? IC.undo : sai ? IC.up : e.tipo === 'reforco' ? IC.plus : IC.down,
+    icCss: ab ? 'background:#1A1C20;color:#E4E6EA' : sai ? 'background:#3A1D1F;color:#FF9E96' : 'background:#1E4029;color:#9BE5B0',
+    temGav: e.gav !== null, gav: e.gav !== null ? 'Na gaveta: ' + brl(e.gav) : '', temLink: !!e.link, link: e.link || '#' };
+}
+
+const ETAPAS = ['Resumo', 'Retirada', 'Fechar: contar', 'Fechar: conferir', 'Fechado'];
+const novo = () => ({ folha: null, passo: 1, cont: {}, just: '', tentou: false, fechados: {}, extra: [], mov: 'retirada', mvValor: '', mvMotivo: '', mvTentou: false, abre: null, cedo: false, sino: false, lidos: false, toast: '', respDona: null });
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = novo(); }
+  // Ajuda e suporte na lista do avatar (RF-SUP-13), como no r10b-cel-chamado.
+  ajCel() {
+    const st = this.state || {}; const set = (o) => this.setState(o); const ab = !!st.ajConta;
+    const IC = { central: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11', chamados: 'M4 5h16v11H8l-4 4z', novo: 'M12 5v14M5 12h14', tour: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z', passos: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2' };
+    const AJ = [['central', 'Central de ajuda', 'r10b-central.dc.html'], ['chamados', 'Meus chamados', 'r10b-chamados.dc.html'], ['novo', 'Abrir chamado', 'r10b-chamado-novo.dc.html'], ['tour', 'Rever o tour', 'r7b-tour-recepcao.dc.html'], ['passos', 'Primeiros passos', 'r11a-inicio-recepcao.dc.html']];
+    return { exp: ab ? 'true' : 'false', giro: ab ? '180deg' : '0deg', disp: ab ? 'flex' : 'none', alternar: () => set({ ajConta: !ab }),
+      itens: AJ.map((a) => ({ nome: a[1], href: a[2], icone: IC[a[0]], temBadge: a[0] === 'chamados' && 1 > 0, badge: a[0] === 'chamados' && 1 > 0 ? '1' : '' })) };
+  }
+  renderVals() { return Object.assign(this.renderValsTela(), { aj: this.ajCel() }); }
+  renderValsTela() {
+    const set = (o) => this.setState(o);
+    const pk = ETAPAS.indexOf(this.props.etapa) >= 0 ? this.props.etapa : 'Resumo';
+    if (this.state.pk !== pk) {
+      const s = Object.assign(novo(), { pk: pk });
+      if (pk === 'Retirada') Object.assign(s, { folha: 'mov' });
+      if (pk === 'Fechar: contar') Object.assign(s, { folha: 'fechar', passo: 1 });
+      if (pk === 'Fechar: conferir') Object.assign(s, { folha: 'fechar', passo: 2, cont: Object.assign({}, CONTADO.u) });
+      if (pk === 'Fechado') s.fechados = { u: { hora: '19:12', cont: Object.assign({}, CONTADO.u), just: JUST } };
+      this.state = s;
+    }
+    const st = this.state;
+    const K = 'u';
+    const cx = caixaDe(st, K);
+    const fx = st.fechados[K];
+    const out = Object.assign({ contaMenu: dkConta(this, 'recepcao'), nav: NAV }, sinoVals(st, set));
+    out.aberto = !fx; out.fechado = !!fx;
+    out.fxTexto = fx ? (fx.just ? 'Faltaram ' + brl(cx.gaveta - num(fx.cont.din)) + ' no dinheiro, com justificativa. O resto bateu.' : 'Tudo bateu.') : '';
+    out.gavetaRot = fx ? 'Dinheiro contado no fechamento' : 'Dinheiro esperado na gaveta · 19:10';
+    out.gaveta = fx ? brl(num(fx.cont.din)) : brl(cx.gaveta);
+    out.gavetaSub = fx ? 'Esperado ' + brl(cx.gaveta) : 'Troco ' + brl(cx.itens[0].v) + cx.itens.filter((e) => e.m === 'din' && e.tipo !== 'abertura').map((e) => (e.v < 0 ? ' − ' : ' + ') + brl(Math.abs(e.v)) + (e.tipo === 'entrada' ? ' recebidos' : e.tipo === 'retirada' ? ' de retirada' : ' de reforço')).join('');
+    const usadas = ['din', 'pix', 'deb', 'cav', 'parc'].filter((m) => m === 'din' || cx.porForma[m] !== 0);
+    out.formas = usadas.filter((m) => m !== 'din').map((m) => ({ t: MCURTO[m], d: IC[m], v: brl(cx.porForma[m]) })).concat([{ t: 'Recebimentos', d: IC.down, v: String(cx.nRec) }]);
+    out.recebido = brl(cx.recebido); out.saidas = brl(cx.saidas); out.total = brl(cx.total);
+    out.temPend = !fx;
+    out.linha = cx.itens.slice().reverse().map(itemVis);
+    out.fechar = () => set({ folha: null });
+    // retirada e reforço
+    out.retirada = () => set({ folha: 'mov', mov: 'retirada', mvValor: '', mvMotivo: '', mvTentou: false, sino: false });
+    out.reforco = () => set({ folha: 'mov', mov: 'reforco', mvValor: '', mvMotivo: '', mvTentou: false, sino: false });
+    out.folhaMov = st.folha === 'mov';
+    const ret = st.mov === 'retirada', mvV = num(st.mvValor);
+    let mvErro = '';
+    if (mvV <= 0) mvErro = 'Informe o valor.'; else if (ret && mvV > cx.gaveta + 0.004) mvErro = 'Só há ' + brl(cx.gaveta) + ' na gaveta.'; else if (st.mvMotivo.trim().length < 3) mvErro = 'Escreva o motivo.';
+    out.tipos = [['retirada', 'Retirada'], ['reforco', 'Reforço']].map((t) => { const on = st.mov === t[0]; return { t: t[1], on: on ? 'true' : 'false', css: on ? 'border:1.5px solid #00C8FF;background:#32343B;color:#00C8FF' : 'border:1px solid #70757E;background:#25272C;color:#FFFFFF', pick: () => set({ mov: t[0] }) }; });
+    out.mv = { titulo: ret ? 'Registrar retirada' : 'Registrar reforço', sub: 'Na gaveta agora: ' + brl(cx.gaveta), valor: st.mvValor, motivo: st.mvMotivo, ph: ret ? 'Ex.: compra de café' : 'Ex.: troco extra', tipoTxt: ret ? 'retirada' : 'reforço',
+      info: st.mvTentou && mvErro ? mvErro : 'Depois: ' + brl(cx.gaveta + (ret ? -mvV : mvV)) + ' na gaveta.', infoCor: st.mvTentou && mvErro ? '#FF9E96' : '#AAAAAA', nao: mvErro ? 'true' : 'false', css: mvErro ? 'background:#7A808A' : 'background:#00C8FF;color:#0B0D10' };
+    out.setMvValor = (e) => set({ mvValor: val(e) });
+    out.setMvMotivo = (e) => set({ mvMotivo: val(e) });
+    out.salvarMov = () => { if (mvErro) return set({ mvTentou: true }); const n = (st.extra || []).length + 1; set({ folha: null, extra: (st.extra || []).concat([{ id: 'x' + n, h: '19:10', tipo: st.mov, t: ret ? 'Retirada' : 'Reforço', s: st.mvMotivo.trim(), m: 'din', v: ret ? -mvV : mvV, cx: K, taxa: 0 }]), toast: (ret ? 'Retirada' : 'Reforço') + ' de ' + brl(mvV) + ' registrado.' }); };
+    // fechamento
+    out.abrirFechar = () => set({ folha: 'fechar', passo: 1, cont: {}, just: '', tentou: false, sino: false });
+    out.folhaFechar = st.folha === 'fechar';
+    const passo = st.passo;
+    out.passoTxt = ['Etapa 1 de 3 · contar', 'Etapa 2 de 3 · conferir', 'Etapa 3 de 3 · pronto'][passo - 1];
+    out.fp1 = passo === 1; out.fp2 = passo === 2; out.fp3 = passo === 3;
+    // RN-FIN-05: forma com esperado negativo (estorno) aparece como saída e não pede contagem
+    const negF = (m) => cx.porForma[m] < -0.004;
+    const ctv = (m) => (negF(m) ? vstr(cx.porForma[m]) : st.cont[m]);
+    out.conta = usadas.map((m) => { const v = ctv(m); const tem = v != null && v !== ''; const d = Math.round((num(v) - cx.porForma[m]) * 100) / 100;
+      return { t: MT[m], d: IC[m], esp: brl(cx.porForma[m]), conta: !negF(m), saida: negF(m), rot: m === 'din' ? 'Quanto contou?' : 'Quanto conferiu?', aria: MT[m] + ', valor informado', v: tem ? v : '', set: (e) => { const c = Object.assign({}, st.cont); c[m] = val(e); set({ cont: c }); },
+        dif: negF(m) ? 'Saída por estorno, sem contagem' : !tem ? 'Ainda não informado' : Math.abs(d) < 0.005 ? 'Bateu' : (d < 0 ? 'Faltam ' : 'Sobram ') + brl(Math.abs(d)), difCss: negF(m) || !tem ? 'color:#AAAAAA;font-weight:400' : Math.abs(d) < 0.005 ? 'color:#9BE5B0' : 'color:#FF9E96' }; });
+    out.preencher = () => set({ cont: Object.assign({}, CONTADO.u) });
+    const todos = usadas.every((m) => ctv(m) != null && ctv(m) !== '');
+    const difs = usadas.map((m) => ({ m: m, d: Math.round((num(ctv(m)) - cx.porForma[m]) * 100) / 100 }));
+    const comDif = difs.filter((x) => Math.abs(x.d) >= 0.005);
+    out.difs = difs.map((x) => ({ t: MT[x.m], cont: negF(x.m) ? 'Saída ' + brl(cx.porForma[x.m]) : brl(num(ctv(x.m))), dif: negF(x.m) ? '—' : Math.abs(x.d) < 0.005 ? '✓' : brl(x.d), css: negF(x.m) ? 'color:#AAAAAA' : Math.abs(x.d) < 0.005 ? 'color:#9BE5B0' : 'color:#FF9E96' }));
+    out.temDif = comDif.length > 0; out.semDif = comDif.length === 0;
+    out.difTxt = comDif.map((x) => MT[x.m] + ': ' + (x.d < 0 ? 'faltam ' : 'sobram ') + brl(Math.abs(x.d)) + '.').join(' ');
+    const justOk = st.just.trim().length >= 10;
+    out.justEd = st.just; out.setJust = (e) => set({ just: val(e) });
+    out.justBorda = st.tentou && !justOk ? '#FF5252' : '#70757E'; out.justCor = st.tentou && !justOk ? '#FF9E96' : '#AAAAAA';
+    out.justAjuda = st.tentou && !justOk ? 'Escreva pelo menos 10 letras.' : 'Fica no registro do fechamento.';
+    if (passo === 1) { out.fVoltarTxt = 'Cancelar'; out.fVoltar = () => set({ folha: null }); out.fTemAvancar = true; out.fAvancarTxt = 'Conferir'; out.fNao = todos ? 'false' : 'true'; out.fAvancarCss = todos ? 'background:#00C8FF;color:#0B0D10' : 'background:#7A808A'; out.fAvancar = () => (todos ? set({ passo: 2 }) : set({ toast: 'Informe cada forma, mesmo que seja zero.' })); }
+    else if (passo === 2) { const ok = comDif.length === 0 || justOk; out.fVoltarTxt = 'Voltar'; out.fVoltar = () => set({ passo: 1 }); out.fTemAvancar = true; out.fAvancarTxt = 'Fechar o caixa'; out.fNao = ok ? 'false' : 'true'; out.fAvancarCss = ok ? 'background:#00C8FF;color:#0B0D10' : 'background:#7A808A';
+      out.fAvancar = () => { if (!ok) return set({ tentou: true }); const f = Object.assign({}, st.fechados); const cn = {}; usadas.forEach((m) => { cn[m] = ctv(m); }); f[K] = { hora: '19:12', cont: cn, just: comDif.length ? st.just.trim() : '' }; set({ fechados: f, passo: 3 }); }; }
+    else { out.fVoltarTxt = 'Ver o resumo'; out.fVoltar = () => set({ folha: null }); out.fTemAvancar = false; out.fAvancarTxt = ''; out.fNao = 'false'; out.fAvancarCss = ''; out.fAvancar = () => {}; }
+    return out;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Menus e avisos por perfil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1440px;min-height:100vh;box-sizing:border-box;background:#FFFFFF;font-family:'Roboto',sans-serif;color:#1A1A2E;padding:40px 48px 48px;display:flex;flex-direction:column;gap:28px">
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:28px;font-weight:600">Menus e avisos por perfil</h1>
+<p style="margin:0;font-size:15px;color:#4B5563;max-width:900px;line-height:1.5">No computador, o menu é uma faixa só de ícones; o nome aparece ao passar o mouse ou ao focar pelo teclado. No celular, uma barra embaixo com até 5 itens. O sino mostra só os avisos do papel da pessoa.</p>
+</div>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Barra do topo</h2>
+<div style="display:flex;align-items:center;gap:12px;height:60px;padding:0 20px;border:1px solid #E1E4E8;border-radius:12px;background:#FFFFFF">
+<span style="height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid #E1E4E8;border-radius:10px;font-size:14px;font-weight:500">Clínica Modelo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
+<span style="flex:1;max-width:420px;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:10px;background:#F0F2F5;color:#616161;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>Buscar paciente por nome, CPF ou celular</span>
+<span style="margin-left:auto;position:relative;width:40px;height:40px;box-sizing:border-box;border-radius:10px;border:1px solid #E1E4E8;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"></path></svg><span style="position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">6</span></span>
+<span style="display:flex;align-items:center;gap:8px"><span style="width:36px;height:36px;border-radius:50%;background:#F3C6DA;color:#6B1D45;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">AL</span><span style="font-size:13px;font-weight:500">Ana Lima</span></span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;font-size:13px;line-height:1.45;color:#4B5563">
+<span><strong style="color:#1A1A2E">Seletor de clínica:</strong> só aparece para quem trabalha em mais de uma. Quem tem uma vê só o nome.</span>
+<span><strong style="color:#1A1A2E">Busca:</strong> o profissional encontra só os pacientes que atendeu ou que têm horário com ele.</span>
+<span><strong style="color:#1A1A2E">Sino:</strong> número de não lidos, em tempo real.</span>
+<span><strong style="color:#1A1A2E">Avatar:</strong> Meu perfil, Avisos, Tema claro ou escuro, Ajuda e suporte, Sair.</span>
+</div>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start">
+<sc-for list="{{perfis}}" as="p" hint-placeholder-count="3">
+<section style="display:flex;flex-direction:column;gap:18px;padding:20px;border:1px solid #E1E4E8;border-radius:16px;background:#F7F8FA">
+<div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:50%;background:{{p.av}};color:{{p.avt}};font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center">{{p.ini}}</span><div style="display:flex;flex-direction:column;gap:2px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:19px;font-weight:600">{{p.papel}}</h2><span style="font-size:13px;color:#616161">{{p.quem}}</span></div></div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#4B5563">Computador</h3>
+<div style="display:flex;gap:14px;align-items:flex-start">
+<div style="width:64px;flex:none;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0">
+<span style="width:32px;height:32px;border-radius:9px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px">D</span>
+<sc-for list="{{p.itens}}" as="n"><span style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;{{n.css}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg></span></sc-for>
+<span style="width:44px;height:44px;margin-top:12px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#4B5262"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"></path></svg></span>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:4px;padding-top:50px">
+<sc-for list="{{p.itens}}" as="n"><div style="height:44px;display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:500;padding:5px 10px;border-radius:8px;{{n.tip}}">{{n.t}}</span><span style="font-size:12px;color:#616161">{{n.obs}}</span></div></sc-for>
+<div style="height:44px;margin-top:12px;display:flex;align-items:center"><span style="font-size:13px;font-weight:500;padding:5px 10px;border-radius:8px;background:#344054;color:#FFFFFF">Ajuda e suporte</span></div>
+</div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#4B5563">Celular</h3>
+<div style="width:100%;max-width:390px;height:64px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;display:grid;grid-template-columns:repeat({{p.ncel}},1fr)">
+<sc-for list="{{p.cel}}" as="c"><span style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;{{c.css}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.d}}"></path></svg>{{c.t}}</span></sc-for>
+</div>
+<span style="font-size:12px;color:#4B5563;line-height:1.45">{{p.celObs}}</span>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#4B5563">Sino aberto</h3>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;box-shadow:0 8px 24px rgba(16,24,40,0.08);overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #E1E4E8"><span style="font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Avisos</span><span style="font-size:12px;font-weight:500;color:#1565C0">Marcar todos como lidos</span></div>
+<sc-for list="{{p.avisos}}" as="v"><div style="display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid #F0F1F4;background:{{v.bg}}"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:{{v.dot}}"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:13px;font-weight:500">{{v.t}}</span><span style="font-size:11px;color:#616161;white-space:nowrap">{{v.q}}</span></span><span style="font-size:12px;color:#4B5563;line-height:1.4">{{v.x}}</span></span></div></sc-for>
+<div style="padding:10px 14px;font-size:12px;color:#4B5563;line-height:1.45;background:#F7F8FA">{{p.rodape}}</div>
+</div>
+</div>
+</section>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2470}}'>
+class Component extends DCLogic {
+renderVals() {
+const I = {
+inicio: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+agenda: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18',
+pac: 'M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2',
+vendas: 'M3 4h18l-7 8.5V19l-4 2v-8.5z',
+fin: 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2',
+rel: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
+est: 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',
+cfg: 'M4 7h10M18 7h2M4 17h4M12 17h8M14 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+adm: 'M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z',
+mais: 'M5 12h.01M12 12h.01M19 12h.01'
+};
+const ON = 'background:#E3F2FD;color:#1565C0';
+const OFF = 'color:#4B5262';
+const TIP_ON = 'background:#1565C0;color:#FFFFFF';
+const TIP = 'background:#344054;color:#FFFFFF';
+const it = (t, k, obs, on) => ({ t: t, d: I[k], obs: obs || '', css: on ? ON : OFF, tip: on ? TIP_ON : TIP });
+const cel = (t, k, on) => ({ t: t, d: I[k], css: on ? 'color:#1565C0' : 'color:#4B5262' });
+const av = (lista, novos) => lista.map((v, i) => ({ t: v[0], x: v[1], q: v[2], bg: i < novos ? '#F5FAFF' : '#FFFFFF', dot: i < novos ? '#1976D2' : '#D0D5DD' }));
+const perfis = [
+{
+papel: 'Dono', quem: 'Ana Lima · também atende como Dra. Ana Lima', ini: 'AL', av: '#F3C6DA', avt: '#6B1D45',
+itens: [it('Início', 'inicio'), it('Agenda', 'agenda', 'todas as agendas', true), it('Pacientes', 'pac'), it('Vendas', 'vendas', 'orçamentos e pacotes'), it('Financeiro', 'fin'), it('Relatórios', 'rel'), it('Estoque', 'est'), it('Configurações', 'cfg'), it('Administração', 'adm', 'equipe, Meu plano, auditoria')],
+ncel: 5, cel: [cel('Início', 'inicio'), cel('Agenda', 'agenda', true), cel('Pacientes', 'pac'), cel('Financeiro', 'fin'), cel('Mais', 'mais')],
+celObs: 'Em Mais: Vendas, Relatórios, Estoque, Configurações e Administração.',
+avisos: av([
+['Pedido de desconto acima do limite', 'Fernanda pediu 15% para Juliana Prado. Aprove ou recuse.', 'agora'],
+['Pedido online para aprovar', 'Sofia Martins pediu avaliação facial hoje, 11:00, com você.', '10 min'],
+['Paciente chegou', 'Juliana Prado chegou para as 09:00 com você.', '25 min'],
+['Próximo do horário', 'Juliana Prado tem horário com você às 09:00.', '35 min'],
+['Paciente confirmou presença', 'Paula Nunes confirmou pelo link: hoje, 09:15, com Beatriz.', '40 min'],
+['Pagamento recebido', 'Mariana Alves pagou R$ 150,00 no PIX.', '45 min'],
+['Conta a pagar vencida', 'A água, R$ 180,00, venceu em 05/12. O aluguel vence em 10/12.', '2 h'],
+['Dúvida sobre uma comissão', 'Carla Souza tem uma dúvida sobre a drenagem de Rafaela Gomes.', 'ontem'],
+['Caixa fechado com diferença', 'O caixa de ontem fechou com R$ 5,00 a menos. Justificativa: troco arredondado.', 'ontem'],
+['Estorno feito', 'Fernanda estornou R$ 180,00 de Renata Dias. Motivo: cobrança em dobro.', 'ontem'],
+['Novo agendamento pelo link', 'Helena Duarte marcou drenagem com Carla, qui 10/12, 14:00.', 'ontem'],
+['Cancelado pelo link', 'Bianca Rocha cancelou qui 10/12, 15:00, com Carla.', 'ontem'],
+['Sua agenda foi alterada', 'Fernanda remarcou Rafaela Gomes para sex 11/12, 09:00.', 'ontem'],
+['Profissional desativada', 'Patrícia Ramos tem 3 horários para remarcar.', 'ontem'],
+['Orçamento aprovado', 'Camila Reis aprovou R$ 2.700,00 em toxina e preenchimento.', 'seg'],
+['Estoque baixo', 'Toxina 100 U: 2 frascos, abaixo do mínimo de 3.', 'seg'],
+['Exclusão de dados (LGPD) perto do prazo', 'O pedido de Bruna Teles vence em 3 dias.', 'seg'],
+['Assinatura', 'A fatura de dezembro vence em 10/12.', 'seg'],
+['Segurança', 'Novo acesso à sua conta: Chrome no Windows.', 'dom']
+], 5),
+rodape: 'Desligados por escolha dela: pronto para cobrar, lista de faltas com pendências no fechamento e orçamento parado. Assinatura, exclusão de dados (LGPD) e segurança não podem ser desligados.'
+},
+{
+papel: 'Recepção', quem: 'Fernanda Lopes', ini: 'FL', av: '#FDE7C8', avt: '#7A3E00',
+itens: [it('Início', 'inicio'), it('Agenda', 'agenda', 'todas as agendas', true), it('Pacientes', 'pac', 'cadastro, sem a ficha'), it('Caixa e cobranças', 'fin'), it('Vendas', 'vendas')],
+ncel: 5, cel: [cel('Início', 'inicio'), cel('Agenda', 'agenda', true), cel('Pacientes', 'pac'), cel('Caixa', 'fin'), cel('Vendas', 'vendas')],
+celObs: 'Os 5 itens cabem na barra. As filas da recepção abrem pela agenda.',
+avisos: av([
+['Resposta ao pedido de desconto', 'A Dra. Ana recusou 20% para Bianca Rocha. Cobre com até 10%.', 'agora'],
+['Pronto para cobrar', 'Juliana Prado finalizou com a Dra. Ana: R$ 1.050,00.', 'agora'],
+['Pedido online para aprovar', 'Sofia Martins pediu avaliação facial hoje, 11:00.', '10 min'],
+['Próximo do horário', 'Helena Duarte às 10:00 com a Dra. Ana. Ainda não chegou.', '5 min'],
+['Paciente confirmou presença', 'Paula Nunes confirmou pelo link: hoje, 09:15.', '40 min'],
+['Novo agendamento pelo link', 'Helena Duarte marcou drenagem, qui 10/12, 14:00.', 'ontem'],
+['Cancelado pelo link', 'Bianca Rocha cancelou qui 10/12, 15:00.', 'ontem'],
+['Lista de faltas com pendências', 'No fechamento de ontem, 3 horários seguiam sem chegada marcada.', 'ontem'],
+['Profissional desativada', 'Patrícia Ramos tem 3 horários para remarcar.', 'ontem'],
+['Orçamento parado', 'O orçamento de Renata Dias está aberto há 7 dias.', 'seg'],
+['Resposta do suporte', 'Seu chamado 128 foi respondido.', 'seg'],
+['Segurança', 'Sua senha foi alterada.', 'sex']
+], 4),
+rodape: 'Recebe os avisos de todas as agendas. Não recebe pagamentos, estoque, contas, estornos, caixa com diferença, comissões nem assinatura.'
+},
+{
+papel: 'Profissional', quem: 'Carla Souza · estética corporal', ini: 'CS', av: '#C3DAF5', avt: '#123E6B',
+itens: [it('Início', 'inicio'), it('Minha agenda', 'agenda', 'só a própria', true), it('Pacientes', 'pac', 'os que atendeu ou vai atender'), it('Meus números', 'rel', 'atendimentos e comissão')],
+ncel: 4, cel: [cel('Início', 'inicio'), cel('Agenda', 'agenda', true), cel('Pacientes', 'pac'), cel('Números', 'rel')],
+celObs: 'Quatro itens. Pagamentos e cobranças não aparecem para o profissional.',
+avisos: av([
+['Paciente chegou', 'Larissa Costa chegou para as 09:30.', '8 min'],
+['Próximo do horário', 'Larissa Costa tem horário com você às 09:30.', '5 min'],
+['Sua agenda foi alterada', 'Fernanda encaixou Rafaela Gomes hoje, 10:45.', '20 min'],
+['Paciente confirmou presença', 'Camila Reis confirmou pelo link: hoje, 10:30.', '1 h'],
+['Novo agendamento pelo link', 'Helena Duarte marcou drenagem, qui 10/12, 14:00.', 'ontem'],
+['Cancelado pelo link', 'Bianca Rocha cancelou qui 10/12, 15:00.', 'ontem'],
+['Orçamento recusado', 'Mariana Alves recusou o pacote de 10 drenagens.', 'seg'],
+['Orçamento parado', 'O orçamento de Paula Nunes está aberto há 5 dias.', 'seg'],
+['Comissão marcada como paga', 'Sua comissão de novembro, R$ 3.420,00, foi paga no PIX.', 'sáb'],
+['Segurança', 'Novo acesso à sua conta: celular Android.', 'dom']
+], 3),
+rodape: 'Só os avisos dos pacientes dela e o da própria comissão paga. Pagamento recebido dos próprios atendimentos é opcional e vem desligado.'
+}
+];
+return { perfis: perfis };
+}
+}
+</script>
+</body>
+</html>

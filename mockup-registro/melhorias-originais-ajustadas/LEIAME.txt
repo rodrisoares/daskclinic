@@ -1,0 +1,4 @@
+Telas escolhidas da rodada de melhorias, como foram desenhadas na rodada, antes dos ajustes pedidos pelo usuário em 16/12/2026.
+São 9 telas.
+Em 16/12/2026, a pedido do usuário, os quadros delas nas páginas "Melhorias" do canvas passaram a mostrar a versão ajustada, a mesma da página "Versão final". Por isso, o título desses quadros termina em "· ajustada".
+As originais ficam guardadas aqui, como registro.

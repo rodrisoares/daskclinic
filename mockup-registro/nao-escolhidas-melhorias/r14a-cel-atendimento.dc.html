@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Atendimento no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}
+button{cursor:pointer}
+::placeholder{color:#667085;opacity:1}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-direction:column">
+
+<header style="flex:none;background:#FFFFFF;padding:8px 12px 10px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #E1E4E8">
+<div style="display:flex;align-items:center;gap:8px">
+<a href="vf-r1b-cel-agenda.dc.html" aria-label="Voltar para a agenda" style="width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#1A1A2E"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><h1 style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Juliana Prado</h1><span style="font-size:12px;color:#616161;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">34 anos · Toxina botulínica · Dra. Ana</span></div>
+<span style="font-size:11px;font-weight:500;padding:3px 9px;border-radius:999px;{{chip}}">{{chipTxt}}</span>
+</div>
+<div role="alert" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#FEE4E2;border:1.5px solid #B42318;color:#912018;font-size:13px;font-weight:700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 9v5M12 17h.01"></path></svg>Alergia a lidocaína<span style="font-weight:400;margin-left:auto;font-size:12px">use sem lidocaína</span></div>
+<div role="alert" style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:10px;background:#FFFBEB;border:1.5px solid #B54708;color:#7A3E00"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B54708" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3 2 20h20zM12 9v5M12 17h.01"></path></svg><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:13px;font-weight:700">Atenção · Alergia a medicamentos: lidocaína</span><span style="font-size:12px;line-height:1.35">Alerta da toxina, pela anamnese de 12/11. Só avisa.</span></span></div>
+<div role="tablist" aria-label="Partes da ficha" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:3px;border-radius:10px;background:#F0F2F5">
+<sc-for list="{{abas}}" as="t"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.go}}" style="height:34px;border-radius:8px;border:0;font:500 13px 'Roboto',sans-serif;{{t.css}}">{{t.t}}</button></sc-for>
+</div>
+</header>
+
+<div style="flex:1;min-height:0;overflow-y:auto;padding:12px 12px 96px;display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{temContra}}" hint-placeholder-val="{{ false }}"><p style="margin:0;display:flex;flex-direction:column;gap:2px;padding:6px 10px;border:1.5px dashed #868E96;border-radius:10px;font-size:12px;line-height:1.4;color:#616161"><span style="font-weight:700;letter-spacing:0.04em;text-transform:uppercase">Protótipo</span><span>Exemplo de regra "Contraindicado": o alerta que a Juliana teria num preenchimento labial.</span></p><section role="alert" style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:#FEF3F2;border:1.5px solid #B42318"><div style="display:flex;align-items:flex-start;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8zM12 8v5M12 16h.01"></path></svg><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:700;color:#912018">Contraindicado · Alergia a lidocaína</span><span style="font-size:13px;line-height:1.4;color:#912018">{{contraSub}}</span></span></div><sc-if value="{{contraPede}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:6px"><label for="cel-just" style="font-size:13px;font-weight:500;color:#1A1A2E">Justificativa</label><textarea id="cel-just" rows="3" value="{{contraTxt}}" onChange="{{mudaContra}}" placeholder="Ex.: preenchedor e anestésico sem lidocaína" style="box-sizing:border-box;width:100%;border-radius:10px;padding:10px;font:400 15px/1.5 'Roboto',sans-serif;color:#1A1A2E;resize:none;background:#FFFFFF;{{contraCss}}"></textarea><sc-if value="{{contraErro}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#B42318">Escreva a justificativa para confirmar.</span></sc-if><span style="font-size:12px;color:#616161">Vai para a ficha e para a auditoria.</span></div><button type="button" onClick="{{confirmarContra}}" style="height:46px;border-radius:12px;border:0;background:#B42318;color:#FFFFFF;font:500 14px 'Roboto',sans-serif">Confirmar e seguir</button><button type="button" onClick="{{tirarContra}}" style="height:44px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Não fazer este serviço</button></sc-if><sc-if value="{{contraFeito}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;padding:8px 10px;border-radius:10px;background:#FFFFFF;border:1px solid #FDA29B;font-size:13px;line-height:1.45;color:#1A1A2E">{{contraFeitoTxt}}</p></sc-if></section></sc-if>
+<sc-if value="{{aResumo}}" hint-placeholder-val="{{ true }}">
+<section style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:14px;font-weight:700">Hoje</h2>
+<span style="font-size:13px;line-height:1.5;color:#344054">Toxina em glabela, testa e pés de galinha. Começou às 09:04, previsto até 09:45, sala 1.</span>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px"><sc-for list="{{pontos}}" as="p"><div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:8px;background:#F0F2F5;font-size:13px"><span>{{p.t}}</span><strong>{{p.v}} U</strong></div></sc-for></div>
+<span style="font-size:12px;color:#616161">Lote TX2291 · validade 03/2027 · total 54 U</span>
+</section>
+<section style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:14px;font-weight:700">Plano e avaliação</h2>
+<span style="font-size:13px;line-height:1.5;color:#344054">Rugas dinâmicas moderadas em glabela e testa. Retorno em 15 dias, sem custo.</span>
+</section>
+<section style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px">
+<h2 style="margin:0;font-size:14px;font-weight:700">Histórico</h2>
+<sc-for list="{{hist}}" as="h"><div style="display:flex;justify-content:space-between;font-size:13px"><span>{{h.s}}</span><span style="color:#616161">{{h.d}}</span></div></sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{aEvol}}" hint-placeholder-val="{{ false }}">
+<section style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0;font-size:14px;font-weight:700">Evolução de hoje</h2><span style="font-size:12px;color:#616161">{{versaoTxt}}</span></div>
+<sc-if value="{{podeCopiar}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:#F5FAFF;border:1px solid #BBDEFB"><span style="font-size:14px;font-weight:500">Sua última toxina: 10/03/2026</span><span style="font-size:13px;line-height:1.45;color:#475467">Vem: áreas, produto e quantidade. Nunca vem: lote, intercorrências e fotos.</span><button type="button" onClick="{{copiar}}" style="height:46px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg>Copiar da sessão anterior</button></div></sc-if>
+<sc-if value="{{copiadoPend}}" hint-placeholder-val="{{ true }}"><div role="status" style="display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:10px;background:#FFFBEB;border:1px solid #F5D08A;font-size:13px;line-height:1.4;color:#7A3E00"><strong style="font-weight:700">{{copiaTit}}</strong><span>Não vieram lote, intercorrências e fotos, nem "Orientações dadas", que saiu do modelo.</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" onClick="{{revisarTodos}}" style="height:40px;border-radius:10px;border:1px solid #B54708;background:#FFFFFF;color:#7A3E00;font:500 14px 'Roboto',sans-serif">Revisei todos</button><button type="button" onClick="{{desfazerCopia}}" style="height:40px;border-radius:10px;border:0;background:transparent;color:#7A3E00;text-decoration:underline;font:500 14px 'Roboto',sans-serif">Desfazer a cópia</button></div></div></sc-if><sc-if value="{{revisadoOk}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#ECFDF3;color:#14532D;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14532D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12 5 5L20 7"></path></svg><span>Campos copiados de 10/03 revisados.</span></p></sc-if>
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label for="cev-areas" style="font-size:13px;font-weight:500;color:#1A1A2E">Pontos e áreas aplicadas</label><sc-if value="{{f.areas.marcado}}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:#FFFAEB;color:#B54708;border:1px solid #F5D08A;white-space:nowrap">Copiado de 10/03</span></sc-if><sc-if value="{{f.areas.marcado}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{f.areas.revisar}}" aria-label="Revisei: Pontos e áreas aplicadas" style="margin-left:auto;height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:4px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;font-size:13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12 5 5L20 7"></path></svg>Revisei</button></sc-if></div><textarea id="cev-areas" rows="3" value="{{f.areas.v}}" placeholder="Ex.: glabela, 5 pontos, 20 U" style="box-sizing:border-box;width:100%;border-radius:10px;padding:10px;font:400 15px/1.5 'Roboto',sans-serif;color:#1A1A2E;resize:none;{{f.areas.css}}"></textarea></div>
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label for="cev-prod" style="font-size:13px;font-weight:500;color:#1A1A2E">Produto</label><sc-if value="{{f.produto.marcado}}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:#FFFAEB;color:#B54708;border:1px solid #F5D08A;white-space:nowrap">Copiado de 10/03</span></sc-if><sc-if value="{{f.produto.marcado}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{f.produto.revisar}}" aria-label="Revisei: Produto" style="margin-left:auto;height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:4px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;font-size:13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12 5 5L20 7"></path></svg>Revisei</button></sc-if></div><input id="cev-prod" type="text" value="{{f.produto.v}}" placeholder="Nome do produto" style="box-sizing:border-box;width:100%;border-radius:10px;padding:0 10px;height:44px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;{{f.produto.css}}"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start"><div style="display:flex;flex-direction:column;gap:6px;min-width:0"><label for="cev-lote" style="font-size:13px;font-weight:500;color:#1A1A2E">Lote</label><input id="cev-lote" type="text" value="{{lote}}" placeholder="Do frasco" aria-describedby="cev-lote-n" style="box-sizing:border-box;width:100%;border-radius:10px;padding:0 10px;height:44px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;border:1px solid #7D8696;background:#FFFFFF"><span id="cev-lote-n" style="font-size:12px;color:#616161">Nunca é copiado.</span></div><div style="display:flex;flex-direction:column;gap:6px;min-width:0"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label for="cev-qtd" style="font-size:13px;font-weight:500;color:#1A1A2E">Quantidade</label><sc-if value="{{f.qtd.marcado}}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:#FFFAEB;color:#B54708;border:1px solid #F5D08A;white-space:nowrap">Copiado de 10/03</span></sc-if><sc-if value="{{f.qtd.marcado}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{f.qtd.revisar}}" aria-label="Revisei: Quantidade" style="margin-left:auto;height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:4px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;font-size:13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12 5 5L20 7"></path></svg>Revisei</button></sc-if></div><input id="cev-qtd" type="text" value="{{f.qtd.v}}" placeholder="Ex.: 30 U" style="box-sizing:border-box;width:100%;border-radius:10px;padding:0 10px;height:44px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;{{f.qtd.css}}"></div></div>
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0"><label for="cev-inter" style="font-size:13px;font-weight:500;color:#1A1A2E">Intercorrências</label><textarea id="cev-inter" rows="2" value="{{inter}}" placeholder="Se nada aconteceu, “Nenhuma”" aria-describedby="cev-inter-n" style="box-sizing:border-box;width:100%;border-radius:10px;padding:10px;font:400 15px/1.5 'Roboto',sans-serif;color:#1A1A2E;resize:none;border:1px solid #7D8696;background:#FFFFFF"></textarea><span id="cev-inter-n" style="font-size:12px;color:#616161">Nunca é copiado.</span></div>
+<button type="button" onClick="{{salvar}}" style="height:44px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Salvar evolução</button>
+<span style="font-size:12px;color:#616161">{{salvarNota}}</span>
+</section>
+</sc-if>
+
+<sc-if value="{{aFotos}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{abrirCamera}}" style="height:52px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;border:0;background:#1976D2;color:#FFFFFF;font:500 15px 'Roboto',sans-serif"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8a4 4 0 0 0 0 8z"></path></svg>Tirar foto</button>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+<sc-for list="{{fotos}}" as="f"><figure style="margin:0;display:flex;flex-direction:column;gap:4px"><div role="img" aria-label="{{f.alt}}" style="position:relative;aspect-ratio:3 / 4;border-radius:12px;background:{{f.bg}};display:flex;align-items:center;justify-content:center;color:#667085"><svg width="44" height="52" viewBox="0 0 48 56" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="24" cy="24" rx="15" ry="19"></ellipse><path d="M18 20h3M27 20h3M21 33c2 1.5 4 1.5 6 0M9 56c2-8 8-11 15-11s13 3 15 11"></path></svg><span style="position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:#FFFFFF;color:#344054">{{f.tag}}</span></div><figcaption style="font-size:12px;color:#4B5563">{{f.cap}}</figcaption></figure></sc-for>
+</div>
+<span style="font-size:12px;color:#616161">As fotos vão direto para a ficha e não ficam na galeria do celular.</span>
+</sc-if>
+
+<sc-if value="{{aAnam}}" hint-placeholder-val="{{ false }}">
+<section style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:14px;font-weight:700">Anamnese</h2><span style="font-size:12px;color:#616161">12/11 · há 26 dias</span></div>
+<sc-for list="{{anam}}" as="q"><div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #F0F1F4;font-size:14px"><span style="color:#4B5563">{{q.p}}</span><span style="font-weight:500;color:{{q.cor}}">{{q.r}}</span></div></sc-for>
+<button type="button" role="checkbox" aria-checked="{{anamOk}}" onClick="{{toggleAnam}}" style="display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:transparent;padding:0;text-align:left;font:500 14px 'Roboto',sans-serif;color:#1A1A2E"><span aria-hidden="true" style="width:22px;height:22px;flex:none;border-radius:6px;border:1.5px solid #1976D2;background:{{anamBox}};color:#FFFFFF;font-size:15px;line-height:20px;text-align:center">{{anamMark}}</span>Perguntei hoje e nada mudou</button>
+</section>
+</sc-if>
+</div>
+
+<div style="position:absolute;left:0;right:0;bottom:0;padding:12px;background:#FFFFFF;border-top:1px solid #E1E4E8;z-index:4">
+<sc-if value="{{emCurso}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{finalizar}}" style="width:100%;height:50px;border-radius:14px;border:0;background:#1976D2;color:#FFFFFF;font:700 16px 'Roboto',sans-serif">Finalizar atendimento</button></sc-if>
+<sc-if value="{{fim}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:8px"><span role="status" style="font-size:13px;line-height:1.4;color:#166534;font-weight:500">Finalizado às 09:20. A cobrança de R$ 1.050,00 foi para a fila da recepção; se preferir, cobre aqui mesmo.</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a href="vf-r1b-finalizar.dc.html" style="height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font-size:15px;font-weight:500;text-decoration:none">Cobrar aqui</a><a href="vf-r1b-cel-agenda.dc.html" style="height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#1976D2;color:#FFFFFF;font-size:15px;font-weight:500;text-decoration:none">Voltar para a agenda</a></div></div></sc-if>
+</div>
+
+<sc-if value="{{camera}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Câmera" style="position:absolute;inset:0;z-index:30;background:#101828;color:#FFFFFF;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:12px"><button type="button" onClick="{{fecharCamera}}" aria-label="Fechar câmera" style="width:40px;height:40px;border-radius:10px;border:0;background:rgba(255,255,255,0.12);color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button><span style="font-size:14px;font-weight:500">Foto da ficha · Juliana Prado</span><span style="width:40px"></span></div>
+<div style="flex:1;margin:0 12px;border-radius:16px;background:{{visorBg}};position:relative;display:flex;align-items:center;justify-content:center;color:{{visorCor}}">
+<svg width="190" height="240" viewBox="0 0 48 56" fill="none" stroke="currentColor" stroke-width="0.6" stroke-dasharray="{{traco}}" aria-hidden="true"><ellipse cx="24" cy="24" rx="15" ry="19"></ellipse><path d="M9 56c2-8 8-11 15-11s13 3 15 11"></path></svg>
+<span style="position:absolute;top:12px;left:12px;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,0.55)">{{visorTxt}}</span>
+</div>
+<div role="radiogroup" aria-label="Ângulo" style="display:flex;justify-content:center;gap:8px;padding:14px 12px 8px"><sc-for list="{{angulos}}" as="g"><button type="button" role="radio" aria-checked="{{g.on}}" onClick="{{g.go}}" style="height:32px;padding:0 12px;border-radius:999px;border:0;font:500 13px 'Roboto',sans-serif;{{g.css}}">{{g.t}}</button></sc-for></div>
+<sc-if value="{{mirando}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;justify-content:space-between;padding:10px 28px 28px"><button type="button" onClick="{{galeria}}" style="border:0;background:transparent;color:#BBDEFB;font:500 13px 'Roboto',sans-serif">Galeria</button><button type="button" onClick="{{disparar}}" aria-label="Tirar a foto" style="width:72px;height:72px;border-radius:50%;border:4px solid #FFFFFF;background:rgba(255,255,255,0.25)"></button><span style="width:52px"></span></div></sc-if>
+<sc-if value="{{revisando}}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 28px"><button type="button" onClick="{{deNovo}}" style="height:48px;border-radius:12px;border:1px solid rgba(255,255,255,0.4);background:transparent;color:#FFFFFF;font:500 15px 'Roboto',sans-serif">Tirar outra</button><button type="button" onClick="{{usar}}" style="height:48px;border-radius:12px;border:0;background:#1976D2;color:#FFFFFF;font:500 15px 'Roboto',sans-serif">Usar foto</button></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:12px;right:12px;bottom:84px;z-index:40;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#1A1A2E;color:#FFFFFF;font-size:13px;line-height:1.4;box-shadow:0 12px 32px rgba(16,24,40,0.3)"><span style="flex:1">{{toast}}</span><button type="button" onClick="{{fecharToast}}" style="border:0;background:transparent;color:#90CAF9;font:500 14px 'Roboto',sans-serif">OK</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"evolucao":{"editor":"enum","label":"Evolução (protótipo)","options":["Antes de copiar","Copiado, a revisar","Revisado e salvo"],"default":"Copiado, a revisar"},"alerta":{"editor":"enum","label":"Alerta de saúde (protótipo)","options":["Atenção · toxina de hoje","Contraindicado · exemplo","Contraindicado · confirmado"],"default":"Atenção · toxina de hoje"},"aba":{"editor":"enum","label":"Aba (protótipo)","options":["Evolução","Resumo","Fotos","Anamnese"],"default":"Evolução"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { anamOk: false, fim: false, camera: false, foto: false, novas: [], toast: '' };
+}
+renderVals() {
+const st = this.state;
+const set = (o) => this.setState(o);
+const P = this.props || {};
+const ABA_P = { 'Evolução': 'Evolução', 'Resumo': 'Resumo', 'Fotos': 'Fotos', 'Anamnese': 'Anamnese' };
+const aba = st.aba || ABA_P[P.aba] || 'Evolução';
+const EV_P = { 'Antes de copiar': 'antes', 'Copiado, a revisar': 'copiado', 'Revisado e salvo': 'revisado' };
+const copia = st.copia || EV_P[P.evolucao] || 'copiado';
+const AL_P = { 'Atenção · toxina de hoje': 'atencao', 'Contraindicado · exemplo': 'contra', 'Contraindicado · confirmado': 'contraOk' };
+const al = st.al || AL_P[P.alerta] || 'atencao';
+const SH_P = { 'Nenhum': '', 'Alerta de saúde': 'alerta', 'Copiar da sessão anterior': 'copia', 'Justificativa do Contraindicado': 'contra' };
+const sh = st.sh === undefined ? (SH_P[P.abrir] || '') : st.sh;
+const versao = typeof st.versao === 'number' ? st.versao : (copia === 'revisado' ? 1 : 0);
+const rev = copia === 'revisado' ? { areas: true, produto: true, qtd: true } : (st.rev || {});
+const ABAS = ['Resumo', 'Evolução', 'Fotos', 'Anamnese'];
+const abas = ABAS.map((t) => ({ t: t, on: aba === t, css: aba === t ? 'background:#FFFFFF;color:#1565C0;box-shadow:0 1px 2px rgba(16,24,40,0.15)' : 'background:transparent;color:#344054', go: () => set({ aba: t }) }));
+const base = [
+{ tag: 'Antes', cap: 'Frente · 10/03', alt: 'Frente, antes, 10 de março', bg: '#E9EDF3' },
+{ tag: 'Depois', cap: 'Frente · 24/03', alt: 'Frente, depois, 24 de março', bg: '#E6F6F4' }
+];
+const novas = st.novas || [];
+const fotos = novas.map((a, i) => ({ tag: 'Hoje', cap: a + ' · 09:' + String(20 + i).padStart(2, '0'), alt: a + ', hoje', bg: '#FCEFF5' })).reverse().concat(base);
+const ang = st.ang || 'Frente';
+const angulos = ['Frente', 'Perfil esq.', 'Perfil dir.'].map((t) => ({ t: t, on: ang === t, css: ang === t ? 'background:#FFFFFF;color:#101828' : 'background:rgba(255,255,255,0.14);color:#FFFFFF', go: () => set({ ang: t }) }));
+// Copiar da sessão anterior (RF-ATD-13, RN-ATD-07)
+const COP = { areas: 'Glabela: 5 pontos, 20 U. Testa: 5 pontos, 10 U. Anestésico tópico sem lidocaína.', produto: 'Toxina botulínica 100 U', qtd: '30 U' };
+const FINAL = { areas: 'Glabela: 5 pontos, 20 U. Testa: 5 pontos, 10 U. Pés de galinha: 3 pontos de cada lado, 12 U em cada. Anestésico tópico sem lidocaína.', produto: 'Toxina botulínica 100 U', qtd: '54 U' };
+const vazio = copia === 'antes';
+const marc = (k) => copia === 'copiado' && !rev[k];
+const campo = (k) => ({ v: vazio ? '' : copia === 'revisado' ? FINAL[k] : COP[k], marcado: marc(k), css: marc(k) ? 'border:1.5px solid #B54708;background:#FFFBEB' : 'border:1px solid #7D8696;background:#FFFFFF', revisar: () => set({ rev: Object.assign({}, rev, { [k]: true }) }) });
+const nPend = ['areas', 'produto', 'qtd'].filter(marc).length;
+const JUST_EX = 'Ácido hialurônico sem lidocaína e anestésico tópico sem lidocaína, como na toxina de 10/03.';
+const contraTxt = typeof st.contraTxt === 'string' ? st.contraTxt : (al === 'contraOk' ? JUST_EX : '');
+const contraFeito = al === 'contraOk' || !!st.contraOk;
+const contraErro = !!st.contraTentou && !contraTxt.trim();
+const fechar = () => set({ sh: '' });
+return {
+abas: abas, aResumo: aba === 'Resumo', aEvol: aba === 'Evolução', aFotos: aba === 'Fotos', aAnam: aba === 'Anamnese',
+chip: st.fim ? 'background:#344054;color:#FFFFFF' : 'background:#EDE9FE;color:#5B21B6', chipTxt: st.fim ? 'Finalizado' : 'Em atendimento',
+pontos: [{ t: 'Glabela', v: 20 }, { t: 'Testa', v: 10 }, { t: 'Pé de galinha esq.', v: 12 }, { t: 'Pé de galinha dir.', v: 12 }],
+hist: [{ s: 'Avaliação facial', d: '12/11' }, { s: 'Limpeza de pele', d: '02/06' }, { s: 'Retorno', d: '24/03' }, { s: 'Toxina botulínica', d: '10/03' }],
+anam: [{ p: 'Alergias', r: 'Lidocaína', cor: '#B42318' }, { p: 'Gestante', r: 'Não', cor: '#1A1A2E' }, { p: 'Anticoagulante', r: 'Não', cor: '#1A1A2E' }, { p: 'Herpes labial', r: 'Não', cor: '#1A1A2E' }],
+anamOk: !!st.anamOk, anamBox: st.anamOk ? '#1976D2' : '#FFFFFF', anamMark: st.anamOk ? '✓' : '', toggleAnam: () => set({ anamOk: !st.anamOk }),
+versaoTxt: vazio ? 'Ainda vazia' : nPend ? 'Rascunho' : 'Versão ' + Math.max(versao, 1),
+f: { areas: campo('areas'), produto: campo('produto'), qtd: campo('qtd') },
+lote: copia === 'revisado' ? 'TX2291' : '', inter: copia === 'revisado' ? 'Nenhuma.' : '',
+podeCopiar: vazio, copiadoPend: nPend > 0, revisadoOk: !vazio && nPend === 0,
+copiaTit: 'Copiado da sua sessão de 10/03/2026. ' + (nPend === 1 ? 'Falta revisar 1 campo marcado.' : 'Faltam revisar ' + nPend + ' campos marcados.'),
+vem: [{ c: 'Pontos e áreas aplicadas', v: COP.areas }, { c: 'Produto', v: COP.produto }, { c: 'Quantidade', v: COP.qtd }],
+copiar: () => set({ copia: 'copiado', rev: {}, sh: '', versao: 0, toast: 'Evolução de 10/03 copiada. Revise os 3 campos marcados.' }),
+abrirCopia: () => set({ sh: 'copia' }), shCopia: sh === 'copia',
+revisarTodos: () => set({ rev: { areas: true, produto: true, qtd: true } }),
+desfazerCopia: () => set({ copia: 'antes', rev: {}, versao: 0, toast: 'Cópia desfeita.' }),
+salvar: () => { if (vazio) return set({ toast: 'Preencha a evolução antes de salvar.' }); if (nPend) return set({ toast: 'Revise os campos marcados antes de salvar.' }); set({ versao: versao + 1, copia: copia === 'antes' ? 'antes' : copia, toast: 'Evolução salva como versão ' + (versao + 1) + '.' }); },
+salvarNota: nPend ? 'Revise os campos marcados para salvar. Cada salvamento vira uma versão.' : 'Cada salvamento vira uma versão, com quem e quando.',
+temContra: al !== 'atencao', contraPede: al !== 'atencao' && !contraFeito, contraFeito: al !== 'atencao' && contraFeito,
+contraSub: contraFeito ? 'Preenchimento labial. Confirmado com justificativa.' : 'Preenchimento labial. Para seguir, confirme com uma justificativa.',
+contraTxt: contraTxt, contraErro: contraErro, contraCss: contraErro ? 'border:1.5px solid #B42318' : 'border:1px solid #7D8696',
+contraFeitoTxt: 'Confirmado por Dra. Ana Lima hoje, às 09:21: "' + (contraTxt.trim() || JUST_EX) + '" Registrado na ficha e na auditoria.',
+mudaContra: (e) => set({ contraTxt: e && e.target ? String(e.target.value) : '' }),
+confirmarContra: () => { if (!contraTxt.trim()) return set({ contraTentou: true }); set({ contraOk: true, contraTentou: false, sh: '', toast: 'Justificativa registrada na ficha e na auditoria.' }); },
+tirarContra: () => set({ al: 'atencao', contraOk: false, contraTxt: '', contraTentou: false, toast: 'O preenchimento labial saiu do atendimento.' }),
+abrirContra: () => set({ sh: 'contra' }), shContra: sh === 'contra',
+abrirAlerta: () => set({ sh: 'alerta' }), shAlerta: sh === 'alerta',
+verAnam: () => set({ sh: '', aba: 'Anamnese' }),
+fecharSheet: fechar, teclaSheet: (e) => { if (e && e.key === 'Escape') fechar(); },
+fotos: fotos, angulos: angulos,
+camera: !!st.camera, mirando: !st.foto, revisando: !!st.foto,
+visorBg: st.foto ? '#FCEFF5' : '#1D2939', visorCor: st.foto ? '#667085' : 'rgba(255,255,255,0.7)', traco: st.foto ? '0' : '2 1.5',
+visorTxt: st.foto ? 'Prévia · ' + ang : 'Câmera traseira · ' + ang + ' · alinhe o rosto',
+abrirCamera: () => set({ camera: true, foto: false }), fecharCamera: () => set({ camera: false, foto: false }),
+disparar: () => set({ foto: true }), deNovo: () => set({ foto: false }),
+usar: () => set({ camera: false, foto: false, novas: novas.concat([ang]), toast: 'Foto salva na ficha de Juliana. Ela não fica na galeria do celular.' }),
+galeria: () => set({ toast: 'Escolher da galeria também funciona. A foto é copiada para a ficha.' }),
+emCurso: !st.fim, fim: !!st.fim, finalizar: () => set({ fim: true }),
+toast: st.toast, fecharToast: () => set({ toast: '' })
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Clínica Modelo · Agendamento feito</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-direction:column">
+
+<header style="flex:none;height:60px;background:#FFFFFF;border-bottom:1px solid #E1E4E8;padding:0 16px;display:flex;align-items:center;gap:10px">
+<span aria-hidden="true" style="width:36px;height:36px;border-radius:10px;background:{{c.cor}};color:{{c.corTexto}};display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:13px;font-weight:700">CM</span>
+<span style="font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Clínica Modelo</span>
+</header>
+
+<div style="flex:1;min-height:0;overflow-y:auto;padding:20px 16px 20px;display:flex;flex-direction:column;gap:14px">
+
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:4px 8px 6px">
+<span aria-hidden="true" style="width:60px;height:60px;border-radius:50%;background:{{c.corSuave}};color:{{c.corForte}};display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{iconeHero}}"></path></svg></span>
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:22px;font-weight:600">{{titulo}}</h1>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#3D4250">{{subtitulo}}</p>
+</div>
+
+<section aria-labelledby="t-ag" style="background:#FFFFFF;border-radius:16px;border:1px solid #E1E4E8;padding:16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<h2 id="t-ag" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Seu agendamento</h2>
+<span style="font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;{{chipCss}}">{{chip}}</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+<div style="display:flex;gap:10px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.3l5-.7z"></path></svg><span><span style="font-weight:500">Avaliação facial</span> · 30 min</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span style="font-weight:500">Quinta, 10 de dezembro, às 14:30</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg><span>Dra. Ana Lima</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg><span style="flex:1;line-height:1.4">Rua das Palmeiras, 450, sala 12, Centro, São Paulo</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M3 10h18"></path></svg><span style="line-height:1.4">R$ 150, descontados se você fizer o procedimento</span></div>
+</div>
+<ol aria-label="Próximos passos" style="margin:0;padding:12px 0 0;list-style:none;border-top:1px solid #E1E4E8;display:flex;flex-direction:column">
+<sc-for list="{{passos}}" as="p" hint-placeholder-count="3">
+<li style="display:flex;gap:12px">
+<div aria-hidden="true" style="flex:none;width:22px;display:flex;flex-direction:column;align-items:center">
+<span style="width:22px;height:22px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;{{p.bolaCss}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;{{p.checkCss}}"><path d="M5 12l5 5 9-10"></path></svg></span>
+<span style="flex:1;width:2px;min-height:14px;background:{{p.linha}}"></span>
+</div>
+<div style="flex:1;padding-bottom:12px;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:14px;font-weight:500;color:{{p.cor}}">{{p.titulo}}</span>
+<span style="font-size:13px;line-height:1.4;color:#616161">{{p.texto}}</span>
+</div>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<section aria-labelledby="t-antes" style="background:#FFFFFF;border-radius:16px;border:1px solid #E1E4E8;padding:16px;display:flex;flex-direction:column;gap:10px">
+<h2 id="t-antes" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Antes de vir</h2>
+<ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45">
+<li>Chegue 10 minutos antes.</li>
+<li>Para a avaliação facial, venha sem maquiagem.</li>
+</ul>
+</section>
+
+<section aria-labelledby="t-link" style="background:#FFFFFF;border-radius:16px;border:1.5px solid {{c.cor}};padding:16px;display:flex;flex-direction:column;gap:10px">
+<h2 id="t-link" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Seu link do agendamento</h2>
+<p style="margin:0;font-size:14px;line-height:1.45;color:#3D4250">{{textoLink}}</p>
+<span style="font-size:14px;font-weight:500;color:{{c.corForte}};background:{{c.corSuave}};border-radius:10px;padding:10px 12px;word-break:break-all">daskclinic.com.br/clinica-modelo/a/K7Q2M9XP</span>
+<div style="display:flex;flex-direction:column;gap:8px">
+<button type="button" onClick="{{copiar}}" style="height:46px;border-radius:12px;border:1px solid {{c.cor}};background:#FFFFFF;color:{{c.corForte}};display:flex;align-items:center;justify-content:center;gap:6px;font:500 14px 'Roboto',sans-serif"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{iconeCopiar}}"></path></svg>{{textoCopiar}}</button>
+<button type="button" onClick="{{whats}}" style="height:46px;border-radius:12px;border:1px solid {{c.cor}};background:#FFFFFF;color:{{c.corForte}};display:flex;align-items:center;justify-content:center;gap:6px;font:500 14px 'Roboto',sans-serif"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"></path></svg>Salvar no WhatsApp</button>
+</div>
+<span style="font-size:13px;color:#3D4250">Cancelar ou remarcar pelo link: até quarta, 9 de dezembro, às 14:30.</span>
+</section>
+
+<a href="r3b-anamnese.dc.html" style="background:#FFFFFF;border-radius:16px;border:1px solid #E1E4E8;padding:14px 16px;display:flex;align-items:center;gap:12px;color:#1A1A2E;text-decoration:none">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{c.corForte}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h3"></path></svg>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500">Adiantar a ficha de saúde</span><span style="font-size:13px;color:#616161">Opcional, 6 perguntas. A profissional lê antes da consulta.</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+
+</div>
+
+<sc-if value="{{temToast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:12px;right:12px;bottom:96px;background:#1A1A2E;color:#FFFFFF;border-radius:12px;padding:10px 8px 10px 12px;font-size:13px;line-height:1.4;display:flex;gap:10px;align-items:center">
+<span style="flex:none;font-size:11px;font-weight:700;border:1px dashed #FFFFFF;border-radius:6px;padding:2px 6px">Protótipo</span>
+<span style="flex:1">{{toast}}</span>
+<button type="button" onClick="{{fecharToast}}" aria-label="Fechar aviso" style="flex:none;width:44px;height:44px;border:0;background:transparent;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+</sc-if>
+
+<div style="flex:none;background:#FFFFFF;border-top:1px solid #E1E4E8;padding:12px 16px 14px;display:flex;flex-direction:column;gap:4px">
+<a href="r3b-meu-agendamento.dc.html" style="height:52px;border-radius:12px;background:{{c.cor}};color:{{c.corTexto}};display:flex;align-items:center;justify-content:center;font:500 16px 'Roboto',sans-serif;text-decoration:none">Abrir meu agendamento</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"corClinica":{"editor":"color","default":"#1976D2","options":["#1976D2","#B4436C","#0F766E","#7A2E5C"]},"modo":{"editor":"enum","default":"Agendado","options":["Agendado","Solicitação"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { copiado: false, toast: '' };
+}
+paleta(cor) {
+const hx = (h) => { h = String(h || '').replace('#', ''); if (h.length === 3) h = h.split('').map((x) => x + x).join(''); const n = parseInt(h, 16); if (h.length !== 6 || isNaN(n)) return [25, 118, 210]; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const th = (r) => '#' + r.map((v) => { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join('').toUpperCase();
+const lum = (r) => { const a = r.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; };
+const ctr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const base = hx(cor), W = [255, 255, 255], K = [0, 0, 0];
+const suave = mix(base, W, 0.9), borda = mix(base, W, 0.6);
+let forte = base, i = 0;
+while (ctr(forte, suave) < 4.5 && i < 14) { forte = mix(forte, K, 0.12); i++; }
+return { cor: th(base), corTexto: ctr(base, W) >= 4.5 ? '#FFFFFF' : '#1A1A2E', corForte: th(forte), corSuave: th(suave), corBorda: th(borda) };
+}
+renderVals() {
+const st = this.state;
+const set = (o) => this.setState(o);
+const c = this.paleta(this.props.corClinica ?? '#1976D2');
+const sol = this.props.modo === 'Solicitação';
+const feito = (titulo, texto) => ({ titulo: titulo, texto: texto, cor: '#1A1A2E', bolaCss: 'background:' + c.cor + ';color:' + c.corTexto, checkCss: 'display:block', linha: c.corBorda });
+const falta = (titulo, texto, ultimo) => ({ titulo: titulo, texto: texto, cor: '#3D4250', bolaCss: 'background:#FFFFFF;border:2px solid #C4C9D1;color:#FFFFFF', checkCss: 'display:none', linha: ultimo ? 'transparent' : '#E1E4E8' });
+const passos = sol ? [
+feito('Pedido enviado', 'Hoje, 8 de dezembro, às 09:32.'),
+falta('A clínica confere a agenda', 'O horário fica reservado até a resposta, que chega pelo WhatsApp.'),
+falta('Você confirma a presença', 'A clínica pede a confirmação perto da data.'),
+falta('Avaliação facial', 'Quinta, 10 de dezembro, às 14:30.', true)
+] : [
+feito('Horário agendado', 'Hoje, 8 de dezembro, às 09:32.'),
+falta('Você confirma a presença', 'A clínica pede a confirmação perto da data. Pode confirmar já pelo link.'),
+falta('Avaliação facial', 'Quinta, 10 de dezembro, às 14:30.', true)
+];
+return {
+c: c,
+titulo: sol ? 'Pedido enviado' : 'Horário agendado',
+subtitulo: sol ? 'Paula, seu horário fica reservado até a clínica responder pelo WhatsApp. Se mudar de ideia, pode desistir do pedido pelo link.' : 'Paula, te esperamos na quinta, 10 de dezembro, às 14:30.',
+iconeHero: sol ? 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' : 'M5 12l5 5 9-10',
+chip: sol ? 'Aguardando a clínica' : 'Agendado',
+chipCss: sol ? 'background:#FEF3C7;color:#92400E;border:1.5px dashed #B45309' : 'background:#E9EDF3;color:#344054',
+passos: passos,
+textoLink: sol ? 'Por ele você acompanha o pedido, desiste dele se precisar e preenche a ficha de saúde. Ele é só seu: não compartilhe.' : 'Por ele você confirma a presença, cancela, remarca e preenche a ficha de saúde. Ele é só seu: não compartilhe.',
+textoCopiar: st.copiado ? 'Link copiado' : 'Copiar link',
+iconeCopiar: st.copiado ? 'M5 12l5 5 9-10' : 'M9 9h10v12H9zM5 15V3h10',
+copiar: () => set({ copiado: true }),
+whats: () => set({ toast: 'No celular, abre o WhatsApp com o link pronto para você mandar para si mesma e guardar.' }),
+temToast: !!st.toast,
+toast: st.toast,
+fecharToast: () => set({ toast: '' })
+};
+}
+}
+</script>
+</body>
+</html>

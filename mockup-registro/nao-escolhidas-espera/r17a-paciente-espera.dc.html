@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Juliana Prado · lista de espera · visão da recepção</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+.dk-it:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-ic{position:relative}
+.dk-ic:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;font:500 12px/1.3 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:40;pointer-events:none}
+.dk-ic:hover .dk-tip,.dk-ic:focus-visible .dk-tip{display:block}
+.dk-it:focus-visible,.dk-ic:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.dk-conta-it:hover{background:#F0F2F5}.dk-conta-it:focus-visible{outline:2px solid #1976D2;outline-offset:-2px}.dk-conta-av:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.k-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dk-sub:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-sub:focus-visible{outline:2px solid #1976D2;outline-offset:-2px}
+.dk-it[data-on="1"]:hover,.dk-ic[data-on="1"]:hover{background:#E3F2FD!important}
+.dk-ic[aria-expanded="true"]:hover{background:#E3F2FD!important}
+.dk-ic[aria-expanded="true"] .dk-tip{display:none!important}
+.dk-tema-nota{display:none;position:absolute;top:calc(100% + 8px);right:0;width:230px;padding:8px 10px;border-radius:8px;background:#1A1A2E;color:#FFFFFF;font:400 12px/1.4 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:60;text-align:left;white-space:normal}.dk-tema:hover .dk-tema-nota,.dk-tema:focus-within .dk-tema-nota{display:block}
+::placeholder{color:#667085;opacity:1}
+.th-ord{padding:0;border:0;background:transparent;font:inherit;color:inherit;display:inline-flex;align-items:center;min-height:32px;cursor:pointer;white-space:nowrap}.th-ord:hover{color:#1565C0}.th-ord:focus-visible{outline:2px solid #1976D2;outline-offset:2px;border-radius:4px}
+</style>
+</helmet>
+<div style="position:relative;min-height:1000px;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-wrap:wrap;align-items:stretch">
+
+<sc-if value="{{ menu.aberto }}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Menu principal" style="flex:1 1 232px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<sc-if value="{{ menu.ajuda.aberto }}" hint-placeholder-val="{{ false }}"><div onClick="{{ menu.ajuda.fechar }}" aria-hidden="true" style="position:fixed;inset:0;z-index:0;background:transparent"></div></sc-if>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 8px 18px"><div aria-hidden="true" style="width:30px;height:30px;flex:none;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</div><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span></div>
+<sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="5"><a href="{{ m.href }}" class="dk-it" aria-current="{{ m.cur }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;text-decoration:none;font-weight:{{ m.peso }};color:{{ m.cor }};background:{{ m.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg>{{ m.nome }}</a></sc-for>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid #E1E4E8;padding-top:10px">
+<div data-dk-ajuda="1" onKeyDown="{{ menu.ajuda.tecla }}" style="position:relative;display:flex;flex-direction:column"><button type="button" id="dk-ajuda-btn" class="dk-it" data-on="{{ menu.ajuda.on }}" onClick="{{ menu.ajuda.alternar }}" aria-expanded="{{ menu.ajuda.exp }}" aria-controls="dk-ajuda" style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;font-family:'Roboto',sans-serif;font-size:14px;font-weight:{{ menu.ajuda.peso }};text-align:left;cursor:pointer;color:{{ menu.ajuda.cor }};background:{{ menu.ajuda.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg><span style="flex:1;min-width:0">Ajuda e suporte</span><sc-if value="{{ menu.ajuda.temBadge }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">{{ menu.ajuda.badge }}</span></sc-if><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span class="k-sr">{{ menu.ajuda.srTxt }}</span></button><div id="dk-ajuda" style="display:{{ menu.ajuda.disp }};position:absolute;left:calc(100% + 14px);bottom:0;width:280px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);padding:6px;z-index:45;text-align:left"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;display:flex;flex-direction:column;gap:2px"><span style="font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:#1A1A2E">Ajuda e suporte</span><span style="font-size:12px;color:#475467">{{ menu.ajuda.sub }}</span></p><ul aria-label="Ajuda e suporte" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px"><sc-for list="{{ menu.ajuda.itens }}" as="h" hint-placeholder-count="5"><li style="display:flex;flex-direction:column"><a href="{{ h.href }}" class="dk-sub" aria-current="{{ h.cur }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35;text-decoration:none;font-weight:{{ h.peso }};color:{{ h.cor }};background:{{ h.bg }};box-shadow:{{ h.barra }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ h.icone }}"></path></svg><span style="flex:1;min-width:0">{{ h.nome }}</span><sc-if value="{{ h.temBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FEE4E2;color:#912018;white-space:nowrap">{{ h.badge }}</span></sc-if></a></li></sc-for></ul></div></div>
+<a href="{{ menu.perfil }}" class="dk-it" aria-current="{{ menu.perfilCur }}" title="Meu perfil" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E;background:{{ menu.perfilBg }}"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ini }}</span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:13px;font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.papel }}</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">, abrir Meu perfil</span></span></a>
+<button type="button" class="dk-it" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#3D4250;font:400 14px 'Roboto',sans-serif;text-align:left;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"></path></svg>Recolher menu</button>
+</div>
+</nav>
+</sc-if>
+<sc-if value="{{ menu.recolhido }}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Menu principal" style="flex:0 0 64px;width:64px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:12px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px">
+<sc-if value="{{ menu.ajuda.aberto }}" hint-placeholder-val="{{ false }}"><div onClick="{{ menu.ajuda.fechar }}" aria-hidden="true" style="position:fixed;inset:0;z-index:0;background:transparent"></div></sc-if>
+<div aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:10px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:18px;font-weight:700;margin-bottom:12px">D</div>
+<sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="5"><a href="{{ m.href }}" class="dk-ic" aria-label="{{ m.nome }}" aria-current="{{ m.cur }}" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:{{ m.cor }};background:{{ m.bg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span class="dk-tip" aria-hidden="true">{{ m.nome }}</span></a></sc-for>
+<div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;border-top:1px solid #E1E4E8;padding-top:8px">
+<div data-dk-ajuda="1" onKeyDown="{{ menu.ajuda.tecla }}" style="position:relative;display:flex;flex:none"><button type="button" id="dk-ajuda-ic" class="dk-ic" data-on="{{ menu.ajuda.on }}" onClick="{{ menu.ajuda.alternar }}" aria-expanded="{{ menu.ajuda.exp }}" aria-controls="dk-ajuda-fly" aria-label="{{ menu.ajuda.rot }}" style="width:44px;height:44px;flex:none;border:0;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:{{ menu.ajuda.icCor }};background:{{ menu.ajuda.icBg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg><sc-if value="{{ menu.ajuda.temBadge }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#B42318;color:#FFFFFF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ajuda.badge }}</span></sc-if><span class="dk-tip" aria-hidden="true">Ajuda e suporte</span></button><div id="dk-ajuda-fly" style="display:{{ menu.ajuda.disp }};position:absolute;left:54px;bottom:0;width:280px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);padding:6px;z-index:45;text-align:left"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;display:flex;flex-direction:column;gap:2px"><span style="font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:#1A1A2E">Ajuda e suporte</span><span style="font-size:12px;color:#475467">{{ menu.ajuda.sub }}</span></p><ul aria-label="Ajuda e suporte" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px"><sc-for list="{{ menu.ajuda.itens }}" as="h" hint-placeholder-count="5"><li style="display:flex;flex-direction:column"><a href="{{ h.href }}" class="dk-sub" aria-current="{{ h.cur }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35;text-decoration:none;font-weight:{{ h.peso }};color:{{ h.cor }};background:{{ h.bg }};box-shadow:{{ h.barra }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ h.icone }}"></path></svg><span style="flex:1;min-width:0">{{ h.nome }}</span><sc-if value="{{ h.temBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FEE4E2;color:#912018;white-space:nowrap">{{ h.badge }}</span></sc-if></a></li></sc-for></ul></div></div>
+<a href="{{ menu.perfil }}" class="dk-ic" aria-label="Meu perfil, {{ menu.nome }}" aria-current="{{ menu.perfilCur }}" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;background:{{ menu.perfilBg }}"><span aria-hidden="true" style="width:30px;height:30px;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ini }}</span><span class="dk-tip" aria-hidden="true">Meu perfil</span></a>
+<button type="button" class="dk-ic" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" aria-label="Abrir menu" style="width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:#3D4250;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"></path></svg><span class="dk-tip" aria-hidden="true">Abrir menu</span></button>
+</div>
+</nav>
+</sc-if>
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;position:relative">
+<header style="min-height:64px;flex:none;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 24px">
+<button type="button" style="height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Clínica Modelo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+<label for="busca-topo" style="flex:1 1 200px;max-width:420px;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:#F0F2F5;color:#616161;box-shadow:inset 0 0 0 1px #7D8696"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar</span><input id="busca-topo" type="search" placeholder="Buscar paciente por nome, CPF ou celular" style="flex:1;min-width:0;border:0;background:transparent;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;outline-offset:2px"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+<span class="dk-tema" style="position:relative;display:flex;flex:none"><button type="button" aria-label="Mudar para o tema escuro" aria-describedby="dk-tema-nota" style="width:40px;height:40px;border-radius:50%;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;box-sizing:border-box;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg></button><span id="dk-tema-nota" role="tooltip" class="dk-tema-nota">Tema escuro. No protótipo, a versão escura está nas telas da seção Tema escuro desta página.</span></span>
+<button type="button" onClick="{{ toggleSino }}" aria-expanded="{{ sino }}" aria-label="Avisos, 4 não lidos" style="position:relative;width:40px;height:40px;border-radius:50%;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">4</span></button>
+<div data-dk-conta="1" onKeyDown="{{ menu.conta.tecla }}" style="position:relative;display:flex;flex:none"><button type="button" id="dk-conta-btn" class="dk-conta-av" onClick="{{ menu.conta.alternar }}" aria-expanded="{{ menu.conta.expandida }}" aria-controls="dk-conta" aria-label="Sua conta, {{ menu.nome }}" style="width:36px;height:36px;padding:0;border:0;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-family:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer">{{ menu.ini }}</button>
+<div id="dk-conta" style="display:{{ menu.conta.disp }};position:absolute;right:0;top:46px;width:250px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.14);padding:6px;font-size:14px;line-height:1.35;color:#1A1A2E;text-align:left;z-index:40"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.conta.cab }}</span></p>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column"><li><a href="{{ menu.perfil }}" class="dk-conta-it" aria-current="{{ menu.perfilCur }}" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E">Meu perfil</a></li><li><a href="{{ menu.perfil }}" class="dk-conta-it" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E">Preferências de avisos</a></li><li><button type="button" class="dk-conta-it" onClick="{{ menu.ajuda.contaAlt }}" aria-expanded="{{ menu.ajuda.contaExp }}" aria-controls="dk-conta-ajuda" style="width:100%;display:flex;align-items:center;gap:8px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#1A1A2E;font:400 14px 'Roboto',sans-serif;text-align:left;cursor:pointer"><span style="flex:1;min-width:0">Ajuda e suporte</span><sc-if value="{{ menu.ajuda.temBadge }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">{{ menu.ajuda.badge }}</span></sc-if><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{ menu.ajuda.contaGiro }})"><path d="m6 9 6 6 6-6"></path></svg></button><ul id="dk-conta-ajuda" aria-label="Ajuda e suporte" style="display:{{ menu.ajuda.contaDisp }};flex-direction:column;list-style:none;margin:0 0 4px;padding:0"><sc-for list="{{ menu.ajuda.itens }}" as="h" hint-placeholder-count="5"><li><a href="{{ h.href }}" class="dk-conta-it" aria-current="{{ h.cur }}" style="display:flex;align-items:center;gap:8px;padding:8px 10px 8px 22px;border-radius:8px;font-size:13px;text-decoration:none;color:#1A1A2E;font-weight:{{ h.peso }}"><span style="flex:1;min-width:0">{{ h.nome }}</span><sc-if value="{{ h.temBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FEE4E2;color:#912018;white-space:nowrap">{{ h.badge }}</span></sc-if></a></li></sc-for></ul></li><li><a href="vf-r7b-login.dc.html" class="dk-conta-it" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#B42318">Sair</a></li></ul></div></div>
+</div>
+</header>
+
+<sc-if value="{{ sino }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Avisos" style="position:absolute;top:58px;right:20px;width:400px;max-width:calc(100% - 40px);box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);z-index:30;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E1E4E8"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avisos</h2><button type="button" onClick="{{ toggleSino }}" style="border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer">Fechar</button></div>
+<ul style="list-style:none;margin:0;padding:4px 0;max-height:430px;overflow:auto">
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="vf-r1b-filas.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Solicitação online para aprovar</span><span style="font-size:13px;color:#3D4250">Sofia Martins pediu Avaliação facial hoje, 11:00, com a Dra. Ana.</span><span style="font-size:12px;color:#616161">Há 10 min</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="vf-r1b-agenda-dia.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Paciente próximo do horário</span><span style="font-size:13px;color:#3D4250">Paula Nunes às 09:15, com a Beatriz.</span><span style="font-size:12px;color:#616161">Há 20 min</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="vf-r5b-orcamentos-recepcao.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Orçamento aceito pela paciente</span><span style="font-size:13px;color:#3D4250">Camila Rocha aceitou pela página só a toxina (R$ 760,00). Confirme com ela e marque.</span><span style="font-size:12px;color:#616161">Há 33 min</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="vf-r5b-orcamentos-recepcao.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Orçamento aberto há 7 dias</span><span style="font-size:13px;color:#3D4250">Rafaela Gomes · Pacote Criolipólise, R$ 2.400,00 (Carla). Ela vem hoje às 10:45.</span><span style="font-size:12px;color:#616161">Hoje, 08:00</span></a></li>
+</ul>
+<div style="display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid #E1E4E8"><a href="{{ menu.avisos }}" style="font-size:13px;font-weight:500">Ver todos os avisos</a><a href="{{ menu.perfil }}" style="font-size:13px;font-weight:500">Preferências de avisos</a></div>
+</div>
+</sc-if>
+
+<main style="flex:1;padding:20px 24px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0">
+
+<nav aria-label="Caminho" style="font-size:13px;color:#616161;display:flex;gap:6px;align-items:center"><a href="vf-r2a-lista.dc.html" style="font-size:13px">Pacientes</a><span aria-hidden="true">›</span><span aria-current="page">{{ vp.nome }}</span></nav>
+
+<section aria-label="Paciente" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<span style="width:56px;height:56px;flex:none;border-radius:50%;background:#E3F2FD;color:#1565C0;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ vp.ini }}</span>
+<div style="flex:1 1 380px;display:flex;flex-direction:column;gap:6px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><h1 style="margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600">{{ vp.nome }}</h1><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:6px;background:#F0F2F5;color:#3D4250;font-size:12px">VIP</span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:6px;background:#F0F2F5;color:#3D4250;font-size:12px">Pacote ativo</span><sc-if value="{{ pr.naoQuer }}" hint-placeholder-val="{{ false }}"><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:6px;background:#F0F2F5;color:#3D4250;font-size:12px">Não quer promoções</span></sc-if></div>
+<span style="font-size:14px;color:#3D4250">{{ vp.linha1 }}</span>
+<span style="display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:#3D4250"><span>{{ vp.cel }}</span><sc-if value="{{ vp.temEmail }}" hint-placeholder-val="{{ true }}"><span>{{ vp.email }}</span></sc-if><span>{{ vp.cpfTxt }}</span></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<a href="vf-r1b-agenda-dia.dc.html" style="height:38px;padding:0 16px;display:flex;align-items:center;gap:6px;border-radius:8px;background:#1976D2;color:#FFFFFF;font-size:14px;font-weight:500;text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Agendar</a>
+<a href="#" style="height:38px;padding:0 14px;display:flex;align-items:center;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font-size:14px;font-weight:500;text-decoration:none">Cobrar</a>
+<button type="button" id="modo-abrir" onClick="{{ abrirModo }}" aria-haspopup="dialog" style="height:38px;padding:0 14px;display:flex;align-items:center;gap:6px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2"></path></svg>Modo paciente</button>
+<button type="button" id="ed-abrir-topo" onClick="{{ abrirEditar }}" aria-haspopup="dialog" style="box-sizing:content-box;height:38px;padding:0 14px;display:flex;align-items:center;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Editar</button>
+<button type="button" onClick="{{ toggleDesativar }}" aria-expanded="{{ desat }}" style="height:38px;padding:0 14px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Desativar</button>
+</div>
+</section>
+
+<sc-if value="{{ desat }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;border-radius:10px;background:#FFF7ED;border:1px solid #FDBA74;color:#7C2D12;font-size:14px;line-height:1.5"><span style="flex:1 1 360px"><strong style="font-weight:500">Ainda não dá para desativar a Juliana.</strong> Antes, cancele os horários futuros dela (o próximo é 09/12, 10:00). Depois, ela sai da lista de ativos, o histórico fica e dá para reativar.</span><button type="button" onClick="{{ verAgendamentos }}" style="height:34px;padding:0 12px;border-radius:8px;border:1px solid #9A3412;background:#FFFFFF;color:#9A3412;font:500 13px 'Roboto',sans-serif;cursor:pointer">Ver os agendamentos</button><button type="button" onClick="{{ toggleDesativar }}" style="border:0;background:transparent;color:#7C2D12;font:500 13px 'Roboto',sans-serif;cursor:pointer">Fechar</button></div>
+</sc-if>
+
+<div role="note" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;border-radius:10px;background:#FEF3F2;border:1px solid #FDA29B;color:#912018;font-size:14px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"></path><path d="M12 10v4M12 17v.01"></path></svg>
+<strong style="font-weight:700">Alergia: lidocaína.</strong><span>Não usar anestésico com lidocaína.</span>
+<span style="color:#3D4250">Contraindicações: nenhuma informada</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;border-radius:10px;background:#EDE9FE;color:#3B1C7A;font-size:14px">
+<span style="width:8px;height:8px;border-radius:50%;background:#5B21B6"></span>
+<span><strong style="font-weight:500">Hoje, 09:00:</strong> Toxina botulínica com a Dra. Ana Lima · em atendimento. Ao finalizar, a cobrança de R$ 1.050,00 aparece para você.</span>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px">
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#616161">Próximo horário</span><span style="font-size:16px;font-weight:500">09/12, 10:00</span><span style="font-size:13px;color:#3D4250">Drenagem com a Carla (sessão 6 de 10)</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#616161">Saldo pendente</span><span style="font-size:16px;font-weight:500;color:#B42318">R$ 375,00</span><span style="font-size:13px;color:#3D4250">Parcela do pacote, venceu em 10/11</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#616161">Pacote</span><span style="font-size:16px;font-weight:500">5 de 10 sessões</span><span style="font-size:13px;color:#3D4250">Drenagem linfática · sem sessões desde 20/06, sessão 6 marcada para 09/12</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#616161">Crédito</span><span style="font-size:16px;font-weight:500">R$ 150,00</span><span style="font-size:13px;color:#3D4250">Da avaliação de 12/11, desconta ao finalizar</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#616161">Presença</span><span style="font-size:16px;font-weight:500">10 atendimentos</span><span style="font-size:13px;color:#3D4250">1 falta · 0 cancelamentos</span></div>
+</div>
+
+<section style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;display:flex;flex-direction:column;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #E1E4E8">
+<div role="tablist" aria-label="Seções da paciente" style="display:flex;gap:2px;overflow-x:auto">
+<sc-for list="{{ abas }}" as="a" hint-placeholder-count="5"><button type="button" role="tab" aria-selected="{{ a.on }}" onClick="{{ a.pick }}" style="height:46px;padding:0 12px;border:0;border-bottom:2px solid {{ a.linha }};background:transparent;color:{{ a.cor }};font:{{ a.peso }} 14px 'Roboto',sans-serif;white-space:nowrap;cursor:pointer">{{ a.nome }}</button></sc-for>
+</div>
+<span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:#616161;padding:8px 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Ficha, fotos e o texto dos termos ficam só com a dona e as profissionais da paciente</span>
+</div>
+
+<div role="tabpanel" style="padding:16px;display:flex;flex-direction:column;gap:16px">
+
+<sc-if value="{{ t.resumo }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Próximos agendamentos</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid #E1E4E8;border-radius:10px;border-left:4px solid #F3C6DA"><span style="font-size:14px;font-weight:500;min-width:92px">Hoje, 09:00</span><span style="font-size:14px;flex:1">Toxina botulínica · Dra. Ana Lima</span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:12px;font-weight:500">Em atendimento</span></li>
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid #E1E4E8;border-radius:10px;border-left:4px solid #C3DAF5"><span style="font-size:14px;font-weight:500;min-width:92px">09/12, 10:00</span><span style="font-size:14px;flex:1">Drenagem linfática · sessão 6 de 10 · Carla Souza</span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#DCFCE7;color:#166534;font-size:12px;font-weight:500">Confirmado</span><a href="#" style="font-size:13px;font-weight:500">Enviar no WhatsApp</a></li>
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid #E1E4E8;border-radius:10px;border-left:4px solid #F3C6DA"><span style="font-size:14px;font-weight:500;min-width:92px">22/12, 09:00</span><span style="font-size:14px;flex:1">Retorno da toxina · Dra. Ana Lima</span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#E9EDF3;color:#344054;font-size:12px;font-weight:500">Agendado</span><a href="#" style="font-size:13px;font-weight:500">Enviar no WhatsApp</a></li>
+</ul>
+</div>
+<!-- NOVO (RF-AGE-14, RN-AGE-17): lista de espera da paciente, com o histórico. Versão A: tudo na tela (formulário embutido, edição no lugar, histórico em tabela) -->
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-height:34px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Lista de espera</h2>
+<sc-if value="{{ le.temAtivas }}" hint-placeholder-val="{{ false }}"><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#E3F2FD;color:#0D47A1;font-size:12px;font-weight:500">{{ le.chip }}</span></sc-if>
+<sc-if value="{{ le.podeAdicionar }}" hint-placeholder-val="{{ true }}"><button type="button" id="le-add" onClick="{{ le.abrirNovo }}" style="margin-left:auto;height:34px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Adicionar à lista de espera</button></sc-if>
+</div>
+<sc-if value="{{ le.vazio }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">{{ le.vazioTxt }}</p></sc-if>
+<sc-for list="{{ le.linhas }}" as="w" hint-placeholder-count="1">
+<sc-if value="{{ w.ehForm }}" hint-placeholder-val="{{ true }}">
+<div id="le-form" role="group" aria-labelledby="le-form-t" aria-describedby="le-form-sub" onKeyDown="{{ le.form.tecla }}" style="border:1.5px solid #1976D2;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:#FFFFFF">
+<div style="display:flex;flex-direction:column;gap:2px"><h3 id="le-form-t" style="margin:0;font-size:14px;font-weight:600;color:#1A1A2E">{{ le.form.titulo }}</h3><span id="le-form-sub" style="font-size:13px;color:#616161">{{ le.form.sub }}</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 12px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Serviço</span><select id="le-serv" value="{{ le.form.f.serv }}" onChange="{{ le.form.onServ }}" aria-invalid="{{ le.form.inv.serv }}" style="height:38px;border-radius:8px;border:1px solid {{ le.form.bd.serv }};padding:0 8px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"><sc-for list="{{ le.form.servOpc }}" as="o" hint-placeholder-count="8"><option value="{{ o.v }}">{{ o.t }}</option></sc-for></select><sc-if value="{{ le.form.err.serv }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ le.form.err.serv }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Profissional</span><select value="{{ le.form.f.prof }}" onChange="{{ le.form.onProf }}" disabled="{{ le.form.semServ }}" style="height:38px;border-radius:8px;border:1px solid #7D8696;padding:0 8px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"><sc-for list="{{ le.form.profOpc }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.t }}</option></sc-for></select></label>
+</div>
+<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:2px">
+<legend style="padding:0;margin-bottom:4px;font-size:13px;font-weight:500;color:#1A1A2E">Dias da semana que servem</legend>
+<div style="display:flex;flex-wrap:wrap;gap:0 16px"><sc-for list="{{ le.form.dias }}" as="d" hint-placeholder-count="6"><label style="display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:14px;cursor:pointer"><input type="checkbox" checked="{{ d.on }}" onChange="{{ d.alt }}" style="width:18px;height:18px;margin:0;accent-color:#1976D2"><span>{{ d.t }}</span></label></sc-for></div>
+<sc-if value="{{ le.form.err.dias }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#B42318">{{ le.form.err.dias }}</span></sc-if>
+</fieldset>
+<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:2px">
+<legend style="padding:0;margin-bottom:4px;font-size:13px;font-weight:500;color:#1A1A2E">Períodos que servem</legend>
+<div style="display:flex;flex-wrap:wrap;gap:0 18px"><sc-for list="{{ le.form.pers }}" as="p" hint-placeholder-count="3"><label style="display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:14px;cursor:pointer"><input type="checkbox" checked="{{ p.on }}" onChange="{{ p.alt }}" style="width:18px;height:18px;margin:0;accent-color:#1976D2"><span>{{ p.t }}</span><span style="font-size:13px;color:#616161">{{ p.h }}</span></label></sc-for></div>
+<sc-if value="{{ le.form.err.pers }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#B42318">{{ le.form.err.pers }}</span></sc-if>
+</fieldset>
+<sc-if value="{{ le.form.temGrade }}" hint-placeholder-val="{{ true }}"><p style="margin:0;display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.45;color:#475467"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 7v5l3 2"></path></svg><span>{{ le.form.grade }}</span></p></sc-if>
+<div style="display:grid;grid-template-columns:minmax(150px,180px) minmax(0,1fr);gap:10px 12px;align-items:start">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Até quando <span style="font-weight:400;color:#616161">(opcional)</span></span><input id="le-ate" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" value="{{ le.form.f.ate }}" onChange="{{ le.form.onAte }}" aria-invalid="{{ le.form.inv.ate }}" aria-describedby="le-ate-d" style="height:38px;box-sizing:border-box;border-radius:8px;border:1px solid {{ le.form.bd.ate }};padding:0 10px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"><sc-if value="{{ le.form.err.ate }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ le.form.err.ate }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Observação <span style="font-weight:400;color:#616161">(opcional)</span></span><input type="text" value="{{ le.form.f.obs }}" onChange="{{ le.form.onObs }}" placeholder="Por exemplo: só pode às 08:00" style="height:38px;box-sizing:border-box;border-radius:8px;border:1px solid #7D8696;padding:0 10px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label>
+</div>
+<span id="le-ate-d" style="font-size:13px;line-height:1.45;color:#616161">{{ le.form.ateDica }}</span>
+<sc-if value="{{ le.form.temDup }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:10px 12px;border-radius:10px;background:#FEF3F2;border:1px solid #FDA29B;color:#912018;font-size:13px;line-height:1.45">{{ le.form.dupTxt }}</div></sc-if>
+<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding-top:12px;border-top:1px solid #F0F1F4">
+<button type="button" onClick="{{ le.form.fechar }}" style="height:36px;padding:0 14px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Cancelar</button>
+<button type="button" onClick="{{ le.form.salvar }}" style="height:36px;padding:0 16px;border-radius:8px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;cursor:pointer">{{ le.form.btn }}</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ w.ehLinha }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;border:1px solid #E1E4E8;border-left:4px solid {{ w.cor }};border-radius:10px">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px;padding:10px 12px">
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:14px;font-weight:500">{{ w.titulo }}</span>
+<dl style="margin:0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:#3D4250">
+<div style="display:flex;gap:4px"><dt style="color:#616161">Dias</dt><dd style="margin:0">{{ w.diasTxt }}</dd></div>
+<div style="display:flex;gap:4px"><dt style="color:#616161">Períodos</dt><dd style="margin:0">{{ w.persTxt }}</dd></div>
+<div style="display:flex;gap:4px"><dt style="color:#616161">Prazo</dt><dd style="margin:0">{{ w.prazoLinha }}</dd></div>
+</dl>
+<sc-if value="{{ w.temObs }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:#3D4250">{{ w.obsAspas }}</span></sc-if>
+<span style="font-size:12px;color:#616161">{{ w.entrouTxt }}</span>
+</div>
+<div style="display:flex;align-items:center;gap:2px">
+<button type="button" id="{{ w.idEd }}" onClick="{{ w.editar }}" style="min-height:32px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;text-decoration:underline;cursor:pointer">Editar</button>
+<button type="button" id="{{ w.idTi }}" onClick="{{ w.tirar }}" aria-expanded="{{ w.tirarExp }}" style="min-height:32px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;text-decoration:underline;cursor:pointer">Tirar da lista</button>
+</div>
+</div>
+<sc-if value="{{ w.tirando }}" hint-placeholder-val="{{ false }}">
+<div style="border-top:1px solid #E1E4E8;padding:12px;display:flex;flex-direction:column;gap:10px;background:#F9FAFB;border-radius:0 0 10px 6px">
+<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:6px">
+<legend style="padding:0;margin-bottom:4px;font-size:13px;font-weight:600;color:#1A1A2E">Por que ela sai da lista?</legend>
+<div style="display:flex;flex-wrap:wrap;gap:0 18px"><sc-for list="{{ le.tirar.motivos }}" as="m" hint-placeholder-count="3"><label style="display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:14px;cursor:pointer"><input type="radio" id="{{ m.id }}" name="le-motivo" value="{{ m.v }}" checked="{{ m.on }}" onChange="{{ m.pick }}" style="width:18px;height:18px;margin:0;accent-color:#1976D2"><span>{{ m.t }}</span></label></sc-for></div>
+<sc-if value="{{ le.tirar.outro }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;max-width:420px"><span>Qual o motivo?</span><input type="text" value="{{ le.tirar.outroTxt }}" onChange="{{ le.tirar.onOutro }}" style="height:38px;box-sizing:border-box;border-radius:8px;border:1px solid #7D8696;padding:0 10px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label></sc-if>
+</fieldset>
+<sc-if value="{{ le.tirar.temErro }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:13px;color:#B42318">{{ le.tirar.erro }}</span></sc-if>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="flex:1 1 220px;font-size:13px;line-height:1.45;color:#616161">Ela fica no histórico da lista de espera, com o motivo e o seu nome.</span><button type="button" onClick="{{ le.tirar.fechar }}" style="height:34px;padding:0 12px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;cursor:pointer">Cancelar</button><button type="button" onClick="{{ le.tirar.confirmar }}" style="height:34px;padding:0 14px;border-radius:8px;border:0;background:#B42318;color:#FFFFFF;font:500 13px 'Roboto',sans-serif;cursor:pointer">Tirar da lista</button></div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</sc-for>
+<sc-if value="{{ le.temAtivas }}" hint-placeholder-val="{{ false }}"><a href="{{ le.linkLista }}" style="align-self:flex-start;font-size:13px;font-weight:500">Ver a lista de espera da clínica</a></sc-if>
+<sc-if value="{{ le.temHist }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+<h3 id="le-hist-t" style="margin:0;font-size:14px;font-weight:600;color:#1A1A2E">Histórico da lista de espera</h3>
+<div style="overflow-x:auto"><table aria-labelledby="le-hist-t" style="width:100%;border-collapse:collapse;font-size:13px">
+<thead><tr style="text-align:left;color:#3D4250;background:#F8F9FB"><th scope="col" aria-sort="{{ oLe.serv.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oLe.serv.go }}"><span>Serviço e profissional</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oLe.serv.cor }}">{{ oLe.serv.seta }}</span></button></th><th scope="col" aria-sort="{{ oLe.entrou.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oLe.entrou.go }}"><span>Entrou</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oLe.entrou.cor }}">{{ oLe.entrou.seta }}</span></button></th><th scope="col" aria-sort="{{ oLe.saiu.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oLe.saiu.go }}"><span>Saiu</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oLe.saiu.cor }}">{{ oLe.saiu.seta }}</span></button></th><th scope="col" aria-sort="{{ oLe.como.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oLe.como.go }}"><span>Como saiu</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oLe.como.cor }}">{{ oLe.como.seta }}</span></button></th></tr></thead>
+<tbody>
+<sc-for list="{{ leHist }}" as="h" hint-placeholder-count="2"><tr style="border-top:1px solid #F0F1F4;vertical-align:top"><td style="padding:8px 10px"><span style="display:block;white-space:nowrap">{{ h.serv }}</span><span style="display:block;font-size:12px;color:#616161">{{ h.prof }}</span></td><td style="padding:8px 10px;white-space:nowrap">{{ h.entrou }}</td><td style="padding:8px 10px"><span style="display:block;white-space:nowrap">{{ h.saiu }}</span><span style="display:block;font-size:12px;color:#616161;white-space:nowrap">{{ h.esperou }}</span></td><td style="padding:8px 10px"><span style="height:20px;padding:0 7px;display:inline-flex;align-items:center;border-radius:999px;font-size:12px;font-weight:500;{{ h.chipCss }}">{{ h.chip }}</span><span style="display:block;margin-top:2px">{{ h.como }}</span></td></tr></sc-for>
+</tbody></table></div>
+</div>
+</sc-if>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Atendimentos anteriores</h2>
+<div style="overflow-x:auto"><table style="width:100%;min-width:460px;border-collapse:collapse;font-size:13px">
+<thead><tr style="text-align:left;color:#3D4250;background:#F8F9FB"><th scope="col" aria-sort="{{ oAt.data.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oAt.data.go }}"><span>Data</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oAt.data.cor }}">{{ oAt.data.seta }}</span></button></th><th scope="col" aria-sort="{{ oAt.serv.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oAt.serv.go }}"><span>Serviço</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oAt.serv.cor }}">{{ oAt.serv.seta }}</span></button></th><th scope="col" aria-sort="{{ oAt.prof.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oAt.prof.go }}"><span>Profissional</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oAt.prof.cor }}">{{ oAt.prof.seta }}</span></button></th><th scope="col" aria-sort="{{ oAt.sit.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oAt.sit.go }}"><span>Situação</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oAt.sit.cor }}">{{ oAt.sit.seta }}</span></button></th></tr></thead>
+<tbody>
+<sc-for list="{{ atend }}" as="r" hint-placeholder-count="8"><tr style="border-top:1px solid #F0F1F4"><td style="padding:8px 10px">{{ r.data }}</td><td style="padding:8px 10px">{{ r.serv }}</td><td style="padding:8px 10px">{{ r.prof }}</td><td style="padding:8px 10px"><sc-if value="{{ r.faltou }}" hint-placeholder-val="{{ false }}"><span style="height:20px;padding:0 7px;display:inline-flex;align-items:center;border-radius:999px;background:#FEE2E2;color:#991B1B;font-size:12px;font-weight:500">Faltou</span></sc-if><sc-if value="{{ r.texto }}" hint-placeholder-val="{{ true }}"><span>{{ r.sit }}</span></sc-if></td></tr></sc-for>
+</tbody></table></div>
+</div>
+<!-- NOVO (RF-PAC-06, RF-AGE-17): respostas do pós-atendimento -->
+<div style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Pós-atendimento</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid #E1E4E8;border-radius:10px"><span style="font-size:14px;font-weight:500;min-width:92px">Amanhã, 09/12</span><span style="font-size:14px;flex:1">Toxina botulínica, de hoje · Dra. Ana Lima<br><span style="font-size:13px;color:#616161">A mensagem sai amanhã, pelo WhatsApp</span></span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#E9EDF3;color:#344054;font-size:12px;font-weight:500">Vai sair</span></li>
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid #E1E4E8;border-radius:10px"><span style="font-size:14px;font-weight:500;min-width:92px">03/06/2026</span><span style="font-size:14px;flex:1">Limpeza de pele de 02/06/2026 · Beatriz Melo<br><span style="font-size:13px;color:#616161">Mensagem às 09:05 · resposta às 10:15</span></span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#DCFCE7;color:#166534;font-size:12px;font-weight:500">Tudo bem</span></li>
+</ul>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="border:1px solid #FDA29B;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">A receber</h2>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px"><span style="flex:1 1 200px;font-size:14px">Pacote de drenagem linfática · 2ª parcela<br><span style="font-size:13px;color:#B42318">Venceu em 10/11</span></span><strong style="font-size:15px;font-weight:500">R$ 375,00</strong><a href="#" style="height:34px;padding:0 14px;display:flex;align-items:center;border-radius:8px;background:#1976D2;color:#FFFFFF;font-size:14px;font-weight:500;text-decoration:none">Cobrar</a></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:10px;border-top:1px solid #F0F1F4"><span style="flex:1 1 200px;font-size:14px">Toxina botulínica, de hoje<br><span style="font-size:13px;color:#616161">Aparece quando a Dra. Ana finalizar · já com o crédito de R$ 150,00</span></span><strong style="font-size:15px;font-weight:500">R$ 1.050,00</strong></div>
+</div>
+<!-- NOVO (RF-PAC-06, RN-ATD-09): termos da paciente, só o nome e a situação, sem o texto -->
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Termos</h2><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#DCFCE7;color:#166534;font-size:12px;font-weight:500">Nenhum pendente</span></div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:0 0 10px"><span style="flex:1 1 220px;font-size:14px">Termo de consentimento · Toxina botulínica<br><span style="font-size:13px;color:#616161">Assinado em 10/03/2026, às 08:52 · versão 1 · vale até o texto mudar</span></span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#DCFCE7;color:#166534;font-size:12px;font-weight:500">Vale</span></li>
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 0 0;border-top:1px solid #F0F1F4"><span style="flex:1 1 220px;font-size:14px">Termo de uso de imagem<br><span style="font-size:13px;color:#616161">Assinado em 10/03/2026, às 08:55 · versão 1 · com divulgação</span></span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#DCFCE7;color:#166534;font-size:12px;font-weight:500">Vale</span></li>
+</ul>
+<p style="margin:0;display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.5;color:#616161"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span>O texto e a assinatura ficam na ficha. Quando faltar um termo, ele aparece aqui, para pedir a assinatura na chegada.</span></p>
+</div>
+<!-- NOVO (RF-PAC-14, RN-PAC-10): não quer receber promoções -->
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Promoções</h2><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;font-size:12px;font-weight:500;{{ pr.chipCss }}">{{ pr.chip }}</span></div>
+<sc-if value="{{ pr.recebe }}" hint-placeholder-val="{{ true }}">
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">A Juliana recebe as promoções da clínica. Se ela pedir para não receber, marque aqui.</p>
+<button type="button" id="pr-marcar" onClick="{{ pr.abrirMarcar }}" aria-haspopup="dialog" style="align-self:flex-start;height:34px;padding:0 12px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;cursor:pointer">Não quer receber promoções</button>
+</sc-if>
+<sc-if value="{{ pr.naoQuer }}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">{{ pr.registro }}</p>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#616161">Ela sai das listas de sumidos e de aniversariantes, e a mensagem de aniversário a pula. Continua recebendo confirmação, lembrete, orientações, pós-atendimento e pesquisa de satisfação.</p>
+<button type="button" id="pr-desmarcar" onClick="{{ pr.abrirDesmarcar }}" aria-haspopup="dialog" style="align-self:flex-start;height:34px;padding:0 12px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;cursor:pointer">Desmarcar</button>
+</sc-if>
+</div>
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Observações</h2>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">{{ vp.obs }}</p>
+</div>
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Indicações</h2>
+<dl style="margin:0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 10px;font-size:14px">
+<dt style="color:#616161">Veio por</dt><dd style="margin:0">{{ vp.origem }}</dd>
+<dt style="color:#616161">Indicou</dt><dd style="margin:0"><a href="#">Paula Nunes</a></dd>
+</dl>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ t.agendamentos }}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x:auto"><table style="width:100%;min-width:600px;border-collapse:collapse;font-size:13px">
+<caption style="text-align:left;padding:0 0 10px;font-family:'Sora',sans-serif;font-size:15px;font-weight:600;color:#1A1A2E">Agendamentos</caption>
+<thead><tr style="text-align:left;color:#3D4250;background:#F8F9FB"><th scope="col" aria-sort="{{ oAg.quando.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oAg.quando.go }}"><span>Data e hora</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oAg.quando.cor }}">{{ oAg.quando.seta }}</span></button></th><th scope="col" aria-sort="{{ oAg.serv.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oAg.serv.go }}"><span>Serviço</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oAg.serv.cor }}">{{ oAg.serv.seta }}</span></button></th><th scope="col" aria-sort="{{ oAg.prof.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oAg.prof.go }}"><span>Profissional</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oAg.prof.cor }}">{{ oAg.prof.seta }}</span></button></th><th scope="col" aria-sort="{{ oAg.sit.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oAg.sit.go }}"><span>Situação</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oAg.sit.cor }}">{{ oAg.sit.seta }}</span></button></th></tr></thead>
+<tbody>
+<sc-for list="{{ agend }}" as="r" hint-placeholder-count="5"><tr style="border-top:1px solid #F0F1F4"><td style="padding:8px 10px">{{ r.quando }}</td><td style="padding:8px 10px">{{ r.serv }}</td><td style="padding:8px 10px">{{ r.prof }}</td><td style="padding:8px 10px">{{ r.sit }}</td></tr></sc-for>
+</tbody></table></div>
+</sc-if>
+
+<sc-if value="{{ t.cobrancas }}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x:auto"><table style="width:100%;min-width:600px;border-collapse:collapse;font-size:13px">
+<caption style="text-align:left;padding:0 0 10px;font-family:'Sora',sans-serif;font-size:15px;font-weight:600;color:#1A1A2E">Cobranças e recebimentos</caption>
+<thead><tr style="text-align:left;color:#3D4250;background:#F8F9FB"><th scope="col" aria-sort="{{ oCob.data.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oCob.data.go }}"><span>Data</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oCob.data.cor }}">{{ oCob.data.seta }}</span></button></th><th scope="col" aria-sort="{{ oCob.desc.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oCob.desc.go }}"><span>Descrição</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oCob.desc.cor }}">{{ oCob.desc.seta }}</span></button></th><th scope="col" aria-sort="{{ oCob.valor.aria }}" style="padding:0 10px;font-weight:500;text-align:right"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oCob.valor.go }}"><span>Valor</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oCob.valor.cor }}">{{ oCob.valor.seta }}</span></button></th><th scope="col" aria-sort="{{ oCob.pag.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oCob.pag.go }}"><span>Pagamento</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oCob.pag.cor }}">{{ oCob.pag.seta }}</span></button></th></tr></thead>
+<tbody>
+<sc-for list="{{ cobr }}" as="r" hint-placeholder-count="6"><tr style="border-top:1px solid #F0F1F4"><td style="padding:8px 10px">{{ r.data }}</td><td style="padding:8px 10px">{{ r.desc }}</td><td style="padding:8px 10px;text-align:right;color:{{ r.cor }};font-weight:{{ r.peso }}">{{ r.valor }}</td><td style="padding:8px 10px">{{ r.pag }}</td></tr></sc-for>
+</tbody></table></div>
+</sc-if>
+
+<sc-if value="{{ t.pacotes }}" hint-placeholder-val="{{ false }}">
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;max-width:640px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Drenagem linfática · 10 sessões</h2>
+<div role="progressbar" aria-label="Sessões usadas" aria-valuenow="5" aria-valuemin="0" aria-valuemax="10" style="height:10px;border-radius:5px;background:#E9EDF3;overflow:hidden"><div style="width:50%;height:100%;background:#1976D2"></div></div>
+<span style="font-size:14px">5 usadas · 5 restantes · última em 20/06</span>
+<a href="vf-r1b-agenda-dia.dc.html" style="align-self:flex-start;height:36px;padding:0 14px;display:flex;align-items:center;border-radius:8px;border:1px solid #D0D5DD;color:#1A1A2E;font-size:14px;font-weight:500;text-decoration:none">Agendar a sessão 7</a>
+</div>
+</sc-if>
+
+<sc-if value="{{ t.dados }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Dados do cadastro</h2><button type="button" id="ed-abrir-dados" onClick="{{ abrirEditarDados }}" aria-haspopup="dialog" style="margin-left:auto;padding:0;border:0;background:transparent;color:#1565C0;font:500 14px 'Roboto',sans-serif;text-decoration:underline;cursor:pointer">Editar</button></div>
+<dl style="margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 24px;font-size:14px">
+<div><dt style="font-size:12px;color:#616161">Nome completo</dt><dd style="margin:0">{{ vp.nome }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">CPF</dt><dd style="margin:0">{{ vp.dCpf }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">Nascimento</dt><dd style="margin:0">{{ vp.dNasc }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">Sexo</dt><dd style="margin:0">{{ vp.dSexo }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">Celular</dt><dd style="margin:0">{{ vp.dCel }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">E-mail</dt><dd style="margin:0">{{ vp.dEmail }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">Endereço</dt><dd style="margin:0">{{ vp.dEnd }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">Origem</dt><dd style="margin:0">{{ vp.origem }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">Cadastrada por</dt><dd style="margin:0">Fernanda Lopes, em 10/03/2026</dd></div>
+<div><dt style="font-size:12px;color:#616161">Alergias</dt><dd style="margin:0;color:{{ vp.alergCor }};font-weight:{{ vp.alergPeso }}">{{ vp.alerg }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">Contraindicações</dt><dd style="margin:0">{{ vp.contra }}</dd></div>
+</dl>
+</sc-if>
+
+</div>
+</section>
+</main>
+</div>
+<sc-if value="{{ ed.aberto }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:40;background:rgba(16,24,40,0.45);display:flex;justify-content:center;align-items:flex-start;padding:32px 16px;box-sizing:border-box;overflow:auto">
+<section role="dialog" aria-modal="true" aria-labelledby="titulo-editar" aria-describedby="editar-quem" onKeyDown="{{ ed.tecla }}" style="width:100%;max-width:780px;background:#FFFFFF;color:#1A1A2E;border-radius:18px;box-shadow:0 24px 64px rgba(16,24,40,0.28);display:flex;flex-direction:column">
+
+<div style="display:flex;align-items:flex-start;gap:12px;padding:18px 22px;border-bottom:1px solid #E1E4E8">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><h2 id="titulo-editar" style="margin:0;font-family:'Sora',sans-serif;font-size:20px;font-weight:600">Editar cadastro</h2><span id="editar-quem" style="font-size:14px;color:#4B5563">{{ ed.quem }}</span></div>
+<button type="button" onClick="{{ ed.fechar }}" aria-label="Fechar sem salvar" style="width:36px;height:36px;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:#4B5563;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+
+<div role="tablist" aria-label="Seções do cadastro" style="padding:14px 22px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #F0F1F4">
+<sc-for list="{{ ed.abas }}" as="a" hint-placeholder-count="3"><button type="button" role="tab" id="{{ a.id }}" aria-selected="{{ a.on }}" aria-controls="ed-painel" onClick="{{ a.go }}" style="flex:1 1 140px;min-height:40px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:0;text-align:left;font:500 13px 'Roboto',sans-serif;cursor:pointer;{{ a.css }}"><span>{{ a.t }}</span><sc-if value="{{ a.temFalta }}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto;height:20px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:500;white-space:nowrap">{{ a.falta }}</span></sc-if></button></sc-for>
+</div>
+
+<div id="ed-painel" role="tabpanel" aria-labelledby="{{ ed.abaId }}" style="padding:20px 22px;display:flex;flex-direction:column;gap:16px">
+
+<sc-if value="{{ ed.p1 }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-if value="{{ ed.temFaltaTxt }}" hint-placeholder-val="{{ false }}"><div role="note" style="padding:10px 12px;border-radius:10px;background:#FEF3C7;color:#7A3E00;font-size:13px;line-height:1.45">{{ ed.faltaTxt }}</div></sc-if>
+<sc-if value="{{ ed.temDup }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 12px;border-radius:10px;background:#FFF7ED;border:1px solid #FDBA74;color:#7C2D12;font-size:13px;line-height:1.45"><span>Este celular também é de Mariana Alves. Se for a mesma pessoa, junte os cadastros em vez de completar este. </span><a href="vf-r2b-duplicados.dc.html" style="color:#9A3412;font-weight:500">Comparar</a></div></sc-if>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Nome completo</span><input id="ed-nome" type="text" value="{{ ed.f.nome }}" onChange="{{ ed.on.nome }}" aria-invalid="{{ ed.inv.nome }}" style="height:42px;border-radius:10px;border:1px solid {{ ed.bd.nome }};padding:0 12px;background:{{ ed.fd.nome }};font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><sc-if value="{{ ed.err.nome }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.nome }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Celular com DDD</span><input type="tel" value="{{ ed.f.cel }}" onChange="{{ ed.on.cel }}" aria-invalid="{{ ed.inv.cel }}" style="height:42px;border-radius:10px;border:1px solid {{ ed.bd.cel }};padding:0 12px;background:{{ ed.fd.cel }};font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><sc-if value="{{ ed.err.cel }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.cel }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px"><span>CPF</span><span style="font-weight:400;color:#616161">{{ ed.dica.cpf }}</span><sc-if value="{{ ed.falta.cpf }}" hint-placeholder-val="{{ false }}"><span style="height:20px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:500">Falta preencher</span></sc-if></span><input type="text" inputmode="numeric" value="{{ ed.f.cpf }}" onChange="{{ ed.on.cpf }}" aria-invalid="{{ ed.inv.cpf }}" placeholder="000.000.000-00" style="height:42px;border-radius:10px;border:1px solid {{ ed.bd.cpf }};padding:0 12px;background:{{ ed.fd.cpf }};font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><sc-if value="{{ ed.err.cpf }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-weight:400;color:#B42318">{{ ed.err.cpf }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px"><span>Data de nascimento</span><span style="font-weight:400;color:#616161">{{ ed.idadeTxt }}</span><sc-if value="{{ ed.falta.nasc }}" hint-placeholder-val="{{ false }}"><span style="height:20px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:500">Falta preencher</span></sc-if></span><input type="text" inputmode="numeric" value="{{ ed.f.nasc }}" onChange="{{ ed.on.nasc }}" aria-invalid="{{ ed.inv.nasc }}" placeholder="dd/mm/aaaa" style="height:42px;border-radius:10px;border:1px solid {{ ed.bd.nasc }};padding:0 12px;background:{{ ed.fd.nasc }};font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><sc-if value="{{ ed.err.nasc }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.nasc }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Sexo <span style="font-weight:400;color:#616161">(opcional)</span></span><select value="{{ ed.f.sexo }}" onChange="{{ ed.on.sexo }}" style="height:42px;border-radius:10px;border:1px solid #7D8696;padding:0 10px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><option value="">Não informar</option><option value="F">Feminino</option><option value="M">Masculino</option><option value="O">Outro</option></select></label>
+</div>
+
+<sc-if value="{{ ed.menor }}" hint-placeholder-val="{{ false }}">
+<fieldset style="margin:0;padding:16px;border-radius:14px;border:1.5px solid #1976D2;background:#F5F9FF;display:flex;flex-direction:column;gap:12px">
+<legend style="padding:0 6px;font-size:14px;font-weight:700;color:#1565C0"><span>Responsável legal</span><sc-if value="{{ ed.falta.resp }}" hint-placeholder-val="{{ false }}"><span style="margin-left:8px;height:20px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:500">Falta preencher</span></sc-if></legend>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><span style="flex:1 1 300px;font-size:13px;line-height:1.45;color:#344054">{{ ed.menorTxt }} Os dados do responsável são obrigatórios: é ele quem assina os termos, e o celular dele é o contato da paciente (o dela fica opcional). Pode ser alguém que já é paciente. Aos 18 anos, o responsável deixa de ser exigido.</span><button type="button" onClick="{{ ed.usarRenata }}" style="height:34px;padding:0 12px;border-radius:8px;border:1px solid #1976D2;background:#FFFFFF;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer">Usar Renata Dias, já paciente</button></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Nome do responsável</span><input type="text" value="{{ ed.f.rNome }}" onChange="{{ ed.on.rNome }}" aria-invalid="{{ ed.inv.rNome }}" style="height:40px;border-radius:10px;border:1px solid {{ ed.bd.rNome }};padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:{{ ed.fd.rNome }}"><sc-if value="{{ ed.err.rNome }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.rNome }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Parentesco</span><select value="{{ ed.f.rPar }}" onChange="{{ ed.on.rPar }}" aria-invalid="{{ ed.inv.rPar }}" style="height:40px;border-radius:10px;border:1px solid {{ ed.bd.rPar }};padding:0 10px;background:{{ ed.fd.rPar }};font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><option value="">Escolha</option><option value="Mãe">Mãe</option><option value="Pai">Pai</option><option value="Avó ou avô">Avó ou avô</option><option value="Tutor legal">Tutor legal</option><option value="Outro">Outro</option></select><sc-if value="{{ ed.err.rPar }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.rPar }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>CPF do responsável</span><input type="text" inputmode="numeric" value="{{ ed.f.rCpf }}" onChange="{{ ed.on.rCpf }}" aria-invalid="{{ ed.inv.rCpf }}" placeholder="000.000.000-00" style="height:40px;border-radius:10px;border:1px solid {{ ed.bd.rCpf }};padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:{{ ed.fd.rCpf }}"><sc-if value="{{ ed.err.rCpf }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.rCpf }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Celular do responsável</span><input type="tel" value="{{ ed.f.rCel }}" onChange="{{ ed.on.rCel }}" aria-invalid="{{ ed.inv.rCel }}" style="height:40px;border-radius:10px;border:1px solid {{ ed.bd.rCel }};padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:{{ ed.fd.rCel }}"><sc-if value="{{ ed.err.rCel }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.rCel }}</span></sc-if></label>
+</div>
+</fieldset>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ ed.p2 }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="padding:16px;border-radius:14px;border:1.5px solid #B42318;background:#FFF8F7;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#912018" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 9v5M12 17h.01"></path></svg><h3 style="margin:0;font-size:16px;font-weight:700;color:#912018">Alergias</h3><span style="font-size:12px;color:#7A271A">Aparecem em destaque para toda a equipe</span></div>
+<div role="group" aria-label="Alergias" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ ed.alergias }}" as="a" hint-placeholder-count="6"><button type="button" aria-pressed="{{ a.on }}" onClick="{{ a.go }}" style="height:34px;padding:0 12px;border-radius:999px;font:500 13px 'Roboto',sans-serif;cursor:pointer;{{ a.css }}">{{ a.t }}</button></sc-for></div>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:#1A1A2E"><span>Outras alergias</span><input type="text" value="{{ ed.f.outrasAlerg }}" onChange="{{ ed.on.outrasAlerg }}" placeholder="Por exemplo: esparadrapo, níquel" style="height:40px;border-radius:10px;border:1px solid #7D8696;padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"></label>
+</div>
+<div style="padding:16px;border-radius:14px;border:1.5px solid #B45309;background:#FFFBEB;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><h3 style="margin:0;font-size:16px;font-weight:700;color:#7A3E00">Contraindicações</h3><span style="font-size:12px;color:#7A3E00">Conferidas de novo na anamnese de cada procedimento</span></div>
+<div role="group" aria-label="Contraindicações" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ ed.contras }}" as="a" hint-placeholder-count="6"><button type="button" aria-pressed="{{ a.on }}" onClick="{{ a.go }}" style="height:34px;padding:0 12px;border-radius:999px;font:500 13px 'Roboto',sans-serif;cursor:pointer;{{ a.css }}">{{ a.t }}</button></sc-for></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ ed.p3 }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>E-mail</span><input type="email" value="{{ ed.f.email }}" onChange="{{ ed.on.email }}" style="height:42px;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>CEP</span><input type="text" inputmode="numeric" value="{{ ed.f.cep }}" onChange="{{ ed.on.cep }}" placeholder="00000-000" style="height:42px;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;grid-column:1 / -1"><span>Endereço</span><input type="text" value="{{ ed.f.end }}" onChange="{{ ed.on.end }}" placeholder="Rua, número, complemento, bairro e cidade" style="height:42px;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label>
+</div>
+<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px">
+<legend style="padding:0;margin-bottom:8px;font-size:13px;font-weight:500">Como conheceu a clínica</legend>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ ed.origens }}" as="o" hint-placeholder-count="5"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.go }}" style="height:36px;padding:0 14px;border-radius:10px;font:500 13px 'Roboto',sans-serif;cursor:pointer;{{ o.css }}">{{ o.t }}</button></sc-for></div>
+<sc-if value="{{ ed.indicacao }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;max-width:360px"><span>Quem indicou</span><select value="{{ ed.f.indicou }}" onChange="{{ ed.on.indicou }}" style="height:40px;border-radius:10px;border:1px solid #7D8696;padding:0 10px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><option value="">Escolha um paciente</option><option value="Juliana Prado">Juliana Prado</option><option value="Renata Dias">Renata Dias</option><option value="Paula Nunes">Paula Nunes</option><option value="__outro">Não é paciente: digitar o nome</option></select></label><sc-if value="{{ ed.indicaOutro }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;max-width:360px"><span>Nome de quem indicou</span><input type="text" value="{{ ed.f.indicouNome }}" onChange="{{ ed.on.indicouNome }}" style="height:40px;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label></sc-if></sc-if>
+</fieldset>
+<fieldset style="margin:0;padding:0;border:0">
+<legend style="padding:0;margin-bottom:8px;font-size:13px;font-weight:500">Etiquetas</legend>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ ed.etqs }}" as="a" hint-placeholder-count="4"><button type="button" aria-pressed="{{ a.on }}" onClick="{{ a.go }}" style="height:32px;padding:0 12px;border-radius:999px;font:500 13px 'Roboto',sans-serif;cursor:pointer;{{ a.css }}">{{ a.t }}</button></sc-for></div>
+</fieldset>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Observações</span><textarea rows="2" value="{{ ed.f.obs }}" onChange="{{ ed.on.obs }}" style="border-radius:10px;border:1px solid #7D8696;padding:10px 12px;background:#FFFFFF;font:400 14px/1.5 'Roboto',sans-serif;color:#1A1A2E;resize:vertical"></textarea></label>
+</div>
+</sc-if>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 22px;border-top:1px solid #E1E4E8">
+<span style="flex:1 1 260px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:#616161"><span>As alterações ficam registradas no histórico de alterações do cadastro.</span><sc-if value="{{ ed.temErroMsg }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:13px;color:#B42318">{{ ed.erroMsg }}</span></sc-if></span>
+<button type="button" onClick="{{ ed.fechar }}" style="height:40px;padding:0 16px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Cancelar</button>
+<button type="button" onClick="{{ ed.salvar }}" style="height:40px;padding:0 18px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;cursor:pointer">Salvar alterações</button>
+</div>
+</section>
+</div>
+</sc-if>
+<!-- NOVO (RN-PAC-10): marcar "Não quer receber promoções" -->
+<sc-if value="{{ dlgMarcar }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:40;background:rgba(16,24,40,0.45);display:flex;justify-content:center;align-items:flex-start;padding:120px 16px 32px;box-sizing:border-box;overflow:auto">
+<section role="dialog" aria-modal="true" aria-labelledby="t-pr-marcar" style="width:100%;max-width:520px;background:#FFFFFF;color:#1A1A2E;border-radius:18px;box-shadow:0 24px 64px rgba(16,24,40,0.28);display:flex;flex-direction:column">
+<div style="display:flex;align-items:flex-start;gap:12px;padding:18px 22px;border-bottom:1px solid #E1E4E8"><div style="flex:1;display:flex;flex-direction:column;gap:4px"><h2 id="t-pr-marcar" style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Não quer receber promoções</h2><span style="font-size:14px;color:#616161">Juliana Prado · marque só se ela pediu</span></div><button type="button" onClick="{{ fecharDlg }}" aria-label="Fechar" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div style="padding:18px 22px;display:flex;flex-direction:column;gap:14px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Como ela pediu</span><select value="{{ comoPediu }}" onChange="{{ mudaComo }}" style="height:40px;border-radius:10px;border:1px solid #7D8696;padding:0 10px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"><option>Pessoalmente</option><option>Pelo WhatsApp</option><option>Por telefone</option></select></label>
+<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5;color:#3D4250">
+<li>Ela sai das listas de sumidos e de aniversariantes, e a mensagem de aniversário a pula.</li>
+<li>Continua recebendo confirmação, lembrete, orientações, pós-atendimento e pesquisa de satisfação.</li>
+<li>Fica registrado quem marcou e quando.</li>
+</ul>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:8px;padding:14px 22px;border-top:1px solid #E1E4E8"><button type="button" onClick="{{ fecharDlg }}" style="height:38px;padding:0 14px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Cancelar</button><button type="button" onClick="{{ confirmarMarcar }}" style="height:38px;padding:0 16px;border:0;border-radius:8px;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;cursor:pointer">Marcar</button></div>
+</section>
+</div>
+</sc-if>
+
+<!-- NOVO (RN-PAC-10): desmarcar pede a confirmação de que a paciente pediu e vai para a auditoria -->
+<sc-if value="{{ dlgDesmarcar }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:40;background:rgba(16,24,40,0.45);display:flex;justify-content:center;align-items:flex-start;padding:120px 16px 32px;box-sizing:border-box;overflow:auto">
+<section role="dialog" aria-modal="true" aria-labelledby="t-pr-des" style="width:100%;max-width:520px;background:#FFFFFF;color:#1A1A2E;border-radius:18px;box-shadow:0 24px 64px rgba(16,24,40,0.28);display:flex;flex-direction:column">
+<div style="display:flex;align-items:flex-start;gap:12px;padding:18px 22px;border-bottom:1px solid #E1E4E8"><div style="flex:1;display:flex;flex-direction:column;gap:4px"><h2 id="t-pr-des" style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Voltar a enviar promoções?</h2><span style="font-size:14px;color:#616161">Juliana Prado</span></div><button type="button" onClick="{{ fecharDlg }}" aria-label="Fechar" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div style="padding:18px 22px;display:flex;flex-direction:column;gap:14px">
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">{{ pr.registro }} Desmarque só se ela pediu para voltar a receber.</p>
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;cursor:pointer"><input type="checkbox" checked="{{ confirmaDes }}" onChange="{{ mudaConfirmaDes }}" style="width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#1976D2"><span>A Juliana pediu para voltar a receber promoções.</span></label>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#616161">Vai para a auditoria, com o seu nome, a data e a hora.</p>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:8px;padding:14px 22px;border-top:1px solid #E1E4E8"><button type="button" onClick="{{ fecharDlg }}" style="height:38px;padding:0 14px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Cancelar</button><button type="button" onClick="{{ confirmarDesmarcar }}" disabled="{{ semConfirmaDes }}" style="height:38px;padding:0 16px;border:0;border-radius:8px;font:500 14px 'Roboto',sans-serif;{{ estiloDesmarcar }}">Desmarcar</button></div>
+</section>
+</div>
+</sc-if>
+
+<!-- NOVO (RF-ATD-16, RN-ATD-10): modo paciente aberto pela recepção -->
+<sc-if value="{{ dlgModo }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:40;background:rgba(16,24,40,0.45);display:flex;justify-content:center;align-items:flex-start;padding:120px 16px 32px;box-sizing:border-box;overflow:auto">
+<section role="dialog" aria-modal="true" aria-labelledby="t-modo" style="width:100%;max-width:560px;background:#FFFFFF;color:#1A1A2E;border-radius:18px;box-shadow:0 24px 64px rgba(16,24,40,0.28);display:flex;flex-direction:column">
+<div style="display:flex;align-items:flex-start;gap:12px;padding:18px 22px;border-bottom:1px solid #E1E4E8"><div style="flex:1;display:flex;flex-direction:column;gap:4px"><h2 id="t-modo" style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Entregar o aparelho à Juliana</h2><span style="font-size:14px;color:#616161">Modo paciente: tela cheia e travada, para assinar um termo ou preencher a ficha de saúde</span></div><button type="button" onClick="{{ fecharDlg }}" aria-label="Fechar" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div style="padding:18px 22px;display:flex;flex-direction:column;gap:12px">
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;border:1px solid #E1E4E8;border-radius:10px"><span style="flex:1 1 260px;font-size:14px">Termos<br><span style="font-size:13px;color:#616161">Nenhum pendente: toxina botulínica e uso de imagem valem</span></span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#DCFCE7;color:#166534;font-size:12px;font-weight:500">Em dia</span></li>
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;border:1px solid #E1E4E8;border-radius:10px"><span style="flex:1 1 260px;font-size:14px">Ficha de saúde<br><span style="font-size:13px;color:#616161">Preenchida em 12/11/2026</span></span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#DCFCE7;color:#166534;font-size:12px;font-weight:500">Em dia</span></li>
+</ul>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">Nada para a Juliana assinar ou preencher agora. O modo paciente abre quando houver um termo pendente ou a ficha de saúde por preencher. Você não vê o que ela preencher, e para sair do modo é preciso a sua senha.</p>
+<div style="border:1.5px dashed #868E96;border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px"><span style="font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#616161">Protótipo</span><a href="vf-r14b-modo-paciente.dc.html" style="font-weight:500">Ver o modo paciente com o termo pendente da Helena Duarte</a></div>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:8px;padding:14px 22px;border-top:1px solid #E1E4E8"><button type="button" onClick="{{ fecharDlg }}" style="height:38px;padding:0 14px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Fechar</button></div>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{ temToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;max-width:calc(100% - 32px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:#1A1A2E;color:#FFFFFF;font-size:14px;box-shadow:0 12px 32px rgba(16,24,40,0.3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg><span style="display:flex;flex-wrap:wrap;gap:2px 6px"><strong style="font-weight:500">{{ toast.t }}</strong><sc-if value="{{ toast.temSub }}" hint-placeholder-val="{{ false }}"><span>{{ toast.sub }}</span></sc-if></span><button type="button" onClick="{{ fecharToast }}" style="border:0;background:transparent;color:#90CAF9;font:500 14px 'Roboto',sans-serif;min-height:32px;cursor:pointer">OK</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"menuRecolhido":{"editor":"boolean","default":false},"promocoes":{"editor":"enum","label":"Promoções (protótipo)","options":["Recebe promoções","Não quer · marcado pela recepção","Não quer · marcado pela paciente"],"default":"Recebe promoções"},"listaEspera":{"editor":"enum","label":"Lista de espera (protótipo)","options":["Sem lista","Adicionando","Na lista","Editando","Tirar da lista","Tirada"],"default":"Adicionando"},"$preview":{"width":1440,"height":1956}}'>
+function dkConta(self, chave) {
+  // Lista do avatar da barra do topo (rodada 1): Meu perfil, Preferências de avisos, Ajuda e suporte e Sair.
+  const st = self.state || {};
+  const aberta = !!st.menuConta;
+  const CAB = { dono: 'Dona titular · atende como Dra. Ana Lima', recepcao: 'Recepção · Clínica Modelo', lucas: 'Recepção · Clínica Modelo', profissional: 'Profissional · Clínica Modelo', marina: 'Profissional · Clínica Modelo' };
+  const voltar = (w) => { const ir = () => { const b = w && w.querySelector ? w.querySelector('#dk-conta-btn') : null; if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  return {
+    aberta: aberta, expandida: aberta ? 'true' : 'false', disp: aberta ? 'block' : 'none', cab: CAB[chave] || CAB.dono,
+    alternar: () => self.setState(aberta ? { menuConta: false } : { menuConta: true, sino: false }),
+    fechar: () => self.setState({ menuConta: false }),
+    tecla: (e) => {
+      if (!aberta || !e || e.key !== 'Escape') return;
+      const w = e.currentTarget && e.currentTarget.querySelector ? e.currentTarget : (e.target && e.target.closest ? e.target.closest('[data-dk-conta]') : null);
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      self.setState({ menuConta: false });
+      voltar(w);
+    }
+  };
+}
+// Ordenação de tabelas (padrão DaskClinic)
+const ORD_VAZIO = (v) => v == null || v === '' || v === '—';
+const ordenar = (lista, acesso, dir) => lista.map((x, i) => [x, i]).sort((p, q) => {
+  const a = acesso(p[0]), b = acesso(q[0]);
+  const va = ORD_VAZIO(a), vb = ORD_VAZIO(b);
+  if (va !== vb) return va ? 1 : -1;
+  let c = 0;
+  if (!va) c = (typeof a === 'number' && typeof b === 'number') ? a - b : String(a).localeCompare(String(b), 'pt-BR', { numeric: true, sensitivity: 'base' });
+  return (c * dir) || (p[1] - q[1]);
+}).map((p) => p[0]);
+// cabOrd(): o que o <th> precisa para uma coluna
+const cabOrd = (ord, tab, col, mudar) => {
+  const o = ord[tab] || {}; const on = o.col === col;
+  return {
+    aria: on ? (o.dir > 0 ? 'ascending' : 'descending') : 'none',
+    seta: on ? (o.dir > 0 ? '↑' : '↓') : '↕',
+    cor: on ? '#3D4250' : '#7D8698',
+    go: () => mudar(tab, col, on ? -o.dir : 1),
+  };
+};
+// Chaves de ordenação. Datas: "08/12/2026", "09/12, 10:00", "Hoje, 09:00" (hoje = 08/12/2026) viram número aaaammddhhmm.
+const ordData = (t) => {
+  const s = String(t == null ? '' : t);
+  if (!s || s === '—') return null;
+  let d, m, a;
+  const md = /(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/.exec(s);
+  if (/^hoje/i.test(s)) { d = 8; m = 12; a = 2026; }
+  else if (md) { d = +md[1]; m = +md[2]; a = md[3] ? +md[3] : 2026; }
+  else return null;
+  const hm = /(\d{1,2}):(\d{2})/.exec(s);
+  return ((a * 100 + m) * 100 + d) * 10000 + (hm ? +hm[1] * 100 + +hm[2] : 0);
+};
+// Números e dinheiro: "R$ 1.200,00", "64,2 kg", "72 cm".
+const ordNum = (t) => {
+  const m = /\d[\d.]*(?:,\d+)?/.exec(String(t == null ? '' : t));
+  return m ? parseFloat(m[0].replace(/\./g, '').replace(',', '.')) : null;
+};
+// Modal "Editar cadastro": o formulário do Novo paciente, já preenchido com os dados do paciente, com as seções em abas livres.
+// cfg: { cores, cpfs (CPF de outros pacientes, só dígitos -> nome), quem, incompleto, dup, salvar(f, info) -> id para focar }
+function dkEditar(self, cfg) {
+  const K = cfg.cores;
+  const st = self.state || {};
+  const ed = st.ed || null;
+  const set = (o) => self.setState(o);
+  const focar = (id) => { if (typeof document === 'undefined') return; const ir = () => { const b = document.getElementById(id); if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  const abrir = (dados, extra) => { set({ ed: Object.assign({ aba: 'id', f: Object.assign({}, dados), tentou: false, de: '' }, extra || {}), toast: null, sino: false, menuConta: false, mais: false }); focar('ed-nome'); };
+  if (!ed) return { aberto: false, abrir: abrir };
+  const f = ed.f;
+  const inc = !!cfg.incompleto;
+  const dig = (s) => String(s || '').replace(/\D/g, '');
+  const cpfOk = (s) => {
+    const d = dig(s);
+    if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+    const calc = (n) => { let t = 0; for (let i = 0; i < n; i++) t += Number(d[i]) * (n + 1 - i); const r = (t * 10) % 11; return r === 10 ? 0 : r; };
+    return calc(9) === Number(d[9]) && calc(10) === Number(d[10]);
+  };
+  const idade = dkIdade(f.nasc);
+  const menor = idade !== null && idade >= 0 && idade < 18;
+  const cpfDig = dig(f.cpf);
+  const cpfDono = cpfDig.length === 11 ? (cfg.cpfs[cpfDig] || '') : '';
+  const respVazio = !String(f.rNome || '').trim() && !f.rPar && !dig(f.rCpf) && !dig(f.rCel);
+  // Erros: nome e celular são obrigatórios; CPF precisa ser válido e não pode repetir na clínica (RN-PAC-01).
+  const err = {};
+  const nomeT = String(f.nome || '').trim();
+  if (!nomeT || nomeT.split(' ').filter(Boolean).length < 2) err.nome = 'Escreva nome e sobrenome.';
+  if ((!menor || dig(f.cel).length > 0) && dig(f.cel).length < 10) err.cel = 'Celular com DDD, por exemplo (11) 90000-0000.';
+  if (f.cpf && !cpfOk(f.cpf)) err.cpf = 'CPF inválido.';
+  else if (cpfDono) err.cpf = 'Este CPF já está no cadastro de ' + cpfDono + '.';
+  if (f.nasc && idade === null) err.nasc = 'Use o formato dd/mm/aaaa.';
+  if (idade === -1) err.nasc = 'Data de nascimento inválida.';
+  if (menor && !(inc && respVazio)) {
+    if (!String(f.rNome || '').trim()) err.rNome = 'Obrigatório para menor de idade.';
+    if (!f.rPar) err.rPar = 'Obrigatório.';
+    if (!cpfOk(f.rCpf)) err.rCpf = f.rCpf ? 'CPF inválido.' : 'Obrigatório para menor de idade.';
+    if (dig(f.rCel).length < 10) err.rCel = 'Obrigatório para menor de idade.';
+  }
+  const CAMPOS = ['nome', 'cel', 'cpf', 'nasc', 'rNome', 'rPar', 'rCpf', 'rCel'];
+  const mostra = {};
+  CAMPOS.forEach((k) => { mostra[k] = err[k] && (ed.tentou || (k === 'cpf' && cpfDig.length === 11)) ? err[k] : ''; });
+  // Em Cadastros incompletos: o que ainda falta para o cadastro ficar completo.
+  const falta = { cpf: inc && !cpfDig, nasc: inc && !String(f.nasc || '').trim(), resp: inc && menor && respVazio };
+  const faltaDe = (k) => (k === 'cpf' ? falta.cpf : k === 'nasc' ? falta.nasc : k.charAt(0) === 'r' ? falta.resp : false);
+  const inv = {}, bd = {}, fd = {};
+  CAMPOS.forEach((k) => { inv[k] = mostra[k] ? 'true' : 'false'; bd[k] = mostra[k] ? K.erro : faltaDe(k) ? K.falta : K.borda; fd[k] = !mostra[k] && faltaDe(k) ? K.faltaFundo : K.campo; });
+  const listaFalta = [falta.cpf ? 'CPF' : '', falta.nasc ? 'data de nascimento' : '', falta.resp ? 'dados do responsável legal' : ''].filter(Boolean);
+  const juntar = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a.join(''));
+  const upd = (o) => { const cur = self.state.ed; if (!cur) return; set({ ed: Object.assign({}, cur, { f: Object.assign({}, cur.f, o) }) }); };
+  const on = {};
+  ['nome', 'cel', 'cpf', 'nasc', 'sexo', 'rNome', 'rPar', 'rCpf', 'rCel', 'outrasAlerg', 'email', 'cep', 'end', 'indicou', 'indicouNome', 'obs'].forEach((k) => { on[k] = (e) => upd({ [k]: e && e.target ? e.target.value : '' }); });
+  const tog = (k, v) => () => {
+    const cur = self.state.ed; if (!cur) return;
+    const arr = (cur.f[k] || []).slice(); const i = arr.indexOf(v);
+    if (i >= 0) arr.splice(i, 1); else arr.push(v);
+    if (k === 'alerg' && v === 'Nenhuma conhecida') { upd({ alerg: i >= 0 ? [] : ['Nenhuma conhecida'] }); return; }
+    if (k === 'alerg') { const j = arr.indexOf('Nenhuma conhecida'); if (j >= 0) arr.splice(j, 1); }
+    upd({ [k]: arr });
+  };
+  const pill = (o, cor) => (o ? (cor === 'red' ? K.pRed : cor === 'amber' ? K.pAmber : K.pBlue) : K.pOff);
+  const ALG = ['Nenhuma conhecida', 'Lidocaína', 'Látex', 'Ácido hialurônico', 'Iodo', 'Dipirona'];
+  const CTR = ['Gestante ou amamentando', 'Usa anticoagulante', 'Doença autoimune', 'Herpes recorrente', 'Marca-passo', 'Diabetes', 'Queloide'];
+  const ORG = ['Instagram', 'Indicação', 'Google', 'Passagem', 'Outra'];
+  const ETQ = ['VIP', 'Harmonização', 'Corporal', 'Pós-operatório', 'Primeira visita'];
+  const alerg = f.alerg || [], contra = f.contra || [], etq = f.etq || [];
+  const nFalta = listaFalta.length;
+  const abas = [['id', 'Identificação'], ['saude', 'Saúde'], ['contato', 'Contato e origem']].map((a) => {
+    const id = a[0]; const on1 = ed.aba === id; const nf = id === 'id' ? nFalta : 0;
+    return { id: 'ed-aba-' + id, t: a[1], on: on1 ? 'true' : 'false', css: on1 ? K.abaOn : K.abaOff, temFalta: nf > 0, falta: nf === 1 ? 'Falta 1' : 'Faltam ' + nf,
+      go: () => { const cur = self.state.ed; if (cur) set({ ed: Object.assign({}, cur, { aba: id }) }); } };
+  });
+  const fechar = () => { const de = ed.de; set({ ed: null }); if (de) focar(de); };
+  const temErro = Object.keys(err).length > 0;
+  const salvar = () => {
+    const cur = self.state.ed; if (!cur) return;
+    if (temErro) { set({ ed: Object.assign({}, cur, { tentou: true, aba: 'id' }) }); return; }
+    const alvo = cfg.salvar(Object.assign({}, cur.f), { menor: menor, idade: idade, falta: listaFalta }) || cur.de;
+    if (alvo) focar(alvo);
+  };
+  return {
+    aberto: true, abrir: abrir, fechar: fechar, salvar: salvar,
+    tecla: (e) => { if (!e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); fechar(); },
+    quem: cfg.quem || nomeT,
+    abas: abas, abaId: 'ed-aba-' + ed.aba, p1: ed.aba === 'id', p2: ed.aba === 'saude', p3: ed.aba === 'contato',
+    f: f, on: on, inv: inv, bd: bd, fd: fd, err: mostra,
+    dica: { cpf: inc ? '' : '(opcional)' },
+    falta: falta, temFaltaTxt: nFalta > 0, faltaTxt: 'Falta preencher: ' + juntar(listaFalta) + '. Os campos que faltam estão marcados.',
+    temDup: !!cfg.dup,
+    idadeTxt: idade !== null && idade >= 0 ? '· ' + idade + ' anos' : '',
+    menor: menor, menorTxt: (nomeT.split(' ')[0] || 'A paciente') + ' tem ' + idade + ' anos.',
+    usarRenata: () => upd({ rNome: 'Renata Dias', rPar: 'Mãe', rCpf: '228.019.664-60', rCel: '(11) 93345-7781' }),
+    alergias: ALG.map((t) => { const o = alerg.indexOf(t) >= 0; return { t: t, on: o ? 'true' : 'false', css: pill(o, t === 'Nenhuma conhecida' ? 'blue' : 'red'), go: tog('alerg', t) }; }),
+    contras: CTR.map((t) => { const o = contra.indexOf(t) >= 0; return { t: t, on: o ? 'true' : 'false', css: pill(o, 'amber'), go: tog('contra', t) }; }),
+    origens: ORG.map((t) => ({ t: t, on: f.origem === t ? 'true' : 'false', css: pill(f.origem === t, 'blue'), go: () => upd({ origem: t }) })),
+    indicacao: f.origem === 'Indicação', indicaOutro: f.origem === 'Indicação' && f.indicou === '__outro',
+    etqs: ETQ.map((t) => { const o = etq.indexOf(t) >= 0; return { t: t, on: o ? 'true' : 'false', css: pill(o, 'blue'), go: tog('etq', t) }; }),
+    temErroMsg: !!ed.tentou && temErro, erroMsg: 'Não foi salvo. Corrija os campos com aviso em Identificação.',
+  };
+}
+// Idade em 08/12/2026 (o "hoje" do protótipo) a partir de dd/mm/aaaa: null sem data, -1 se inválida.
+function dkIdade(nasc) {
+  const m = String(nasc || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return null;
+  const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1900 || y > 2026) return -1;
+  let a = 2026 - y; if (mo === 12 && d > 8) a -= 1;
+  return a;
+}
+// O que a ficha mostra a partir do cadastro salvo (muda depois de "Salvar alterações" no modal Editar cadastro).
+function dkFicha(pac, cor) {
+  const idade = dkIdade(pac.nasc);
+  const ps = String(pac.nome || '').trim().split(' ').filter(Boolean);
+  const ini = ps.length ? (ps[0].charAt(0) + (ps.length > 1 ? ps[ps.length - 1].charAt(0) : '')).toUpperCase() : '—';
+  const VEIO = { Instagram: 'veio pelo Instagram', Google: 'veio pelo Google', 'Indicação': 'veio por indicação', Passagem: 'veio por passagem', Outra: 'veio por outro meio' };
+  const alg = (pac.alerg || []).concat(pac.outrasAlerg ? [pac.outrasAlerg] : []);
+  const temAlg = alg.length > 0 && alg[0] !== 'Nenhuma conhecida';
+  const quem = pac.indicou === '__outro' ? pac.indicouNome : pac.indicou;
+  return {
+    nome: pac.nome, ini: ini,
+    linha1: [idade !== null && idade >= 0 ? idade + ' anos' : '', pac.nasc ? (pac.sexo === 'M' ? 'nascido' : 'nascida') + ' em ' + pac.nasc : '', 'paciente desde mar/2024', VEIO[pac.origem] || ''].filter(Boolean).join(' · '),
+    cel: pac.cel || 'Celular não informado', temEmail: !!pac.email, email: pac.email || '', cpfTxt: pac.cpf ? 'CPF ' + pac.cpf : 'CPF não informado',
+    dCpf: pac.cpf || 'Não informado', dCel: pac.cel || 'Não informado', dEmail: pac.email || 'Não informado',
+    dNasc: pac.nasc ? pac.nasc + (idade !== null && idade >= 0 ? ' (' + idade + ' anos)' : '') : 'Não informada',
+    dSexo: { F: 'Feminino', M: 'Masculino', O: 'Outro' }[pac.sexo] || 'Não informado',
+    dEnd: pac.end || 'Não informado',
+    origem: pac.origem ? pac.origem + (pac.origem === 'Indicação' && quem ? ', de ' + quem : '') : 'Não informada',
+    obs: pac.obs || 'Sem observações.',
+    alerg: alg.length ? alg.join(', ') : 'Nenhuma informada', alergCor: temAlg ? cor.alerta : cor.texto, alergPeso: temAlg ? '500' : '400',
+    contra: (pac.contra || []).length ? pac.contra.join(', ') : 'Nenhuma informada',
+  };
+}
+const PAC_JULIANA = { nome: 'Juliana Prado', cel: '(11) 99320-4410', cpf: '318.204.957-79', nasc: '17/02/1992', sexo: 'F', rNome: '', rPar: '', rCpf: '', rCel: '', alerg: ['Lidocaína'], outrasAlerg: '', contra: [], email: 'juliana.prado@exemplo.com', cep: '04117-040', end: 'Rua das Acácias, 120, ap. 52 · Vila Mariana, São Paulo/SP', origem: 'Instagram', indicou: '', indicouNome: '', etq: ['VIP'], obs: 'Prefere horários pela manhã. Sensível a dor: oferecer anestésico tópico sem lidocaína.' };
+// CPFs de outras pacientes da clínica (vf-r2a-lista), para a regra do CPF único (RN-PAC-01).
+const CPFS_OUTROS = { '40211833029': 'Mariana Alves', '25587011429': 'Paula Nunes', '16044298795': 'Sofia Martins', '08733156263': 'Bianca Rocha', '31277804516': 'Larissa Costa', '22801966460': 'Renata Dias', '50122638476': 'Manuela Dias', '19056322826': 'Rafaela Gomes', '27461583026': 'Patrícia Lemos' };
+const ED_CORES = { erro: '#B42318', falta: '#B45309', borda: '#7D8696', campo: '#FFFFFF', faltaFundo: '#FFFBEB', abaOn: 'background:#E3F2FD;color:#1565C0', abaOff: 'background:transparent;color:#4B5563', pRed: 'border:1.5px solid #B42318;background:#FEE4E2;color:#912018', pAmber: 'border:1.5px solid #B45309;background:#FEF3C7;color:#7A3E00', pBlue: 'border:1.5px solid #1976D2;background:#E3F2FD;color:#1565C0', pOff: 'border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E' };
+// ===== Lista de espera na ficha (RF-AGE-14, RN-AGE-17) =====
+// Hoje no protótipo: ter, 08/12/2026, 09:20. Quem usa a ficha: Fernanda Lopes, da recepção.
+// Quem faz cada serviço vem do agendamento online (vf-r3a-agendar) e da grade das profissionais.
+const LE_PROS = {
+  ana: { nome: 'Dra. Ana Lima', curto: 'Dra. Ana', ini: 'AL', bg: '#FCEFF5', tx: '#6B1D45', bd: '#F3C6DA', grade: 'seg a sex, 08:00–12:00 e 13:00–18:00; não atende aos sábados', curta: 'Seg a sex até 18:00 · não atende sáb' },
+  beatriz: { nome: 'Beatriz Melo', curto: 'Beatriz', ini: 'BM', bg: '#E6F6F4', tx: '#0E4A43', bd: '#B5E0DA', grade: 'seg a sex, 08:00–12:00 e 13:00–16:00; sáb, 08:00–13:00', curta: 'Seg a sex até 16:00 · sáb até 13:00' },
+  carla: { nome: 'Carla Souza', curto: 'Carla', ini: 'CS', bg: '#EAF3FD', tx: '#123E6B', bd: '#C3DAF5', grade: 'seg a sex, 08:00–12:00 e 13:00–17:00; sáb, 08:00–12:00', curta: 'Seg a sex até 17:00 · sáb até 12:00' },
+};
+const LE_SERVS = [
+  ['avc', 'Avaliação corporal', ['carla']],
+  ['avf', 'Avaliação facial', ['ana', 'beatriz']],
+  ['dep', 'Depilação a laser (axilas)', ['beatriz']],
+  ['dre', 'Drenagem linfática', ['carla']],
+  ['lim', 'Limpeza de pele', ['beatriz', 'carla']],
+  ['pre', 'Preenchimento labial', ['ana', 'beatriz']],
+  ['tox', 'Toxina botulínica', ['ana', 'beatriz']],
+];
+const LE_DIAS = [['seg', 'Seg', 'segundas'], ['ter', 'Ter', 'terças'], ['qua', 'Qua', 'quartas'], ['qui', 'Qui', 'quintas'], ['sex', 'Sex', 'sextas'], ['sab', 'Sáb', 'sábados']];
+const LE_PERS = [['manha', 'Manhã', 'até 12:00', 'de manhã'], ['tarde', 'Tarde', '12:00 às 18:00', 'à tarde'], ['noite', 'Noite', 'depois das 18:00', 'à noite']];
+const LE_MOTIVOS = [['desistiu', 'Desistiu', 'desistiu'], ['outro-lugar', 'Agendou em outro lugar', 'agendou em outro lugar'], ['outro', 'Outro', '']];
+const LE_OPC = ['Sem lista', 'Adicionando', 'Na lista', 'Editando', 'Tirar da lista', 'Tirada'];
+const LE_VENCE = '06/02/2027';
+// Histórico: a entrada antiga (o atendimento de 10/03/2026 está em Atendimentos anteriores) e a de hoje, depois de tirada.
+const LE_HIST_TOX = { id: 'h-tox', serv: 'Toxina botulínica', prof: 'Dra. Ana Lima', entrou: '18/02/2026', saiu: '06/03/2026', tipo: 'agendada', como: 'para 10/03/2026 com a Dra. Ana Lima', dias: 16 };
+const LE_HIST_LIM = { id: 'h-w-lim', serv: 'Limpeza de pele', prof: 'Beatriz Melo', entrou: 'Hoje', saiu: 'Hoje', tipo: 'tirada', como: 'por Fernanda Lopes: desistiu', dias: 0 };
+const LE_EXEMPLO = { serv: 'lim', prof: 'beatriz', dias: ['ter', 'qui'], pers: ['manha'], prazo: 'data', ate: '23/12/2026', obs: 'Quer fazer antes do Natal; só pode às 08:00.' };
+const leServ = (id) => LE_SERVS.find((s) => s[0] === id) || null;
+const leJuntar = (a, e) => (a.length > 1 ? a.slice(0, -1).join(', ') + (e || ' e ') + a[a.length - 1] : a.join(''));
+// "23/12/2026" ou "23/12" -> { dias a partir de hoje, curto "23/12", longo "23/12/2026" }; null se não for data.
+function leData(txt) {
+  const m = /^\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\s*$/.exec(String(txt || ''));
+  if (!m) return null;
+  const d = +m[1], mo = +m[2];
+  const a = m[3] ? +m[3] : (mo * 100 + d >= 1208 ? 2026 : 2027);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const t = Date.UTC(a, mo - 1, d);
+  if (new Date(t).getUTCDate() !== d) return null;
+  const p2 = (n) => (n < 10 ? '0' : '') + n;
+  return { dias: Math.round((t - Date.UTC(2026, 11, 8)) / 86400000), curto: p2(d) + '/' + p2(mo) + (a === 2026 ? '' : '/' + a), longo: p2(d) + '/' + p2(mo) + '/' + a };
+}
+// Textos de uma linha da lista (serviço, profissional, dias, períodos e prazo).
+function leTextos(w) {
+  const s = leServ(w.serv);
+  const pro = LE_PROS[w.prof];
+  const nomesServ = s ? s[2].map((k) => LE_PROS[k].nome) : [];
+  const dd = LE_DIAS.filter((x) => w.dias.indexOf(x[0]) >= 0);
+  const pp = LE_PERS.filter((x) => w.pers.indexOf(x[0]) >= 0);
+  const dt = w.ate ? leData(w.ate) : null;
+  const fem = dd.filter((x) => x[0] !== 'sab').map((x) => x[2]);
+  let diasFrase;
+  if (dd.length === 6) diasFrase = 'de segunda a sábado';
+  else if (dd.length === 5 && fem.length === 5) diasFrase = 'de segunda a sexta';
+  else { const partes = fem.slice(); if (partes.length) partes[0] = 'às ' + partes[0]; if (dd.some((x) => x[0] === 'sab')) partes.push('aos sábados'); diasFrase = leJuntar(partes); }
+  const persFrase = pp.length === 3 ? 'em qualquer período' : leJuntar(pp.map((x) => x[3]));
+  const servNome = s ? s[1] : '';
+  return {
+    servNome: servNome,
+    profNome: w.prof === 'qualquer' ? 'Qualquer uma' : pro ? pro.nome : '',
+    profLongo: w.prof === 'qualquer' ? 'Qualquer uma (' + leJuntar(nomesServ, ' ou ') + ')' : pro ? pro.nome : '',
+    titulo: servNome + ' · ' + (w.prof === 'qualquer' ? 'qualquer profissional' : pro ? pro.nome : ''),
+    diasTxt: dd.map((x) => x[1]).join(', '),
+    persTxt: pp.map((x) => x[1]).join(', '),
+    diasChips: dd.map((x) => ({ t: x[1] })),
+    persChips: pp.map((x) => ({ t: x[1] + ' · ' + x[2] })),
+    prazoTxt: dt ? 'Até ' + dt.curto : 'Sem prazo',
+    prazoSub: dt ? (dt.dias === 1 ? 'amanhã' : 'daqui a ' + dt.dias + ' dias') : 'vence em ' + LE_VENCE,
+    frase: servNome + ' ' + (w.prof === 'qualquer' ? 'com qualquer profissional' : pro ? 'com a ' + pro.nome : '') + ', ' + diasFrase + ', ' + persFrase + ', ' + (dt ? 'até ' + dt.curto : 'sem prazo, até vencer em ' + LE_VENCE) + '.',
+    cor: pro ? pro.bd : '#D0D5DD',
+    ini: pro ? pro.ini : '',
+    avBg: pro ? pro.bg : '#F2F4F7', avTx: pro ? pro.tx : '#344054',
+    qualquer: w.prof === 'qualquer', umaPro: w.prof !== 'qualquer',
+  };
+}
+// Estado inicial de cada opção da prop "Lista de espera (protótipo)".
+function leInicial(op) {
+  const base = { ativas: [], hist: [LE_HIST_TOX], form: null, tirar: null };
+  const jul = { id: 'w-lim', serv: 'lim', prof: 'beatriz', dias: ['ter', 'qui'], pers: ['manha'], ate: '23/12/2026', obs: 'Quer fazer antes do Natal; só pode às 08:00.', hora: '09:20', por: 'Fernanda Lopes' };
+  const ex = () => Object.assign({}, LE_EXEMPLO, { dias: LE_EXEMPLO.dias.slice(), pers: LE_EXEMPLO.pers.slice() });
+  if (op === 'Adicionando') return Object.assign(base, { form: { modo: 'novo', alvo: null, etapa: 2, f: ex(), tentou: 0 } });
+  if (op === 'Na lista') return Object.assign(base, { ativas: [jul] });
+  if (op === 'Editando') return Object.assign(base, { ativas: [jul], form: { modo: 'editar', alvo: jul.id, etapa: 2, f: ex(), tentou: 0 } });
+  if (op === 'Tirar da lista') return Object.assign(base, { ativas: [jul], tirar: { alvo: jul.id, motivo: '', outro: '', tentou: false } });
+  if (op === 'Tirada') return Object.assign(base, { hist: [LE_HIST_LIM, LE_HIST_TOX] });
+  return base;
+}
+// Tudo o que a marcação da lista de espera usa. variante: 'a' (tudo na tela) ou 'b' (cartões e janelas).
+function leVals(self, variante, propOp) {
+  const B = variante === 'b';
+  const op = LE_OPC.indexOf(propOp) >= 0 ? propOp : 'Adicionando';
+  const atual = () => (self.state.leMexeu ? self.state.le : leInicial(op));
+  const L = atual();
+  const put = (o, extra) => self.setState(Object.assign({ leMexeu: true, le: Object.assign({}, atual(), o) }, extra || {}));
+  const focar = (id) => { if (typeof document === 'undefined') return; const ir = () => { const b = document.getElementById(id); if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  const VAZIO = { serv: '', prof: '', dias: [], pers: [], prazo: 'sem', ate: '', obs: '' };
+  const F = L.form, T = L.tirar;
+  const f = F ? F.f : VAZIO;
+  const s = leServ(f.serv);
+  const usaData = B ? f.prazo === 'data' : !!String(f.ate || '').trim();
+  const dtF = usaData ? leData(f.ate) : null;
+
+  // Abrir, editar e fechar o formulário (embutido na A, janela em etapas na B)
+  const abrirNovo = () => { put({ form: { modo: 'novo', alvo: null, etapa: 1, f: Object.assign({}, VAZIO, { dias: [], pers: [] }), tentou: 0 }, tirar: null }, { toast: null, sino: false, menuConta: false }); focar('le-serv'); };
+  const abrirEditar = (w) => () => { put({ form: { modo: 'editar', alvo: w.id, etapa: B ? 2 : 1, f: { serv: w.serv, prof: w.prof, dias: w.dias.slice(), pers: w.pers.slice(), prazo: w.ate ? 'data' : 'sem', ate: w.ate, obs: w.obs }, tentou: 0 }, tirar: null }, { toast: null }); focar(B ? 'le-dlg' : 'le-serv'); };
+  const fecharForm = () => { const Fc = atual().form; put({ form: null }); focar(Fc && Fc.modo === 'editar' ? 'le-ed-' + Fc.alvo : 'le-add'); };
+  const updF = (o) => { const cur = atual(); if (!cur.form) return; put({ form: Object.assign({}, cur.form, { f: Object.assign({}, cur.form.f, o) }) }); };
+  const tog = (k, v) => () => { const cur = atual(); if (!cur.form) return; const arr = cur.form.f[k].slice(); const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); updF({ [k]: arr }); };
+  const valor = (e) => (e && e.target ? e.target.value : '');
+
+  // Erros: serviço, dias, períodos e data; e uma linha por serviço para a mesma paciente.
+  const err = {};
+  if (F) {
+    if (!f.serv) err.serv = 'Escolha o serviço.';
+    else if (L.ativas.some((w) => w.serv === f.serv && w.id !== F.alvo)) err.dup = 'A Juliana já está na lista para ' + s[1].toLowerCase() + '. Edite a linha que já existe.';
+    if (!f.dias.length) err.dias = 'Marque pelo menos um dia.';
+    if (!f.pers.length) err.pers = 'Marque pelo menos um período.';
+    if (usaData) { if (!String(f.ate || '').trim()) err.ate = 'Escreva a data.'; else if (!dtF) err.ate = 'Use o formato dd/mm/aaaa.'; else if (dtF.dias < 1) err.ate = 'Escolha uma data depois de hoje.'; }
+  }
+  const ETAPA1 = ['serv', 'dup'];
+  const mostra = {};
+  ['serv', 'dup', 'dias', 'pers', 'ate'].forEach((k) => { mostra[k] = err[k] && F && (F.tentou >= 2 || (F.tentou >= 1 && ETAPA1.indexOf(k) >= 0)) ? err[k] : ''; });
+  const temErro = Object.keys(err).length > 0;
+  const salvar = () => {
+    const cur = atual(); const Fc = cur.form; if (!Fc) return;
+    if (temErro) { put({ form: Object.assign({}, Fc, { tentou: 2, etapa: B && (err.serv || err.dup) ? 1 : Fc.etapa }) }); return; }
+    const ff = Fc.f;
+    const dados = { serv: ff.serv, prof: ff.prof, dias: ff.dias.slice(), pers: ff.pers.slice(), ate: dtF ? dtF.longo : '', obs: String(ff.obs || '').trim() };
+    const nome = leServ(ff.serv)[1];
+    if (Fc.modo === 'novo') {
+      const w = Object.assign({ id: 'w-' + ff.serv, hora: '09:20', por: 'Fernanda Lopes' }, dados);
+      put({ ativas: cur.ativas.concat([w]), form: null }, { toast: { t: 'Juliana Prado entrou na lista de espera', sub: 'Quando abrir uma vaga de ' + nome.toLowerCase() + ' que combina, você recebe um aviso no sino.' } });
+      focar('le-add');
+    } else {
+      put({ ativas: cur.ativas.map((w) => (w.id === Fc.alvo ? Object.assign({}, w, dados) : w)), form: null }, { toast: { t: 'Lista de espera atualizada', sub: 'A data de entrada continua a mesma.' } });
+      focar('le-ed-' + Fc.alvo);
+    }
+  };
+  const continuar = () => { const cur = atual(); if (!cur.form) return; if (err.serv || err.dup) { put({ form: Object.assign({}, cur.form, { tentou: Math.max(cur.form.tentou, 1) }) }); return; } put({ form: Object.assign({}, cur.form, { etapa: 2 }) }); focar('le-dlg'); };
+  const voltar = () => { const cur = atual(); if (!cur.form) return; put({ form: Object.assign({}, cur.form, { etapa: 1 }) }); focar('le-serv'); };
+
+  // Profissionais do serviço escolhido
+  const profsK = s ? s[2] : [];
+  const nomesServ = profsK.map((k) => LE_PROS[k].nome);
+  const onServ = (e) => { const v = valor(e); const sv = leServ(v); const cur = atual(); const pa = cur.form ? cur.form.f.prof : ''; const ok = sv && ((pa === 'qualquer' && sv[2].length > 1) || sv[2].indexOf(pa) >= 0); updF({ serv: v, prof: ok ? pa : sv ? (sv[2].length > 1 ? 'qualquer' : sv[2][0]) : '' }); };
+  const profOpc = !s ? [{ v: '', t: 'Escolha o serviço antes' }] : (profsK.length > 1 ? [{ v: 'qualquer', t: 'Qualquer uma (' + leJuntar(nomesServ, ' ou ') + ')' }] : []).concat(profsK.map((k) => ({ v: k, t: LE_PROS[k].nome })));
+  const cardOn = (on) => ({ bd: on ? '2px solid #1565C0' : '1px solid #D0D5DD', bg: on ? '#F5FAFF' : '#FFFFFF', pad: on ? '11px 13px' : '12px 14px' });
+  const profCards = !s ? [] : (profsK.length > 1 ? [['qualquer', 'Qualquer uma', leJuntar(nomesServ, ' ou ')]] : []).concat(profsK.map((k) => [k, LE_PROS[k].nome, LE_PROS[k].curta])).map((c) => {
+    const on = f.prof === c[0]; const p = LE_PROS[c[0]];
+    return Object.assign({ v: c[0], t: c[1], d: c[2], on: on, qualquer: !p, umaPro: !!p, ini: p ? p.ini : '', avBg: p ? p.bg : '#F2F4F7', avTx: p ? p.tx : '#344054', pick: () => updF({ prof: c[0] }) }, cardOn(on));
+  });
+  const grade = !s ? '' : f.prof === 'qualquer' ? 'Fazem ' + s[1].toLowerCase() + ': ' + leJuntar(profsK.map((k) => LE_PROS[k].nome + ' (' + LE_PROS[k].grade + ')')) + '.' : LE_PROS[f.prof] ? 'Horário da ' + LE_PROS[f.prof].curto + ': ' + LE_PROS[f.prof].grade + '.' : '';
+  const chipOn = (on) => ({ aria: on ? 'true' : 'false', bd: on ? '#1565C0' : '#D0D5DD', bg: on ? '#E3F2FD' : '#FFFFFF', tx: on ? '#0D3C78' : '#1A1A2E', ring: on ? '0' : '1.5px solid #7D8696', dotBg: on ? '#1976D2' : '#FFFFFF' });
+  const dias = LE_DIAS.map((d) => { const on = f.dias.indexOf(d[0]) >= 0; return Object.assign({ v: d[0], t: d[1], on: on, alt: tog('dias', d[0]) }, chipOn(on)); });
+  const pers = LE_PERS.map((p) => { const on = f.pers.indexOf(p[0]) >= 0; return Object.assign({ v: p[0], t: p[1], h: p[2], on: on, alt: tog('pers', p[0]) }, chipOn(on), cardOn(on)); });
+  const prazoOpc = [['sem', 'Sem prazo'], ['data', 'Até uma data']].map((p) => { const on = f.prazo === p[0]; return { v: p[0], t: p[1], on: on, bd: on ? '2px solid #1565C0' : '1px solid #D0D5DD', bg: on ? '#E3F2FD' : '#FFFFFF', tx: on ? '#0D3C78' : '#1A1A2E', pad: on ? '0 13px 0 9px' : '0 14px 0 10px', pick: () => updF(p[0] === 'data' ? { prazo: 'data' } : { prazo: 'sem', ate: '' }) }; });
+  const semPrazoTxt = 'Sem prazo, a linha vence em 60 dias, em ' + LE_VENCE + '. Uma semana antes, você recebe um aviso para perguntar se ela ainda quer.';
+  const ateDica = dtF && dtF.dias >= 1 ? 'Até ' + dtF.curto + ', ' + (dtF.dias === 1 ? 'amanhã' : 'daqui a ' + dtF.dias + ' dias') + '.' : usaData ? (B ? 'Escreva a data no formato dd/mm/aaaa.' : semPrazoTxt) : semPrazoTxt;
+  const okResumo = !!s && f.dias.length > 0 && f.pers.length > 0 && !!f.prof;
+  const resumo = okResumo ? leTextos({ serv: f.serv, prof: f.prof, dias: f.dias, pers: f.pers, ate: dtF && dtF.dias >= 1 ? f.ate : '' }).frase : 'Marque os dias e os períodos que servem para ver o resumo.';
+  const novo = !!F && F.modo === 'novo';
+  const etapa = F ? F.etapa : 1;
+  const bdCampo = (k) => (mostra[k] ? '#B42318' : '#7D8696');
+  const form = {
+    aberto: !!F, dlg: B && !!F, novo: novo,
+    titulo: novo ? 'Adicionar à lista de espera' : 'Editar a espera' + (s ? ' de ' + s[1].toLowerCase() : ''),
+    sub: novo ? 'Juliana Prado · entra hoje, por Fernanda Lopes' : 'Juliana Prado · entrou hoje, às 09:20. A data de entrada não muda.',
+    olho: (novo ? '' : 'Editar · ') + 'Etapa ' + etapa + ' de 2',
+    etapa1: etapa === 1, etapa2: etapa === 2,
+    etapas: [['Serviço e profissional'], ['Dias e horários']].map((e, k) => ({ n: String(k + 1), t: e[0], cur: k + 1 === etapa ? 'step' : 'false',
+      css: k + 1 === etapa ? 'background:#E3F2FD;color:#0D47A1;font-weight:600' : k + 1 < etapa ? 'background:#ECFDF3;color:#05603A' : 'background:#F2F4F7;color:#475467',
+      bola: k + 1 === etapa ? 'background:#1976D2;color:#FFFFFF' : k + 1 < etapa ? 'background:#A6F4C5;color:#05603A' : 'background:#FFFFFF;color:#475467' })),
+    f: f, servOpc: [{ v: '', t: 'Escolha o serviço' }].concat(LE_SERVS.map((x) => ({ v: x[0], t: x[1] }))),
+    profOpc: profOpc, semServ: !s, temServ: !!s, profCards: profCards,
+    resumo1: s ? s[1] : '', resumo1Sub: !s ? '' : f.prof === 'qualquer' ? 'Qualquer uma (' + leJuntar(nomesServ, ' ou ') + ')' : LE_PROS[f.prof] ? 'Com a ' + LE_PROS[f.prof].nome + ' · ' + LE_PROS[f.prof].curta.toLowerCase() : '',
+    dias: dias, pers: pers, prazoOpc: prazoOpc, usaData: usaData,
+    temGrade: !!grade, grade: grade, ateDica: ateDica,
+    err: mostra, inv: { serv: mostra.serv ? 'true' : 'false', ate: mostra.ate ? 'true' : 'false' }, bd: { serv: bdCampo('serv'), ate: bdCampo('ate') },
+    temDup: !!mostra.dup, dupTxt: mostra.dup,
+    okResumo: okResumo, resumo: resumo,
+    btn: novo ? 'Adicionar à lista' : 'Salvar alterações',
+    salvar: salvar, fechar: fecharForm, continuar: continuar, voltar: voltar,
+    tecla: (e) => { if (!e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); fecharForm(); },
+    onServ: onServ, onProf: (e) => updF({ prof: valor(e) }), onAte: (e) => updF({ ate: valor(e) }), onObs: (e) => updF({ obs: valor(e) }),
+  };
+
+  // Tirar da lista, com o motivo (desistiu, agendou em outro lugar ou outro)
+  const abrirTirar = (w) => () => { put({ tirar: { alvo: w.id, motivo: '', outro: '', tentou: false }, form: null }, { toast: null }); focar(B ? 'le-tirar-dlg' : 'le-mot-desistiu'); };
+  const fecharTirar = () => { const Tc = atual().tirar; put({ tirar: null }); if (Tc) focar('le-ti-' + Tc.alvo); };
+  const tErro = T ? (!T.motivo ? 'Escolha o motivo.' : T.motivo === 'outro' && !String(T.outro || '').trim() ? 'Escreva o motivo.' : '') : '';
+  const wT = T ? L.ativas.find((x) => x.id === T.alvo) : null;
+  const confirmarTirar = () => {
+    const cur = atual(); const Tc = cur.tirar; if (!Tc) return;
+    if (tErro) { put({ tirar: Object.assign({}, Tc, { tentou: true }) }); return; }
+    const w = cur.ativas.find((x) => x.id === Tc.alvo); if (!w) return;
+    const tx = leTextos(w);
+    const mot = Tc.motivo === 'outro' ? String(Tc.outro).trim() : LE_MOTIVOS.find((m) => m[0] === Tc.motivo)[2];
+    const h = { id: 'h-' + w.id, serv: tx.servNome, prof: tx.profNome, entrou: 'Hoje', saiu: 'Hoje', tipo: 'tirada', como: 'por Fernanda Lopes: ' + mot, dias: 0 };
+    put({ ativas: cur.ativas.filter((x) => x.id !== Tc.alvo), hist: [h].concat(cur.hist), tirar: null }, { toast: { t: 'Juliana Prado saiu da lista de espera', sub: 'Fica no histórico, com o motivo.' } });
+    focar('le-add');
+  };
+  const updT = (o) => { const cur = atual(); if (!cur.tirar) return; put({ tirar: Object.assign({}, cur.tirar, o) }); };
+  const tirar = {
+    aberto: !!T, dlg: B && !!T,
+    sub: wT ? 'Juliana Prado · ' + leTextos(wT).titulo : '',
+    motivos: LE_MOTIVOS.map((m) => { const on = !!T && T.motivo === m[0]; return Object.assign({ v: m[0], t: m[1], id: 'le-mot-' + m[0], on: on, pick: () => updT({ motivo: m[0] }) }, cardOn(on)); }),
+    outro: !!T && T.motivo === 'outro', outroTxt: T ? T.outro : '', onOutro: (e) => updT({ outro: valor(e) }),
+    temErro: !!T && T.tentou && !!tErro, erro: tErro,
+    confirmar: confirmarTirar, fechar: fecharTirar,
+    tecla: (e) => { if (!e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); fecharTirar(); },
+  };
+
+  // Linhas na lista agora (na A, a linha em edição vira o formulário no mesmo lugar)
+  const ativas = L.ativas.map((w) => {
+    const tx = leTextos(w);
+    const editando = !!F && F.modo === 'editar' && F.alvo === w.id;
+    const tirando = !!T && T.alvo === w.id;
+    return Object.assign({}, tx, {
+      id: w.id, hid: 'le-h-' + w.id, idEd: 'le-ed-' + w.id, idTi: 'le-ti-' + w.id,
+      ehForm: !B && editando, ehLinha: B || !editando,
+      entrouTxt: 'Entrou hoje, às ' + w.hora + ', por ' + w.por,
+      esperaTxt: 'Espera desde hoje',
+      prazoLinha: tx.prazoTxt.charAt(0).toLowerCase() + tx.prazoTxt.slice(1) + ' (' + tx.prazoSub + ')',
+      temObs: !!w.obs, obs: w.obs, obsAspas: '“' + w.obs + '”',
+      tirando: !B && tirando, tirarExp: tirando ? 'true' : 'false',
+      editar: abrirEditar(w), tirar: abrirTirar(w),
+    });
+  });
+  const linhas = (!B && novo ? [{ ehForm: true, ehLinha: false, tirando: false, id: 'novo' }] : []).concat(ativas);
+
+  // Histórico: quem saiu da lista fica na ficha (agendada, tirada ou venceu)
+  const CHIP = { agendada: ['Agendada', 'background:#DCFCE7;color:#166534'], tirada: ['Tirada', 'background:#E9EDF3;color:#344054'], venceu: ['Venceu', 'background:#FEF3C7;color:#92400E'] };
+  const hist = L.hist.map((h) => {
+    const c = CHIP[h.tipo] || CHIP.tirada;
+    const esperou = h.dias === 0 ? 'no mesmo dia' : h.dias === 1 ? '1 dia na lista' : h.dias + ' dias na lista';
+    return { id: h.id, serv: h.serv, prof: h.prof, entrou: h.entrou, saiu: h.saiu, chip: c[0], chipCss: c[1], como: h.como, esperou: esperou,
+      titulo: h.serv + ' · ' + h.prof,
+      linha: h.entrou === 'Hoje' && h.saiu === 'Hoje' ? 'Entrou e saiu hoje' : 'Entrou em ' + h.entrou + ' · saiu em ' + h.saiu + ' · ' + esperou,
+      comoLinha: c[0] + ' ' + h.como };
+  });
+  const n = L.ativas.length;
+  return {
+    temAtivas: n > 0, chip: n === 1 ? 'Na lista' : 'Na lista · ' + n + ' serviços',
+    sub: 'Quando abrir uma vaga que combina, você recebe um aviso no sino.',
+    podeAdicionar: B || !novo,
+    vazio: n === 0 && !(!B && novo),
+    vazioTxt: B ? 'A Juliana não está na lista de espera. Se ela não achar um horário bom, adicione aqui.' : 'A Juliana não está na lista de espera. Se ela não achar um horário bom, adicione: quando abrir uma vaga que combina, você recebe um aviso no sino.',
+    linhas: linhas, ativas: ativas,
+    linkLista: 'r17a-filas-espera.dc.html',
+    abrirNovo: abrirNovo,
+    form: form, tirar: tirar,
+    hist: hist, temHist: hist.length > 0, histQtd: hist.length === 1 ? '1 entrada' : hist.length + ' entradas',
+  };
+}
+class Component extends DCLogic {
+  state = { sino: false, aba: 'resumo', desat: false, ed: null, pac: null, toast: null, dlg: null, promoMexeu: false, promo: null, comoPediu: 'Pessoalmente', confirmaDes: false, ord: { at: { col: 'data', dir: -1 }, ag: { col: 'quando', dir: -1 }, cob: {}, le: { col: 'saiu', dir: -1 } }, leMexeu: false, le: null };
+
+  menuVals(papel, ativo, padrao) {
+const I = {
+inicio: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+agenda: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18',
+pacientes: 'M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2',
+vendas: 'M3 4h18l-7 8.5V19l-4 2v-8.5z',
+carteira: 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2',
+grafico: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
+estoque: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9',
+config: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 15a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
+admin: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z'
+};
+const P = {
+dono: { avisos: 'vf-r12-avisos-dono.dc.html', nome: 'Ana Lima', papel: 'Dona · também atende', ini: 'AL', cor: '#F3C6DA', ink: '#6B1D45', itens: [['Início', 'inicio', 'vf-r6b-inicio-dono.dc.html'], ['Agenda', 'agenda', 'vf-r1b-agenda-dia.dc.html'], ['Pacientes', 'pacientes', 'vf-r2a-lista.dc.html'], ['Vendas', 'vendas', 'vf-r5b-orcamentos.dc.html'], ['Financeiro', 'carteira', 'vf-r4b-fluxo.dc.html'], ['Relatórios', 'grafico', 'vf-r6b-relatorios.dc.html'], ['Estoque', 'estoque', 'vf-r4b-estoque.dc.html'], ['Configurações', 'config', '#'], ['Administração', 'admin', '#']], perfil: 'vf-r7a-meu-perfil.dc.html' },
+recepcao: { avisos: 'vf-r12-avisos-recepcao.dc.html', nome: 'Fernanda Lopes', papel: 'Recepção', ini: 'FL', cor: '#FDE7C8', ink: '#7A3E00', itens: [['Início', 'inicio', 'vf-r6b-inicio-recepcao.dc.html'], ['Agenda', 'agenda', 'vf-r1b-agenda-dia.dc.html'], ['Pacientes', 'pacientes', 'vf-r2a-lista.dc.html'], ['Caixa e cobranças', 'carteira', 'vf-r4b-cobrar.dc.html'], ['Vendas', 'vendas', 'vf-r5b-orcamentos-recepcao.dc.html']], perfil: 'vf-r7a-meu-perfil-recepcao.dc.html' },
+profissional: { avisos: 'vf-r12-avisos-profissional.dc.html', nome: 'Carla Souza', papel: 'Profissional', ini: 'CS', cor: '#C3DAF5', ink: '#123E6B', itens: [['Início', 'inicio', 'vf-r6b-inicio-profissional.dc.html'], ['Minha agenda', 'agenda', 'vf-r1a-agenda-profissional.dc.html'], ['Pacientes', 'pacientes', 'vf-r2a-paciente-profissional.dc.html'], ['Orçamentos', 'vendas', 'vf-r5b-orcamentos-profissional.dc.html'], ['Meus números', 'grafico', 'vf-r6b-meus-numeros.dc.html']], perfil: 'vf-r7a-meu-perfil-profissional.dc.html' }
+};
+const p = P[papel] || P.dono;
+const st = this.state || {};
+const pr = this.props && this.props.menuRecolhido;
+const rec = typeof st.menuRec === 'boolean' ? st.menuRec : typeof pr === 'boolean' ? pr : !!padrao;
+const itens = p.itens.map((x) => {
+const on = x[0] === ativo;
+return { nome: x[0], href: x[2], icone: I[x[1]], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#3D4250', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400' };
+});
+const noPerfil = ativo === 'Meu perfil';
+// Menu "Ajuda e suporte" (RF-SUP-13), o mesmo das telas r10b.
+const ajuda = ((ctx, papel, ajudaAtual) => {
+const st = ctx.state || {};
+const set = (o) => ctx.setState(o);
+const focar = (id) => { if (typeof document === 'undefined') return; const ir = () => { const b = document.getElementById(id); if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+const AJ_IC = { central: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11', chamados: 'M4 5h16v11H8l-4 4z', novo: 'M12 5v14M5 12h14', tour: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z', passos: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2' };
+const AJ_TOUR = { dono: 'vf-r7b-tour-dono.dc.html', recepcao: 'vf-r7b-tour-recepcao.dc.html', profissional: 'vf-r7b-tour-profissional.dc.html' };
+const AJ_INI = { dono: 'vf-r6b-inicio-dono.dc.html', recepcao: 'vf-r6b-inicio-recepcao.dc.html', profissional: 'vf-r6b-inicio-profissional.dc.html' };
+// Chamados que esperam a pessoa: resposta pedida pelo suporte ou avaliação de um resolvido.
+const AJ_ESPERA = { dono: 2, recepcao: 1, profissional: 0 };
+const ajBase = { lucas: 'recepcao', marina: 'profissional' }[papel] || papel;
+const nEsp = AJ_ESPERA[papel] || 0;
+const ajAberto = !!st.menuAjuda;
+const ajAtual = !!ajudaAtual;
+const AJ = [['central', 'Central de ajuda', 'vf-r10b-central.dc.html'], ['chamados', 'Meus chamados', 'vf-r10b-chamados.dc.html'], ['novo', 'Abrir chamado', 'vf-r10b-chamado-novo.dc.html'], ['tour', 'Rever o tour', AJ_TOUR[ajBase] || AJ_TOUR.dono], ['passos', 'Primeiros passos', AJ_INI[ajBase] || AJ_INI.dono]];
+const ajuda = {
+aberto: ajAberto, exp: ajAberto ? 'true' : 'false', disp: ajAberto ? 'block' : 'none',
+on: ajAtual ? '1' : '0', cor: ajAtual || ajAberto ? '#1565C0' : '#3D4250', bg: ajAtual || ajAberto ? '#E3F2FD' : 'transparent', peso: ajAtual ? '500' : '400',
+icCor: ajAtual || ajAberto ? '#1565C0' : '#3D4250', icBg: ajAtual || ajAberto ? '#E3F2FD' : 'transparent',
+temBadge: nEsp > 0, badge: String(nEsp),
+srTxt: nEsp ? ', ' + (nEsp === 1 ? '1 chamado espera você' : nEsp + ' chamados esperam você') : '',
+rot: 'Ajuda e suporte' + (nEsp ? ', ' + (nEsp === 1 ? '1 chamado espera você' : nEsp + ' chamados esperam você') : ''),
+sub: nEsp ? (nEsp === 1 ? '1 chamado espera você em Meus chamados.' : nEsp + ' chamados esperam você em Meus chamados.') : 'Artigos, chamados e o tour do sistema.',
+itens: AJ.map((a) => { const on = a[0] === ajudaAtual; const b = a[0] === 'chamados' && nEsp > 0; return { nome: a[1], href: a[2], icone: AJ_IC[a[0]], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#1A1A2E', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400', barra: on ? 'inset 3px 0 0 #1976D2' : 'none', temBadge: b, badge: b ? (nEsp === 1 ? '1 espera você' : nEsp + ' esperam você') : '' }; }),
+alternar: () => set(ajAberto ? { menuAjuda: false } : { menuAjuda: true, menuFly: null, menuConta: false, sino: false }),
+fechar: () => set({ menuAjuda: false }),
+tecla: (e) => { if (!ajAberto || !e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); set({ menuAjuda: false }); focar(rec ? 'dk-ajuda-ic' : 'dk-ajuda-btn'); },
+contaExp: st.contaAjuda ? 'true' : 'false', contaDisp: st.contaAjuda ? 'flex' : 'none', contaGiro: st.contaAjuda ? '180deg' : '0deg',
+contaAlt: () => set({ contaAjuda: !st.contaAjuda })
+};
+return ajuda;
+})(this, papel, null);
+return { ajuda: ajuda, aberto: !rec, recolhido: rec, expandido: !rec, itens: itens, nome: p.nome, papel: p.papel, ini: p.ini, cor: p.cor, ink: p.ink, avisos: p.avisos, perfil: p.perfil, perfilCur: noPerfil ? 'page' : 'false', perfilBg: noPerfil ? '#E3F2FD' : 'transparent', conta: dkConta(this, papel), alternar: () => this.setState({ menuRec: !rec }) };
+}
+renderVals() {
+    const s = this.state;
+    const nomes = [['resumo', 'Resumo'], ['agendamentos', 'Agendamentos (14)'], ['cobrancas', 'Cobranças'], ['pacotes', 'Pacotes (1)'], ['dados', 'Dados do cadastro']];
+    const abas = nomes.map(([id, nome]) => {
+      const on = s.aba === id;
+      return { nome, on, linha: on ? '#1976D2' : 'transparent', cor: on ? '#1565C0' : '#3D4250', peso: on ? '500' : '400', pick: () => this.setState({ aba: id }) };
+    });
+    const t = {};
+    nomes.forEach(([id]) => { t[id] = s.aba === id; });
+
+    // Tabelas: cada uma com a sua ordem (clique no título; de novo inverte).
+    const ord = s.ord || {};
+    const mudar = (tab, col, dir) => this.setState({ ord: Object.assign({}, this.state.ord, { [tab]: { col: col, dir: dir } }) });
+    const aplica = (tab, lista, ACC) => { const o = ord[tab] || {}; return o.col && ACC[o.col] ? ordenar(lista, ACC[o.col], o.dir) : lista; };
+    const cabs = (tab, cols) => { const r = {}; cols.forEach((c) => { r[c] = cabOrd(ord, tab, c, mudar); }); return r; };
+    const atend = [
+      ['05/12/2026', 'Avaliação facial · gerou o ORC-0142', 'Beatriz Melo', 'Finalizado'],
+      ['12/11/2026', 'Avaliação facial', 'Dra. Ana Lima', 'Finalizado'],
+      ['20/06/2026', 'Drenagem linfática · 5 de 10', 'Carla Souza', 'Finalizado'],
+      ['13/06/2026', 'Drenagem linfática · 4 de 10', 'Carla Souza', 'Finalizado'],
+      ['06/06/2026', 'Drenagem linfática', 'Carla Souza', 'Faltou'],
+      ['02/06/2026', 'Limpeza de pele', 'Beatriz Melo', 'Finalizado'],
+      ['24/03/2026', 'Retorno', 'Dra. Ana Lima', 'Finalizado'],
+      ['10/03/2026', 'Toxina botulínica', 'Dra. Ana Lima', 'Finalizado'],
+    ].map((r) => ({ data: r[0], serv: r[1], prof: r[2], sit: r[3], faltou: r[3] === 'Faltou', texto: r[3] !== 'Faltou' }));
+    const agend = [
+      ['22/12/2026, 09:00', 'Retorno da toxina', 'Dra. Ana Lima', 'Agendado'],
+      ['09/12/2026, 10:00', 'Drenagem linfática · 6 de 10', 'Carla Souza', 'Confirmado'],
+      ['Hoje, 09:00', 'Toxina botulínica', 'Dra. Ana Lima', 'Em atendimento'],
+      ['05/12/2026, 10:00', 'Avaliação facial', 'Beatriz Melo', 'Finalizado'],
+      ['12/11/2026, 10:00', 'Avaliação facial', 'Dra. Ana Lima', 'Finalizado'],
+    ].map((r) => ({ quando: r[0], serv: r[1], prof: r[2], sit: r[3] }));
+    const cobr = [
+      ['10/11/2026', 'Pacote de drenagem · 2ª parcela', 'R$ 375,00', 'Vencida'],
+      ['05/12/2026', 'Avaliação facial', 'R$ 150,00', 'PIX'],
+      ['12/11/2026', 'Avaliação facial', 'R$ 150,00', 'PIX'],
+      ['02/06/2026', 'Limpeza de pele', 'R$ 180,00', 'Cartão de débito'],
+      ['02/05/2026', 'Pacote de drenagem · 1ª parcela', 'R$ 875,00', 'Cartão de crédito'],
+      ['10/03/2026', 'Toxina botulínica', 'R$ 1.200,00', 'Cartão de crédito'],
+    ].map((r) => ({ data: r[0], desc: r[1], valor: r[2], pag: r[3], cor: r[3] === 'Vencida' ? '#B42318' : '#1A1A2E', peso: r[3] === 'Vencida' ? '500' : '400' }));
+
+    // "Não quer receber promoções" (RF-PAC-14, RN-PAC-10): dono e recepção marcam; desmarcar pede confirmação e vai para a auditoria.
+    const PROMO_OPC = ['Recebe promoções', 'Não quer · marcado pela recepção', 'Não quer · marcado pela paciente'];
+    const promoProp = PROMO_OPC.indexOf(this.props.promocoes) >= 0 ? this.props.promocoes : PROMO_OPC[0];
+    const promo = s.promoMexeu ? s.promo : (promoProp === PROMO_OPC[1] ? { quem: 'rec', como: 'pessoalmente', quando: 'em 07/12/2026, às 16:40' } : promoProp === PROMO_OPC[2] ? { quem: 'pac' } : null);
+    const pr = {
+      recebe: !promo, naoQuer: !!promo,
+      chip: promo ? 'Não quer promoções' : 'Recebe',
+      chipCss: promo ? 'background:#F0F2F5;color:#3D4250' : 'background:#DCFCE7;color:#166534',
+      registro: !promo ? '' : promo.quem === 'pac' ? 'Marcado pela própria Juliana, pelo link do agendamento, em 07/12/2026, às 18:40.' : 'Marcado por Fernanda Lopes ' + promo.quando + ', a pedido dela (' + promo.como + ').',
+      abrirMarcar: () => this.setState({ dlg: 'marcar', comoPediu: 'Pessoalmente' }),
+      abrirDesmarcar: () => this.setState({ dlg: 'desmarcar', confirmaDes: false }),
+    };
+    const COMO = { 'Pessoalmente': 'pessoalmente', 'Pelo WhatsApp': 'pelo WhatsApp', 'Por telefone': 'por telefone' };
+
+    // Lista de espera (RF-AGE-14, RN-AGE-17)
+    const leV = leVals(this, 'a', this.props.listaEspera);
+    // Cadastro salvo e modal "Editar cadastro"
+    const pac = s.pac || PAC_JULIANA;
+    const ed = dkEditar(this, { cores: ED_CORES, cpfs: CPFS_OUTROS, quem: pac.nome, salvar: (f) => { this.setState({ ed: null, pac: f, toast: { t: 'Cadastro atualizado', sub: '' } }); return ''; } });
+    return {
+      atend: aplica('at', atend, { data: (r) => ordData(r.data), serv: (r) => r.serv, prof: (r) => r.prof, sit: (r) => r.sit }), oAt: cabs('at', ['data', 'serv', 'prof', 'sit']),
+      agend: aplica('ag', agend, { quando: (r) => ordData(r.quando), serv: (r) => r.serv, prof: (r) => r.prof, sit: (r) => r.sit }), oAg: cabs('ag', ['quando', 'serv', 'prof', 'sit']),
+      cobr: aplica('cob', cobr, { data: (r) => ordData(r.data), desc: (r) => r.desc, valor: (r) => ordNum(r.valor), pag: (r) => r.pag }), oCob: cabs('cob', ['data', 'desc', 'valor', 'pag']),
+      vp: dkFicha(pac, { alerta: '#B42318', texto: '#1A1A2E' }),
+      le: leV,
+      leHist: aplica('le', leV.hist, { serv: (r) => r.serv, entrou: (r) => ordData(r.entrou), saiu: (r) => ordData(r.saiu), como: (r) => r.chip }), oLe: cabs('le', ['serv', 'entrou', 'saiu', 'como']),
+      ed: ed,
+      abrirEditar: () => ed.abrir(pac, { de: 'ed-abrir-topo' }),
+      abrirEditarDados: () => ed.abrir(pac, { de: 'ed-abrir-dados' }),
+      temToast: !!s.toast, toast: Object.assign({ t: '', sub: '' }, s.toast || {}, { temSub: !!(s.toast && s.toast.sub) }),
+      fecharToast: () => this.setState({ toast: null }),
+menu: this.menuVals('recepcao', 'Pacientes', false),
+      sino: s.sino,
+      toggleSino: () => this.setState({ menuConta: false, sino: !s.sino }),
+      abas, t,
+      desat: s.desat,
+      toggleDesativar: () => this.setState({ desat: !s.desat }),
+      verAgendamentos: () => this.setState({ aba: 'agendamentos', desat: false }),
+      pr: pr,
+      dlgMarcar: s.dlg === 'marcar', dlgDesmarcar: s.dlg === 'desmarcar', dlgModo: s.dlg === 'modo',
+      abrirModo: () => this.setState({ dlg: 'modo' }),
+      fecharDlg: () => this.setState({ dlg: null, confirmaDes: false }),
+      comoPediu: s.comoPediu,
+      mudaComo: (e) => { const v = e && e.target ? e.target.value : ''; this.setState({ comoPediu: COMO[v] ? v : 'Pessoalmente' }); },
+      confirmarMarcar: () => this.setState({ dlg: null, promoMexeu: true, promo: { quem: 'rec', como: COMO[this.state.comoPediu] || 'pessoalmente', quando: 'hoje, 08/12/2026, às 09:20' }, toast: { t: 'Marcado: não quer receber promoções', sub: 'Fica registrado quem marcou e quando.' } }),
+      confirmaDes: s.confirmaDes,
+      mudaConfirmaDes: (e) => this.setState({ confirmaDes: !!(e && e.target && e.target.checked) }),
+      semConfirmaDes: !s.confirmaDes,
+      estiloDesmarcar: s.confirmaDes ? 'background:#1976D2;color:#FFFFFF;cursor:pointer' : 'background:#E1E4E8;color:#616161;cursor:default',
+      confirmarDesmarcar: () => { if (!this.state.confirmaDes) return; this.setState({ dlg: null, confirmaDes: false, promoMexeu: true, promo: null, toast: { t: 'Desmarcado: volta a receber promoções', sub: 'Foi para a auditoria.' } }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Agenda no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}
+button{cursor:pointer}
+.dk-conta-it:hover{background:#F0F2F5}.dk-conta-it:focus-visible{outline:2px solid #1976D2;outline-offset:-2px}.dk-conta-av:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.k-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+::placeholder{color:#667085;opacity:1}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:{{rootH}};min-height:844px;overflow:{{rootOv}};background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-direction:column">
+
+<sc-if value="{{na.aberta}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;min-height:844px;background:#FFFFFF">
+<header style="height:56px;flex:none;display:flex;align-items:center;gap:6px;padding:0 12px 0 4px;border-bottom:1px solid #E1E4E8;background:#FFFFFF">
+<button type="button" onClick="{{na.fechar}}" aria-label="Voltar para a agenda" style="width:44px;height:44px;border-radius:10px;border:0;background:transparent;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<div style="display:flex;flex-direction:column;gap:1px;min-width:0"><h1 style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">{{na.titulo}}</h1><span style="font-size:12px;color:#616161">Terça, 8 de dezembro · 09:20</span></div>
+</header>
+<div style="flex:1;padding:14px 16px 18px;display:flex;flex-direction:column;gap:16px">
+<section aria-labelledby="na-pac" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:8px"><h3 id="na-pac" style="margin:0;font-size:14px;font-weight:600">Paciente</h3><sc-if value="{{na.temPac}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{na.trocar}}" style="margin-left:auto;border:0;background:transparent;padding:0;color:#1565C0;font:500 13px 'Roboto',sans-serif">Trocar paciente</button></sc-if></div>
+<sc-if value="{{na.temPac}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid #C3DAF5;background:#F5FAFF"><span aria-hidden="true" style="width:34px;height:34px;flex:none;border-radius:50%;background:#E3F2FD;color:#1565C0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{na.pacIni}}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:500">{{na.pacN}}</span><span style="font-size:12px;color:#4B5563">{{na.pacDet}}</span></span><sc-if value="{{na.faltosa}}" hint-placeholder-val="{{ false }}"><span style="flex:none;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid #B42318;background:#FFFFFF;color:#B42318">Faltosa</span></sc-if></div></sc-if>
+<sc-if value="{{na.faltosa}}" hint-placeholder-val="{{ false }}"><div role="note" style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;background:#FEF3F2;border:1px solid #FDA29B;font-size:13px;line-height:1.45;color:#7A271A"><span><strong style="font-weight:600;color:#912018">Faltosa.</strong> {{na.faltTxt}}</span><span>{{na.faltDica}}</span><button type="button" onClick="{{na.tirarEtq}}" style="align-self:flex-start;border:0;background:transparent;padding:0;color:#912018;font:500 13px 'Roboto',sans-serif;text-decoration:underline">Tirar a etiqueta</button></div></sc-if>
+<sc-if value="{{na.busca}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px">
+<label style="display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1.5px solid #1976D2;border-radius:10px;box-shadow:0 0 0 3px #E3F2FD"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"></path></svg><input type="search" aria-label="Buscar paciente" placeholder="Nome, CPF ou celular" style="flex:1;min-width:0;border:0;outline:none;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<sc-for list="{{na.lista}}" as="p" hint-placeholder-count="4"><button type="button" onClick="{{p.go}}" style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid #E1E4E8;background:#FFFFFF;text-align:left;font:400 13px 'Roboto',sans-serif;color:#1A1A2E"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:500">{{p.n}}</span><span style="font-size:12px;color:#4B5563">{{p.info}}</span></span><sc-if value="{{p.faltosa}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid #B42318;color:#B42318">Faltosa</span></sc-if></button></sc-for>
+<button type="button" onClick="{{na.novaRapida}}" style="align-self:flex-start;border:0;background:transparent;padding:0;color:#1565C0;font:500 14px 'Roboto',sans-serif">+ Cadastro rápido</button>
+</div></sc-if>
+<sc-if value="{{na.quick}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:#F0F2F5">
+<div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:600">Cadastro rápido</span><button type="button" onClick="{{na.trocar}}" style="margin-left:auto;border:0;background:transparent;padding:0;color:#1565C0;font:500 13px 'Roboto',sans-serif">Buscar paciente</button></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:10px"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">Nome e sobrenome<input type="text" value="{{na.qNome}}" onChange="{{na.onQNome}}" style="height:38px;border-radius:8px;border:1px solid #7D8696;padding:0 10px;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"></label><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">Celular com DDD<input type="tel" value="{{na.qCel}}" onChange="{{na.onQCel}}" placeholder="(11) 90000-0000" style="height:38px;border-radius:8px;border:1px solid #7D8696;padding:0 10px;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"></label></div>
+<div role="group" aria-labelledby="na-org" style="display:flex;flex-direction:column;gap:6px"><span id="na-org" style="font-size:13px;font-weight:500">Como conheceu a clínica <span style="font-weight:400;color:#4B5563">(opcional)</span></span><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{na.origens}}" as="o" hint-placeholder-count="5"><button type="button" aria-pressed="{{o.on}}" onClick="{{o.go}}" style="height:32px;padding:0 12px;border-radius:8px;font:500 13px 'Roboto',sans-serif;{{o.css}}">{{o.t}}</button></sc-for></div></div>
+</div></sc-if>
+</section>
+<section aria-labelledby="na-srv" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:baseline;gap:8px"><h3 id="na-srv" style="margin:0;font-size:14px;font-weight:600">Serviços</h3><span style="font-size:12px;color:#616161">um ou mais, feitos em sequência</span></div>
+<div role="group" aria-labelledby="na-srv" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{na.servs}}" as="s" hint-placeholder-count="7"><button type="button" role="checkbox" aria-checked="{{s.on}}" onClick="{{s.go}}" style="height:32px;padding:0 11px;border-radius:999px;font:500 13px 'Roboto',sans-serif;{{s.css}}">{{s.nome}}</button></sc-for></div>
+<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:10px;background:#E3F2FD;color:#1565C0;font-size:13px;font-weight:500"><span>{{na.servResumo}}</span><span>{{na.servDet}}</span></div>
+</section>
+<sc-if value="{{na.alerta}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;{{na.alCss}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3 2 20h20zM12 9v5M12 17h.01"></path></svg><span style="display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.45"><sc-if value="{{na.alDono}}" hint-placeholder-val="{{ true }}"><strong style="font-size:14px;font-weight:700;color:{{na.alCor}}">{{na.alTit}}</strong></sc-if><span>{{na.alTxt}}</span></span></div></sc-if>
+<section aria-labelledby="na-prof" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:baseline;gap:8px"><h3 id="na-prof" style="margin:0;font-size:14px;font-weight:600">Profissional</h3><span style="font-size:12px;color:#616161">{{na.profNota}}</span></div>
+<div role="group" aria-labelledby="na-prof" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{na.profs}}" as="p" hint-placeholder-count="3"><button type="button" aria-pressed="{{p.on}}" onClick="{{p.go}}" style="height:34px;padding:0 12px 0 {{p.pad}};border-radius:999px;display:inline-flex;align-items:center;gap:6px;font:500 13px 'Roboto',sans-serif;{{p.css}}"><sc-if value="{{p.temAv}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;background:{{p.av}};color:{{p.avt}};font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">{{p.ini}}</span></sc-if>{{p.nome}}</button></sc-for></div>
+</section>
+<section aria-labelledby="na-livres" style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;border:1px solid #E1E4E8;background:#FAFBFC">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 id="na-livres" style="margin:0;font-size:14px;font-weight:600">Próximos horários livres</h3><span style="font-size:12px;color:#616161">{{na.livresSub}}</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+<div role="group" aria-label="Período" style="display:inline-flex;flex:none;border:1px solid #D0D5DD;border-radius:8px;overflow:hidden;background:#FFFFFF"><sc-for list="{{na.pers}}" as="g" hint-placeholder-count="4"><button type="button" aria-pressed="{{g.on}}" onClick="{{g.go}}" style="height:32px;padding:0 12px;border:0;border-right:1px solid #E1E4E8;font:14px 'Roboto',sans-serif;{{g.css}}">{{g.t}}</button></sc-for></div>
+<label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#3D4250"><span>A partir de</span><select value="{{na.desde}}" onChange="{{na.setDesde}}" style="height:34px;border-radius:8px;border:1px solid #7D8696;padding:0 8px;font:400 13px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"><sc-for list="{{na.dias}}" as="d" hint-placeholder-count="6"><option value="{{d.k}}">{{d.opc}}</option></sc-for></select></label>
+</div>
+<span style="font-size:12px;color:#4B5563">Toque no horário para escolher. Marque a caixa para mandar o horário à paciente, até 3.</span>
+<sc-if value="{{na.temLivres}}" hint-placeholder-val="{{ true }}"><ul aria-label="Horários livres" style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px"><sc-for list="{{na.livres}}" as="h" hint-placeholder-count="6"><li style="display:flex;align-items:stretch;border-radius:10px;border:{{h.bd}};background:{{h.bg}};overflow:hidden;min-width:0">
+<button type="button" onClick="{{h.go}}" aria-pressed="{{h.on}}" aria-label="{{h.aria}}" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:7px 10px;border:0;background:transparent;text-align:left;font:400 13px 'Roboto',sans-serif;color:#1A1A2E"><span style="display:flex;flex-direction:column;gap:0;min-width:64px"><span style="font-size:12px;color:#4B5563">{{h.dia}}</span><span style="font-family:'Sora',sans-serif;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums">{{h.hora}}</span></span><sc-if value="{{h.temProf}}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:13px"><span aria-hidden="true" style="width:22px;height:22px;flex:none;border-radius:50%;background:{{h.av}};color:{{h.avt}};font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center">{{h.ini}}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{h.prof}}</span></span></sc-if></button>
+<button type="button" role="checkbox" aria-checked="{{h.marc}}" aria-disabled="{{h.trava}}" aria-label="{{h.marcAria}}" onClick="{{h.marcar}}" style="width:44px;flex:none;border:0;border-left:1px solid #E1E4E8;background:transparent;display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="width:18px;height:18px;box-sizing:border-box;border-radius:5px;border:1.5px solid {{h.cbBd}};background:{{h.cbBg}};color:#FFFFFF;font-size:13px;line-height:15px;text-align:center">{{h.cbMark}}</span></button>
+</li></sc-for></ul></sc-if>
+<sc-if value="{{na.semLivres}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:12px;border-radius:10px;background:#FFFFFF;border:1px dashed #D0D5DD;font-size:13px;color:#3D4250">{{na.semLivresTxt}}</p></sc-if>
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><sc-if value="{{na.temMais}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{na.verMais}}" style="height:32px;padding:0 12px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif">Ver mais</button></sc-if><span style="font-size:12px;color:#616161">{{na.mostrando}}</span><button type="button" onClick="{{na.toggleManual}}" aria-expanded="{{na.manualAberto}}" style="margin-left:auto;border:0;background:transparent;padding:0;color:#1565C0;font:500 13px 'Roboto',sans-serif">Escolher outro dia e hora</button></div>
+<sc-if value="{{na.manualAberto}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid #E1E4E8"><div style="display:flex;flex-wrap:wrap;gap:8px"><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500">Dia<select value="{{na.mDia}}" onChange="{{na.onMDia}}" style="height:34px;border-radius:8px;border:1px solid #7D8696;padding:0 8px;font:400 13px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"><sc-for list="{{na.dias}}" as="d" hint-placeholder-count="6"><option value="{{d.k}}">{{d.opc}}</option></sc-for></select></label><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500">Hora<select value="{{na.mHora}}" onChange="{{na.onMHora}}" style="height:34px;border-radius:8px;border:1px solid #7D8696;padding:0 8px;font:400 13px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"><option value="">Escolha</option><sc-for list="{{na.horas}}" as="o" hint-placeholder-count="8"><option value="{{o}}">{{o}}</option></sc-for></select></label><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500">Profissional<select value="{{na.mProf}}" onChange="{{na.onMProf}}" style="height:34px;border-radius:8px;border:1px solid #7D8696;padding:0 8px;font:400 13px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"><sc-for list="{{na.mProfs}}" as="o" hint-placeholder-count="2"><option value="{{o.k}}">{{o.t}}</option></sc-for></select></label></div>
+<sc-if value="{{na.conflito}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;background:#FFFBEB;border:1px solid #F5D08A"><span style="font-size:13px;line-height:1.45">{{na.conflitoTxt}}</span><button type="button" role="checkbox" aria-checked="{{na.encaixe}}" onClick="{{na.toggleEncaixe}}" style="display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:0;text-align:left;font:500 13px 'Roboto',sans-serif;color:#1A1A2E"><span aria-hidden="true" style="width:18px;height:18px;flex:none;box-sizing:border-box;border-radius:5px;border:1.5px solid #92400E;background:{{na.encBox}};color:#FFFFFF;font-size:13px;line-height:15px;text-align:center">{{na.encMark}}</span>Confirmo o encaixe. Ele fica registrado na auditoria.</button></div></sc-if>
+</div></sc-if>
+</section>
+<section aria-labelledby="na-wpp" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:#E9E3DA">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 id="na-wpp" style="margin:0;font-size:14px;font-weight:600;color:#1A1A2E">Mandar os horários à paciente</h3><span style="font-size:12px;color:#3D4250">{{na.marcTxt}}</span><button type="button" onClick="{{na.copiar}}" aria-disabled="{{na.semMarc}}" style="height:40px;width:100%;justify-content:center;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:9px;font:500 13px 'Roboto',sans-serif;{{na.copCss}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 20l1.2-3.7A8 8 0 1 1 8.3 19zM9 9c.2 2.6 2.4 4.8 5 5"></path></svg>Copiar para o WhatsApp</button></div>
+<sc-if value="{{na.temMarc}}" hint-placeholder-val="{{ true }}"><div style="align-self:flex-end;max-width:94%;padding:8px 10px 6px;border-radius:9px 2px 9px 9px;background:#D9FDD3;font-size:13px;line-height:1.45;color:#1A1A2E;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.08)">{{na.msg}}</div><span style="font-size:12px;color:#3D4250">Modelo "Horários livres", em Configurações › Mensagens. A mensagem sai do WhatsApp deste aparelho.</span></sc-if>
+<sc-if value="{{na.semMarc}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#3D4250">Marque a caixa ao lado de cada horário que quiser mandar.</span></sc-if>
+</section>
+<sc-if value="{{na.termoPede}}" hint-placeholder-val="{{ true }}"><section aria-labelledby="na-termo" style="display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;border:1.5px solid #B45309;background:#FFFBEB">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4"></path></svg><h3 id="na-termo" style="margin:0;font-size:14px;font-weight:700;color:#7A3E00">Termo obrigatório</h3><span style="font-size:12px;font-weight:500;color:#7A3E00">{{na.termoNome}}</span></div>
+<p style="margin:0;font-size:13px;line-height:1.45;color:#3D4250">{{na.termoTxt}}</p>
+<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:10px"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">CPF<input type="text" inputmode="numeric" value="{{na.cpf}}" onChange="{{na.onCpf}}" aria-invalid="{{na.cpfInv}}" placeholder="000.000.000-00" style="height:38px;border-radius:8px;border:1px solid {{na.cpfBd}};padding:0 10px;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"><sc-if value="{{na.temCpfErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-weight:400;font-size:12px;color:#B42318">{{na.cpfErr}}</span></sc-if></label><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Data de nascimento <span style="font-weight:400;color:#4B5563">{{na.nascDica}}</span></span><input type="text" inputmode="numeric" value="{{na.nasc}}" onChange="{{na.onNasc}}" aria-invalid="{{na.nascInv}}" placeholder="dd/mm/aaaa" style="height:38px;border-radius:8px;border:1px solid {{na.nascBd}};padding:0 10px;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"><sc-if value="{{na.temNascErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-weight:400;font-size:12px;color:#B42318">{{na.nascErr}}</span></sc-if></label></div>
+<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:8px;border-top:1px solid #F5D08A"><button type="button" onClick="{{na.naoInformou}}" style="flex:none;height:34px;padding:0 12px;border-radius:8px;border:1px solid #B45309;background:#FFFFFF;color:#7A3E00;font:500 13px 'Roboto',sans-serif">Ela não informou agora</button><span style="font-size:12px;line-height:1.4;color:#4B5563">Salva o agendamento. O termo fica para assinar na clínica, na tela ou no papel, e o cadastro vai para Incompletos.</span></div>
+</section></sc-if>
+<sc-if value="{{na.termoOk}}" hint-placeholder-val="{{ false }}"><div role="note" style="display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:#F5FAFF;border:1px solid #C3DAF5;font-size:13px;line-height:1.45;color:#344054"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4"></path></svg><span><strong style="font-weight:600">{{na.termoNome}}.</strong> {{na.termoTxt}}</span></div></sc-if>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">Observação<textarea rows="2" placeholder="Opcional" style="border-radius:8px;border:1px solid #7D8696;padding:8px 10px;font:400 14px 'Roboto',sans-serif;resize:vertical"></textarea></label>
+</div>
+<div style="position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 16px;background:#FFFFFF;border-top:1px solid #E1E4E8;box-shadow:0 -4px 12px rgba(16,24,40,0.06)"><span style="flex:1;min-width:0;font-size:13px;line-height:1.35;color:{{na.escCor}};font-weight:{{na.escPeso}}">{{na.escolhidoTxt}}</span><button type="button" onClick="{{na.agendar}}" aria-disabled="{{na.travado}}" style="flex:none;height:46px;padding:0 22px;border-radius:12px;border:0;font:500 15px 'Roboto',sans-serif;{{na.agCss}}">{{na.agTxt}}</button></div>
+</div>
+</sc-if>
+<sc-if value="{{agVis}}" hint-placeholder-val="{{ false }}">
+<header style="height:56px;flex:none;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #E1E4E8">
+<span aria-hidden="true" style="width:30px;height:30px;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</span>
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:19px;font-weight:600">Agenda</h1>
+<a href="vf-r11b-cel-agenda.dc.html" aria-label="Mudar para o tema escuro" title="Tema escuro" style="margin-left:auto;width:40px;height:40px;border-radius:10px;border:0;background:transparent;color:#1A1A2E;display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg></a>
+<button type="button" onClick="{{toggleSino}}" aria-label="Avisos, 5 não lidos" style="margin-left:4px;position:relative;width:40px;height:40px;border-radius:10px;border:0;background:transparent;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#B42318;color:#FFFFFF;font:700 10px 'Roboto',sans-serif;display:flex;align-items:center;justify-content:center">5</span></button>
+<div data-dk-conta="1" onKeyDown="{{ contaMenu.tecla }}" style="position:relative;display:flex;flex:none;margin:-4px"><button type="button" id="dk-conta-btn" class="dk-conta-av" onClick="{{ contaMenu.alternar }}" aria-expanded="{{ contaMenu.expandida }}" aria-controls="dk-conta" aria-label="Sua conta, Ana Lima" style="width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer"><span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#F3C6DA;color:#6B1D45;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">AL</span></button>
+<div id="dk-conta" style="display:{{ contaMenu.disp }};position:absolute;right:4px;top:48px;width:260px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;box-shadow:0 12px 32px rgba(16,24,40,0.18);padding:6px;font-size:15px;line-height:1.35;color:#1A1A2E;text-align:left;z-index:12"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">Ana Lima</span><span style="font-size:12px;color:#616161">{{ contaMenu.cab }}</span></p>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column"><li><a href="vf-r7a-meu-perfil.dc.html" class="dk-conta-it" style="display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1A2E">Meu perfil</a></li><li><a href="vf-r7a-meu-perfil.dc.html" class="dk-conta-it" style="display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1A2E">Preferências de avisos</a></li><li><button type="button" class="dk-conta-it" onClick="{{ aj.alternar }}" aria-expanded="{{ aj.exp }}" aria-controls="cel-ajuda" style="width:100%;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#1A1A2E;font:400 15px 'Roboto',sans-serif;text-align:left;cursor:pointer"><span style="flex:1;min-width:0">Ajuda e suporte</span><span aria-hidden="true" style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">2</span><span class="k-sr">, 2 chamados esperam você</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{ aj.giro }})"><path d="m6 9 6 6 6-6"></path></svg></button><ul id="cel-ajuda" aria-label="Ajuda e suporte" style="display:{{ aj.disp }};flex-direction:column;list-style:none;margin:0 0 4px;padding:0"><sc-for list="{{ aj.itens }}" as="h" hint-placeholder-count="5"><li><a href="{{ h.href }}" class="dk-conta-it" style="display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px 0 24px;border-radius:10px;font-size:14px;text-decoration:none;color:#1A1A2E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ h.icone }}"></path></svg><span style="flex:1;min-width:0">{{ h.nome }}</span><sc-if value="{{ h.temBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FEE4E2;color:#912018;white-space:nowrap">{{ h.badge }}</span><span class="k-sr">, esperam você</span></sc-if></a></li></sc-for></ul></li><li><a href="vf-r7b-login.dc.html" class="dk-conta-it" style="display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:#B42318">Sair</a></li></ul></div></div>
+</header>
+
+<div style="flex:none;background:#FFFFFF;padding:8px 14px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #E1E4E8">
+<div style="display:flex;align-items:center;gap:6px">
+<button type="button" aria-label="Dia anterior" style="width:32px;height:32px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="flex:1;text-align:center;font-size:15px;font-weight:500">Terça, 8 de dezembro</span>
+<button type="button" aria-label="Próximo dia" style="width:32px;height:32px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div role="tablist" aria-label="Profissional" style="display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:0 14px 2px">
+<sc-for list="{{profs}}" as="p" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{p.on}}" onClick="{{p.go}}" style="flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;font:500 13px 'Roboto',sans-serif;{{p.css}}"><span aria-hidden="true" style="width:30px;height:30px;border-radius:50%;background:{{p.av}};color:{{p.avt}};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{p.ini}}</span><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2"><span>{{p.nome}}</span><span style="font-size:11px;font-weight:400;color:{{p.sub}}">{{p.qtd}}</span></span></button></sc-for>
+</div>
+</div>
+
+<div style="flex:none;margin:10px 14px 0;padding:10px 12px;border-radius:12px;background:#1565C0;color:#FFFFFF;display:flex;align-items:center;gap:10px">
+<span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">09:20</span>
+<span style="font-size:13px;line-height:1.35;color:#E3F2FD">{{agora}}</span>
+</div>
+
+<div style="flex:1;min-height:0;overflow-y:auto;padding:10px 14px 90px;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{linhas}}" as="l" hint-placeholder-count="6">
+<sc-if value="{{l.ehAg}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{l.go}}" aria-label="{{l.aria}}" style="display:flex;gap:10px;align-items:stretch;padding:10px;border-radius:12px;text-align:left;font:400 13px 'Roboto',sans-serif;color:#1A1A2E;{{l.box}}"><span style="width:44px;flex:none;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:700">{{l.ini}}</span><span style="font-size:12px;color:#616161">{{l.fim}}</span></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500"><sc-if value="{{l.alerta}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 9v5M12 17h.01"></path></svg></sc-if>{{l.pac}}</span><span style="color:#4B5563">{{l.srv}}</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:11px;font-weight:500;padding:1px 8px;border-radius:999px;{{l.chip}}">{{l.s}}</span><sc-if value="{{l.tag}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;color:{{l.tagCor}}">{{l.tag}}</span></sc-if><sc-if value="{{l.selo}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;border:1px solid {{l.seloCor}};background:#FFFFFF;color:{{l.seloCor}}">{{l.selo}}</span></sc-if></span></span></button></sc-if>
+<sc-if value="{{l.ehLivre}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{l.go}}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;border:1.5px dashed #90CAF9;background:transparent;font:500 13px 'Roboto',sans-serif;color:#1565C0"><span>Livre · {{l.faixa}}</span><span>+ Agendar</span></button></sc-if>
+<sc-if value="{{l.ehBloq}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 12px;border-radius:12px;border:1px solid #E4E7EC;background:repeating-linear-gradient(135deg,#F2F4F7 0,#F2F4F7 6px,#FFFFFF 6px,#FFFFFF 12px);font-size:13px;color:#475467"><strong style="font-weight:500">{{l.txt}}</strong> · {{l.faixa}}</div></sc-if>
+<sc-if value="{{l.ehAgora}}" hint-placeholder-val="{{ false }}"><div aria-label="Agora, 09:20" style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;font-weight:700;color:#1565C0">AGORA</span><span aria-hidden="true" style="flex:1;height:2px;background:#1976D2"></span></div></sc-if>
+</sc-for>
+</div>
+
+<button type="button" onClick="{{abrirNova}}" aria-label="Novo agendamento" style="position:absolute;right:16px;bottom:80px;width:56px;height:56px;border-radius:18px;border:0;background:#1976D2;color:#FFFFFF;box-shadow:0 8px 20px rgba(21,101,192,0.4);display:flex;align-items:center;justify-content:center;z-index:5"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+
+<nav aria-label="Menu principal" style="position:absolute;left:0;right:0;bottom:0;height:64px;background:#FFFFFF;border-top:1px solid #E1E4E8;display:grid;grid-template-columns:repeat(5,1fr);z-index:4">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="5"><a href="{{n.href}}" aria-current="{{n.cur}}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:11px;font-weight:500;{{n.css}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>{{n.label}}</a></sc-for>
+</nav>
+
+<sc-if value="{{folha}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{fechar}}" aria-hidden="true" style="position:absolute;inset:0;background:rgba(16,24,40,0.45);z-index:10"></div>
+<div role="dialog" aria-label="{{folhaTitulo}}" style="position:absolute;left:0;right:0;bottom:0;max-height:640px;overflow-y:auto;z-index:11;background:#FFFFFF;border-radius:20px 20px 0 0;padding:10px 16px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<span aria-hidden="true" style="align-self:center;width:40px;height:4px;border-radius:2px;background:#D0D5DD"></span>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="display:flex;flex-direction:column;gap:3px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">{{folhaTitulo}}</h2><span style="font-size:13px;color:#616161">{{folhaSub}}</span></div><button type="button" onClick="{{fechar}}" aria-label="Fechar" style="width:36px;height:36px;flex:none;border-radius:10px;border:0;background:#F0F2F5;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+
+<sc-if value="{{det}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{det.alerta}}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:10px 12px;border-radius:10px;background:#FEE4E2;color:#912018;font-size:13px;font-weight:700">{{det.alerta}}</div></sc-if>
+<span style="align-self:flex-start;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;{{det.chip}}">{{det.s}}</span>
+<sc-if value="{{det.link}}" hint-placeholder-val="{{ false }}"><a href="vf-r1b-cel-atendimento.dc.html" style="height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#1976D2;color:#FFFFFF;font-size:15px;font-weight:500;text-decoration:none">{{det.link}}</a></sc-if>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><sc-for list="{{det.acoes}}" as="b"><button type="button" onClick="{{b.go}}" style="height:44px;border-radius:12px;font:500 14px 'Roboto',sans-serif;{{b.css}}">{{b.t}}</button></sc-for></div>
+<sc-if value="{{det.nota}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#616161">{{det.nota}}</span></sc-if>
+</sc-if>
+
+<sc-if value="{{nova}}" hint-placeholder-val="{{ false }}">
+<ol aria-label="Etapas" style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><sc-for list="{{etapas}}" as="t"><li style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:500;color:{{t.cor}}"><span style="height:4px;border-radius:2px;background:{{t.barra}}"></span>{{t.nome}}</li></sc-for></ol>
+<sc-for list="{{opcoes}}" as="o"><button type="button" onClick="{{o.go}}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border-radius:12px;font:400 14px 'Roboto',sans-serif;text-align:left;{{o.css}}"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">{{o.t}}</span><span style="font-size:12px;color:#616161">{{o.d}}</span></span><span aria-hidden="true" style="font-size:18px;color:#1565C0">›</span></button></sc-for>
+<sc-if value="{{passo1}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{quick}}" style="height:40px;border-radius:12px;border:1px dashed #90CAF9;background:#FFFFFF;color:#1565C0;font:500 14px 'Roboto',sans-serif">+ Cadastro rápido</button></sc-if>
+</sc-if>
+</div>
+</sc-if>
+
+</sc-if>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:12px;right:12px;bottom:76px;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#1A1A2E;color:#FFFFFF;font-size:13px;line-height:1.4;box-shadow:0 12px 32px rgba(16,24,40,0.3)"><span style="flex:1">{{toast}}</span><button type="button" onClick="{{fecharToast}}" style="border:0;background:transparent;color:#90CAF9;font:500 14px 'Roboto',sans-serif">OK</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","label":"Novo agendamento (protótipo)","options":["padrao","escolhido","agenda"],"default":"padrao"},"$preview":{"width":390,"height":1953}}'>
+function dkConta(self, chave) {
+  // Lista do avatar da barra do topo (rodada 1): Meu perfil, Preferências de avisos, Ajuda e suporte e Sair.
+  const st = self.state || {};
+  const aberta = !!st.menuConta;
+  const CAB = { dono: 'Dona titular · atende como Dra. Ana Lima', recepcao: 'Recepção · Clínica Modelo', lucas: 'Recepção · Clínica Modelo', profissional: 'Profissional · Clínica Modelo', marina: 'Profissional · Clínica Modelo' };
+  const voltar = (w) => { const ir = () => { const b = w && w.querySelector ? w.querySelector('#dk-conta-btn') : null; if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  return {
+    aberta: aberta, expandida: aberta ? 'true' : 'false', disp: aberta ? 'block' : 'none', cab: CAB[chave] || CAB.dono,
+    alternar: () => self.setState(aberta ? { menuConta: false } : { menuConta: true, sino: false }),
+    fechar: () => self.setState({ menuConta: false }),
+    tecla: (e) => {
+      if (!aberta || !e || e.key !== 'Escape') return;
+      const w = e.currentTarget && e.currentTarget.querySelector ? e.currentTarget : (e.target && e.target.closest ? e.target.closest('[data-dk-conta]') : null);
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      self.setState({ menuConta: false });
+      voltar(w);
+    }
+  };
+}
+// ===== Novo agendamento: dados e regras (RF-AGE-03, RF-AGE-15, RN-AGE-12, RN-AGE-13, RN-ATD-08) =====
+// Agora é terça, 08/12/2026, 09:20. A agenda, a grade e os bloqueios são os da ficha da agenda (FATOS-agenda).
+var AG_PROF = {
+  ana: { nome: 'Dra. Ana Lima', curto: 'Dra. Ana', com: 'com a Dra. Ana Lima', ini: 'AL', bd: '#F3C6DA', avt: '#6B1D45', bg: '#FCEFF5' },
+  carla: { nome: 'Carla Souza', curto: 'Carla', com: 'com a Carla Souza', ini: 'CS', bd: '#C3DAF5', avt: '#123E6B', bg: '#EAF3FD' },
+  bia: { nome: 'Beatriz Melo', curto: 'Beatriz', com: 'com a Beatriz Melo', ini: 'BM', bd: '#B5E0DA', avt: '#0E4A43', bg: '#E6F6F4' }
+};
+var AG_ORDEM = ['ana', 'carla', 'bia'];
+// Domingo, 13/12, a clínica fecha e não entra na lista.
+var AG_DIAS = [
+  { k: '08/12', dow: 2, curto: 'Hoje', longo: 'hoje, terça, 08/12', opc: 'Hoje, terça, 08/12' },
+  { k: '09/12', dow: 3, curto: 'Qua 09/12', longo: 'quarta, 09/12', opc: 'Amanhã, quarta, 09/12' },
+  { k: '10/12', dow: 4, curto: 'Qui 10/12', longo: 'quinta, 10/12', opc: 'Quinta, 10/12' },
+  { k: '11/12', dow: 5, curto: 'Sex 11/12', longo: 'sexta, 11/12', opc: 'Sexta, 11/12' },
+  { k: '12/12', dow: 6, curto: 'Sáb 12/12', longo: 'sábado, 12/12', opc: 'Sábado, 12/12' },
+  { k: '14/12', dow: 1, curto: 'Seg 14/12', longo: 'segunda, 14/12', opc: 'Segunda, 14/12' },
+  { k: '15/12', dow: 2, curto: 'Ter 15/12', longo: 'terça, 15/12', opc: 'Terça, 15/12' }
+];
+// Grade de cada profissional, em minutos do dia. Almoço das 12:00 às 13:00. A Dra. Ana não atende no sábado.
+function agGrade(p, dow) {
+  if (dow === 0) return [];
+  if (p === 'ana') return dow === 6 ? [] : [[480, 720], [780, 1080]];
+  if (p === 'carla') return dow === 6 ? [[480, 720]] : [[480, 720], [780, 1020]];
+  return dow === 6 ? [[480, 780]] : [[480, 720], [780, 960]];
+}
+// O que ocupa a agenda: agendamentos, pedidos em "Solicitado", preparo da sala e bloqueios.
+var AG_OCUP = {
+  '08/12': { ana: [[480, 510], [540, 585], [600, 660], [660, 690]], carla: [[480, 530], [570, 620], [630, 680], [645, 675], [690, 720]], bia: [[480, 540], [540, 555], [555, 585]] },
+  '09/12': { ana: [[510, 555], [570, 600], [810, 870], [960, 1080]], carla: [[600, 650], [660, 710]], bia: [[630, 660]] },
+  '10/12': { ana: [[870, 900]], carla: [[600, 650], [840, 890]], bia: [] },
+  '11/12': { ana: [[840, 900]], carla: [[960, 1010]], bia: [] },
+  '12/12': { ana: [], carla: [[510, 560], [570, 620]], bia: [[540, 600], [600, 615], [720, 750]] },
+  '14/12': { ana: [[510, 540], [1020, 1050]], carla: [[540, 590], [840, 900]], bia: [] },
+  '15/12': { ana: [[540, 570]], carla: [[540, 590], [600, 650], [660, 710], [960, 1010]], bia: [] }
+};
+// A própria paciente não pode estar em dois lugares: os horários dela também contam.
+var AG_PAC_OCUP = {
+  'Camila Reis': { '08/12': [[630, 680]], '09/12': [[840, 890]] },
+  'Juliana Prado': { '08/12': [[540, 585]], '09/12': [[600, 650]] },
+  'Bianca Rocha': { '09/12': [[810, 870]] }
+};
+var AG_SERV = [
+  { id: 'aval', nome: 'Avaliação facial', art: 'a', min: 30, preco: 'R$ 150', profs: ['ana', 'bia'] },
+  { id: 'tox', nome: 'Toxina botulínica', art: 'a', min: 45, preco: 'R$ 1.200', profs: ['ana', 'bia'], termo: 'Termo de consentimento · Toxina botulínica' },
+  { id: 'pre', nome: 'Preenchimento labial', art: 'o', min: 60, preco: 'R$ 1.350', profs: ['ana', 'bia'], termo: 'Termo de consentimento · Preenchimento com ácido hialurônico' },
+  { id: 'limp', nome: 'Limpeza de pele', art: 'a', min: 60, prep: 15, preco: 'R$ 180', profs: ['carla', 'bia'] },
+  { id: 'dren', nome: 'Drenagem linfática', art: 'a', min: 50, preco: 'R$ 150', profs: ['carla'] },
+  { id: 'lase', nome: 'Depilação a laser (axilas)', art: 'a', min: 30, preco: 'R$ 120', profs: ['bia'] },
+  { id: 'ret', nome: 'Retorno', art: 'o', min: 30, preco: 'R$ 0', profs: ['ana', 'carla', 'bia'] }
+];
+// Pacientes do exemplo. "assinou": termos que já valem. "alertas": regras de contraindicação do serviço (RF-SRV-11).
+var AG_PACS = [
+  { n: 'Camila Reis', ini: 'CR', cel: '(11) 92210-4456', info: 'última visita em 05/12 · vem hoje às 10:30, com a Carla', cpf: '', nasc: '08/12/1992', assinou: [] },
+  { n: 'Juliana Prado', ini: 'JP', cel: '(11) 99320-4410', info: 'em atendimento agora, com a Dra. Ana', cpf: '318.204.957-79', nasc: '17/02/1992', assinou: ['tox'], alertas: { pre: ['Contraindicado', 'Alergia a lidocaína', 'Juliana marcou alergia a lidocaína na anamnese de 12/11.'], tox: ['Atenção', 'Alergia a medicamentos: lidocaína', 'Da anamnese de 12/11.'] } },
+  { n: 'Bianca Rocha', ini: 'BR', cel: '(11) 94120-6671', info: 'faltou hoje às 08:00 · amanhã, 13:30, preenchimento', cpf: '087.331.562-63', nasc: '14/04/1988', assinou: [], faltosa: '2 faltas em 6 meses: 09/11 e hoje, às 08:00, as duas na drenagem com a Carla.' },
+  { n: 'Rafaela Gomes', ini: 'RG', cel: '(11) 98110-2207', info: 'última visita em 27/11 · hoje tem retorno às 10:45', cpf: '190.563.228-26', nasc: '30/01/1990', assinou: [] }
+];
+var AG_NOVA = { n: 'Letícia Barbosa', ini: 'LB', cel: '(11) 98234-1170', origem: 'Instagram' };
+var AG_ORIGENS = ['Instagram', 'Indicação', 'Google', 'Passagem', 'Outra'];
+var AG_CPFS = { '31820495779': 'Juliana Prado', '40211833029': 'Mariana Alves', '25587011429': 'Paula Nunes', '22801966460': 'Renata Dias', '08733156263': 'Bianca Rocha', '19056322826': 'Rafaela Gomes' };
+function agDig(s) { return String(s || '').replace(/\D/g, ''); }
+function agCpfOk(s) {
+  var d = agDig(s);
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  var calc = function (n) { var t = 0; for (var i = 0; i < n; i++) t += Number(d[i]) * (n + 1 - i); var r = (t * 10) % 11; return r === 10 ? 0 : r; };
+  return calc(9) === Number(d[9]) && calc(10) === Number(d[10]);
+}
+function agHm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+function agSub(b, oc) {
+  var livres = [[b[0], b[1]]];
+  oc.forEach(function (o) {
+    var nv = [];
+    livres.forEach(function (l) {
+      if (o[1] <= l[0] || o[0] >= l[1]) { nv.push(l); return; }
+      if (o[0] > l[0]) nv.push([l[0], o[0]]);
+      if (o[1] < l[1]) nv.push([o[1], l[1]]);
+    });
+    livres = nv;
+  });
+  return livres;
+}
+function agBate(t, f, oc) { return oc.some(function (o) { return t < o[1] && f > o[0]; }); }
+function agDur(servs) {
+  var sv = AG_SERV.filter(function (s) { return servs.indexOf(s.id) >= 0; });
+  var dur = sv.reduce(function (t, s) { return t + s.min; }, 0);
+  var prep = sv.reduce(function (m, s) { return Math.max(m, s.prep || 0); }, 0);
+  return { sv: sv, dur: dur, prep: prep };
+}
+function agProfsDe(servs) {
+  var sv = AG_SERV.filter(function (s) { return servs.indexOf(s.id) >= 0; });
+  return AG_ORDEM.filter(function (p) { return sv.length > 0 && sv.every(function (s) { return s.profs.indexOf(p) >= 0; }); });
+}
+// Próximos horários livres: começa no próximo quarto de hora, encaixa um atendimento atrás do outro em cada intervalo livre
+// e pula o que bate com outro horário da própria paciente. Nunca sugere encaixe nem horário fora da grade.
+function agLivres(o) {
+  var d0 = agDur(o.servs);
+  if (!d0.sv.length) return [];
+  var dur = d0.dur, prep = d0.prep, passo = Math.ceil((dur + prep) / 15) * 15;
+  var profs = agProfsDe(o.servs);
+  if (o.prof && o.prof !== 'any') profs = profs.filter(function (p) { return p === o.prof; });
+  var ks = AG_DIAS.map(function (d) { return d.k; });
+  var i0 = Math.max(0, ks.indexOf(o.desde || '08/12'));
+  var out = [];
+  AG_DIAS.slice(i0).forEach(function (d, j) {
+    var cedo = d.k === '08/12' ? 570 : 0;
+    var pacOc = ((AG_PAC_OCUP[o.pac] || {})[d.k]) || [];
+    profs.forEach(function (p) {
+      var oc = (AG_OCUP[d.k] || {})[p] || [];
+      agGrade(p, d.dow).forEach(function (g) {
+        agSub(g, oc).forEach(function (b) {
+          var t = Math.ceil(Math.max(b[0], cedo) / 15) * 15;
+          while (t + dur + prep <= b[1]) {
+            if (agBate(t, t + dur, pacOc)) { t += 15; continue; }
+            out.push({ id: d.k + '-' + agHm(t) + '-' + p, dia: d, di: i0 + j, p: p, ini: t, fim: t + dur });
+            t += passo;
+          }
+        });
+      });
+    });
+  });
+  out.sort(function (a, b) { return a.di - b.di || a.ini - b.ini || AG_ORDEM.indexOf(a.p) - AG_ORDEM.indexOf(b.p); });
+  var per = o.per || 'todos';
+  return out.filter(function (x) { return per === 'todos' || (per === 'manha' ? x.ini < 720 : per === 'tarde' ? x.ini >= 720 && x.ini < 1080 : x.ini >= 1080); });
+}
+// Encaixe manual: a profissional está livre do início ao fim (com o preparo)?
+function agCabe(p, dk, t, servs) {
+  var d = AG_DIAS.filter(function (x) { return x.k === dk; })[0];
+  if (!d) return false;
+  var d0 = agDur(servs);
+  var oc = (AG_OCUP[dk] || {})[p] || [];
+  return agGrade(p, d.dow).some(function (g) { return agSub(g, oc).some(function (b) { return t >= b[0] && t + d0.dur + d0.prep <= b[1]; }); });
+}
+// Modelo "Horários livres" (Configurações › Mensagens, RF-WPP-02).
+function agMsgHorarios(pac, servs, lista) {
+  var sv = AG_SERV.filter(function (s) { return servs.indexOf(s.id) >= 0; });
+  var oque = sv.map(function (s) { return s.art + ' ' + s.nome.charAt(0).toLowerCase() + s.nome.slice(1); }).join(' e ');
+  var linhas = lista.map(function (x) { return '• ' + x.dia.longo + ', às ' + agHm(x.ini) + ', ' + AG_PROF[x.p].com; });
+  return 'Oi, ' + String(pac || 'tudo bem').split(' ')[0] + '! Aqui é da Clínica Modelo. Para ' + oque + ', temos estes horários:\n' + linhas.join('\n') + '\nQual fica melhor para você?';
+}
+// Monta tudo o que a janela de novo agendamento mostra, a partir do estado S (as duas versões usam).
+function agJanela(S, papel, up, set) {
+  var pac = S.pac === 'nova' ? Object.assign({ cpf: '', nasc: '', assinou: [], info: 'paciente nova, cadastro rápido agora', nova: true }, AG_NOVA, { n: S.qNome || AG_NOVA.n, cel: S.qCel || '' }) : (AG_PACS.filter(function (x) { return x.n === S.pac; })[0] || (S.pac ? { n: S.pac, ini: S.pac.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2), cel: '', info: 'remarcando o agendamento de hoje', cpf: 'ok', nasc: '01/01/1990', assinou: ['tox', 'pre'] } : null));
+  var servIds = Object.keys(S.servs || {}).filter(function (k) { return S.servs[k]; });
+  var d0 = agDur(servIds);
+  var durTxt = d0.dur >= 60 ? Math.floor(d0.dur / 60) + 'h' + (d0.dur % 60 ? String(d0.dur % 60).padStart(2, '0') : '') : d0.dur + ' min';
+  var profsOk = agProfsDe(servIds);
+  var prof = S.prof !== 'any' && profsOk.indexOf(S.prof) < 0 ? 'any' : S.prof;
+  var todos = pac ? agLivres({ pac: pac.n, servs: servIds, prof: prof, desde: S.desde, per: S.per }) : [];
+  var nVer = 6 * (1 + (S.mais || 0));
+  var vis = todos.slice(0, nVer);
+  var marc = S.marc || [];
+  var marcObjs = marc.map(function (id) { return agLivres({ pac: pac ? pac.n : '', servs: servIds, prof: 'any', desde: '08/12', per: 'todos' }).filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+  var escolhido = null;
+  if (S.slot && pac) escolhido = agLivres({ pac: pac.n, servs: servIds, prof: 'any', desde: '08/12', per: 'todos' }).filter(function (x) { return x.id === S.slot; })[0] || null;
+  if (S.manual && S.mHora && S.mProf) {
+    var dm = AG_DIAS.filter(function (x) { return x.k === S.mDia; })[0] || AG_DIAS[0];
+    var hh = S.mHora.split(':'); var tm = Number(hh[0]) * 60 + Number(hh[1]);
+    escolhido = { id: 'manual', dia: dm, p: S.mProf, ini: tm, fim: tm + d0.dur, manual: true, cabe: agCabe(S.mProf, dm.k, tm, servIds) };
+  }
+  // Alerta de saúde (RN-ATD-08): a recepção nunca vê o motivo.
+  var alerta = null;
+  if (pac && pac.alertas) servIds.forEach(function (id) { if (!alerta && pac.alertas[id]) alerta = pac.alertas[id]; });
+  var alertaVals = alerta ? (papel === 'dona' ? { dono: true, rec: false, nivel: alerta[0], motivo: alerta[1], det: alerta[2], titulo: alerta[0] + ' · ' + alerta[1], grave: alerta[0] === 'Contraindicado', css: alerta[0] === 'Contraindicado' ? 'border:1.5px solid #B42318;background:#FEF3F2;color:#7A271A' : 'border:1.5px solid #B45309;background:#FFFBEB;color:#7A3E00', tcor: alerta[0] === 'Contraindicado' ? '#912018' : '#7A3E00', txt: alerta[0] === 'Contraindicado' ? alerta[2] + ' Dá para agendar: no atendimento, a profissional decide e, se seguir, registra a justificativa na ficha.' : alerta[2] + ' Só avisa; a profissional confere no atendimento.' } : { dono: false, rec: true, txt: 'Aviso de saúde para este serviço. A profissional confere no atendimento.' }) : null;
+  // Termo obrigatório (RN-AGE-12, RN-ATD-09).
+  var termos = pac ? d0.sv.filter(function (s) { return s.termo && pac.assinou.indexOf(s.id) < 0; }) : [];
+  var termo = termos[0] || null;
+  var cpfV = S.cpf !== undefined ? S.cpf : (pac ? pac.cpf : '');
+  var nascV = S.nasc !== undefined ? S.nasc : (pac ? pac.nasc : '');
+  var faltaDado = !!termo && pac && (!pac.cpf || !pac.nasc);
+  var cpfDig = agDig(cpfV);
+  var cpfDono = cpfDig.length === 11 ? AG_CPFS[cpfDig] : '';
+  var cpfErr = '';
+  if (faltaDado) {
+    if (cpfDig.length && !agCpfOk(cpfV)) cpfErr = 'CPF inválido. Confira os números.';
+    else if (cpfDono && cpfDono !== (pac && pac.n)) cpfErr = 'Este CPF já é de ' + cpfDono + ', nesta clínica.';
+    else if (S.tentou && !cpfDig.length) cpfErr = 'Informe o CPF ou use "Ela não informou agora".';
+  }
+  var nascOk = /^\d{2}\/\d{2}\/\d{4}$/.test(nascV || '');
+  var nascErr = faltaDado && S.tentou && !nascOk ? 'Informe a data de nascimento, no formato dd/mm/aaaa.' : '';
+  var dadosOk = !faltaDado || (agCpfOk(cpfV) && !cpfErr && nascOk);
+  var pn = pac ? pac.n.split(' ')[0] : 'A paciente';
+  var termoVals = termo ? {
+    nome: termo.termo,
+    pede: faltaDado,
+    ok: !faltaDado,
+    txt: faltaDado ? (pac.nova ? pn + ' é paciente nova e o serviço tem termo obrigatório. Com o CPF e a data de nascimento, ela assina pelo link do agendamento.' : pn + ' ainda não assinou este termo e o cadastro dela não tem ' + (!pac.cpf && !pac.nasc ? 'CPF nem data de nascimento' : !pac.cpf ? 'CPF' : 'data de nascimento') + '. Com os dois, ela assina pelo link do agendamento.') : pn + ' ainda não assinou este termo. Ele vai no link do agendamento para ela assinar.',
+    nascDica: pac && pac.nasc ? 'já no cadastro' : '',
+    cpfErr: cpfErr, nascErr: nascErr, temCpfErr: !!cpfErr, temNascErr: !!nascErr,
+    cpfBd: cpfErr ? '#B42318' : '#7D8696', nascBd: nascErr ? '#B42318' : '#7D8696',
+    cpfInv: cpfErr ? 'true' : 'false', nascInv: nascErr ? 'true' : 'false',
+    cpfOk: agCpfOk(cpfV) && !cpfErr
+  } : null;
+  // Etiqueta "Faltosa" (RN-AGE-10).
+  var faltosa = pac && pac.faltosa ? { txt: pac.faltosa, dica: 'Confirme o horário mais cedo com ela. A taxa de falta da clínica é de R$ 50,00.' } : null;
+  var slotTxt = escolhido ? escolhido.dia.longo + ', ' + agHm(escolhido.ini) + '–' + agHm(escolhido.fim) + ', ' + AG_PROF[escolhido.p].com : '';
+  return {
+    pac: pac, servIds: servIds, d0: d0, durTxt: durTxt, profsOk: profsOk, prof: prof, todos: todos, vis: vis, marc: marc, marcObjs: marcObjs,
+    escolhido: escolhido, slotTxt: slotTxt, alerta: alertaVals, termo: termoVals, faltaDado: faltaDado, dadosOk: dadosOk, cpfV: cpfV, nascV: nascV, faltosa: faltosa,
+    msg: pac && marcObjs.length ? agMsgHorarios(pac.n, servIds, marcObjs) : ''
+  };
+}
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { prof: 'ana', sel: null, st: {}, nova: 0, escolha: {}, toast: '' };
+}
+// Ajuda e suporte na lista do avatar (RF-SUP-13), como no r10b-cel-chamado.
+ajCel() {
+  const st = this.state || {}; const set = (o) => this.setState(o); const ab = !!st.ajConta;
+  const IC = { central: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11', chamados: 'M4 5h16v11H8l-4 4z', novo: 'M12 5v14M5 12h14', tour: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z', passos: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2' };
+  const AJ = [['central', 'Central de ajuda', 'vf-r10b-central.dc.html'], ['chamados', 'Meus chamados', 'vf-r10b-chamados.dc.html'], ['novo', 'Abrir chamado', 'vf-r10b-chamado-novo.dc.html'], ['tour', 'Rever o tour', 'vf-r7b-tour-dono.dc.html'], ['passos', 'Primeiros passos', 'vf-r6b-inicio-dono.dc.html']];
+  return { exp: ab ? 'true' : 'false', giro: ab ? '180deg' : '0deg', disp: ab ? 'flex' : 'none', alternar: () => set({ ajConta: !ab }),
+    itens: AJ.map((a) => ({ nome: a[1], href: a[2], icone: IC[a[0]], temBadge: a[0] === 'chamados' && 2 > 0, badge: a[0] === 'chamados' && 2 > 0 ? '2' : '' })) };
+}
+renderVals() { return Object.assign(this.renderValsTela(), { aj: this.ajCel() }); }
+renderValsTela() {
+const st = this.state;
+const set = (o) => this.setState(o);
+const NA_RESET = { aberta: true, pac: '', servs: {}, marc: [], busca: true, slot: '', prof: 'any', per: 'todos', desde: '08/12', mais: 0, manual: false, manualAberto: false, mHora: '', mProf: '', encaixe: false, tentou: false, erroHora: false, remarcar: false, cpf: undefined, nasc: undefined, qNome: '', qCel: '', qOrigem: '' };
+let naAbrir = null;
+const na = (() => {
+// ===== Janela de novo agendamento, versão A (tudo na tela) =====
+const papel = 'dona';
+const EST = ['padrao', 'escolhido', 'agenda'];
+const est = EST.indexOf(this.props.estado) >= 0 ? this.props.estado : 'padrao';
+const chave = est + '|' + papel;
+const MARC2 = ['08/12-13:00-ana', '08/12-13:45-bia'];
+const INI = {
+  padrao: { pac: 'Camila Reis', servs: { tox: true }, marc: MARC2 },
+  escolhido: { pac: 'Camila Reis', servs: { tox: true }, marc: MARC2, slot: '08/12-13:00-ana' },
+  agenda: { pac: 'Camila Reis', servs: { tox: true }, marc: MARC2, aberta: false }
+};
+const ovAll = st.ov || {};
+const S = Object.assign({ aberta: true, prof: 'any', per: 'todos', desde: '08/12', mais: 0, slot: '', manual: false, manualAberto: false, mDia: '08/12', mHora: '', mProf: '', encaixe: false, tentou: false, busca: false, erroHora: false, remarcar: false }, INI[est], ovAll[chave] || {});
+const up = (o, extra) => this.setState(Object.assign({ ov: Object.assign({}, ovAll, { [chave]: Object.assign({}, ovAll[chave] || {}, o) }) }, extra || {}));
+const J = agJanela(S, papel);
+const pacJ = J.pac;
+const chipOn = (on) => on ? 'border:1.5px solid #1976D2;background:#E3F2FD;color:#1565C0' : 'border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E';
+const oque = J.d0.sv.map((s) => s.nome.charAt(0).toLowerCase() + s.nome.slice(1)).join(' e ');
+const pn = pacJ ? pacJ.n.split(' ')[0] : 'a paciente';
+const conflito = !!(J.escolhido && J.escolhido.manual && !J.escolhido.cabe);
+const HORAS = []; for (let t = 480; t <= 1110; t += 15) HORAS.push(agHm(t));
+const travado = !J.escolhido || (conflito && !S.encaixe) || !pacJ;
+const fechaCom = (msg) => up({ aberta: false }, { toast: msg });
+const salvar = (semDados) => {
+  if (!pacJ) { up({ busca: true }); return; }
+  if (!J.escolhido) { up({ erroHora: true }); return; }
+  if (conflito && !S.encaixe) { up({ manualAberto: true }); return; }
+  if (!semDados && !J.dadosOk) { up({ tentou: true }); return; }
+  const quando = J.slotTxt;
+  if (semDados) fechaCom('Agendamento criado para ' + pacJ.n + ': ' + quando + '. O termo fica para assinar na clínica, e o cadastro entrou em Incompletos.');
+  else fechaCom((S.remarcar ? 'Agendamento de ' + pacJ.n + ' remarcado para ' : 'Agendamento criado para ' + pacJ.n + ': ') + quando + '.' + (J.termo ? ' O termo vai no link da confirmação pelo WhatsApp.' : ' Envie a confirmação pelo WhatsApp.'));
+};
+const na = {
+  aberta: !!S.aberta, titulo: S.remarcar ? 'Remarcar agendamento' : 'Novo agendamento',
+  fechar: () => up({ aberta: false }),
+  temPac: !!pacJ && S.pac !== 'nova' && !S.busca,
+  pacN: pacJ ? pacJ.n : '', pacIni: pacJ ? pacJ.ini : '', pacDet: pacJ ? (pacJ.cel ? pacJ.cel + ' · ' : '') + pacJ.info : '',
+  faltosa: !!J.faltosa, faltTxt: J.faltosa ? J.faltosa.txt : '', faltDica: J.faltosa ? J.faltosa.dica : '',
+  tirarEtq: () => this.setState({ toast: 'Para tirar a etiqueta "Faltosa", escreva o motivo. Ele fica registrado na auditoria.' }),
+  trocar: () => up({ busca: true, pac: S.pac === 'nova' ? '' : S.pac }),
+  busca: (!!S.busca || !pacJ) && S.pac !== 'nova',
+  lista: AG_PACS.map((p) => ({ n: p.n, info: p.cel + ' · ' + p.info, faltosa: !!p.faltosa, go: () => up({ pac: p.n, busca: false, slot: '', marc: [], cpf: undefined, nasc: undefined, tentou: false, erroHora: false }) })),
+  novaRapida: () => up({ pac: 'nova', busca: false, qNome: '', qCel: '', qOrigem: '', slot: '', marc: [], cpf: undefined, nasc: undefined, tentou: false }),
+  quick: S.pac === 'nova', qNome: S.qNome || '', qCel: S.qCel || '',
+  onQNome: (e) => up({ qNome: e.target.value }), onQCel: (e) => up({ qCel: e.target.value }),
+  origens: AG_ORIGENS.map((o) => ({ t: o, on: S.qOrigem === o, css: chipOn(S.qOrigem === o), go: () => up({ qOrigem: S.qOrigem === o ? '' : o }) })),
+  servs: AG_SERV.map((s) => { const on = !!S.servs[s.id]; return { nome: s.nome, on: on, css: chipOn(on), go: () => up({ servs: Object.assign({}, S.servs, { [s.id]: !on }), slot: '', marc: [], mais: 0 }) }; }),
+  servResumo: J.d0.sv.length ? J.d0.sv.map((s) => s.nome).join(' + ') : 'Escolha um serviço',
+  servDet: J.d0.sv.length ? J.durTxt + (J.d0.prep ? ' + ' + J.d0.prep + ' min de preparo' : '') + ' · ' + J.d0.sv.map((s) => s.preco).join(' + ') : '',
+  alerta: !!J.alerta, alDono: !!(J.alerta && J.alerta.dono), alTit: J.alerta && J.alerta.dono ? J.alerta.titulo : '', alTxt: J.alerta ? J.alerta.txt : '',
+  alCss: J.alerta ? (J.alerta.dono ? J.alerta.css : 'border:1.5px solid #B45309;background:#FFFBEB;color:#7A3E00') : '', alCor: J.alerta && J.alerta.dono ? J.alerta.tcor : '#7A3E00',
+  termoPede: !!(J.termo && J.termo.pede), termoOk: !!(J.termo && J.termo.ok), termoNome: J.termo ? J.termo.nome : '', termoTxt: J.termo ? J.termo.txt : '',
+  cpf: J.cpfV || '', nasc: J.nascV || '', nascDica: J.termo && J.termo.nascDica ? '· ' + J.termo.nascDica : '',
+  onCpf: (e) => up({ cpf: e.target.value }), onNasc: (e) => up({ nasc: e.target.value }),
+  temCpfErr: !!(J.termo && J.termo.temCpfErr), cpfErr: J.termo ? J.termo.cpfErr : '', cpfBd: J.termo ? J.termo.cpfBd : '#7D8696', cpfInv: J.termo ? J.termo.cpfInv : 'false',
+  temNascErr: !!(J.termo && J.termo.temNascErr), nascErr: J.termo ? J.termo.nascErr : '', nascBd: J.termo ? J.termo.nascBd : '#7D8696', nascInv: J.termo ? J.termo.nascInv : 'false',
+  naoInformou: () => salvar(true),
+  profNota: J.d0.sv.length ? (J.profsOk.length ? 'só aparece quem faz ' + oque : 'ninguém faz esses serviços juntos') : 'escolha um serviço',
+  profs: [{ id: 'any', nome: 'Qualquer profissional' }].concat(J.profsOk.map((p) => ({ id: p, nome: AG_PROF[p].nome }))).map((x) => { const on = J.prof === x.id; const P = AG_PROF[x.id]; return { nome: x.nome, on: on, css: chipOn(on), temAv: !!P, pad: P ? '5px' : '12px', av: P ? P.bd : '', avt: P ? P.avt : '', ini: P ? P.ini : '', go: () => up({ prof: x.id, slot: '', mais: 0, mProf: x.id === 'any' ? '' : x.id }) }; }),
+  livresSub: J.prof === 'any' ? 'qualquer profissional, com o nome em cada horário' : 'só com ' + AG_PROF[J.prof].nome,
+  pers: [['todos', 'Todos'], ['manha', 'Manhã'], ['tarde', 'Tarde'], ['noite', 'Noite']].map((g) => ({ t: g[1], on: S.per === g[0], css: S.per === g[0] ? 'background:#E3F2FD;color:#1565C0;font-weight:500' : 'background:#FFFFFF;color:#1A1A2E', go: () => up({ per: g[0], mais: 0 }) })),
+  desde: S.desde, dias: AG_DIAS.slice(0, 6).map((d) => ({ k: d.k, opc: d.opc })), setDesde: (e) => up({ desde: e.target.value, mais: 0 }),
+  livres: J.vis.map((x) => {
+    const on = !J.escolhido || J.escolhido.manual ? false : J.escolhido.id === x.id; const m = J.marc.indexOf(x.id) >= 0; const trava = !m && J.marcObjs.length >= 3; const P = AG_PROF[x.p];
+    return { dia: x.dia.curto, hora: agHm(x.ini), temProf: J.prof === 'any', prof: P.curto, ini: P.ini, av: P.bd, avt: P.avt, on: on,
+      bd: on ? '1.5px solid #1976D2' : '1px solid #D0D5DD', bg: on ? '#E3F2FD' : '#FFFFFF',
+      aria: 'Escolher ' + x.dia.longo + ', ' + agHm(x.ini) + ', ' + P.com,
+      go: () => up({ slot: on ? '' : x.id, manual: false, erroHora: false }),
+      marc: m, trava: trava, cbBd: m ? '#1976D2' : trava ? '#D0D5DD' : '#7D8696', cbBg: m ? '#1976D2' : trava ? '#F2F4F7' : '#FFFFFF', cbMark: m ? '✓' : '', rodBg: m ? '#F0FDF4' : 'transparent', rodCor: m ? '#14532D' : trava ? '#616161' : '#3D4250',
+      marcAria: 'Mandar à paciente: ' + x.dia.longo + ', ' + agHm(x.ini) + ', ' + P.com,
+      marcar: () => { if (trava) { this.setState({ toast: 'Dá para mandar até 3 horários. Desmarque um para trocar.' }); return; } up({ marc: m ? J.marc.filter((i) => i !== x.id) : J.marc.concat([x.id]) }); } };
+  }),
+  temLivres: J.vis.length > 0, semLivres: J.vis.length === 0,
+  semLivresTxt: !J.d0.sv.length ? 'Escolha um serviço para ver os horários livres.' : S.per === 'noite' ? 'Ninguém atende ' + oque + ' à noite: as grades vão até as 18:00.' : 'Nenhum horário livre até 15/12 com esses filtros. Mude o período ou a data.',
+  temMais: J.todos.length > J.vis.length, verMais: () => up({ mais: (S.mais || 0) + 1 }),
+  mostrando: J.vis.length ? (J.vis.length === 6 && !S.mais ? 'Os 6 primeiros' : 'Mostrando ' + J.vis.length) : '',
+  manualAberto: !!S.manualAberto, toggleManual: () => up({ manualAberto: !S.manualAberto }),
+  mDia: S.mDia, mHora: S.mHora, mProf: S.mProf || (J.prof !== 'any' ? J.prof : J.profsOk[0] || ''), horas: HORAS,
+  mProfs: J.profsOk.map((p) => ({ k: p, t: AG_PROF[p].nome })),
+  onMDia: (e) => up({ mDia: e.target.value, manual: !!S.mHora, slot: '', mProf: S.mProf || (J.prof !== 'any' ? J.prof : J.profsOk[0] || '') }),
+  onMHora: (e) => up({ mHora: e.target.value, manual: !!e.target.value, slot: '', mProf: S.mProf || (J.prof !== 'any' ? J.prof : J.profsOk[0] || ''), erroHora: false }),
+  onMProf: (e) => up({ mProf: e.target.value, manual: !!S.mHora, slot: '' }),
+  conflito: conflito,
+  conflitoTxt: conflito ? AG_PROF[J.escolhido.p].nome + ' não está livre ' + J.escolhido.dia.longo + ', das ' + agHm(J.escolhido.ini) + ' às ' + agHm(J.escolhido.fim) + ', ou o horário sai da grade. Vira encaixe, só com a sua confirmação.' : '',
+  encaixe: !!S.encaixe, toggleEncaixe: () => up({ encaixe: !S.encaixe }), encBox: S.encaixe ? '#92400E' : '#FFFFFF', encMark: S.encaixe ? '✓' : '',
+  temMarc: J.marcObjs.length > 0, semMarc: J.marcObjs.length === 0,
+  marcTxt: J.marcObjs.length ? J.marcObjs.length + (J.marcObjs.length === 1 ? ' horário marcado' : ' horários marcados') + ', de até 3' : 'nenhum horário marcado',
+  msg: J.msg, copCss: J.marcObjs.length ? 'border:1px solid #A6E0BC;background:#F0FDF4;color:#14532D' : 'border:1px solid #D0D5DD;background:#F2F4F7;color:#475467',
+  copiar: () => { if (!J.marcObjs.length) { this.setState({ toast: 'Marque de 1 a 3 horários na lista.' }); return; } this.setState({ toast: 'Mensagem copiada com ' + J.marcObjs.length + (J.marcObjs.length === 1 ? ' horário' : ' horários') + '. Cole na conversa com ' + pn + ' no WhatsApp.' }); },
+  escolhidoTxt: J.escolhido ? (conflito ? 'Encaixe: ' : 'Horário: ') + J.slotTxt : S.erroHora ? 'Escolha um horário antes de salvar.' : 'Escolha um horário na lista.',
+  escCor: J.escolhido ? '#1A1A2E' : S.erroHora ? '#B42318' : '#616161', escPeso: J.escolhido || S.erroHora ? '500' : '400',
+  travado: travado, agCss: travado ? 'background:#E4E7EC;color:#475467' : 'background:#1976D2;color:#FFFFFF', agTxt: S.remarcar ? 'Remarcar' : 'Agendar',
+  agendar: () => salvar(false)
+};
+naAbrir = (o) => up(Object.assign({}, NA_RESET, o), { sel: null, nova: 0 });
+return na;
+})();
+const hm = (m) => { const t = 480 + m; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+const CH = { Solicitado: 'background:#FEF3C7;color:#92400E', Agendado: 'background:#E9EDF3;color:#344054', Confirmado: 'background:#DCFCE7;color:#166534', Chegou: 'background:#DBEAFE;color:#1E40AF', 'Em atendimento': 'background:#EDE9FE;color:#5B21B6', Finalizado: 'background:#344054;color:#FFFFFF', Faltou: 'background:#FEE2E2;color:#991B1B', Cancelado: 'background:#F2F4F7;color:#475467;text-decoration:line-through' };
+const PROFS = [
+{ id: 'ana', nome: 'Dra. Ana', ini: 'AL', bg: '#FCEFF5', bd: '#F3C6DA', avt: '#6B1D45' },
+{ id: 'carla', nome: 'Carla', ini: 'CS', bg: '#EAF3FD', bd: '#C3DAF5', avt: '#123E6B' },
+{ id: 'bia', nome: 'Beatriz', ini: 'BM', bg: '#E6F6F4', bd: '#B5E0DA', avt: '#0E4A43' }
+];
+const AG = {
+ana: [{ id: 'a1', pac: 'Mariana Alves', srv: 'Avaliação facial', i: 0, f: 30, s: 'Finalizado' }, { id: 'a2', pac: 'Juliana Prado', srv: 'Toxina botulínica', i: 60, f: 105, s: 'Em atendimento', alerta: 'Alergia a lidocaína' }, { id: 'a3', pac: 'Helena Duarte', srv: 'Preenchimento labial · espera 10:25–10:45', i: 120, f: 180, s: 'Confirmado', selo: 'Termo pendente', seloCor: '#92400E' }, { id: 'a4', pac: 'Sofia Martins', srv: 'Avaliação facial', i: 180, f: 210, s: 'Solicitado', tag: 'Pedido online' }],
+carla: [{ id: 'c1', pac: 'Bianca Rocha', srv: 'Drenagem linfática', i: 0, f: 50, s: 'Faltou', selo: 'Faltosa', seloCor: '#B42318' }, { id: 'c2', pac: 'Larissa Costa', srv: 'Drenagem linfática', i: 90, f: 140, s: 'Chegou', tag: 'Chegou 09:12' }, { id: 'c3', pac: 'Camila Reis', srv: 'Drenagem linfática', i: 150, f: 200, s: 'Confirmado' }, { id: 'c4', pac: 'Rafaela Gomes', srv: 'Retorno', i: 165, f: 195, s: 'Agendado', tag: 'Encaixe' }],
+bia: [{ id: 'b1', pac: 'Renata Dias', srv: 'Limpeza de pele', i: 0, f: 60, s: 'Finalizado' }, { id: 'b2', pac: 'Paula Nunes', srv: 'Depilação a laser (axilas)', i: 75, f: 105, s: 'Confirmado', tag: 'Atrasada 5 min' }]
+};
+const EXTRA = {
+ana: [{ t: 'livre', i: 210, f: 240 }],
+carla: [{ t: 'livre', i: 140, f: 150 }, { t: 'bloq', txt: 'Bloqueio · Reunião de equipe', i: 210, f: 240 }],
+bia: [{ t: 'bloq', txt: 'Preparo da sala', i: 60, f: 75 }, { t: 'livre', i: 105, f: 240 }]
+};
+const sOf = (a) => st.st[a.id] || a.s;
+const p = PROFS.find((x) => x.id === st.prof);
+const ags = AG[st.prof];
+const rows = [];
+ags.forEach((a) => rows.push({ k: a.i, ag: a }));
+EXTRA[st.prof].forEach((e) => rows.push({ k: e.i, ex: e }));
+rows.push({ k: 80, agora: true });
+rows.sort((x, y) => x.k - y.k || (x.agora ? -1 : 0));
+const mudar = (a, s, msg) => () => set({ st: Object.assign({}, st.st, { [a.id]: s }), sel: null, toast: msg });
+const linhas = rows.map((r) => {
+if (r.agora) return { ehAgora: true };
+if (r.ex && r.ex.t === 'livre') return { ehLivre: true, faixa: hm(r.ex.i) + '–' + hm(r.ex.f), go: () => naAbrir({ prof: st.prof, mProf: st.prof, mDia: '08/12', mHora: hm(r.ex.i), manual: false, manualAberto: true }) };
+if (r.ex) return { ehBloq: true, txt: r.ex.txt, faixa: hm(r.ex.i) + '–' + hm(r.ex.f) };
+const a = r.ag; const s = sOf(a);
+let box = 'background:' + p.bg + ';border:1px solid ' + p.bd;
+if (s === 'Solicitado') box = 'background:#FFFFFF;border:1.5px dashed #B45309';
+if (s === 'Faltou') box = 'background:#FFFFFF;border:1px solid #FECACA';
+return { ehAg: true, ini: hm(a.i), fim: hm(a.f), pac: a.pac, srv: a.srv, s: s, chip: CH[s], tag: a.tag || '', tagCor: a.tag === 'Encaixe' ? '#1565C0' : a.tag === 'Pedido online' ? '#92400E' : a.tag && a.tag.indexOf('Atrasada') === 0 ? '#B42318' : '#1E40AF', alerta: !!a.alerta, box: box, selo: a.selo || '', seloCor: a.seloCor || '', aria: a.pac + ', ' + hm(a.i) + ', ' + s + (a.selo ? ', ' + a.selo : ''), go: () => set({ sel: a.id, nova: 0 }) };
+});
+const profs = PROFS.map((x) => { const on = x.id === st.prof; const n = AG[x.id].length; return { nome: x.nome, ini: x.ini, av: x.bd, avt: x.avt, qtd: n + ' hoje', on: on, sub: on ? '#1565C0' : '#616161', css: on ? 'border:1.5px solid #1976D2;background:#E3F2FD;color:#1565C0' : 'border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E', go: () => set({ prof: x.id, sel: null }) }; });
+const AGORA = { ana: 'Juliana Prado em atendimento. Próxima: Helena Duarte, 10:00.', carla: 'Larissa Costa chegou e espera. Horário dela: 09:30.', bia: 'Paula Nunes está 5 min atrasada.' };
+const BTN = 'border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E';
+const PRI = 'border:0;background:#1976D2;color:#FFFFFF';
+let det = null; let tit = ''; let sub = '';
+if (st.sel) {
+const a = ags.find((x) => x.id === st.sel);
+if (a) {
+const s = sOf(a);
+tit = a.pac; sub = a.srv + ' · ' + hm(a.i) + '–' + hm(a.f) + ' · ' + p.nome;
+const ac = [];
+if (s === 'Solicitado') { ac.push({ t: 'Aprovar', go: mudar(a, 'Agendado', 'Pedido aprovado. A paciente recebe o aviso.'), css: PRI }); ac.push({ t: 'Recusar', go: mudar(a, 'Cancelado', 'Pedido recusado.'), css: BTN }); }
+if (s === 'Agendado') ac.push({ t: 'Confirmar', go: mudar(a, 'Confirmado', 'Presença confirmada.'), css: PRI });
+if (s === 'Agendado' || s === 'Confirmado') { ac.push({ t: 'Chegou', go: mudar(a, 'Chegou', a.pac + ' chegou. ' + p.nome + ' recebe o aviso.'), css: s === 'Confirmado' ? PRI : BTN }); ac.push({ t: 'WhatsApp', go: () => set({ toast: 'WhatsApp aberto com a mensagem pronta.' }), css: BTN }); ac.push({ t: 'Remarcar', go: () => { const sv = AG_SERV.find((x) => a.srv.indexOf(x.nome) === 0); naAbrir({ remarcar: true, pac: a.pac, busca: false, prof: st.prof, servs: sv ? { [sv.id]: true } : {} }); }, css: BTN }); ac.push({ t: 'Faltou', go: mudar(a, 'Faltou', 'Falta registrada.'), css: BTN }); ac.push({ t: 'Cancelar', go: mudar(a, 'Cancelado', 'Cancelado pela clínica. Motivo: imprevisto da paciente.'), css: 'border:1px solid #FDA29B;background:#FFFFFF;color:#B42318' }); }
+if (s === 'Faltou' || s === 'Cancelado') ac.push({ t: 'Desfazer engano', go: mudar(a, 'Agendado', 'Voltou para Agendado. Fica na auditoria.'), css: BTN });
+const ehAna = st.prof === 'ana';
+det = { alerta: a.alerta || '', s: s, chip: CH[s], acoes: ac, link: ehAna && s === 'Em atendimento' ? 'Abrir atendimento' : ehAna && s === 'Chegou' ? 'Iniciar atendimento' : '', nota: !ehAna && (s === 'Chegou' || s === 'Em atendimento') ? 'Só ' + p.nome + ' inicia e finaliza este atendimento.' : '' };
+}
+}
+const NOMES = ['Paciente', 'Serviço', 'Horário'];
+const etapas = NOMES.map((n, i) => ({ nome: n, cor: i + 1 <= st.nova ? '#1565C0' : '#616161', barra: i + 1 <= st.nova ? '#1976D2' : '#E1E4E8' }));
+const E = st.escolha;
+let opcoes = [];
+const OPC = 'border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E';
+if (st.nova === 1) opcoes = [['Rafaela Gomes', 'Última visita em 27/11'], ['Helena Duarte', 'Paciente desde 04/12'], ['Renata Dias', 'Veio hoje às 08:00']].map((x) => ({ t: x[0], d: x[1], css: OPC, go: () => set({ nova: 2, escolha: Object.assign({}, E, { pac: x[0] }) }) }));
+const SV = { ana: [['Avaliação facial', '30 min · R$ 150'], ['Toxina botulínica', '45 min · R$ 1.200'], ['Preenchimento labial', '60 min · R$ 1.350'], ['Retorno', '30 min · sem custo']], carla: [['Drenagem linfática', '50 min · R$ 150'], ['Retorno', '30 min · sem custo']], bia: [['Limpeza de pele', '60 min · R$ 180'], ['Depilação a laser (axilas)', '30 min · R$ 120'], ['Retorno', '30 min · sem custo']] };
+if (st.nova === 2) opcoes = SV[st.prof].map((x) => ({ t: x[0], d: x[1], css: OPC, go: () => set({ nova: 3, escolha: Object.assign({}, E, { srv: x[0] }) }) }));
+if (st.nova === 3) opcoes = (E.hora ? [E.hora, '13:00', '14:30'] : ({ ana: ['11:30', '13:00', '14:30'], carla: ['13:00', '14:00', '14:30'], bia: ['09:45', '10:30', '13:00'] })[st.prof]).map((h) => ({ t: h, d: p.nome + ' · livre', css: OPC, go: () => set({ nova: 0, toast: (E.pac || 'Paciente') + ' agendada às ' + h + ' com ' + p.nome + '. Envie a confirmação pelo WhatsApp.' }) }));
+const folha = !!det || st.nova > 0;
+if (st.nova) { tit = 'Novo agendamento'; sub = st.nova === 1 ? 'Busque ou cadastre a paciente' : st.nova === 2 ? (E.pac || '') + ' · escolha o serviço' : (E.pac || '') + ' · ' + (E.srv || '') + ' · ' + p.nome; }
+const NAVD = [
+['Início', 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+['Agenda', 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18'],
+['Pacientes', 'M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2'],
+['Financeiro', 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2'],
+['Mais', 'M5 12h.01M12 12h.01M19 12h.01']
+];
+const nav = NAVD.map((n) => ({ label: n[0], d: n[1], href: ({ 'Início': 'vf-r6b-cel-inicio-dono.dc.html', 'Agenda': 'vf-r1b-cel-agenda.dc.html', 'Pacientes': 'vf-r2a-lista.dc.html', 'Financeiro': 'vf-r4b-cel-caixa.dc.html' })[n[0]] || '#', cur: n[0] === 'Agenda' ? 'page' : 'false', css: n[0] === 'Agenda' ? 'color:#1565C0' : 'color:#4B5262' }));
+return {
+contaMenu: dkConta(this, 'dono'),
+profs: profs, linhas: linhas, agora: AGORA[st.prof], nav: nav,
+folha: folha, folhaTitulo: tit, folhaSub: sub, det: st.nova ? null : det, nova: st.nova > 0, passo1: st.nova === 1, etapas: etapas, opcoes: opcoes,
+fechar: () => set({ sel: null, nova: 0 }),
+abrirNova: () => naAbrir({}), na: na, agVis: !na.aberta, rootH: na.aberta ? 'auto' : '844px', rootOv: na.aberta ? 'visible' : 'hidden',
+quick: () => set({ nova: 2, escolha: Object.assign({}, st.escolha, { pac: 'Nova paciente' }), toast: 'Cadastro rápido: só nome e celular.' }),
+toggleSino: () => set({ menuConta: false, toast: '5 avisos: estoque baixo da toxina, pedido online da Sofia, desconto da Renata e mais 2.' }),
+toast: st.toast, fecharToast: () => set({ toast: '' })
+};
+}
+}
+</script>
+</body>
+</html>

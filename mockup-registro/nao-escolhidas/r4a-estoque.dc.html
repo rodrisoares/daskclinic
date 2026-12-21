@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estoque</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+</style>
+</helmet>
+<div style="min-height:900px;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-wrap:wrap;align-items:stretch">
+<nav aria-label="Menu da dona" style="flex:1 1 232px;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:8px;padding:4px 8px 18px"><div style="width:30px;height:30px;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</div><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span></div>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Início</a>
+<a href="r1a-agenda-dia.dc.html" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18"></path></svg>Agenda</a>
+<a href="r2a-lista.dc.html" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2"></path></svg>Pacientes</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"></path></svg>Vendas</a>
+<a href="r4a-fluxo.dc.html" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2"></path></svg>Financeiro</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"></path></svg>Relatórios</a>
+<a href="r4a-estoque.dc.html" aria-current="page" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;font-weight:500;color:#1565C0;background:#E3F2FD;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9"></path></svg>Estoque</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 15a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"></path></svg>Configurações</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"></path></svg>Administração</a>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid #E1E4E8;padding-top:10px">
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg>Ajuda e suporte</a>
+<div style="display:flex;align-items:center;gap:10px;padding:8px 10px"><span style="width:32px;height:32px;flex:none;border-radius:50%;background:#F3C6DA;color:#6B1D45;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">AL</span><span style="display:flex;flex-direction:column"><span style="font-size:13px;font-weight:500">Ana Lima</span><span style="font-size:12px;color:#616161">Dona · também atende</span></span></div>
+</div>
+</nav>
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;position:relative">
+<header style="min-height:64px;flex:none;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 24px">
+<button type="button" style="height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Clínica Modelo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+<label for="busca-topo" style="flex:1 1 200px;max-width:420px;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:#F0F2F5;color:#616161"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zm9 15.5-4.2-4.2"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar</span><input id="busca-topo" type="search" placeholder="Buscar paciente por nome, CPF ou celular" style="flex:1;min-width:0;border:0;background:transparent;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;outline-offset:2px"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+<button type="button" onClick="{{ toggleSino }}" aria-expanded="{{ sino }}" aria-label="Avisos, 10 não lidos" style="position:relative;width:40px;height:40px;border-radius:50%;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"></path></svg><span style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">10</span></button>
+<span style="width:36px;height:36px;border-radius:50%;background:#F3C6DA;color:#6B1D45;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">AL</span>
+</div>
+</header>
+<sc-if value="{{ sino }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Avisos" style="position:absolute;top:58px;right:20px;width:400px;max-width:calc(100% - 40px);box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);z-index:40;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E1E4E8"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avisos</h2><button type="button" onClick="{{ toggleSino }}" style="border:0;background:transparent;padding:0;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer;text-decoration:none">Fechar</button></div>
+<ul style="list-style:none;margin:0;padding:4px 0;max-height:440px;overflow:auto">
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#E3F2FD;color:#1565C0;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"></path></svg></span><a href="r4a-comissoes.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Dúvida sobre uma comissão</span><span style="font-size:13px;color:#3D4250">Carla Souza tem uma dúvida sobre a drenagem de Rafaela Gomes, de 07/12.</span><span style="font-size:12px;color:#616161">11:20 · não lido</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#FEE4E2;color:#B42318;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"></path></svg></span><a href="r4a-estorno.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Estorno feito</span><span style="font-size:13px;color:#3D4250">Fernanda Lopes estornou R$ 180,00 de Renata Dias, no débito. Motivo: cobrança em duplicidade em 07/12.</span><span style="font-size:12px;color:#616161">10:58 · não lido</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#FEF3C7;color:#92400E;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18"></path></svg></span><a href="r4a-contas.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Conta a pagar vencendo</span><span style="font-size:13px;color:#3D4250">Aluguel da sala, R$ 4.500,00, vence em 10/12. A conta de água, R$ 180,00, está vencida desde 05/12.</span><span style="font-size:12px;color:#616161">07:00 · não lido</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#FEE4E2;color:#B42318;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19zM12 10v4M12 17h.01"></path></svg></span><a href="r4a-caixa.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Caixa fechado com diferença</span><span style="font-size:13px;color:#3D4250">O caixa de 07/12 fechou com R$ 5,00 a menos no dinheiro. Justificativa: troco arredondado para uma paciente.</span><span style="font-size:12px;color:#616161">Ontem, 19:08 · não lido</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#DCFCE7;color:#166534;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2"></path></svg></span><a href="r4a-cobrar.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Pedido de desconto acima do limite</span><span style="font-size:13px;color:#3D4250">Fernanda Lopes pediu 15% para Renata Dias (Preenchimento labial). Aprove ou recuse.</span><span style="font-size:12px;color:#616161">10:50 · não lido</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#DCFCE7;color:#166534;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Pagamento recebido</span><span style="font-size:13px;color:#3D4250">Paula Nunes pagou R$ 150,00 no débito (Avaliação facial).</span><span style="font-size:12px;color:#616161">09:52 · não lido</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#FEF3C7;color:#92400E;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9"></path></svg></span><a href="r4a-estoque.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Estoque baixo e validade próxima</span><span style="font-size:13px;color:#3D4250">Toxina botulínica 100U: restam 2 frascos. Máscara de argila: resta 1 pote.</span><span style="font-size:12px;color:#616161">10:33 · não lido</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#E3F2FD;color:#1565C0;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18"></path></svg></span><a href="r1a-filas.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Solicitação online para aprovar</span><span style="font-size:13px;color:#3D4250">Sofia Martins pediu Avaliação facial hoje, 11:30.</span><span style="font-size:12px;color:#616161">07:58 · não lido</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#DBEAFE;color:#1E40AF;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Paciente chegou</span><span style="font-size:13px;color:#3D4250">Juliana Prado chegou para as 09:45, na sua agenda.</span><span style="font-size:12px;color:#616161">09:15 · não lido</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#F2F4F7;color:#344054;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Pedido de exclusão de dados (LGPD) perto do prazo</span><span style="font-size:13px;color:#3D4250">O pedido de Bruna Teles vence em 3 dias.</span><span style="font-size:12px;color:#616161">Ontem · não lido</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#FFFFFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#DCFCE7;color:#166534;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Pagamento recebido</span><span style="font-size:13px;color:#3D4250">Mariana Alves pagou R$ 150,00 no PIX.</span><span style="font-size:12px;color:#616161">08:41</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#FFFFFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#F2F4F7;color:#344054;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.3z"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Resposta do suporte</span><span style="font-size:13px;color:#3D4250">Seu chamado #1042 foi respondido.</span><span style="font-size:12px;color:#616161">05/12</span></span></li>
+</ul>
+<div style="display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid #E1E4E8"><a href="#" style="font-size:13px;font-weight:500">Ver todos os avisos</a><a href="#" style="font-size:13px;font-weight:500">Preferências de avisos</a></div>
+</div>
+</sc-if>
+<main style="padding:20px 24px 24px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+<div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600">Estoque</h1><span style="font-size:13px;color:#616161">Produtos, lotes e validade. Os produtos de uso por atendimento saem sozinhos quando o atendimento é finalizado.</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" onClick="{{ abrirAjuste }}" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap">Ajuste de estoque</button><button type="button" onClick="{{ abrirEntrada }}" style="height:38px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Registrar entrada</button></div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+<sc-for list="{{ tiles }}" as="k" hint-placeholder-count="4">
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-left:4px solid {{ k.faixa }}"><span style="font-size:13px;color:#616161">{{ k.rot }}</span><span style="font-family:'Roboto',sans-serif;font-size:24px;font-weight:600;color:#1A1A2E">{{ k.val }}</span><span style="font-size:12px;color:#3D4250">{{ k.sub }}</span></div>
+</sc-for>
+</div>
+
+<div role="tablist" aria-label="Assunto" style="display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid #E1E4E8">
+<sc-for list="{{ abas }}" as="a" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ a.on }}" onClick="{{ a.pick }}" style="height:40px;padding:0 14px;border:0;border-bottom:2px solid {{ a.linha }};margin-bottom:-1px;background:transparent;color:{{ a.fg }};font:500 14px 'Roboto',sans-serif;cursor:pointer">{{ a.nome }}</button></sc-for>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px">
+
+<sc-if value="{{ abaProdutos }}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="t-prod" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #E1E4E8">
+<h2 id="t-prod" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600;margin-right:auto">Produtos</h2>
+<label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#3D4250">Situação<select value="{{ filtro }}" onChange="{{ setFiltro }}" style="height:36px;padding:0 8px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"><option value="Todos">Todos</option><option value="Atenção">Precisa de atenção</option></select></label>
+</div>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:13px;min-width:600px">
+<thead><tr style="background:#F8F9FB;color:#3D4250">
+<th aria-sort="{{ so.nome.aria }}" style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap"><button type="button" onClick="{{ so.nome.fn }}" style="border:0;background:transparent;padding:0;font:500 13px 'Roboto',sans-serif;color:#3D4250;cursor:pointer">Produto {{ so.nome.seta }}</button></th>
+<th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Mínimo</th>
+<th aria-sort="{{ so.saldo.aria }}" style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap"><button type="button" onClick="{{ so.saldo.fn }}" style="border:0;background:transparent;padding:0;font:500 13px 'Roboto',sans-serif;color:#3D4250;cursor:pointer">Saldo {{ so.saldo.seta }}</button></th>
+<th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Situação</th>
+<th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Valor em estoque</th>
+<th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Ação</span></th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ produtos }}" as="p" hint-placeholder-count="6">
+<tr style="background:{{ p.bg }}">
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle"><div style="font-weight:500">{{ p.nome }}</div><div style="font-size:12px;color:#616161">{{ p.sub }}</div></td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:#3D4250">{{ p.min }}</td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;color:{{ p.saldoCor }}">{{ p.saldo }}</td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle"><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;gap:5px;background:{{ p.chipBg }};color:{{ p.chipFg }}">{{ p.chip }}</span></td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">{{ p.valor }}</td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right"><button type="button" onClick="{{ p.entrada }}" aria-label="{{ p.aria }}" style="height:30px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;border-radius:7px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap">Entrada</button></td>
+</tr>
+</sc-for>
+</tbody>
+<tfoot><tr><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8" colspan="4">{{ rodape.qtd }}</td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">{{ rodape.valor }}</td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8"></td></tr></tfoot>
+</table>
+</div>
+<div style="padding:10px 16px;border-top:1px solid #E1E4E8;font-size:12px;color:#616161">Valor em estoque pelo custo de cada lote. Saldo abaixo do mínimo avisa a dona no sino.</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ abaLotes }}" hint-placeholder-val="{{ false }}">
+<section aria-labelledby="t-lotes" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #E1E4E8"><div style="display:flex;flex-direction:column;gap:2px"><h2 id="t-lotes" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Lotes e validade</h2><span style="font-size:13px;color:#616161">Do que vence primeiro para o que vence depois. Clique no lote para ver onde ele foi usado.</span></div></div>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:13px;min-width:620px">
+<thead><tr style="background:#F8F9FB;color:#3D4250"><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Produto</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Lote</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Validade</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Saldo</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Fornecedor</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Situação</th></tr></thead>
+<tbody>
+<sc-for list="{{ lotes }}" as="l" hint-placeholder-count="8">
+<tr style="background:{{ l.bg }}">
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle">{{ l.prod }}</td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;box-shadow:inset {{ l.marca }} 0 0 #1976D2"><button type="button" onClick="{{ l.abrir }}" aria-pressed="{{ l.on }}" aria-label="{{ l.aria }}" style="padding:0;border:0;background:transparent;font:500 13px 'Roboto',sans-serif;color:#1565C0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-variant-numeric:tabular-nums">{{ l.id }}</button></td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:left">{{ l.val }}</td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500">{{ l.saldo }}</td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;color:#3D4250">{{ l.forn }}</td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle"><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:{{ l.chipBg }};color:{{ l.chipFg }}">{{ l.chip }}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ abaMov }}" hint-placeholder-val="{{ false }}">
+<section aria-labelledby="t-mov" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #E1E4E8">
+<h2 id="t-mov" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600;margin-right:auto">Movimentações de dezembro</h2>
+<label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#3D4250">Tipo<select value="{{ tipoMov }}" onChange="{{ setTipoMov }}" style="height:36px;padding:0 8px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"><option value="Todos">Todos</option><option value="Consumo">Consumo</option><option value="Entrada">Entrada</option><option value="Ajuste">Ajuste</option></select></label>
+</div>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:13px;min-width:640px">
+<thead><tr style="background:#F8F9FB;color:#3D4250"><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Quando</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Tipo</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Produto e lote</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Qtd.</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Origem</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Por</th></tr></thead>
+<tbody>
+<sc-for list="{{ movs }}" as="m" hint-placeholder-count="7">
+<tr><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:left;color:#3D4250">{{ m.quando }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle"><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:{{ m.tipoBg }};color:{{ m.tipoFg }}">{{ m.tipo }}</span></td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle"><div style="font-weight:500">{{ m.prod }}</div><div style="font-size:12px;color:#616161;font-variant-numeric:tabular-nums">Lote {{ m.lote }}</div></td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600">{{ m.qtd }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;font-size:13px">{{ m.origem }}<sc-if value="{{ m.nota }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#616161">{{ m.nota }}</div></sc-if></td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;color:#3D4250;white-space:nowrap">{{ m.por }}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ abaConsumo }}" hint-placeholder-val="{{ false }}">
+<section aria-labelledby="t-cons" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #E1E4E8"><div style="display:flex;flex-direction:column;gap:2px"><h2 id="t-cons" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Consumo por serviço</h2><span style="font-size:13px;color:#616161">O que cada serviço gasta e como a baixa acontece.</span></div></div>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:13px;min-width:600px">
+<thead><tr style="background:#F8F9FB;color:#3D4250"><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Serviço</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Produto</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Por atendimento</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Baixa</th></tr></thead>
+<tbody>
+<sc-for list="{{ consumo }}" as="c" hint-placeholder-count="6"><tr><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;font-weight:500">{{ c.serv }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle">{{ c.prod }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">{{ c.qtd }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle"><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:{{ c.bg }};color:{{ c.fg }}">{{ c.baixa }}</span></td></tr></sc-for>
+</tbody>
+</table>
+</div>
+<div style="padding:12px 16px;border-top:1px solid #E1E4E8;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#3D4250">
+<span>Na baixa automática, o sistema sugere o lote que vence primeiro. A profissional confirma ou troca o lote na tela de finalizar.</span>
+<span>Produto usado aos poucos (um pote, uma bisnaga, um litro) tem cadastrada a fração que cada serviço gasta, e sai ao finalizar. O ajuste fica para perda, descarte e contagem diferente, e só a dona faz.</span>
+</div>
+</section>
+</sc-if>
+</div>
+
+<sc-if value="{{ painelAberto }}" hint-placeholder-val="{{ true }}">
+<aside aria-labelledby="t-painel" style="flex:1 1 380px;min-width:0;max-width:100%;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;display:flex;flex-direction:column">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #E1E4E8">
+<div style="display:flex;flex-direction:column;gap:3px"><h2 id="t-painel" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">{{ pTitulo }}</h2><span style="font-size:13px;color:#616161">{{ pSub }}</span></div>
+<button type="button" onClick="{{ fechar }}" aria-label="Fechar o painel" style="width:36px;height:36px;flex:none;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#3D4250;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+
+<sc-if value="{{ formEntrada }}" hint-placeholder-val="{{ true }}">
+<div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3D4250">Produto<select value="{{ e.prod }}" onChange="{{ setEProd }}" style="height:36px;padding:0 8px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;height:38px;width:100%"><sc-for list="{{ opProd }}" as="o" hint-placeholder-count="6"><option value="{{ o.id }}">{{ o.nome }}</option></sc-for></select></label>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3D4250;flex:1 1 90px">Quantidade ({{ e.unP }})<input type="number" min="1" value="{{ e.qtd }}" onChange="{{ setEQtd }}" aria-invalid="{{ e.qtdInv }}" style="height:38px;padding:0 10px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;width:100%;border-color:{{ e.qtdBorda }}"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3D4250;flex:1 1 110px">Custo por {{ e.un }}<input type="text" inputmode="decimal" value="{{ e.custo }}" onChange="{{ setECusto }}" style="height:38px;padding:0 10px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;width:100%;text-align:right"></label>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3D4250;flex:1 1 110px">Lote<input type="text" value="{{ e.lote }}" onChange="{{ setELote }}" aria-invalid="{{ e.loteInv }}" placeholder="Ex.: TX2410" style="height:38px;padding:0 10px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;width:100%;border-color:{{ e.loteBorda }}"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3D4250;flex:1 1 140px">Validade<input type="date" value="{{ e.val }}" onChange="{{ setEVal }}" aria-invalid="{{ e.valInv }}" style="height:38px;padding:0 10px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;width:100%;border-color:{{ e.valBorda }}"></label>
+</div>
+<sc-if value="{{ e.erro }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:10px;background:#FEF3F2;border:1px solid #FECDCA;color:#912018;font-size:14px;font-size:13px">{{ e.erro }}</div></sc-if>
+<sc-if value="{{ e.aviso }}" hint-placeholder-val="{{ false }}"><div role="status" style="display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:10px;background:#FFF7ED;border:1px solid #FDBA74;color:#7C2D12;font-size:14px;font-size:13px">{{ e.aviso }}</div></sc-if>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3D4250;flex:2 1 160px">Fornecedor<select value="{{ e.forn }}" onChange="{{ setEForn }}" style="height:36px;padding:0 8px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;height:38px;width:100%"><option value="Bella Med Distribuidora">Bella Med Distribuidora</option><option value="Dental Sul Produtos">Dental Sul Produtos</option><option value="Casa da Estética">Casa da Estética</option></select></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3D4250;flex:1 1 90px">Nota fiscal<input type="text" value="{{ e.nf }}" onChange="{{ setENf }}" placeholder="Nº" style="height:38px;padding:0 10px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;width:100%"></label>
+</div>
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#1A1A2E;cursor:pointer"><input type="checkbox" checked="{{ e.conta }}" onChange="{{ toggleConta }}" style="width:16px;height:16px;margin:1px 0 0;accent-color:#1976D2"><span>Gerar a conta a pagar: <strong style="font-weight:500">{{ e.total }}</strong> em contas a pagar, na categoria Produtos e insumos, com vencimento em 30 dias</span></label>
+<div style="display:flex;gap:8px;justify-content:flex-end;padding-top:4px"><button type="button" onClick="{{ fechar }}" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap">Cancelar</button><button type="button" onClick="{{ salvarEntrada }}" style="height:38px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap">Registrar entrada</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ okEntrada }}" hint-placeholder-val="{{ false }}">
+<div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+<div role="status" style="display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:10px;background:#ECFDF3;border:1px solid #ABEFC6;color:#085D3A;font-size:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg><span>{{ okE.txt }}</span></div>
+<sc-if value="{{ okE.conta }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#3D4250">{{ okE.conta }} <a href="r4a-contas.dc.html" style="font-weight:500">Ver em contas a pagar</a></span></sc-if>
+<div style="display:flex;gap:8px"><button type="button" onClick="{{ abrirEntrada }}" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap">Registrar outra entrada</button><button type="button" onClick="{{ fechar }}" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap">Fechar</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ formAjuste }}" hint-placeholder-val="{{ false }}">
+<div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3D4250;flex:2 1 170px">Produto<select value="{{ a.prod }}" onChange="{{ setAProd }}" style="height:36px;padding:0 8px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;height:38px;width:100%"><sc-for list="{{ opProd }}" as="o" hint-placeholder-count="6"><option value="{{ o.id }}">{{ o.nome }}</option></sc-for></select></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3D4250;flex:1 1 110px">Lote<select value="{{ a.lote }}" onChange="{{ setALote }}" style="height:36px;padding:0 8px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;height:38px;width:100%"><sc-for list="{{ a.opLotes }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.txt }}</option></sc-for></select></label>
+</div>
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px"><legend style="font-size:13px;font-weight:500;color:#3D4250;padding:0;margin-bottom:6px">Tipo de ajuste</legend>
+<sc-for list="{{ a.tipos }}" as="t" hint-placeholder-count="4"><label style="display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer"><input type="radio" name="tipoAjuste" checked="{{ t.on }}" onChange="{{ t.pick }}" style="width:16px;height:16px;margin:0;accent-color:#1976D2">{{ t.nome }}</label></sc-for>
+</fieldset>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3D4250;flex:1 1 120px">{{ a.qtdRot }}<input type="number" min="1" value="{{ a.qtd }}" onChange="{{ setAQtd }}" aria-invalid="{{ a.qtdInv }}" style="height:38px;padding:0 10px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;width:100%;border-color:{{ a.qtdBorda }}"></label>
+<span style="flex:1 1 140px;font-size:13px;color:#3D4250;padding-bottom:10px">Saldo do lote: <strong style="font-weight:500">{{ a.saldoLote }}</strong></span>
+</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3D4250">Motivo<textarea rows="2" value="{{ a.motivo }}" onChange="{{ setAMot }}" aria-invalid="{{ a.motInv }}" placeholder="Ex.: pote aberto ressecou" style="padding:10px;box-sizing:border-box;border-radius:8px;border:1px solid {{ a.motBorda }};font:400 14px/1.4 'Roboto',sans-serif;color:#1A1A2E;resize:vertical">{{ a.motivo }}</textarea></label>
+<sc-if value="{{ a.erro }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:10px;background:#FEF3F2;border:1px solid #FECDCA;color:#912018;font-size:14px;font-size:13px">{{ a.erro }}</div></sc-if>
+<span style="font-size:12px;color:#616161">O ajuste fica nas movimentações com o seu nome, a data e o motivo.</span>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" onClick="{{ fechar }}" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap">Cancelar</button><button type="button" onClick="{{ salvarAjuste }}" style="height:38px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap">Salvar ajuste</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ okAjuste }}" hint-placeholder-val="{{ false }}">
+<div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+<div role="status" style="display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:10px;background:#ECFDF3;border:1px solid #ABEFC6;color:#085D3A;font-size:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg><span>{{ okA }}</span></div>
+<div style="display:flex;gap:8px"><button type="button" onClick="{{ abrirAjuste }}" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap">Fazer outro ajuste</button><button type="button" onClick="{{ fechar }}" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap">Fechar</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ rastreio }}" hint-placeholder-val="{{ false }}">
+<div style="padding:14px 18px 4px;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:13px">
+<sc-for list="{{ r.info }}" as="i" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:12px;color:#616161">{{ i.k }}</span><span style="font-weight:500;font-variant-numeric:tabular-nums">{{ i.v }}</span></div></sc-for>
+</div>
+<div style="padding:12px 18px 6px"><h3 style="margin:0;font-family:'Sora',sans-serif;font-size:14px;font-weight:600">Onde foi usado</h3></div>
+<sc-if value="{{ r.temUsos }}" hint-placeholder-val="{{ true }}">
+<table style="width:100%;border-collapse:collapse;font-size:13px">
+<thead><tr style="background:#F8F9FB;color:#3D4250"><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;padding:0 8px 0 18px">Data</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;padding:0 8px">Paciente e serviço</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap;padding:0 18px 0 8px">Qtd.</th></tr></thead>
+<tbody>
+<sc-for list="{{ r.usos }}" as="u" hint-placeholder-count="3"><tr><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:left;padding:8px 8px 8px 18px;vertical-align:top">{{ u.data }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;padding:8px"><div style="font-weight:500">{{ u.pac }}</div><div style="font-size:12px;color:#616161">{{ u.det }}</div></td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding:8px 18px 8px 8px;vertical-align:top">{{ u.qtd }}</td></tr></sc-for>
+</tbody>
+<tfoot><tr><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8;padding:10px 8px 10px 18px" colspan="2">Saldo do lote</td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding:10px 18px 10px 8px">{{ r.saldo }}</td></tr></tfoot>
+</table>
+</sc-if>
+<sc-if value="{{ r.semUsos }}" hint-placeholder-val="{{ false }}"><div style="padding:0 18px 8px;font-size:13px;color:#3D4250">{{ r.semUsosTxt }}</div></sc-if>
+<div style="padding:12px 18px 16px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;color:#616161">{{ r.nota }}</span>
+<button type="button" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;align-self:flex-start"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"></path></svg>Exportar o rastreio do lote</button>
+</div>
+</sc-if>
+</aside>
+</sc-if>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"aba":{"editor":"enum","options":["Produtos","Lotes e validade","Movimentações","Consumo por serviço"],"default":"Produtos"},"painel":{"editor":"enum","options":["Registrar entrada","Ajuste de estoque","Rastreio do lote TX2291","Nenhum"],"default":"Registrar entrada"},"$preview":{"width":1440,"height":970}}'>
+class Component extends DCLogic {
+  state = { sino: false, aba: null, painel: null, filtro: 'Todos', ord: 'nome', dir: 1, tipoMov: 'Todos', e: null, tentouE: false, okE: null, a: null, tentouA: false, okA: null, novosLotes: [], ajustes: {}, novosMovs: [] };
+
+  renderVals() {
+    const s = this.state;
+    const P = this.props;
+    const brl = (v) => { const n = Math.abs(Math.round(v * 100)) / 100; const p = n.toFixed(2).split('.'); return 'R$ ' + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + p[1]; };
+    const num = (t) => { const v = parseFloat(String(t || '').replace(/\./g, '').replace(',', '.')); return isNaN(v) ? 0 : v; };
+    const HOJE = '2026-12-08';
+    const dias = (iso) => Math.round((Date.parse(iso + 'T12:00:00Z') - Date.parse(HOJE + 'T12:00:00Z')) / 86400000);
+    const dmy = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
+
+    const PROD = [
+      { id: 'tox', curto: 'Toxina', nome: 'Toxina botulínica 100U', un: 'frasco', unP: 'frascos', min: 3, custo: 520, auto: true, forn: 'Bella Med Distribuidora' },
+      { id: 'ah', curto: 'Ácido hialurônico', nome: 'Ácido hialurônico 1 ml', un: 'seringa', unP: 'seringas', min: 5, custo: 180, auto: true, forn: 'Bella Med Distribuidora' },
+      { id: 'ane', curto: 'Anestésico', nome: 'Anestésico tópico', un: 'bisnaga', unP: 'bisnagas', min: 2, custo: 48, auto: true, fr: '0,1 bisnaga por preenchimento', forn: 'Bella Med Distribuidora' },
+      { id: 'luv', curto: 'Luvas', nome: 'Luvas de procedimento', un: 'caixa', unP: 'caixas', min: 10, custo: 30, auto: true, fr: '0,02 caixa por atendimento', forn: 'Dental Sul Produtos' },
+      { id: 'oleo', curto: 'Óleo', nome: 'Óleo para drenagem', un: 'litro', unP: 'litros', min: 2, custo: 62, auto: true, fr: '0,05 litro por drenagem', forn: 'Casa da Estética' },
+      { id: 'masc', curto: 'Máscara de argila', nome: 'Máscara de argila', un: 'pote', unP: 'potes', min: 2, custo: 45, auto: true, fr: '0,1 pote por limpeza de pele', forn: 'Casa da Estética' },
+    ];
+    const pr = (id) => PROD.find((p) => p.id === id);
+    const fmtQ = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
+    const qtdTxt = (p, n) => fmtQ(n) + ' ' + (Math.abs(n) >= 2 || n === 0 ? p.unP : p.un);
+    const LOTES = [
+      { id: 'TX2291', prod: 'tox', val: '2027-03-31', saldo: 2, entrada: '25/11/2026', qEnt: 5, forn: 'Bella Med Distribuidora', nf: '4471', custo: 520 },
+      { id: 'AH5530', prod: 'ah', val: '2027-01-31', saldo: 5, entrada: '14/10/2026', qEnt: 12, forn: 'Bella Med Distribuidora', nf: '4318', custo: 180 },
+      { id: 'AH5874', prod: 'ah', val: '2027-09-30', saldo: 3, entrada: '25/11/2026', qEnt: 3, forn: 'Bella Med Distribuidora', nf: '4471', custo: 180 },
+      { id: 'AN3307', prod: 'ane', val: '2027-08-31', saldo: 3.6, entrada: '03/11/2026', qEnt: 4, forn: 'Bella Med Distribuidora', nf: '4390', custo: 48 },
+      { id: 'LV0877', prod: 'luv', val: '2028-10-31', saldo: 12, entrada: '20/10/2026', qEnt: 20, forn: 'Dental Sul Produtos', nf: '1187', custo: 30 },
+      { id: 'LV0912', prod: 'luv', val: '2028-12-31', saldo: 2, entrada: '25/11/2026', qEnt: 2, forn: 'Bella Med Distribuidora', nf: '4471', custo: 30 },
+      { id: 'OD221', prod: 'oleo', val: '2027-06-30', saldo: 2.45, entrada: '10/11/2026', qEnt: 4, forn: 'Casa da Estética', nf: '0921', custo: 62 },
+      { id: 'MA118', prod: 'masc', val: '2027-05-31', saldo: 1, entrada: '10/11/2026', qEnt: 3, forn: 'Casa da Estética', nf: '0921', custo: 45 },
+    ].concat(s.novosLotes).map((l) => Object.assign({}, l, { saldo: l.saldo + (s.ajustes[l.id] || 0) }));
+    const USOS = {
+      TX2291: [
+        { data: '02/12', pac: 'Paula Nunes', det: 'Toxina botulínica · Dra. Ana Lima', qtd: 1 },
+        { data: '05/12', pac: 'Sofia Martins', det: 'Toxina botulínica · Dra. Ana Lima', qtd: 1 },
+        { data: '08/12', pac: 'Juliana Prado', det: 'Toxina botulínica · Dra. Ana Lima', qtd: 1 },
+      ],
+      AH5530: [
+        { data: 'Out. e nov.', pac: '5 atendimentos', det: 'Preenchimento labial · Beatriz Melo', qtd: 5 },
+        { data: '03/12', pac: 'Helena Duarte', det: 'Preenchimento labial · Beatriz Melo', qtd: 1 },
+        { data: '08/12', pac: 'Renata Dias', det: 'Preenchimento labial · Beatriz Melo', qtd: 1 },
+      ],
+    };
+
+    // ---------- produtos ----------
+    const saldoP = (id) => LOTES.filter((l) => l.prod === id).reduce((t, l) => t + l.saldo, 0);
+    const valorP = (id) => LOTES.filter((l) => l.prod === id).reduce((t, l) => t + l.saldo * l.custo, 0);
+    const vencendo = (id) => LOTES.filter((l) => l.prod === id && l.saldo > 0 && dias(l.val) <= 60).sort((a, b) => a.val.localeCompare(b.val))[0];
+    const situ = (p) => {
+      const sd = saldoP(p.id); const v = vencendo(p.id);
+      if (sd < p.min) return { k: 'baixo', chip: 'Abaixo do mínimo', bg: '#FEE4E2', fg: '#B42318' };
+      if (v) return { k: 'vence', chip: 'Lote ' + v.id + ' vence em ' + dias(v.val) + ' dias', bg: '#FEF3C7', fg: '#92400E' };
+      return { k: 'ok', chip: 'Em dia', bg: '#DCFCE7', fg: '#166534' };
+    };
+    const PAIN = { 'Registrar entrada': 'entrada', 'Ajuste de estoque': 'ajuste', 'Rastreio do lote TX2291': 'lote:TX2291', Nenhum: '' };
+    const painel = s.painel !== null ? s.painel : (P.painel in PAIN ? PAIN[P.painel] : 'entrada');
+    const eProd = painel === 'entrada' && s.e ? s.e.prod : null;
+    let lista = PROD.map((p) => ({ p, sd: saldoP(p.id), st: situ(p) }));
+    if (s.filtro === 'Atenção') lista = lista.filter((x) => x.st.k !== 'ok');
+    lista.sort((a, b) => (s.ord === 'saldo' ? (a.sd / a.p.min) - (b.sd / b.p.min) : a.p.nome.localeCompare(b.p.nome)) * s.dir);
+    const produtos = lista.map(({ p, sd, st }) => ({
+      nome: p.nome, sub: (p.fr ? 'Sai ao finalizar, ' + p.fr : p.auto ? 'Sai ao finalizar' : 'Sai por ajuste') + ' · ' + LOTES.filter((l) => l.prod === p.id && l.saldo > 0).length + (LOTES.filter((l) => l.prod === p.id && l.saldo > 0).length === 1 ? ' lote' : ' lotes'),
+      min: qtdTxt(p, p.min), saldo: qtdTxt(p, sd), saldoCor: st.k === 'baixo' ? '#B42318' : '#1A1A2E',
+      chip: st.chip, chipBg: st.bg, chipFg: st.fg, valor: brl(valorP(p.id)).slice(3),
+      bg: eProd === p.id ? '#F5FAFF' : '#FFFFFF', aria: 'Registrar entrada de ' + p.nome,
+      entrada: () => this.setState({ painel: 'entrada', e: { prod: p.id, qtd: String(Math.max(p.min - sd + 2, 1)), custo: brl(p.custo).slice(3), lote: '', val: '', forn: p.forn, nf: '', conta: true }, tentouE: false, okE: null }),
+    }));
+    const totalValor = PROD.reduce((t, p) => t + valorP(p.id), 0);
+    const rodape = { qtd: lista.length + (lista.length === 1 ? ' produto' : ' produtos'), valor: brl(lista.reduce((t, x) => t + valorP(x.p.id), 0)) };
+    const seta = (k) => (s.ord === k ? (s.dir === 1 ? '↑' : '↓') : '');
+    const so = {};
+    ['nome', 'saldo'].forEach((k) => { so[k] = { seta: seta(k), aria: s.ord === k ? (s.dir === 1 ? 'ascending' : 'descending') : 'none', fn: () => this.setState({ ord: k, dir: s.ord === k ? -s.dir : 1 }) }; });
+
+    const baixos = PROD.filter((p) => saldoP(p.id) < p.min);
+    const lotesVenc = LOTES.filter((l) => l.saldo > 0 && dias(l.val) <= 60);
+    const tiles = [
+      { rot: 'Abaixo do mínimo', val: String(baixos.length) + (baixos.length === 1 ? ' produto' : ' produtos'), sub: baixos.length ? baixos.map((p) => p.curto + ': ' + qtdTxt(p, saldoP(p.id))).join(' · ') : 'Tudo acima do mínimo', faixa: baixos.length ? '#B42318' : '#E1E4E8' },
+      { rot: 'Lotes que vencem em até 60 dias', val: String(lotesVenc.length) + (lotesVenc.length === 1 ? ' lote' : ' lotes'), sub: lotesVenc.map((l) => l.id + ': ' + qtdTxt(pr(l.prod), l.saldo) + ' até ' + dmy(l.val)).join(' · ') || 'Nenhum', faixa: lotesVenc.length ? '#F59E0B' : '#E1E4E8' },
+      { rot: 'Valor em estoque', val: brl(totalValor), sub: 'Pelo custo de compra dos lotes', faixa: '#E1E4E8' },
+      { rot: 'Saídas em dezembro', val: '', sub: '', faixa: '#E1E4E8' },
+    ];
+
+    // ---------- lotes ----------
+    const loteAberto = painel.indexOf('lote:') === 0 ? painel.slice(5) : '';
+    const lotes = LOTES.slice().sort((a, b) => a.val.localeCompare(b.val)).map((l) => {
+      const d = dias(l.val); const p = pr(l.prod);
+      const st = l.saldo <= 0 ? ['Zerado', '#F2F4F7', '#344054'] : d < 0 ? ['Vencido', '#FEE4E2', '#B42318'] : d <= 60 ? ['Vence em ' + d + ' dias', '#FEF3C7', '#92400E'] : ['Válido', '#DCFCE7', '#166534'];
+      return {
+        id: l.id, prod: p.nome, val: dmy(l.val), saldo: qtdTxt(p, l.saldo), forn: l.forn, chip: st[0], chipBg: st[1], chipFg: st[2],
+        on: loteAberto === l.id ? 'true' : 'false', bg: loteAberto === l.id ? '#F5FAFF' : '#FFFFFF', marca: loteAberto === l.id ? '3px' : '0',
+        aria: 'Ver o rastreio do lote ' + l.id + ', ' + p.nome, abrir: () => this.setState({ painel: 'lote:' + l.id }),
+      };
+    });
+
+    // ---------- movimentações ----------
+    const MOVS = s.novosMovs.concat([
+      { quando: '08/12 14:50', tipo: 'Consumo', prod: 'Óleo para drenagem', lote: 'OD221', qtd: -0.05, origem: 'Helena Duarte, drenagem linfática', nota: 'Fração do serviço: 0,05 litro', por: 'Carla Souza' },
+      { quando: '08/12 10:47', tipo: 'Consumo', prod: 'Anestésico tópico', lote: 'AN3307', qtd: -0.1, origem: 'Renata Dias, preenchimento labial', nota: 'Fração do serviço: 0,1 bisnaga', por: 'Beatriz Melo' },
+      { quando: '08/12 10:47', tipo: 'Consumo', prod: 'Ácido hialurônico 1 ml', lote: 'AH5530', qtd: -1, origem: 'Renata Dias, preenchimento labial', nota: 'Lote sugerido: vence primeiro', por: 'Beatriz Melo' },
+      { quando: '08/12 10:30', tipo: 'Consumo', prod: 'Toxina botulínica 100U', lote: 'TX2291', qtd: -1, origem: 'Juliana Prado, toxina botulínica', nota: 'Lote sugerido: vence primeiro', por: 'Dra. Ana Lima' },
+      { quando: '06/12 18:10', tipo: 'Ajuste', prod: 'Máscara de argila', lote: 'MA118', qtd: -1, origem: 'Perda: pote aberto ressecou', nota: '', por: 'Dra. Ana Lima' },
+      { quando: '06/12 18:05', tipo: 'Ajuste', prod: 'Luvas de procedimento', lote: 'LV0877', qtd: -2, origem: 'Contagem diferente do sistema: contagem da semana', nota: '', por: 'Dra. Ana Lima' },
+      { quando: '05/12 17:40', tipo: 'Consumo', prod: 'Toxina botulínica 100U', lote: 'TX2291', qtd: -1, origem: 'Sofia Martins, toxina botulínica', nota: '', por: 'Dra. Ana Lima' },
+      { quando: '03/12 15:20', tipo: 'Consumo', prod: 'Ácido hialurônico 1 ml', lote: 'AH5530', qtd: -1, origem: 'Helena Duarte, preenchimento labial', nota: '', por: 'Beatriz Melo' },
+      { quando: '02/12 09:50', tipo: 'Consumo', prod: 'Toxina botulínica 100U', lote: 'TX2291', qtd: -1, origem: 'Paula Nunes, toxina botulínica', nota: '', por: 'Dra. Ana Lima' },
+    ]);
+    const nCons = MOVS.filter((m) => m.tipo === 'Consumo').length; const nAj = MOVS.filter((m) => m.tipo === 'Ajuste').length;
+    tiles[3].val = (nCons + nAj) + ' movimentações'; tiles[3].sub = nCons + ' ao finalizar atendimentos · ' + nAj + (nAj === 1 ? ' ajuste' : ' ajustes');
+    const corTipo = { Consumo: ['#E3F2FD', '#1565C0'], Entrada: ['#DCFCE7', '#166534'], Ajuste: ['#FEF3C7', '#92400E'] };
+    const movs = MOVS.filter((m) => s.tipoMov === 'Todos' || m.tipo === s.tipoMov).map((m) => Object.assign({}, m, { qtd: (m.qtd > 0 ? '+' : '−') + fmtQ(Math.abs(m.qtd)), tipoBg: corTipo[m.tipo][0], tipoFg: corTipo[m.tipo][1] }));
+
+    const consumo = [
+      { serv: 'Toxina botulínica', prod: 'Toxina botulínica 100U', qtd: '1 frasco', baixa: 'Ao finalizar', bg: '#E3F2FD', fg: '#1565C0' },
+      { serv: 'Preenchimento labial', prod: 'Ácido hialurônico 1 ml', qtd: '1 seringa', baixa: 'Ao finalizar', bg: '#E3F2FD', fg: '#1565C0' },
+      { serv: 'Preenchimento labial', prod: 'Anestésico tópico', qtd: '0,1 bisnaga', baixa: 'Ao finalizar, pela fração', bg: '#E3F2FD', fg: '#1565C0' },
+      { serv: 'Limpeza de pele', prod: 'Máscara de argila', qtd: '0,1 pote', baixa: 'Ao finalizar, pela fração', bg: '#E3F2FD', fg: '#1565C0' },
+      { serv: 'Drenagem e massagem', prod: 'Óleo para drenagem', qtd: '0,05 litro', baixa: 'Ao finalizar, pela fração', bg: '#E3F2FD', fg: '#1565C0' },
+      { serv: 'Todos os serviços', prod: 'Luvas de procedimento', qtd: '0,02 caixa', baixa: 'Ao finalizar, pela fração', bg: '#E3F2FD', fg: '#1565C0' },
+    ];
+
+    // ---------- entrada ----------
+    const e = s.e || { prod: 'tox', qtd: '3', custo: '520,00', lote: '', val: '', forn: 'Bella Med Distribuidora', nf: '', conta: false };
+    const pe = pr(e.prod);
+    const qE = parseInt(e.qtd, 10);
+    const loteE = String(e.lote || '').trim().toUpperCase();
+    const dE = e.val ? dias(e.val) : null;
+    const errE = !s.tentouE ? '' : !(qE >= 1) ? 'Informe a quantidade.' : !loteE ? 'Informe o lote. Ele aparece na caixa do produto.' : !e.val ? 'Informe a validade.' : dE <= 0 ? 'Essa validade já passou. Confira a data na caixa.' : '';
+    const eV = {
+      prod: e.prod, qtd: e.qtd, custo: e.custo, lote: e.lote, val: e.val, forn: e.forn, nf: e.nf, conta: !!e.conta, un: pe.un, unP: pe.unP,
+      total: brl((qE >= 1 ? qE : 0) * num(e.custo)),
+      erro: errE, aviso: e.val && dE > 0 && dE <= 60 ? 'Esse lote vence em ' + dE + ' dias. Ele vai ser sugerido primeiro na baixa.' : '',
+      qtdInv: s.tentouE && !(qE >= 1) ? 'true' : 'false', qtdBorda: s.tentouE && !(qE >= 1) ? '#B42318' : '#D0D5DD',
+      loteInv: s.tentouE && !loteE ? 'true' : 'false', loteBorda: s.tentouE && qE >= 1 && !loteE ? '#B42318' : '#D0D5DD',
+      valInv: s.tentouE && (!e.val || dE <= 0) ? 'true' : 'false', valBorda: s.tentouE && qE >= 1 && loteE && (!e.val || dE <= 0) ? '#B42318' : '#D0D5DD',
+    };
+    const upE = (k) => (ev) => { const v = ev && ev.target ? (ev.target.type === 'checkbox' ? ev.target.checked : ev.target.value) : ''; const n = Object.assign({}, e); n[k] = v; if (k === 'prod') { const p2 = pr(v); n.custo = brl(p2.custo).slice(3); n.forn = p2.forn; } this.setState({ e: n }); };
+    const salvarEntrada = () => {
+      if (!(qE >= 1) || !loteE || !e.val || dE <= 0) { this.setState({ tentouE: true, e }); return; }
+      const custo = num(e.custo); const total = qE * custo;
+      const venc = new Date(Date.parse(HOJE + 'T12:00:00Z') + 30 * 86400000).toISOString().slice(0, 10);
+      const nl = { id: loteE, prod: e.prod, val: e.val, saldo: qE, entrada: '08/12/2026', qEnt: qE, forn: e.forn, nf: e.nf || '—', custo };
+      const nm = { quando: '08/12 15:20', tipo: 'Entrada', prod: pe.nome, lote: loteE, qtd: qE, origem: (e.nf ? 'NF ' + e.nf + ' · ' : '') + e.forn, nota: brl(custo) + ' por ' + pe.un, por: 'Dra. Ana Lima' };
+      this.setState({
+        novosLotes: s.novosLotes.concat([nl]), novosMovs: [nm].concat(s.novosMovs), e: null, tentouE: false,
+        okE: { txt: 'Entrada registrada: ' + qtdTxt(pe, qE) + ' de ' + pe.nome + ', lote ' + loteE + ', validade ' + dmy(e.val) + '. Saldo agora: ' + qtdTxt(pe, saldoP(e.prod) + qE) + '.', conta: e.conta ? 'Conta de ' + brl(total) + ' lançada em contas a pagar, com vencimento em ' + dmy(venc) + '.' : '' },
+      });
+    };
+
+    // ---------- ajuste ----------
+    const TIPOS = ['Perda ou quebra', 'Vencido e descartado', 'Contagem diferente do sistema', 'Uso fora de atendimento'];
+    const a = s.a || { prod: 'masc', lote: '', tipo: 'Perda ou quebra', dir: 'sai', qtd: '1', motivo: '' };
+    const lotesA = LOTES.filter((l) => l.prod === a.prod && l.saldo > 0).sort((x, y) => x.val.localeCompare(y.val));
+    const loteA = LOTES.find((l) => l.id === a.lote && l.prod === a.prod) || lotesA[0] || LOTES.find((l) => l.prod === a.prod);
+    const pa = pr(a.prod);
+    const qA = num(a.qtd) > 0 ? num(a.qtd) : NaN;
+    const contagem = a.tipo === 'Contagem diferente do sistema';
+    const errA = !s.tentouA ? '' : !(qA > 0) ? 'Informe a quantidade.' : (!contagem || a.dir === 'sai') && loteA && qA > loteA.saldo ? 'O lote ' + loteA.id + ' só tem ' + qtdTxt(pa, loteA.saldo) + '.' : !String(a.motivo || '').trim() ? 'Escreva o motivo do ajuste.' : '';
+    const aV = {
+      prod: a.prod, lote: loteA ? loteA.id : '', qtd: a.qtd, motivo: a.motivo,
+      opLotes: (lotesA.length ? lotesA : [loteA]).filter(Boolean).map((l) => ({ id: l.id, txt: l.id + ' · ' + dmy(l.val) })),
+      tipos: TIPOS.map((t) => ({ nome: t, on: a.tipo === t, pick: () => this.setState({ a: Object.assign({}, a, { tipo: t, dir: t === 'Contagem diferente do sistema' ? a.dir : 'sai' }) }) })),
+      qtdRot: contagem ? 'Quantidade a corrigir (sai)' : 'Quantidade que sai (' + pa.unP + ')',
+      saldoLote: loteA ? qtdTxt(pa, loteA.saldo) : '—',
+      erro: errA,
+      qtdInv: s.tentouA && (!(qA > 0) || (loteA && qA > loteA.saldo)) ? 'true' : 'false', qtdBorda: s.tentouA && (!(qA > 0) || (loteA && qA > loteA.saldo)) ? '#B42318' : '#D0D5DD',
+      motInv: s.tentouA && !String(a.motivo || '').trim() ? 'true' : 'false', motBorda: s.tentouA && qA > 0 && !(loteA && qA > loteA.saldo) && !String(a.motivo || '').trim() ? '#B42318' : '#D0D5DD',
+    };
+    const upA = (k) => (ev) => { const v = ev && ev.target ? ev.target.value : ''; const n = Object.assign({}, a); n[k] = v; if (k === 'prod') n.lote = ''; this.setState({ a: n }); };
+    const salvarAjuste = () => {
+      if (!(qA > 0) || !loteA || qA > loteA.saldo || !String(a.motivo || '').trim()) { this.setState({ tentouA: true, a }); return; }
+      const aj = Object.assign({}, s.ajustes); aj[loteA.id] = Math.round(((aj[loteA.id] || 0) - qA) * 100) / 100;
+      const nm = { quando: '08/12 15:20', tipo: 'Ajuste', prod: pa.nome, lote: loteA.id, qtd: -qA, origem: a.tipo + ': ' + String(a.motivo).trim(), nota: '', por: 'Dra. Ana Lima' };
+      this.setState({ ajustes: aj, novosMovs: [nm].concat(s.novosMovs), a: null, tentouA: false, okA: 'Ajuste salvo: sai ' + qtdTxt(pa, qA) + ' de ' + pa.nome + ', lote ' + loteA.id + '. Saldo do produto agora: ' + qtdTxt(pa, Math.round((saldoP(a.prod) - qA) * 100) / 100) + '.' });
+    };
+
+    // ---------- rastreio ----------
+    let r = {};
+    if (loteAberto) {
+      const l = LOTES.find((x) => x.id === loteAberto) || LOTES[0]; const p = pr(l.prod);
+      const usos = USOS[l.id] || [];
+      r = {
+        info: [
+          { k: 'Produto', v: p.nome }, { k: 'Validade', v: dmy(l.val) },
+          { k: 'Entrada', v: l.entrada + ' · ' + qtdTxt(p, l.qEnt) }, { k: 'Custo', v: brl(l.custo) + ' por ' + p.un },
+          { k: 'Fornecedor', v: l.forn }, { k: 'Nota fiscal', v: l.nf === '—' ? '—' : 'NF ' + l.nf },
+        ],
+        usos: usos.map((u) => ({ data: u.data, pac: u.pac, det: u.det, qtd: qtdTxt(p, u.qtd) })), temUsos: usos.length > 0, semUsos: usos.length === 0,
+        semUsosTxt: p.fr ? 'Produto usado aos poucos: sai ao finalizar, pela fração de cada serviço (' + p.fr + '). Veja as movimentações.' : 'Nenhum atendimento usou este lote ainda. Ele fica para depois dos lotes que vencem antes.',
+        saldo: qtdTxt(p, l.saldo),
+        nota: p.auto ? 'Se o fabricante fizer um recall deste lote, esta lista mostra quais pacientes avisar.' : 'Os ajustes deste lote estão nas movimentações.',
+      };
+    }
+
+    const titulos = { entrada: ['Registrar entrada', 'Compra recebida, com lote e validade'], ajuste: ['Ajuste de estoque', 'Só a dona ajusta, sempre com motivo'] };
+    const pt = loteAberto ? ['Lote ' + loteAberto, 'Rastreio: de onde veio e onde foi usado'] : (titulos[painel] || ['', '']);
+    const aba = s.aba || ({ Produtos: 'prod', 'Lotes e validade': 'lotes', 'Movimentações': 'mov', 'Consumo por serviço': 'cons' }[P.aba] || 'prod');
+    const abas = [['prod', 'Produtos'], ['lotes', 'Lotes e validade'], ['mov', 'Movimentações'], ['cons', 'Consumo por serviço']].map(([k, nome]) => ({ nome, on: aba === k ? 'true' : 'false', linha: aba === k ? '#1976D2' : 'transparent', fg: aba === k ? '#1565C0' : '#3D4250', pick: () => this.setState({ aba: k }) }));
+
+    return {
+      sino: s.sino, toggleSino: () => this.setState({ sino: !s.sino }),
+      tiles, abas, abaProdutos: aba === 'prod', abaLotes: aba === 'lotes', abaMov: aba === 'mov', abaConsumo: aba === 'cons',
+      filtro: s.filtro, setFiltro: (ev) => this.setState({ filtro: ev && ev.target ? ev.target.value : 'Todos' }),
+      produtos, rodape, so, lotes, movs, consumo,
+      tipoMov: s.tipoMov, setTipoMov: (ev) => this.setState({ tipoMov: ev && ev.target ? ev.target.value : 'Todos' }),
+      painelAberto: !!painel, pTitulo: pt[0], pSub: pt[1],
+      formEntrada: painel === 'entrada' && !s.okE, okEntrada: painel === 'entrada' && !!s.okE, okE: s.okE || {},
+      formAjuste: painel === 'ajuste' && !s.okA, okAjuste: painel === 'ajuste' && !!s.okA, okA: s.okA || '',
+      rastreio: !!loteAberto, r,
+      opProd: PROD.map((p) => ({ id: p.id, nome: p.nome })),
+      e: eV, setEProd: upE('prod'), setEQtd: upE('qtd'), setECusto: upE('custo'), setELote: upE('lote'), setEVal: upE('val'), setEForn: upE('forn'), setENf: upE('nf'),
+      toggleConta: () => this.setState({ e: Object.assign({}, e, { conta: !e.conta }) }), salvarEntrada,
+      a: aV, setAProd: upA('prod'), setALote: upA('lote'), setAQtd: upA('qtd'), setAMot: upA('motivo'), salvarAjuste,
+      abrirEntrada: () => this.setState({ painel: 'entrada', e: null, tentouE: false, okE: null }),
+      abrirAjuste: () => this.setState({ painel: 'ajuste', a: null, tentouA: false, okA: null }),
+      fechar: () => this.setState({ painel: '' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

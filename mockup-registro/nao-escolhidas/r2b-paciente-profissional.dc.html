@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meus pacientes · profissional</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;min-height:100vh;box-sizing:border-box;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex">
+
+<nav aria-label="Menu principal" style="width:64px;flex:none;background:#FFFFFF;border-right:1px solid #E1E4E8;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;box-sizing:border-box">
+<div aria-hidden="true" style="width:36px;height:36px;border-radius:10px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:18px;font-weight:700;margin-bottom:12px">D</div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+<a href="{{n.href}}" title="{{n.label}}" aria-label="{{n.label}}" aria-current="{{n.cur}}" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;{{n.css}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg></a>
+</sc-for>
+</nav>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+<header style="min-height:60px;flex:none;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 20px;box-sizing:border-box">
+<button type="button" style="height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid #E1E4E8;border-radius:10px;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Clínica Modelo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<label style="flex:1 1 180px;min-width:0;max-width:420px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;background:#F0F2F5;color:#616161"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"></path></svg><input type="search" aria-label="Buscar entre os meus pacientes" placeholder="Buscar entre os meus pacientes" style="flex:1;min-width:0;border:0;background:transparent;outline:none;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+<button type="button" aria-label="Avisos, 3 não lidos" style="position:relative;width:40px;height:40px;border-radius:10px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font:700 11px 'Roboto',sans-serif;display:flex;align-items:center;justify-content:center">3</span></button>
+<div style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#C3DAF5;color:#123E6B;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">CS</span><span style="display:flex;flex-direction:column;line-height:1.2"><span style="font-size:13px;font-weight:500">Carla Souza</span><span style="font-size:12px;color:#616161">Profissional · estética corporal</span></span></div>
+</div>
+</header>
+
+<main style="flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600">Meus pacientes</h1>
+<span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#4B5563"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4M12 16h.01M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z"></path></svg>Aparecem só os pacientes que você já atendeu ou que têm horário com você.</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<section aria-label="Lista dos meus pacientes" style="flex:1 1 280px;max-width:340px;min-width:0;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px">
+<label style="display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border-radius:10px;border:1.5px solid #1976D2;color:#1565C0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"></path></svg><input type="search" value="{{q}}" onChange="{{setQ}}" aria-label="Buscar por nome ou celular" placeholder="Nome ou celular" style="flex:1;min-width:0;border:0;outline:none;background:transparent;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<sc-for list="{{lista}}" as="p" hint-placeholder-count="5">
+<button type="button" onClick="{{p.go}}" aria-pressed="{{p.on}}" style="width:100%;display:flex;align-items:center;gap:10px;padding:9px;border-radius:10px;text-align:left;font:400 13px 'Roboto',sans-serif;color:#1A1A2E;{{p.css}}">
+<span aria-hidden="true" style="width:34px;height:34px;flex:none;border-radius:50%;background:{{p.av}};color:{{p.avt}};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{p.ini}}</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500">{{p.nome}}</span><span style="color:#616161">{{p.linha}}</span></span>
+<sc-if value="{{p.hoje}}" hint-placeholder-val="{{ false }}"><span style="flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#DBEAFE;color:#1E40AF">Hoje</span></sc-if>
+</button>
+</sc-for>
+<sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}">
+<div style="padding:14px 8px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.45;color:#4B5563"><strong style="color:#1A1A2E">Nenhum dos seus pacientes se chama "{{q}}".</strong>Você só vê quem já atendeu ou quem tem horário com você. Se for um paciente novo, peça à recepção para agendar.</div>
+</sc-if>
+</section>
+
+<section aria-label="Paciente" style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px">
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<span aria-hidden="true" style="width:52px;height:52px;flex:none;border-radius:50%;background:{{s.av}};color:{{s.avt}};font-family:'Sora',sans-serif;font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center">{{s.ini}}</span>
+<div style="flex:1 1 220px;display:flex;flex-direction:column;gap:2px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:20px;font-weight:600">{{s.nome}}</h2><span style="font-size:13px;color:#616161">{{s.sub}}</span></div>
+<a href="r1b-agenda-profissional.dc.html" style="height:38px;display:flex;align-items:center;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;color:#1A1A2E;font-size:14px;font-weight:500;text-decoration:none">Ver na minha agenda</a>
+</div>
+<sc-if value="{{s.alerta}}" hint-placeholder-val="{{ true }}"><div role="note" style="display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;{{s.alertaCss}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3 2 20h20zM12 9v5M12 17h.01"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:14px">{{s.alertaTit}}</strong><span style="font-size:13px;line-height:1.45">{{s.alertaTxt}}</span></span></div></sc-if>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+<div style="padding:12px;border-radius:12px;background:#EAF3FD;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#123E6B">Próximo horário com você</span><span style="font-size:14px;font-weight:700;color:#123E6B">{{s.prox}}</span></div>
+<div style="padding:12px;border-radius:12px;background:#F0F2F5;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#616161">Com você</span><span style="font-size:14px;font-weight:500">{{s.comVoce}}</span></div>
+<div style="padding:12px;border-radius:12px;background:#F0F2F5;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#616161">Celular</span><span style="font-size:14px;font-weight:500">{{s.cel}}</span></div>
+</div>
+<span style="font-size:12px;color:#616161">Dados do cadastro: só consulta. Para mudar algo, fale com a recepção.</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<h2 style="margin:0 8px 0 0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Ficha</h2>
+<div role="group" aria-label="Filtrar a ficha" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{filtros}}" as="f" hint-placeholder-count="3"><button type="button" aria-pressed="{{f.on}}" onClick="{{f.go}}" style="height:32px;padding:0 12px;border-radius:999px;font:500 13px 'Roboto',sans-serif;{{f.css}}">{{f.t}}</button></sc-for></div>
+</div>
+
+<ol style="list-style:none;margin:0;padding:0 0 0 22px;border-left:2px solid #D0D5DD;display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{itens}}" as="e" hint-placeholder-count="4">
+<li style="position:relative;display:flex;flex-direction:column;gap:8px">
+<span aria-hidden="true" style="position:absolute;left:-30px;top:3px;width:14px;height:14px;border-radius:50%;background:{{e.dot}};border:3px solid #F0F2F5"></span>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-size:13px;font-weight:700;color:{{e.corData}}">{{e.data}}</span><span style="font-size:14px;font-weight:500">{{e.titulo}}</span><span style="font-size:13px;color:{{e.corQuem}};font-weight:{{e.pesoQuem}}">{{e.quem}}</span></div>
+<div style="padding:12px 14px;border-radius:12px;background:#FFFFFF;border:1px solid {{e.bd}};display:flex;flex-direction:column;gap:8px">
+<span style="font-size:13px;line-height:1.5;color:#344054">{{e.texto}}</span>
+<sc-if value="{{e.medidas}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{e.medidas}}" as="m" hint-placeholder-count="2"><span style="font-size:12px;padding:4px 10px;border-radius:999px;background:#F0F2F5;color:#344054">{{m}}</span></sc-for></div></sc-if>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;border-top:1px solid #F0F1F4;font-size:12px">
+<sc-if value="{{e.meu}}" hint-placeholder-val="{{ true }}"><span style="font-weight:700;color:#166534">{{e.valor}}</span><span style="color:#616161">· você pode editar esta evolução</span></sc-if>
+<sc-if value="{{e.deOutro}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:6px;color:#4B5563"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>Valor e edição só para quem atendeu</span></sc-if>
+</div>
+</div>
+</li>
+</sc-for>
+</ol>
+<sc-if value="{{semItens}}" hint-placeholder-val="{{ false }}"><p style="margin:0 0 0 22px;font-size:14px;color:#4B5563">Nada na ficha ainda. A anamnese e a primeira evolução aparecem aqui depois do atendimento.</p></sc-if>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { q: '', sel: 'ma', filtro: 'tudo' };
+}
+renderVals() {
+const st = this.state;
+const set = (o) => this.setState(o);
+const NAVD = [
+['Início', 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', '#'],
+['Minha agenda', 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18', 'r1b-agenda-profissional.dc.html'],
+['Pacientes', 'M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2', 'r2b-paciente-profissional.dc.html'],
+['Meus números', 'M4 20V10M10 20V4M16 20v-7M21 20H3', '#']
+];
+const nav = NAVD.map((n) => ({ label: n[0], d: n[1], href: n[2], cur: n[0] === 'Pacientes' ? 'page' : 'false', css: n[0] === 'Pacientes' ? 'background:#E3F2FD;color:#1565C0' : 'color:#4B5262' }));
+const AMBER = 'background:#FEF3C7;border:1.5px solid #B45309;color:#7A3E00';
+const P = [
+{ id: 'lc', nome: 'Larissa Costa', ini: 'LC', av: '#FCEFF5', avt: '#6B1D45', cel: '(11) 93210-4433', linha: 'Hoje 09:30 · drenagem', hoje: true, sub: 'idade não informada · paciente desde out/2026', prox: 'Hoje, 09:30 · chegou', comVoce: '2 atendimentos',
+  itens: [{ data: '24/11', titulo: 'Drenagem linfática', quem: 'você', meu: true, valor: 'R$ 150,00', texto: 'Retenção nas pernas. Boa resposta. Indicada drenagem semanal.', medidas: ['Coxa direita 58 cm', 'Coxa esquerda 57,5 cm'] }] },
+{ id: 'cr', nome: 'Camila Reis', ini: 'CR', av: '#F0F2F5', avt: '#344054', cel: '(11) 92109-8877', linha: 'Hoje 10:30 · depilação a laser', hoje: true, sub: 'primeira visita · cadastro rápido', prox: 'Hoje, 10:30', comVoce: 'Primeira vez',
+  alerta: { tit: 'Anamnese ainda não preenchida', txt: 'Primeira sessão de laser: preencha a anamnese antes de começar.', css: AMBER }, itens: [] },
+{ id: 'ma', nome: 'Mariana Alves', ini: 'MA', av: '#EAF3FD', avt: '#123E6B', cel: '(11) 98765-4321', linha: 'Qui 10/12 15:00 · drenagem', sub: '29 anos · paciente desde ago/2025', prox: 'Qui 10/12, 15:00 · sessão 6 de 10', comVoce: '5 de 10 sessões do pacote',
+  alerta: { tit: 'Pós-operatório de lipoaspiração', txt: 'Cirurgia em 20/10. Liberada pelo cirurgião para drenagem desde 27/10. Sem pressão forte na região abdominal.', css: AMBER },
+  itens: [
+    { data: 'Hoje, 8/12', titulo: 'Avaliação facial', quem: 'Dra. Ana Lima', texto: 'Queixa: manchas na testa. Fototipo III. Plano sugerido: peeling químico em 3 sessões.' },
+    { data: '03/12', titulo: 'Drenagem linfática · sessão 5 de 10', quem: 'você', meu: true, valor: 'R$ 130,00 · sessão do pacote', texto: 'Edema reduzido no flanco esquerdo. Fibrose leve na região abaixo do umbigo. Sem dor.', medidas: ['Abdômen 84 cm', '−3 cm desde a 1ª sessão'] },
+    { data: '26/11', titulo: 'Drenagem linfática · sessão 4 de 10', quem: 'você', meu: true, valor: 'R$ 130,00 · sessão do pacote', texto: 'Edema moderado. Manobras suaves no abdômen, conforme orientação do cirurgião.', medidas: ['Abdômen 85 cm'] },
+    { data: '14/09', titulo: 'Limpeza de pele', quem: 'Beatriz Melo', texto: 'Pele oleosa com comedões na zona T. Extração e máscara secativa.' }
+  ] },
+{ id: 'rg', nome: 'Rafaela Gomes', ini: 'RG', av: '#EDE9FE', avt: '#5B21B6', cel: '(11) 99887-6655', linha: 'Sex 11/12 09:00 · retorno', sub: '36 anos · paciente desde fev/2025', prox: 'Sex 11/12, 09:00 · retorno', comVoce: '3 atendimentos',
+  itens: [{ data: '27/11', titulo: 'Drenagem linfática', quem: 'você', meu: true, valor: 'R$ 150,00', texto: 'Sem queixas. Retorno combinado para dezembro.' }] },
+{ id: 'rd', nome: 'Renata Dias', ini: 'RD', av: '#E6F6F4', avt: '#0B5C55', cel: '(11) 94321-5566', linha: 'Última: 28/11 · drenagem', sub: '45 anos · paciente desde set/2025', prox: 'Nenhum marcado', comVoce: '6 atendimentos',
+  itens: [{ data: '28/11', titulo: 'Drenagem linfática', quem: 'você', meu: true, valor: 'R$ 150,00', texto: 'Retenção leve. Orientada sobre hidratação.' }] }
+];
+const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const dig = (s) => (s || '').replace(/\D/g, '');
+const q = st.q.trim();
+const achados = P.filter((p) => !q || norm(p.nome).indexOf(norm(q)) >= 0 || (dig(q).length >= 3 && dig(p.cel).indexOf(dig(q)) >= 0));
+const lista = achados.map((p) => ({ nome: p.nome, ini: p.ini, av: p.av, avt: p.avt, linha: p.linha, hoje: !!p.hoje, on: st.sel === p.id, css: st.sel === p.id ? 'border:1.5px solid #1976D2;background:#E3F2FD' : 'border:1.5px solid transparent;background:#FFFFFF', go: () => set({ sel: p.id }) }));
+const sp = P.find((p) => p.id === st.sel) || P[2];
+const F = [['tudo', 'Tudo'], ['minhas', 'Minhas evoluções'], ['outras', 'De outros profissionais']];
+const itens = sp.itens.filter((e) => st.filtro === 'tudo' || (st.filtro === 'minhas' ? e.meu : !e.meu)).map((e) => ({
+  data: e.data, titulo: e.titulo, quem: e.meu ? 'por você' : e.quem, texto: e.texto, medidas: e.medidas || null, meu: !!e.meu, deOutro: !e.meu, valor: e.valor || '',
+  bd: e.meu ? '#90CAF9' : '#E1E4E8', dot: e.meu ? '#1976D2' : '#98A2B3', corData: e.meu ? '#1565C0' : '#344054', corQuem: e.meu ? '#1565C0' : '#616161', pesoQuem: e.meu ? '500' : '400'
+}));
+return {
+  nav: nav, q: st.q, setQ: (e) => set({ q: e.target.value }), lista: lista, vazio: lista.length === 0,
+  s: { nome: sp.nome, ini: sp.ini, av: sp.av, avt: sp.avt, sub: sp.sub, prox: sp.prox, comVoce: sp.comVoce, cel: sp.cel, alerta: !!sp.alerta, alertaTit: sp.alerta ? sp.alerta.tit : '', alertaTxt: sp.alerta ? sp.alerta.txt : '', alertaCss: sp.alerta ? sp.alerta.css : '' },
+  filtros: F.map((x) => ({ t: x[1], on: st.filtro === x[0], css: st.filtro === x[0] ? 'border:1.5px solid #1976D2;background:#E3F2FD;color:#1565C0' : 'border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E', go: () => set({ filtro: x[0] }) })),
+  itens: itens, semItens: itens.length === 0
+};
+}
+}
+</script>
+</body>
+</html>

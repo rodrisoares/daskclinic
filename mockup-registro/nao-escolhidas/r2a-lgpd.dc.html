@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Privacidade e dados do paciente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+</style>
+</helmet>
+<div style="min-height:1120px;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-wrap:wrap;align-items:stretch">
+
+<nav aria-label="Menu da dona" style="flex:1 1 232px;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:8px;padding:4px 8px 18px"><div style="width:30px;height:30px;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</div><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span></div>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Início</a>
+<a href="r1a-agenda-dia.dc.html" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>Agenda</a>
+<a href="r2a-lista.dc.html" aria-current="page" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;font-weight:500;color:#1565C0;background:#E3F2FD;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2"></path></svg>Pacientes</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"></path></svg>Vendas</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg>Financeiro</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"></path></svg>Relatórios</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"></path><path d="M3 7.5 12 12l9-4.5M12 12v9"></path></svg>Estoque</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>Configurações</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"></path></svg>Administração</a>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid #E1E4E8;padding-top:10px">
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg>Ajuda e suporte</a>
+<div style="display:flex;align-items:center;gap:10px;padding:8px 10px"><span style="width:32px;height:32px;flex:none;border-radius:50%;background:#F3C6DA;color:#6B1D45;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">AL</span><span style="display:flex;flex-direction:column"><span style="font-size:13px;font-weight:500">Ana Lima</span><span style="font-size:12px;color:#616161">Dona · também atende</span></span></div>
+</div>
+</nav>
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;position:relative">
+<header style="min-height:64px;flex:none;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 24px">
+<button type="button" style="height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Clínica Modelo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+<label for="busca-topo" style="flex:1 1 200px;max-width:420px;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:#F0F2F5;color:#616161"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar</span><input id="busca-topo" type="search" placeholder="Buscar paciente por nome, CPF ou celular" style="flex:1;min-width:0;border:0;background:transparent;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;outline-offset:2px"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+<button type="button" onClick="{{ toggleSino }}" aria-expanded="{{ sino }}" aria-label="Avisos, 5 não lidos" style="position:relative;width:40px;height:40px;border-radius:50%;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">5</span></button>
+<span style="width:36px;height:36px;border-radius:50%;background:#F3C6DA;color:#6B1D45;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">AL</span>
+</div>
+</header>
+
+<sc-if value="{{ sino }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Avisos" style="position:absolute;top:58px;right:20px;width:400px;max-width:calc(100% - 40px);box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);z-index:30;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E1E4E8"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avisos</h2><button type="button" onClick="{{ toggleSino }}" style="border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer">Fechar</button></div>
+<ul style="list-style:none;margin:0;padding:4px 0;max-height:430px;overflow:auto">
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="r1a-filas.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Solicitação online para aprovar</span><span style="font-size:13px;color:#3D4250">Sofia Martins pediu Avaliação facial hoje, 11:30, com a Dra. Ana Lima.</span><span style="font-size:12px;color:#616161">Há 1h22</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Paciente chegou</span><span style="font-size:13px;color:#3D4250">Juliana Prado chegou para Toxina botulínica, às 09:45, na sua agenda.</span><span style="font-size:12px;color:#616161">09:15</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Pagamento recebido</span><span style="font-size:13px;color:#3D4250">Mariana Alves pagou R$ 150,00 no PIX (Avaliação facial).</span><span style="font-size:12px;color:#616161">08:41</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Novo agendamento pelo link</span><span style="font-size:13px;color:#3D4250">Mariana Alves marcou Depilação a laser hoje, 11:15, com Beatriz Melo.</span><span style="font-size:12px;color:#616161">07:30</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Paciente confirmou presença pelo link</span><span style="font-size:13px;color:#3D4250">Rafaela Gomes confirmou o Retorno de hoje, 10:30.</span><span style="font-size:12px;color:#616161">Ontem, 18:42</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Paciente remarcou pelo link</span><span style="font-size:13px;color:#3D4250">Camila Reis passou a Depilação a laser de quinta, 10, para sexta, 11, às 09:00.</span><span style="font-size:12px;color:#616161">Ontem, 16:10</span></span></li>
+</ul>
+<div style="display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid #E1E4E8"><a href="#" style="font-size:13px;font-weight:500">Ver todos os avisos</a><a href="#" style="font-size:13px;font-weight:500">Preferências de avisos</a></div>
+</div>
+</sc-if>
+
+<main style="flex:1;padding:20px 24px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0">
+
+<nav aria-label="Caminho" style="font-size:13px;color:#616161;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><a href="r2a-lista.dc.html" style="font-size:13px">Pacientes</a><span aria-hidden="true">›</span><span>{{ nomeAtual }}</span><span aria-hidden="true">›</span><span aria-current="page">Privacidade e dados</span></nav>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px">
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600">Privacidade e dados</h1>
+<span style="font-size:15px;color:#3D4250">{{ nomeAtual }}</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+
+<aside style="flex:1 1 260px;max-width:320px;display:flex;flex-direction:column;gap:14px">
+<section aria-label="Resumo da paciente" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:44px;height:44px;flex:none;border-radius:50%;background:#F2F4F7;color:#344054;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ resumo.ini }}</span><span style="display:flex;flex-direction:column"><span style="font-size:15px;font-weight:500">{{ nomeAtual }}</span><span style="font-size:13px;color:#616161">{{ resumo.sub }}</span></span></div>
+<dl style="margin:0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 8px;font-size:13px">
+<dt style="color:#616161">CPF</dt><dd style="margin:0">{{ resumo.cpf }}</dd>
+<dt style="color:#616161">Celular</dt><dd style="margin:0">{{ resumo.cel }}</dd>
+<dt style="color:#616161">Atendimentos</dt><dd style="margin:0">2 (toxina e retorno)</dd>
+<dt style="color:#616161">Recebido</dt><dd style="margin:0">R$ 1.350,00</dd>
+<dt style="color:#616161">Situação</dt><dd style="margin:0;font-weight:500;color:{{ resumo.sitCor }}">{{ resumo.sit }}</dd>
+</dl>
+</section>
+<section aria-label="Pedido da paciente" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5;color:#3D4250">
+<span style="font-size:14px;font-weight:500;color:#1A1A2E">Pedido da paciente</span>
+<span>Pediu a exclusão dos dados pelo WhatsApp em 07/12. Fernanda Lopes registrou o pedido no cadastro.</span>
+<span style="align-self:flex-start;height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:500">Prazo para atender: 22/12 (15 dias)</span>
+<span style="font-size:12px;color:#616161">Se o prazo passar sem a anonimização, a dona recebe um aviso. O prazo de 15 dias é o padrão e pode ser mudado nas configurações.</span>
+</section>
+<section aria-label="Auditoria" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:14px;font-weight:500">Registro na auditoria</span>
+<sc-if value="{{ semAuditoria }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:#616161">Cada passo desta tela fica registrado aqui.</span></sc-if>
+<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ auditoria }}" as="a" hint-placeholder-count="2"><li style="display:flex;flex-direction:column;gap:1px;padding-left:10px;border-left:3px solid #1976D2;font-size:13px"><span style="font-weight:500">{{ a.acao }}</span><span style="color:#616161">{{ a.quando }} · Ana Lima</span></li></sc-for>
+</ol>
+</section>
+</aside>
+
+<div style="flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:14px">
+
+<sc-if value="{{ anonimizado }}" hint-placeholder-val="{{ false }}">
+<section role="status" style="background:#FFFFFF;border:1px solid #A6D8B6;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px;color:#14532D"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600;color:#14532D">Paciente anonimizado nº 3</h2></div>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">Feito hoje às 10:12 por Ana Lima. Nome, CPF, contatos, data de nascimento, endereço e fotos foram apagados. Os 2 atendimentos, a ficha sem identificação e os R$ 1.350,00 recebidos continuam nos relatórios.</p>
+<a href="r2a-lista.dc.html" style="align-self:flex-start;font-size:14px;font-weight:500">Voltar para a lista de pacientes</a>
+</section>
+</sc-if>
+
+<sc-if value="{{ ativoFluxo }}" hint-placeholder-val="{{ true }}">
+
+<section aria-labelledby="t-exp" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="width:26px;height:26px;border-radius:50%;background:#E3F2FD;color:#1565C0;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span><h2 id="t-exp" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Exportar os dados</h2><span style="font-size:13px;color:#616161">Uma cópia de tudo o que a clínica guarda, para entregar à paciente: um arquivo ZIP com PDF, planilhas CSV e as fotos. A exportação fica registrada na auditoria.</span></div>
+<ul style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 16px;font-size:14px">
+<li style="display:flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Cadastro e contatos</li>
+<li style="display:flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Agendamentos</li>
+<li style="display:flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Ficha estética e evoluções</li>
+<li style="display:flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Fotos (4)</li>
+<li style="display:flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Termos assinados (2)</li>
+<li style="display:flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Recebimentos</li>
+</ul>
+<sc-if value="{{ exportado }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;border-radius:10px;background:#F5FAFF;border:1px solid #B3D4F5;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path></svg><span style="flex:1 1 260px">rafaela-gomes-dados-08-12-2026.zip · 14,2 MB · PDF para leitura, planilhas CSV e as 4 fotos</span><a href="#" style="font-size:14px;font-weight:500">Baixar</a></div>
+</sc-if>
+<sc-if value="{{ naoExportado }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ exportar }}" style="align-self:flex-start;height:38px;padding:0 16px;border-radius:8px;border:1px solid #1976D2;background:#FFFFFF;color:#1565C0;font:500 14px 'Roboto',sans-serif;cursor:pointer">Gerar o arquivo</button>
+</sc-if>
+</section>
+
+<section aria-labelledby="t-des" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="width:26px;height:26px;border-radius:50%;background:#E3F2FD;color:#1565C0;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">2</span><h2 id="t-des" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Desativar a paciente</h2><span style="font-size:13px;color:#616161">Sai da lista de ativos e da busca da agenda. O histórico fica, e dá para reativar. A dona e a recepção podem desativar.</span></div>
+<sc-if value="{{ desativada }}" hint-placeholder-val="{{ false }}"><div role="status" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#F2F4F7;font-size:14px;color:#344054"><span style="flex:1">Desativada hoje por Ana Lima.</span><button type="button" onClick="{{ reativar }}" style="border:0;background:transparent;color:#1565C0;font:500 14px 'Roboto',sans-serif;cursor:pointer">Reativar</button></div></sc-if>
+<sc-if value="{{ podeDesativar }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ desativar }}" style="align-self:flex-start;height:38px;padding:0 16px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Desativar</button></sc-if>
+<sc-if value="{{ bloqueado }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:#9A3412">Antes, cancele o agendamento de 15/12 (passo 3). Paciente com horário futuro não pode ser desativado nem anonimizado.</span></sc-if>
+</section>
+
+<section aria-labelledby="t-anon" style="background:#FFFFFF;border:1px solid #FDA29B;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="width:26px;height:26px;border-radius:50%;background:#FEE4E2;color:#B42318;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span><h2 id="t-anon" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Anonimizar a paciente</h2><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#FEE4E2;color:#B42318;font-size:12px;font-weight:500">Irreversível</span><span style="font-size:13px;color:#616161">Só a dona pode fazer.</span></div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:14px;font-weight:500">a) Agendamentos futuros</h3>
+<sc-if value="{{ bloqueado }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:10px;background:#FFF7ED;border:1px solid #FDBA74">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;color:#7C2D12"><span style="flex:1 1 260px"><strong style="font-weight:500">Limpeza de pele · 15/12 às 10:00 com Carla Souza.</strong> Cancele antes de continuar.</span><sc-if value="{{ semMotivo }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ abrirCancelar }}" style="height:36px;padding:0 14px;border-radius:8px;border:1px solid #9A3412;background:#FFFFFF;color:#9A3412;font:500 14px 'Roboto',sans-serif;cursor:pointer">Cancelar este agendamento</button></sc-if></div>
+<sc-if value="{{ cancelando }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px">
+<div style="flex:1 1 260px;display:flex;flex-direction:column;gap:6px"><label for="l-motivo" style="font-size:13px;font-weight:500;color:#1A1A2E">Motivo do cancelamento</label><select id="l-motivo" style="height:38px;padding:0 8px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"><option>A paciente pediu a exclusão dos dados</option><option>A paciente desistiu</option><option>Outro</option></select></div>
+<button type="button" onClick="{{ confirmarCancelar }}" style="height:38px;padding:0 14px;border-radius:8px;border:0;background:#B42318;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;cursor:pointer">Confirmar o cancelamento</button>
+<button type="button" onClick="{{ fecharCancelar }}" style="height:38px;padding:0 12px;border:0;background:transparent;color:#3D4250;font:500 14px 'Roboto',sans-serif;cursor:pointer">Voltar</button>
+<span style="flex:1 1 100%;font-size:13px;color:#7C2D12">A Carla Souza recebe o aviso de cancelamento, como em qualquer outro.</span>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ semFuturo }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px;font-size:14px;color:#14532D"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Nenhum horário futuro. O de 15/12 foi cancelado e saiu da agenda da Carla, que recebeu o aviso de cancelamento.</span></sc-if>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:14px;font-weight:500">b) O que acontece</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px">
+<div style="padding:12px 14px;border-radius:10px;background:#FEF3F2;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:700;color:#912018">Sai para sempre</span><ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:#3D4250"><li>Nome, CPF, celular e e-mail</li><li>Data de nascimento e endereço</li><li>Dados do responsável, se houver</li><li>Fotos e imagens de assinatura</li></ul></div>
+<div style="padding:12px 14px;border-radius:10px;background:#F0F7F2;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:700;color:#14532D">Fica, sem identificação</span><ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:#3D4250"><li>O nome vira "Paciente anonimizado nº 3"</li><li>Agendamentos passados</li><li>Recebimentos e relatórios</li><li>Conteúdo clínico da ficha</li></ul></div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:14px;font-weight:500">c) Cópia dos dados</h3>
+<sc-if value="{{ naoExportado }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:10px;background:#FFF7ED;border:1px solid #FDBA74;font-size:14px;color:#7C2D12"><span style="flex:1 1 260px">Os dados ainda não foram exportados. Depois de anonimizar, não dá mais para gerar a cópia.</span><button type="button" onClick="{{ exportar }}" style="height:36px;padding:0 14px;border-radius:8px;border:1px solid #1976D2;background:#FFFFFF;color:#1565C0;font:500 14px 'Roboto',sans-serif;cursor:pointer">Exportar antes</button></div></sc-if>
+<sc-if value="{{ exportado }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px;font-size:14px;color:#14532D"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Cópia gerada hoje às 10:05.</span></sc-if>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid #F0F1F4">
+<h3 style="margin:0;font-size:14px;font-weight:500">d) Confirmar</h3>
+<label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.45"><input type="checkbox" checked="{{ ciente }}" onChange="{{ toggleCiente }}" style="width:18px;height:18px;margin:1px 0 0;accent-color:#B42318">Entendo que a anonimização não pode ser desfeita.</label>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px">
+<div style="flex:0 1 280px;display:flex;flex-direction:column;gap:6px"><label for="l-senha" style="font-size:13px;font-weight:500">Sua senha, Ana</label><input id="l-senha" type="password" autocomplete="current-password" value="{{ senha }}" onChange="{{ setSenha }}" style="height:40px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid #D0D5DD;font:400 14px 'Roboto',sans-serif"></div>
+<button type="button" onClick="{{ anonimizar }}" aria-disabled="{{ naoPode }}" style="height:40px;padding:0 18px;border-radius:8px;border:0;background:{{ btnBg }};color:{{ btnFg }};font:500 14px 'Roboto',sans-serif;cursor:pointer">Anonimizar paciente</button>
+</div>
+<sc-if value="{{ temFalta }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:#616161">{{ falta }}</span></sc-if>
+</div>
+</section>
+</sc-if>
+</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  state = { sino: false, futuro: true, cancelando: false, exportado: false, desativada: false, ciente: false, senha: '', anonimizado: false, tentou: false, log: [] };
+
+  renderVals() {
+    const s = this.state;
+    const log = (acao, quando) => this.state.log.concat([{ acao, quando }]);
+    const faltas = [];
+    if (s.futuro) faltas.push('cancelar o agendamento de 15/12');
+    if (!s.ciente) faltas.push('marcar que entende que é irreversível');
+    if (!s.senha) faltas.push('digitar a sua senha');
+    const naoPode = faltas.length > 0;
+    const falta = naoPode ? 'Para anonimizar, falta: ' + faltas.join('; ') + '.' : 'Tudo pronto. A paciente vira "Paciente anonimizado nº 3".';
+    return {
+      sino: s.sino,
+      toggleSino: () => this.setState({ sino: !s.sino }),
+      nomeAtual: s.anonimizado ? 'Paciente anonimizado nº 3' : 'Rafaela Gomes',
+      resumo: s.anonimizado
+        ? { ini: '—', sub: 'Sem dados pessoais', cpf: '—', cel: '—', sit: 'Anonimizada', sitCor: '#344054' }
+        : { ini: 'RG', sub: '36 anos · paciente desde 09/2026', cpf: '190.563.228-26', cel: '(11) 98110-2207', sit: s.desativada ? 'Inativa' : (s.futuro ? 'Ativa, com 1 horário futuro' : 'Ativa'), sitCor: s.desativada ? '#475467' : '#14532D' },
+      auditoria: s.log,
+      semAuditoria: s.log.length === 0,
+      anonimizado: s.anonimizado,
+      ativoFluxo: !s.anonimizado,
+      exportado: s.exportado,
+      naoExportado: !s.exportado,
+      exportar: () => { if (!this.state.exportado) this.setState({ exportado: true, log: log('Exportou os dados da paciente', 'Hoje, 10:05') }); },
+      desativada: s.desativada,
+      podeDesativar: !s.futuro && !s.desativada,
+      bloqueado: s.futuro,
+      semFuturo: !s.futuro,
+      desativar: () => this.setState({ desativada: true, log: log('Desativou a paciente', 'Hoje, 10:08') }),
+      reativar: () => this.setState({ desativada: false, log: log('Reativou a paciente', 'Hoje, 10:09') }),
+      cancelando: s.cancelando,
+      semMotivo: !s.cancelando,
+      abrirCancelar: () => this.setState({ cancelando: true }),
+      fecharCancelar: () => this.setState({ cancelando: false }),
+      confirmarCancelar: () => this.setState({ futuro: false, cancelando: false, log: log('Cancelou o agendamento de 15/12 (pedido de exclusão dos dados)', 'Hoje, 10:03') }),
+      ciente: s.ciente,
+      toggleCiente: () => this.setState({ ciente: !s.ciente }),
+      senha: s.senha,
+      setSenha: (e) => this.setState({ senha: e && e.target ? e.target.value : '' }),
+      naoPode,
+      btnBg: naoPode ? '#F2F4F7' : '#B42318',
+      btnFg: naoPode ? '#616161' : '#FFFFFF',
+      temFalta: true,
+      falta,
+      anonimizar: () => {
+        if (naoPode) { this.setState({ tentou: true }); return; }
+        this.setState({ anonimizado: true, senha: '', log: log('Anonimizou a paciente: agora é Paciente anonimizado nº 3', 'Hoje, 10:12') });
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

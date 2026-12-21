@@ -1,0 +1,5 @@
+Versões não escolhidas da tela nova "Protocolo do procedimento" (escolha do usuário em 17/12/2026).
+Foram 4 telas, as opções A: serviço, Meu perfil, atendimento e celular. A escolhida foi a B nas quatro.
+Saíram do canvas "Mockups da DaskClinic" na publicação da versão final do protocolo. Antes de saírem, foram copiadas para cá e conferidas pelo sha256.
+As escolhidas continuam no canvas: na página "Telas novas 1 · Protocolo" e, com o ajuste pedido, nas telas da página "Versão final".
+canvas-antes-da-versao-final-protocolo.json é o índice do canvas antes da mudança (versão 1797529126-ac6b).

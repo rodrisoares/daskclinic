@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pesquisa de satisfação · Clínica Modelo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+::placeholder{color:#667085;opacity:1}
+main>*{flex-shrink:0}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;overflow:hidden">
+
+<header style="flex:none;background:#FFFFFF;border-bottom:1px solid #E1E4E8;padding:10px 20px;min-height:64px;box-sizing:border-box;display:flex;align-items:center;gap:10px">
+<span aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:50%;background:{{cor}};color:{{corSobre}};display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:13px;font-weight:700">CM</span>
+<span style="font-size:15px;font-weight:500">Clínica Modelo</span>
+</header>
+
+<main style="flex:1;min-height:0;overflow-y:auto;padding:20px 16px 20px;display:flex;flex-direction:column;gap:12px">
+
+<!-- NOVO (RF-LNK-10, RN-LNK-17): pesquisa de satisfação numa página só -->
+<sc-if value="{{responder}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:4px;padding:0 4px">
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:22px;font-weight:600">Como foi o seu atendimento?</h1>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#616161">Olá, Bruna! Conte para a Clínica Modelo como foi a sua massagem.</p>
+</div>
+
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:16px;font-weight:500">Massagem modeladora</span>
+<span style="display:flex;align-items:center;gap:8px;font-size:15px;color:#3D4250"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>Segunda-feira, 7 de dezembro</span>
+<span style="display:flex;align-items:center;gap:8px;font-size:15px;color:#3D4250"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Carla Souza</span>
+</div>
+
+<section aria-labelledby="t-nota" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<h2 id="t-nota" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Sua nota</h2>
+<div role="radiogroup" aria-labelledby="t-nota" style="display:flex;justify-content:space-between;gap:4px">
+<sc-for list="{{estrelas}}" as="e" hint-placeholder-count="5">
+<button type="button" role="radio" aria-checked="{{e.sel}}" aria-label="{{e.rotulo}}" onClick="{{e.pick}}" style="width:56px;height:56px;border:0;border-radius:12px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="{{e.fill}}" stroke="{{e.traco}}" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"></path></svg>
+</button>
+</sc-for>
+</div>
+<span role="status" style="text-align:center;font-size:15px;font-weight:500;{{estiloNotaTexto}}">{{notaTexto}}</span>
+</section>
+
+<section aria-labelledby="t-coment" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px">
+<label id="t-coment" for="f-coment" style="font-size:15px;font-weight:500">Quer contar mais? <span style="font-weight:400;color:#616161">(opcional)</span></label>
+<textarea id="f-coment" rows="5" maxlength="500" value="{{coment}}" onChange="{{mudaComent}}" aria-describedby="f-cont" placeholder="O que foi bom, o que pode melhorar" style="box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #7D8696;border-radius:10px;font:400 16px/1.5 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF;resize:vertical"></textarea>
+<span id="f-cont" style="align-self:flex-end;font-size:13px;{{estiloContador}}">{{contador}}</span>
+</section>
+
+<sc-if value="{{faltaNota}}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin:0;padding:10px 12px;border-radius:10px;background:#FEE2E2;color:#991B1B;font-size:14px;line-height:1.45">Escolha de 1 a 5 estrelas para enviar.</p>
+</sc-if>
+<button type="button" onClick="{{enviar}}" style="height:56px;border:0;border-radius:12px;font:500 16px 'Roboto',sans-serif;cursor:pointer;{{estiloEnviar}}">Enviar resposta</button>
+<p style="margin:0;padding:0 4px;font-size:13px;line-height:1.5;color:#616161">Sua resposta vai só para a Clínica Modelo. Este link vale até 15/12/2026.</p>
+</sc-if>
+
+<sc-if value="{{obrigado}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:12px 8px 4px">
+<span aria-hidden="true" style="width:64px;height:64px;border-radius:50%;background:#DCFCE7;color:#166534;display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<h1 role="status" style="margin:0;font-family:'Sora',sans-serif;font-size:22px;font-weight:600">Obrigado pela resposta, Bruna!</h1>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#616161">{{textoObrigado}}</p>
+</div>
+<section aria-labelledby="t-sua" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px">
+<h2 id="t-sua" style="margin:0;font-size:14px;font-weight:500;color:#616161">Sua resposta</h2>
+<span style="display:flex;align-items:center;gap:8px"><span role="img" aria-label="{{notaRotulo}}" style="display:flex;gap:2px"><sc-for list="{{estrelasFixas}}" as="e" hint-placeholder-count="5"><svg width="22" height="22" viewBox="0 0 24 24" fill="{{e.fill}}" stroke="{{e.traco}}" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"></path></svg></sc-for></span><span style="font-size:15px;font-weight:500">{{notaTexto}}</span></span>
+<sc-if value="{{temComent}}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:15px;line-height:1.5">{{comentFinal}}</p></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{jaRespondida}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:24px 8px 4px">
+<span aria-hidden="true" style="width:64px;height:64px;border-radius:50%;background:{{corSuave}};color:{{corEscura}};display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"></path><path d="M8.5 10.5l2.2 2.2 4.8-4.7"></path></svg></span>
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:22px;font-weight:600">Você já respondeu esta pesquisa</h1>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#616161">A clínica já recebeu a sua resposta sobre a massagem modeladora de 7 de dezembro. Cada atendimento tem uma resposta só. Obrigado!</p>
+</div>
+</sc-if>
+
+<sc-if value="{{mostraGoogle}}" hint-placeholder-val="{{ false }}">
+<section aria-labelledby="t-google" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:12px;align-items:flex-start">
+<span aria-hidden="true" style="width:40px;height:40px;flex:none;border-radius:12px;background:#F0F2F5;color:#3D4250;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><path d="M12 6.6l1.1 2.3 2.5.3-1.8 1.7.4 2.5L12 12.2l-2.2 1.2.4-2.5-1.8-1.7 2.5-.3z"></path></svg></span>
+<div style="display:flex;flex-direction:column;gap:4px">
+<h2 id="t-google" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avalie a clínica no Google</h2>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#616161">Leva 1 minuto e ajuda outras pessoas a conhecer a Clínica Modelo. Você escreve o que quiser.</p>
+</div>
+</div>
+<sc-if value="{{googleAberto}}" hint-placeholder-val="{{ true }}">
+<a href="https://g.page/r/CdKs92mLqClinicaModelo/review" target="_blank" rel="noopener" style="height:52px;box-sizing:border-box;border-radius:12px;background:{{cor}};color:{{corSobre}};display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500;text-decoration:none">Avaliar no Google<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>
+<button type="button" onClick="{{agoraNao}}" style="height:48px;border:0;border-radius:12px;background:transparent;color:{{corEscura}};font:500 15px 'Roboto',sans-serif;cursor:pointer">Agora não</button>
+</sc-if>
+<sc-if value="{{googleFechado}}" hint-placeholder-val="{{ false }}">
+<p role="status" style="margin:0;font-size:14px;line-height:1.5;color:#616161">Tudo bem. Se mudar de ideia, o botão continua neste link até 15/12/2026.</p>
+<button type="button" onClick="{{reabrirGoogle}}" style="align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:{{corEscura}};font:500 15px 'Roboto',sans-serif;cursor:pointer">Mostrar o botão de novo</button>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{vencido}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:24px 8px 4px">
+<span aria-hidden="true" style="width:64px;height:64px;border-radius:50%;background:#FFFFFF;border:1px solid #E1E4E8;box-sizing:border-box;color:#475467;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:22px;font-weight:600">Este link venceu</h1>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#616161">A pesquisa da massagem modeladora de 7 de dezembro ficou aberta por 7 dias, até 15/12/2026.</p>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#616161">Se quiser contar como foi, fale com a clínica.</p>
+</div>
+<a href="#" style="height:52px;box-sizing:border-box;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500;text-decoration:none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.3a8.5 8.5 0 1 1 15.4-4.7z"></path></svg>
+Falar com a clínica no WhatsApp
+</a>
+</sc-if>
+
+<div style="margin-top:4px;border:1.5px dashed #868E96;border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span style="font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#616161">Protótipo</span>
+<sc-for list="{{estados}}" as="m" hint-placeholder-count="4">
+<button type="button" onClick="{{m.pick}}" aria-pressed="{{m.sel}}" style="min-height:36px;padding:0 10px;border-radius:999px;font:500 13px 'Roboto',sans-serif;cursor:pointer;{{m.estilo}}">{{m.rot}}</button>
+</sc-for>
+<sc-if value="{{responder}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{exemploBom}}" style="min-height:36px;padding:0 10px;border:1px solid #D0D5DD;border-radius:999px;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;cursor:pointer">Exemplo: nota 5</button>
+<button type="button" onClick="{{exemploBaixo}}" style="min-height:36px;padding:0 10px;border:1px solid #D0D5DD;border-radius:999px;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;cursor:pointer">Exemplo: nota 2</button>
+</sc-if>
+</div>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"corClinica":{"editor":"color","default":"#1976D2","options":["#1976D2","#7A2E5C","#0F766E","#B45309"]},"estado":{"editor":"enum","options":["Responder","Obrigado","Já respondida","Link vencido"],"default":"Responder"},"$preview":{"width":390,"height":844}}'>
+// Pesquisa de satisfação (RF-LNK-10, RN-LNK-17). Versão A: nota, comentário e envio na mesma página.
+const MODO = 'A';
+const ESTADOS = ['Responder', 'Obrigado', 'Já respondida', 'Link vencido'];
+const NOTAS = ['', 'Muito ruim', 'Ruim', 'Regular', 'Bom', 'Ótimo'];
+const EX_BOM = 'A Carla é muito cuidadosa e explicou cada etapa. Saí bem mais leve.';
+const EX_BAIXO = 'A sessão começou atrasada e esperei bastante na recepção.';
+class Component extends DCLogic {
+  state = { estado: null, etapa: 1, nota: 0, coment: '', tentou: false, google: true };
+
+  cores() {
+    let h = String(this.props.corClinica || '#1976D2').trim().replace('#', '');
+    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+    let rgb = [0, 2, 4].map(function (i) { return parseInt(h.slice(i, i + 2), 16); });
+    if (h.length !== 6 || rgb.some(function (v) { return isNaN(v); })) rgb = [25, 118, 210];
+    const lin = function (c) { c = c / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const lum = function (a) { return 0.2126 * lin(a[0]) + 0.7152 * lin(a[1]) + 0.0722 * lin(a[2]); };
+    const mix = function (alvo, k) { return rgb.map(function (c) { return Math.round(c + (alvo - c) * k); }); };
+    const hex = function (a) { return '#' + a.map(function (c) { return c.toString(16).padStart(2, '0'); }).join(''); };
+    let esc = rgb, k = 0;
+    while (k < 0.9 && 1.05 / (lum(esc) + 0.05) < 5.2) { k += 0.05; esc = mix(0, k); }
+    return { cor: hex(rgb), corSobre: 1.05 / (lum(rgb) + 0.05) >= 4.5 ? '#FFFFFF' : '#1A1A2E', corEscura: hex(esc), corSuave: hex(mix(255, 0.9)) };
+  }
+
+  renderVals() {
+    const c = this.cores();
+    const s = this.state;
+    const self = this;
+    const estado = s.estado || (ESTADOS.indexOf(this.props.estado) >= 0 ? this.props.estado : ESTADOS[0]);
+    // "Obrigado" aberto direto pela prop mostra o exemplo de nota 5.
+    const nota = estado === 'Obrigado' && !s.nota ? 5 : s.nota;
+    const coment = estado === 'Obrigado' && !s.nota ? EX_BOM : s.coment;
+    const pill = function (on) { return on ? 'border:1.5px solid ' + c.cor + ';background:' + c.corSuave + ';color:' + c.corEscura : 'border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E'; };
+    const estados = ESTADOS.map(function (o) {
+      return { rot: o, sel: o === estado, estilo: pill(o === estado), pick: function () { self.setState({ estado: o, etapa: 1, nota: 0, coment: '', tentou: false, google: true }); } };
+    });
+    // Estrelas: cheias em âmbar com contorno escuro (3:1 com o branco); vazias só com o contorno cinza.
+    const estrela = function (n) { const on = n <= nota; return { fill: on ? '#F5B83D' : 'none', traco: on ? '#B45309' : '#7D8696' }; };
+    const estrelas = [1, 2, 3, 4, 5].map(function (n) {
+      return Object.assign(estrela(n), { sel: n === nota, rotulo: n + (n === 1 ? ' estrela: ' : ' estrelas: ') + NOTAS[n], pick: function () { self.setState({ nota: n, tentou: false }); } });
+    });
+    const n = String(coment || '').length;
+    const baixa = nota > 0 && nota <= 2;
+    const ativo = 'background:' + c.cor + ';color:' + c.corSobre;
+    const desabilitado = 'background:#E1E4E8;color:#616161';
+    return {
+      cor: c.cor, corSobre: c.corSobre, corEscura: c.corEscura, corSuave: c.corSuave,
+      estados: estados,
+      responder: estado === 'Responder',
+      obrigado: estado === 'Obrigado',
+      jaRespondida: estado === 'Já respondida',
+      vencido: estado === 'Link vencido',
+      // O convite ao Google aparece para todas, qualquer que seja a nota (RN-LNK-17).
+      mostraGoogle: estado === 'Obrigado' || estado === 'Já respondida',
+      googleAberto: s.google, googleFechado: !s.google,
+      agoraNao: function () { self.setState({ google: false }); },
+      reabrirGoogle: function () { self.setState({ google: true }); },
+      estrelas: estrelas,
+      estrelasFixas: [1, 2, 3, 4, 5].map(estrela),
+      notaTexto: nota ? nota + (nota === 1 ? ' estrela · ' : ' estrelas · ') + NOTAS[nota] : 'Toque nas estrelas para dar a sua nota.',
+      notaRotulo: nota + ' de 5 estrelas',
+      estiloNotaTexto: nota ? 'color:#1A1A2E' : 'color:#616161;font-weight:400',
+      coment: coment,
+      mudaComent: function (e) { self.setState({ coment: String(e && e.target ? e.target.value : '').slice(0, 500) }); },
+      contador: n >= 500 ? '500 de 500 · limite atingido' : n + ' de 500',
+      estiloContador: n >= 480 ? 'color:#92400E;font-weight:500' : 'color:#616161',
+      faltaNota: s.tentou && !nota,
+      estiloEnviar: nota ? ativo : desabilitado,
+      enviar: function () { if (!self.state.nota) { self.setState({ tentou: true }); return; } self.setState({ estado: 'Obrigado', google: true }); },
+      textoObrigado: baixa ? 'Sentimos muito que não foi como você esperava. A clínica vai ler a sua resposta com atenção.' : 'A clínica recebeu a sua resposta. Ela ajuda a equipe a cuidar cada vez melhor de você.',
+      temComent: !!String(coment || '').trim(),
+      comentFinal: coment,
+      exemploBom: function () { self.setState({ nota: 5, coment: EX_BOM, tentou: false }); },
+      exemploBaixo: function () { self.setState({ nota: 2, coment: EX_BAIXO, tentou: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

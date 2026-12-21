@@ -1,0 +1,5 @@
+Versões não escolhidas da tela nova "Importação de saldos de pacotes" (escolha do usuário em 18/12/2026).
+Foram 3 telas, as opções A: a 3ª opção "Saldos de pacotes" no Importar planilha (com as 5 etapas), a aba "Importações feitas" com o "Desfazer esta importação" e o "Lançar pacote trazido" na ficha da paciente. A escolhida foi a B nas três, com 1 ajuste: a B do Importar planilha ganhou o cartão de resumo da A.
+Saíram do canvas "Mockups da DaskClinic" na publicação da versão final dos saldos de pacotes. Antes de saírem, foram copiadas para cá e conferidas pelo sha256.
+As escolhidas continuam no canvas: na página "Telas novas 4 · Saldos de pacotes" e nas telas da página "Versão final".
+canvas-antes-da-versao-final-saldos.json é o índice do canvas antes da mudança (versão 1797595730-4306).

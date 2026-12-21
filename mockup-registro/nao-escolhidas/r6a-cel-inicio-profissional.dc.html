@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Início da profissional no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+svg{flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.lin:hover{background:#F8FAFF}
+.th-b{padding:0;border:0;background:transparent;font:500 12px 'Roboto',sans-serif;color:#3D4250;display:inline-flex;align-items:center;gap:4px;cursor:pointer;text-transform:none}
+.th-b:hover{color:#1565C0}
+.cel-sc{scrollbar-width:thin}
+.dk-it:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-ic{position:relative}
+.dk-ic:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;font:500 12px/1.3 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:40;pointer-events:none}
+.dk-ic:hover .dk-tip,.dk-ic:focus-visible .dk-tip{display:block}
+.dk-it:focus-visible,.dk-ic:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-direction:column">
+<header style="height:56px;flex:none;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #E1E4E8">
+<span aria-hidden="true" style="width:30px;height:30px;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</span>
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:19px;font-weight:600">Início</h1>
+<button type="button" onClick="{{ toggleSino }}" aria-expanded="{{ sino }}" aria-label="Avisos, 2 não lidos" style="margin-left:auto;position:relative;width:40px;height:40px;border-radius:10px;border:0;background:transparent;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#B42318;color:#FFFFFF;font:700 10px 'Roboto',sans-serif;display:flex;align-items:center;justify-content:center">2</span></button>
+<span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#C3DAF5;color:#123E6B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">CS</span>
+</header>
+<div class="cel-sc" style="flex:1;min-height:0;overflow-y:auto;padding:12px 12px 84px;display:flex;flex-direction:column;gap:10px">
+<section aria-labelledby="c-prox" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;border-color:#90CAF9;overflow:hidden;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:#E3F2FD;color:#0D3C78;font-size:12px;font-weight:500"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2"></path></svg><span>Próximo paciente · 09:30</span><span style="margin-left:auto">esperando há 8 min</span></div>
+<div style="padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="width:44px;height:44px;flex:none;border-radius:50%;background:#C3DAF5;color:#123E6B;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center">LC</span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><h2 id="c-prox" style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600;font-size:17px">Larissa Costa</h2><span style="font-size:13px;color:#3D4250">Drenagem linfática · sessão 3 de 10</span></div><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:11px;font-weight:500;white-space:nowrap;box-sizing:border-box;background:#DBEAFE;color:#1E40AF">Chegou</span></div>
+<span style="font-size:13px;color:#3D4250">09:30–10:20 · chegou às 09:12</span>
+<div role="note" style="display:flex;gap:8px;padding:10px 12px;border-radius:10px;background:#FFF4ED;border:1px solid #F9C9A7;color:#7A2E0E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"></path></svg><div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Contraindicação</span><span style="font-size:14px;font-weight:500">Varizes nas pernas: pressão leve</span></div></div>
+<span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#3D4250"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"></path></svg>Sem alergias registradas</span>
+<a href="r1b-cel-atendimento.dc.html" style="min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;min-height:46px">Iniciar atendimento</a>
+</div>
+</section>
+<section aria-labelledby="c-ag" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+<div style="display:flex;align-items:center;gap:8px"><h2 id="c-ag" style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Minha agenda de hoje</h2><span style="margin-left:auto;display:flex;align-items:center"><a href="r1a-agenda-profissional.dc.html" style="font-size:13px;font-weight:500">Agenda</a></span></div>
+<ul style="list-style:none;margin:0;padding:0">
+<li style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #EEF0F3"><span style="width:42px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">08:00</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:500">Bianca Rocha</span><span style="font-size:12px;color:#3D4250">Drenagem linfática</span></div><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:11px;font-weight:500;white-space:nowrap;box-sizing:border-box;background:#FEE2E2;color:#991B1B">Faltou</span></li>
+<li style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #EEF0F3"><span style="width:42px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">09:30</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:500">Larissa Costa</span><span style="font-size:12px;color:#3D4250">Drenagem · 3 de 10</span></div><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:11px;font-weight:500;white-space:nowrap;box-sizing:border-box;background:#DBEAFE;color:#1E40AF">Chegou</span></li>
+<li style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #EEF0F3"><span style="width:42px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">10:30</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:500">Camila Reis</span><span style="font-size:12px;color:#3D4250">Drenagem · aniversário hoje</span></div><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:11px;font-weight:500;white-space:nowrap;box-sizing:border-box;background:#DCFCE7;color:#166534">Confirmado</span></li>
+<li style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #EEF0F3"><span style="width:42px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">10:45</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:500">Rafaela Gomes</span><span style="font-size:12px;color:#3D4250">Retorno · encaixe</span></div><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:11px;font-weight:500;white-space:nowrap;box-sizing:border-box;background:#E9EDF3;color:#344054">Agendado</span></li>
+</ul>
+</section>
+<section aria-labelledby="c-num" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+<div style="display:flex;align-items:center;gap:8px"><h2 id="c-num" style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Meus números de dezembro</h2><span style="margin-left:auto;display:flex;align-items:center"><a href="r6a-meus-numeros.dc.html" style="font-size:13px;font-weight:500">Ver tudo</a></span></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><div style="padding:10px 12px;border-radius:10px;background:#F7F8FA;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;color:#3D4250">Atendimentos</span><span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">10</span><span style="font-size:11px;color:#3D4250">novembro: 42</span></div><div style="padding:10px 12px;border-radius:10px;background:#F7F8FA;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;color:#3D4250">Valor</span><span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">R$ 2.225,00</span><span style="font-size:11px;color:#3D4250">novembro: R$ 8.550,00</span></div></div>
+<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#F7F8FA"><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#3D4250">Comissão prevista</span><span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">R$ 890,00</span><span style="font-size:11px;color:#3D4250">paga em 05/01/2027</span></div><a href="r4b-comissoes-profissional.dc.html" style="min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box">Comissões</a></div>
+</section>
+<section aria-labelledby="c-orc" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+<div style="display:flex;align-items:center;gap:8px"><h2 id="c-orc" style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Meu orçamento em aberto</h2></div>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="display:flex;gap:8px"><span style="flex:1;font-size:14px;font-weight:500">Rafaela Gomes</span><span style="font-size:14px;font-weight:600">R$ 2.400,00</span></div><span style="font-size:12px;color:#3D4250">Pacote Criolipólise, 4 sessões</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#9A3412"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2"></path></svg>Aberto há 7 dias</span></div>
+<a href="r5b-orcamentos-profissional.dc.html" style="min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box">Ver meus orçamentos</a>
+</section>
+<sc-if value="{{ passos }}" hint-placeholder-val="{{ true }}"><section aria-labelledby="c-passos" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+<div style="display:flex;align-items:center;gap:8px"><h2 id="c-passos" style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Primeiros passos</h2><span style="margin-left:auto;display:flex;align-items:center"><span style="font-size:13px;font-weight:500;color:#3D4250">1 de 2</span></span></div>
+<div role="progressbar" aria-label="Primeiros passos feitos" aria-valuemin="0" aria-valuemax="2" aria-valuenow="1" style="height:8px;border-radius:4px;background:#E3F2FD"><span style="display:block;width:50%;height:8px;border-radius:4px;background:#1976D2"></span></div>
+<div style="display:flex;align-items:center;gap:10px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Completar o perfil</span><span style="font-size:12px;color:#3D4250">Falta a foto e o registro no conselho</span></span><a href="#" style="min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box">Completar</a></div>
+<div style="display:flex;align-items:center;gap:10px"><span style="flex:1;font-size:12px;color:#616161">Se dispensar, a lista continua no menu de ajuda.</span><button type="button" onClick="{{ dispensar }}" style="min-height:36px;border:0;background:transparent;padding:0;color:#1565C0;font:500 13px 'Roboto',sans-serif">Dispensar a lista</button></div>
+</section></sc-if>
+</div>
+
+<nav aria-label="Menu principal" style="position:absolute;left:0;right:0;bottom:0;height:64px;background:#FFFFFF;border-top:1px solid #E1E4E8;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:4"><a href="r6a-cel-inicio-profissional.dc.html" aria-current="page" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:11px;font-weight:500;color:#1565C0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Início</a><a href="r1a-agenda-profissional.dc.html" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:11px;font-weight:500;color:#4B5262"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18"></path></svg>Agenda</a><a href="r2a-paciente-profissional.dc.html" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:11px;font-weight:500;color:#4B5262"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2"></path></svg>Pacientes</a><a href="r5b-orcamentos-profissional.dc.html" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:11px;font-weight:500;color:#4B5262"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"></path></svg>Orçamentos</a><a href="r6a-meus-numeros.dc.html" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:11px;font-weight:500;color:#4B5262"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"></path></svg>Números</a></nav>
+<sc-if value="{{ temToast }}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;left:12px;right:12px;bottom:76px;z-index:9;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#1A1A2E;color:#FFFFFF;font-size:13px;box-shadow:0 12px 32px rgba(16,24,40,0.3)"><span style="flex:1">{{ toast }}</span><button type="button" onClick="{{ fecharToast }}" style="min-height:36px;border:0;background:transparent;color:#90CAF9;font:500 13px 'Roboto',sans-serif">Fechar</button></div></sc-if>
+<sc-if value="{{ sino }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ toggleSino }}" aria-hidden="true" style="position:absolute;inset:0;background:rgba(16,24,40,0.45);z-index:10"></div>
+<div role="dialog" aria-label="Avisos" style="position:absolute;left:0;right:0;bottom:0;max-height:620px;overflow-y:auto;z-index:11;background:#FFFFFF;border-radius:20px 20px 0 0;box-sizing:border-box;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E1E4E8"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avisos</h2><button type="button" onClick="{{ toggleSino }}" style="min-height:40px;border:0;background:transparent;color:#1565C0;font:500 14px 'Roboto',sans-serif">Fechar</button></div>
+<ul style="list-style:none;margin:0;padding:4px 0">
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="r1a-agenda-profissional.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Paciente chegou</span><span style="font-size:13px;color:#3D4250">Larissa Costa chegou às 09:12 para a Drenagem linfática das 09:30.</span><span style="font-size:12px;color:#616161">09:12</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="r1a-agenda-profissional.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Encaixe na sua agenda</span><span style="font-size:13px;color:#3D4250">Fernanda Lopes encaixou Rafaela Gomes, Retorno, hoje às 10:45.</span><span style="font-size:12px;color:#616161">08:55</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;"></span><a href="r5b-orcamentos-profissional.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Orçamento aberto há 7 dias</span><span style="font-size:13px;color:#3D4250">Rafaela Gomes ainda não respondeu ao seu orçamento de Criolipólise, 4 sessões.</span><span style="font-size:12px;color:#616161">Hoje, 08:00</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Paciente faltou</span><span style="font-size:13px;color:#3D4250">Bianca Rocha não veio à Drenagem linfática das 08:00.</span><span style="font-size:12px;color:#616161">08:20</span></span></li>
+</ul>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { sino: false, passos: true, toast: '' };
+baseVals() {
+const s = this.state || {};
+return { sino: !!s.sino, toggleSino: () => this.setState({ sino: !s.sino, mais: false }), mais: !!s.mais, toggleMais: () => this.setState({ mais: !s.mais, sino: false }), temToast: !!s.toast, toast: s.toast || '', fecharToast: () => this.setState({ toast: '' }) };
+}
+
+renderVals() {
+const s = this.state;
+return Object.assign(this.baseVals(), {
+  passos: s.passos, dispensar: () => this.setState({ passos: false, toast: 'Lista dispensada. Você pode ver a lista de novo no menu de ajuda.' })
+});
+}
+}
+</script>
+</body>
+</html>

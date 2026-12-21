@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Clínica Modelo · Meu agendamento</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+button:disabled{cursor:default}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-direction:column">
+
+<header style="flex:none;height:60px;background:#FFFFFF;border-bottom:1px solid #E1E4E8;padding:0 8px 0 16px;display:flex;align-items:center;gap:10px">
+<span aria-hidden="true" style="width:36px;height:36px;border-radius:10px;background:{{c.cor}};color:{{c.corTexto}};display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:13px;font-weight:700">CM</span>
+<span style="flex:1;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Clínica Modelo</span>
+<button type="button" onClick="{{whats}}" aria-label="Falar com a clínica no WhatsApp" style="width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:{{c.corForte}};display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"></path></svg></button>
+</header>
+
+<div style="flex:1;min-height:0;overflow-y:auto;padding:16px 16px 24px;display:flex;flex-direction:column;gap:14px">
+
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:20px;font-weight:600">Olá, Paula</h1>
+
+<section aria-label="Seu agendamento" style="background:#FFFFFF;border-radius:18px;border:1px solid #E1E4E8;overflow:hidden">
+<div style="background:{{topoBg}};padding:16px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<span style="font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;{{chipCss}}">{{chip}}</span>
+<span style="font-size:12px;font-weight:500;color:{{c.corForte}}">{{falta}}</span>
+</div>
+<span style="font-size:15px;font-weight:500;margin-top:4px">Avaliação facial</span>
+<span style="font-family:'Sora',sans-serif;font-size:24px;font-weight:600;line-height:1.2;{{dataCss}}">{{dataGrande}}</span>
+<span style="font-size:14px;color:#3D4250">{{profAtual}} · 30 min</span>
+</div>
+<ol aria-label="Situação" style="margin:0;padding:14px 16px 4px;list-style:none;display:flex;flex-direction:column">
+<sc-for list="{{passos}}" as="p" hint-placeholder-count="4">
+<li style="display:flex;gap:12px">
+<div aria-hidden="true" style="flex:none;width:22px;display:flex;flex-direction:column;align-items:center">
+<span style="width:22px;height:22px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;{{p.bolaCss}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;{{p.checkCss}}"><path d="{{p.icone}}"></path></svg></span>
+<span style="flex:1;width:2px;min-height:12px;background:{{p.linha}}"></span>
+</div>
+<div style="flex:1;padding-bottom:12px;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:14px;font-weight:500;color:{{p.cor}}">{{p.titulo}}</span>
+<span style="font-size:13px;line-height:1.4;color:#616161">{{p.texto}}</span>
+</div>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<sc-if value="{{ativo}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-if value="{{podeConfirmar}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{confirmar}}" style="height:52px;border-radius:12px;border:0;background:{{c.cor}};color:{{c.corTexto}};display:flex;align-items:center;justify-content:center;gap:8px;font:500 16px 'Roboto',sans-serif"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Confirmar presença</button></sc-if>
+<sc-if value="{{jaConfirmou}}" hint-placeholder-val="{{ false }}"><div role="status" style="min-height:52px;box-sizing:border-box;border-radius:12px;background:#DCFCE7;color:#166534;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Presença confirmada. Até lá!</div></sc-if>
+<sc-if value="{{dentroDoPrazo}}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<button type="button" onClick="{{abrirRemarcar}}" style="height:48px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;gap:6px;font:500 15px 'Roboto',sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"></path></svg>Remarcar</button>
+<button type="button" onClick="{{abrirCancelar}}" style="height:48px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#B42318;display:flex;align-items:center;justify-content:center;gap:6px;font:500 15px 'Roboto',sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg>Cancelar</button>
+</div>
+<span style="font-size:13px;color:#3D4250;text-align:center">{{prazoTexto}}</span>
+</sc-if>
+<sc-if value="{{emPedido}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">Seu horário fica reservado até a clínica responder pelo WhatsApp. Mudou de ideia? Você pode desistir do pedido.</p>
+<button type="button" onClick="{{abrirCancelar}}" style="height:48px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#B42318;font:500 15px 'Roboto',sans-serif">Desistir do pedido</button>
+</sc-if>
+<sc-if value="{{foraDoPrazo}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius:14px;background:#FEF3C7;padding:14px;display:flex;flex-direction:column;gap:10px">
+<p style="margin:0;font-size:14px;line-height:1.5;color:#7A3A0A"><span style="font-weight:500">Faltam menos de 24 horas.</span> {{textoForaPrazo}}</p>
+<button type="button" onClick="{{whats}}" style="height:48px;border-radius:12px;border:0;background:#FFFFFF;color:#7A3A0A;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px 'Roboto',sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"></path></svg>Falar com a clínica no WhatsApp</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{cancelado}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="border-radius:14px;background:#FFFFFF;border:1px solid #E1E4E8;padding:16px;display:flex;flex-direction:column;gap:10px">
+<p style="margin:0;font-size:15px;font-weight:500">{{tituloCancelado}}</p>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">Avisamos a clínica. Este link deixa de funcionar agora: para voltar, marque um novo horário.</p>
+<a href="r3b-clinica.dc.html" style="height:48px;border-radius:12px;background:{{c.cor}};color:{{c.corTexto}};display:flex;align-items:center;justify-content:center;font:500 15px 'Roboto',sans-serif;text-decoration:none">Agendar outro horário</a>
+</div>
+</sc-if>
+
+<sc-if value="{{ativo}}" hint-placeholder-val="{{ true }}">
+<a href="r3b-anamnese.dc.html" style="background:#FFFFFF;border-radius:16px;border:1.5px solid {{c.cor}};padding:14px 16px;display:flex;align-items:center;gap:12px;color:#1A1A2E;text-decoration:none">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{c.corForte}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h3"></path></svg>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500">Preencher a ficha de saúde</span><span style="font-size:13px;color:#616161">{{textoFicha}}</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+
+<section aria-labelledby="t-orient" style="background:#FFFFFF;border-radius:16px;border:1px solid #E1E4E8;padding:16px;display:flex;flex-direction:column;gap:10px">
+<h2 id="t-orient" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Antes da avaliação</h2>
+<ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45">
+<li>Chegue 10 minutos antes.</li>
+<li>Venha sem maquiagem.</li>
+</ul>
+</section>
+
+<section aria-labelledby="t-onde" style="background:#FFFFFF;border-radius:16px;border:1px solid #E1E4E8;padding:16px;display:flex;flex-direction:column;gap:10px">
+<h2 id="t-onde" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Onde</h2>
+<p style="margin:0;font-size:14px;line-height:1.5">Rua das Palmeiras, 450, sala 12<br>Centro, São Paulo, SP</p>
+<button type="button" onClick="{{rota}}" style="height:44px;border-radius:12px;border:1px solid {{c.cor}};background:#FFFFFF;color:{{c.corForte}};font:500 14px 'Roboto',sans-serif">Como chegar</button>
+</section>
+</sc-if>
+
+</div>
+
+<sc-if value="{{temToast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:12px;right:12px;bottom:16px;background:#1A1A2E;color:#FFFFFF;border-radius:12px;padding:10px 8px 10px 12px;font-size:13px;line-height:1.4;display:flex;gap:10px;align-items:center">
+<span style="flex:none;font-size:11px;font-weight:700;border:1px dashed #FFFFFF;border-radius:6px;padding:2px 6px">Protótipo</span>
+<span style="flex:1">{{toast}}</span>
+<button type="button" onClick="{{fecharToast}}" aria-label="Fechar aviso" style="flex:none;width:44px;height:44px;border:0;background:transparent;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+</sc-if>
+
+<sc-if value="{{folhaRemarcar}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(26,26,46,0.5);display:flex;align-items:flex-end">
+<div role="dialog" aria-modal="true" aria-labelledby="t-rem" style="width:100%;max-height:86%;box-sizing:border-box;background:#FFFFFF;border-radius:20px 20px 0 0;display:flex;flex-direction:column">
+<div style="flex:none;padding:8px 8px 8px 16px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid #E1E4E8">
+<span aria-hidden="true" style="align-self:center;width:40px;height:4px;border-radius:2px;background:#C4C9D1"></span>
+<div style="display:flex;align-items:center;gap:8px"><h2 id="t-rem" style="margin:0;flex:1;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Remarcar</h2><button type="button" onClick="{{fecharFolhas}}" aria-label="Fechar" style="width:44px;height:44px;border:0;background:transparent;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<span style="font-size:13px;color:#3D4250">Agora: {{atualTexto}} · {{profAtual}}</span>
+</div>
+<div style="flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+<div role="group" aria-label="Profissional" style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{remProfs}}" as="p" hint-placeholder-count="3"><button type="button" onClick="{{p.go}}" aria-pressed="{{p.on}}" style="min-height:44px;padding:0 12px;border-radius:999px;font:500 13px 'Roboto',sans-serif;{{p.css}}">{{p.nome}}</button></sc-for>
+</div>
+<div role="group" aria-label="Escolha o dia" style="display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px">
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="7"><button type="button" onClick="{{d.go}}" disabled="{{d.off}}" aria-pressed="{{d.on}}" aria-label="{{d.aria}}" style="flex:none;width:54px;height:66px;box-sizing:border-box;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:400 12px 'Roboto',sans-serif;{{d.css}}"><span>{{d.dow}}</span><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">{{d.dd}}</span><span style="font-size:11px">{{d.sub}}</span></button></sc-for>
+</div>
+<span style="font-size:13px;font-weight:500;color:#616161">{{tituloHoras}}</span>
+<sc-if value="{{temHoras}}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-label="Horários livres" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+<sc-for list="{{horas}}" as="h" hint-placeholder-count="8"><button type="button" onClick="{{h.go}}" disabled="{{h.off}}" aria-pressed="{{h.on}}" aria-label="{{h.aria}}" style="height:44px;border-radius:10px;font:500 14px 'Roboto',sans-serif;{{h.css}}">{{h.txt}}</button></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{semHoras}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#3D4250">{{textoSemHoras}}</p></sc-if>
+<sc-if value="{{temQuem}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;line-height:1.45"><span style="font-weight:500">{{quemRem}}</span>: entre as livres, quem tem menos atendimentos no dia.</p></sc-if>
+<sc-if value="{{avisoRem24}}" hint-placeholder-val="{{ false }}"><p role="note" style="margin:0;border-radius:12px;background:#FEF3C7;padding:10px 12px;font-size:13px;line-height:1.45;color:#7A3A0A"><span style="font-weight:500">Este horário é daqui a menos de 24 horas.</span> Depois da troca, você não poderá cancelar nem remarcar pelo link, só pelo WhatsApp da clínica.</p></sc-if>
+<p style="margin:0;font-size:13px;line-height:1.45;color:#3D4250">Com a troca, a presença volta a ficar sem confirmação. Em clínica que aprova os pedidos antes, a troca vira um novo pedido.</p>
+</div>
+<div style="flex:none;border-top:1px solid #E1E4E8;padding:10px 16px 14px">
+<button type="button" onClick="{{confirmarRemarcar}}" disabled="{{semEscolha}}" style="width:100%;height:52px;border-radius:12px;border:0;font:500 16px 'Roboto',sans-serif;{{botaoRemarcarCss}}">{{textoRemarcar}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{folhaCancelar}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(26,26,46,0.5);display:flex;align-items:flex-end">
+<div role="dialog" aria-modal="true" aria-labelledby="t-can" style="width:100%;box-sizing:border-box;background:#FFFFFF;border-radius:20px 20px 0 0;padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px">
+<span aria-hidden="true" style="align-self:center;width:40px;height:4px;border-radius:2px;background:#C4C9D1"></span>
+<h2 id="t-can" style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">{{tituloFolhaCancelar}}</h2>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">Avaliação facial, {{atualTexto}}. O horário fica livre para outra pessoa.</p>
+<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px">
+<legend style="padding:0;margin-bottom:8px;font-size:14px;font-weight:500">Quer contar o motivo? (opcional)</legend>
+<sc-for list="{{motivos}}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{m.go}}" aria-pressed="{{m.on}}" style="min-height:44px;padding:0 14px;border-radius:12px;text-align:left;font:400 14px 'Roboto',sans-serif;{{m.css}}">{{m.txt}}</button></sc-for>
+</fieldset>
+<button type="button" onClick="{{confirmarCancelar}}" style="height:52px;border-radius:12px;border:0;background:#B42318;color:#FFFFFF;font:500 16px 'Roboto',sans-serif">{{textoSimCancelar}}</button>
+<button type="button" onClick="{{fecharFolhas}}" style="height:48px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 15px 'Roboto',sans-serif">{{textoManter}}</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"corClinica":{"editor":"color","default":"#1976D2","options":["#1976D2","#B4436C","#0F766E","#7A2E5C"]},"prazo":{"editor":"enum","default":"Mais de 24 horas antes","options":["Mais de 24 horas antes","Menos de 24 horas antes"]},"situacao":{"editor":"enum","default":"Agendado","options":["Agendado","Pedido aguardando a clínica"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { confirmado: false, cancelado: false, folha: '', dia: 2, hora: 870, prof: 'ana', remDia: 2, remHora: null, remProf: 'ana', remHoraProf: null, remarcadoDe: '', motivo: '', toast: '' };
+}
+paleta(cor) {
+const hx = (h) => { h = String(h || '').replace('#', ''); if (h.length === 3) h = h.split('').map((x) => x + x).join(''); const n = parseInt(h, 16); if (h.length !== 6 || isNaN(n)) return [25, 118, 210]; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const th = (r) => '#' + r.map((v) => { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join('').toUpperCase();
+const lum = (r) => { const a = r.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; };
+const ctr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const base = hx(cor), W = [255, 255, 255], K = [0, 0, 0];
+const suave = mix(base, W, 0.9), borda = mix(base, W, 0.6);
+let forte = base, i = 0;
+while (ctr(forte, suave) < 4.5 && i < 14) { forte = mix(forte, K, 0.12); i++; }
+return { cor: th(base), corTexto: ctr(base, W) >= 4.5 ? '#FFFFFF' : '#1A1A2E', corForte: th(forte), corSuave: th(suave), corBorda: th(borda) };
+}
+dia(i) {
+const d = new Date(2026, 11, 8 + i);
+const DOW = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const DL = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const M = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const ML = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const dd = d.getDate(), mm = d.getMonth(), w = d.getDay();
+return { w: w, dd: dd, dow: DOW[w], mes: M[mm], longo: DL[w] + ', ' + dd + ' de ' + ML[mm], curto: DOW[w] + ', ' + String(dd).padStart(2, '0') + '/' + String(mm + 1).padStart(2, '0') };
+}
+livres(i, prof, dur) {
+const d = this.dia(i);
+if (d.w === 0) return [];
+const fim = d.w === 6 ? 780 : 1140;
+const P = { ana: 1, bia: 2, carla: 3 }[prof] || 1;
+const out = [];
+for (let m = 480; m + dur <= fim; m += 30) {
+if (i === 0 && m < 680) continue;
+const x = Math.sin((i + 1) * 12.9898 + P * 78.233 + (m / 30) * 37.719) * 43758.5453;
+let livre = x - Math.floor(x) < 0.38;
+if (prof === 'ana' && i === 1) livre = false;
+if (prof === 'ana' && i === 2 && m === 870) livre = true;
+if (livre) out.push(m);
+}
+return out;
+}
+hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+renderVals() {
+const st = this.state;
+const set = (o) => this.setState(o);
+const c = this.paleta(this.props.corClinica ?? '#1976D2');
+const menos24 = this.props.prazo === 'Menos de 24 horas antes';
+const pedido = this.props.situacao === 'Pedido aguardando a clínica';
+const PROF = { ana: 'Dra. Ana Lima', bia: 'Beatriz Melo' };
+const profAtual = PROF[st.prof] || PROF.ana;
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const d = this.dia(st.dia);
+const atualTexto = d.longo + ', às ' + this.hm(st.hora);
+const dataGrande = d.dow + ', ' + d.dd + ' de ' + d.mes + ' · ' + this.hm(st.hora);
+const diasAte = st.dia - (menos24 ? 1 : 0);
+const falta = st.cancelado ? '' : (diasAte <= 0 ? 'Hoje' : (diasAte === 1 ? 'Amanhã' : 'Em ' + diasAte + ' dias'));
+const dentro = st.remarcadoDe ? st.dia * 1440 + st.hora - 560 >= 1440 : !menos24;
+const prazoDia = this.dia(st.dia - 1);
+const fazer = (titulo, texto, ultimo) => ({ titulo: titulo, texto: texto, cor: '#3D4250', bolaCss: 'background:#FFFFFF;border:2px solid #C4C9D1;color:#FFFFFF', checkCss: 'display:none', icone: 'M5 12l5 5 9-10', linha: ultimo ? 'transparent' : '#E1E4E8' });
+const feito = (titulo, texto) => ({ titulo: titulo, texto: texto, cor: '#1A1A2E', bolaCss: 'background:' + c.cor + ';color:' + c.corTexto, checkCss: 'display:block', icone: 'M5 12l5 5 9-10', linha: c.corBorda });
+const passos = [feito(pedido ? 'Pedido enviado' : 'Agendado', 'Pelo link da clínica, em 8 de dezembro, às 09:32.')];
+if (st.remarcadoDe) passos.push(feito('Remarcado', 'De ' + st.remarcadoDe + ' para ' + atualTexto + ', com ' + profAtual + '.'));
+if (st.cancelado) {
+passos.push({ titulo: pedido ? 'Pedido retirado por você' : 'Cancelado por você', texto: 'Hoje, às 09:41' + (st.motivo ? '. Motivo: ' + st.motivo.toLowerCase() + '.' : '.'), cor: '#B42318', bolaCss: 'background:#B42318;color:#FFFFFF', checkCss: 'display:block', icone: 'M7 7l10 10M17 7L7 17', linha: 'transparent' });
+} else if (pedido) {
+passos.push(fazer('A clínica confere a agenda', 'O horário fica reservado até a resposta, que chega pelo WhatsApp.'));
+passos.push(fazer('Avaliação facial', cap(atualTexto) + '.', true));
+} else {
+passos.push(st.confirmado ? feito('Presença confirmada', 'Você confirmou hoje, às 09:40.') : fazer('Confirmar presença', st.remarcadoDe ? 'Voltou a ficar pendente com a troca. Confirme assim que puder.' : 'Ainda não confirmada. Confirme assim que puder.'));
+passos.push(fazer('Ficha de saúde', 'Ainda não preenchida.'));
+passos.push(fazer('Avaliação facial', cap(atualTexto) + '.', true));
+}
+const chip = st.cancelado ? (pedido ? 'Pedido retirado' : 'Cancelado') : (pedido ? 'Aguardando a clínica' : (st.confirmado ? 'Confirmado' : 'Agendado'));
+const chipCss = st.cancelado ? 'background:#F2F4F7;color:#475467;text-decoration:line-through' : (pedido ? 'background:#FEF3C7;color:#92400E;border:1.5px dashed #B45309' : (st.confirmado ? 'background:#DCFCE7;color:#166534' : 'background:#FFFFFF;color:#344054'));
+const cssOn = 'background:' + c.cor + ';color:' + c.corTexto + ';border:1.5px solid ' + c.cor;
+const cssNormal = 'background:#FFFFFF;color:#1A1A2E;border:1px solid #E1E4E8';
+const cssOff = 'background:#F0F2F5;color:#616161;border:1px dashed #C4C9D1';
+const cssAtual = 'background:#FFFFFF;color:' + c.corForte + ';border:1.5px dashed ' + c.cor;
+// Remarcar (RN-LNK-04): troca de dia, hora e profissional, entre as que fazem a avaliação facial.
+// Com "qualquer", cada horário fica com a menos ocupada no dia entre as livres (RN-LNK-14).
+const ocup = (i, p) => { const di = this.dia(i); if (di.w === 0) return 0; const fim = di.w === 6 ? 780 : 1140; return Math.floor((fim - 480) / 30) - this.livres(i, p, 30).length; };
+const slotsRem = (i) => { const lista = st.remProf === 'qualquer' ? ['ana', 'bia'] : [st.remProf]; const oc = {}; lista.forEach((p) => { oc[p] = ocup(i, p); }); const mapa = {}; lista.forEach((p) => this.livres(i, p, 30).forEach((m) => { if (!(m in mapa) || oc[p] < oc[mapa[m]]) mapa[m] = p; })); return Object.keys(mapa).map(Number).sort((a, b) => a - b).map((m) => ({ m: m, p: mapa[m] })); };
+const remProfs = ['qualquer', 'ana', 'bia'].map((id) => ({ nome: id === 'qualquer' ? 'Qualquer profissional' : PROF[id], on: st.remProf === id, go: () => set({ remProf: id, remHora: null, remHoraProf: null }), css: st.remProf === id ? 'background:#FFFFFF;color:' + c.corForte + ';border:1.5px solid ' + c.cor : 'background:#FFFFFF;color:#1A1A2E;border:1px solid #E1E4E8' }));
+const dias = [], horas = [];
+if (st.folha === 'remarcar') {
+for (let i = 1; i <= 60; i++) {
+const di = this.dia(i);
+const n = di.w === 0 ? 0 : slotsRem(i).length;
+const off = di.w === 0 || n === 0;
+const sel = st.remDia === i;
+dias.push({ dow: di.dow, dd: di.dd, sub: di.w === 0 ? 'Fechado' : (n === 0 ? 'Lotado' : di.mes), off: off, on: sel, aria: di.longo + (di.w === 0 ? ', fechado' : (n === 0 ? ', sem horários livres' : '')), go: () => set({ remDia: i, remHora: null }), css: sel ? cssOn : (off ? cssOff : cssNormal) });
+}
+slotsRem(st.remDia).forEach((x) => {
+const m = x.m;
+const atual = st.remDia === st.dia && m === st.hora && x.p === st.prof;
+const sel = st.remHora === m;
+horas.push({ txt: this.hm(m), off: atual, on: sel, aria: this.hm(m) + (atual ? ', seu horário atual' : ''), go: () => set({ remHora: m, remHoraProf: x.p }), css: atual ? cssAtual : (sel ? cssOn : cssNormal) });
+});
+}
+const temEscolha = st.remHora !== null && st.remHora !== undefined;
+const dr = this.dia(st.remDia);
+return {
+c: c,
+topoBg: st.cancelado ? '#F2F4F7' : c.corSuave,
+chip: chip, chipCss: chipCss, falta: falta,
+profAtual: profAtual,
+textoFicha: 'Opcional, 6 perguntas. ' + (st.prof === 'bia' ? 'Beatriz Melo' : 'A Dra. Ana Lima') + ' lê antes da consulta.',
+emPedido: pedido && !st.cancelado,
+tituloCancelado: pedido ? 'Pedido retirado' : 'Horário cancelado',
+tituloFolhaCancelar: pedido ? 'Desistir do pedido?' : 'Cancelar este horário?',
+textoSimCancelar: pedido ? 'Sim, desistir' : 'Sim, cancelar',
+textoManter: pedido ? 'Manter o pedido' : 'Manter o horário',
+remProfs: remProfs,
+temQuem: st.folha === 'remarcar' && st.remProf === 'qualquer' && temEscolha,
+quemRem: 'Com ' + (PROF[st.remHoraProf] || PROF.ana),
+avisoRem24: st.folha === 'remarcar' && temEscolha && st.remDia * 1440 + st.remHora - 560 < 1440,
+textoForaPrazo: st.remarcadoDe ? 'O novo horário é daqui a menos de 24 horas: para mudar ou cancelar, fale com a clínica.' : 'O prazo para cancelar ou remarcar pelo link terminou hoje, às 14:30. Para mudar o horário, fale com a clínica.',
+textoSemHoras: st.remProf === 'qualquer' ? 'Sem horários livres neste dia.' : 'Sem horários livres com ' + PROF[st.remProf] + ' neste dia.',
+dataGrande: dataGrande,
+dataCss: st.cancelado ? 'text-decoration:line-through;color:#616161' : '',
+passos: passos,
+ativo: !st.cancelado,
+cancelado: !!st.cancelado,
+podeConfirmar: !pedido && !st.cancelado && !st.confirmado,
+jaConfirmou: !pedido && !st.cancelado && !!st.confirmado,
+confirmar: () => set({ confirmado: true }),
+dentroDoPrazo: !pedido && !!dentro,
+foraDoPrazo: !pedido && !dentro,
+prazoTexto: 'Pelo link, até ' + prazoDia.longo + ', às ' + this.hm(st.hora) + '.',
+atualTexto: atualTexto,
+folhaRemarcar: st.folha === 'remarcar',
+folhaCancelar: st.folha === 'cancelar',
+abrirRemarcar: () => set({ folha: 'remarcar', remDia: st.dia, remHora: null, remProf: st.prof, remHoraProf: null }),
+abrirCancelar: () => set({ folha: 'cancelar', motivo: '' }),
+fecharFolhas: () => set({ folha: '' }),
+dias: dias, horas: horas,
+tituloHoras: 'Horários livres · ' + dr.longo,
+temHoras: horas.length > 0, semHoras: st.folha === 'remarcar' && horas.length === 0,
+semEscolha: !temEscolha,
+botaoRemarcarCss: temEscolha ? 'background:' + c.cor + ';color:' + c.corTexto : 'background:#E1E4E8;color:#616161',
+textoRemarcar: temEscolha ? 'Remarcar para ' + dr.dow.toLowerCase() + ', ' + dr.dd + '/' + String(new Date(2026, 11, 8 + st.remDia).getMonth() + 1).padStart(2, '0') + ', ' + this.hm(st.remHora) : 'Escolha o novo horário',
+confirmarRemarcar: () => { if (!temEscolha) return; set({ remarcadoDe: this.dia(st.dia).curto.toLowerCase() + ', às ' + this.hm(st.hora), dia: st.remDia, hora: st.remHora, prof: st.remProf === 'qualquer' ? (st.remHoraProf || 'ana') : st.remProf, folha: '', confirmado: false }); },
+motivos: ['Tive um imprevisto', 'Vou marcar outro dia', 'Outro motivo'].map((t) => ({ txt: t, on: st.motivo === t, go: () => set({ motivo: st.motivo === t ? '' : t }), css: st.motivo === t ? 'background:' + c.corSuave + ';color:' + c.corForte + ';border:1.5px solid ' + c.cor : cssNormal })),
+confirmarCancelar: () => set({ cancelado: true, folha: '' }),
+whats: () => set({ toast: 'No celular, abre a conversa com a clínica no WhatsApp: (11) 91234-5678.' }),
+rota: () => set({ toast: 'No celular, abre o endereço da clínica no app de mapas.' }),
+temToast: !!st.toast, toast: st.toast,
+fecharToast: () => set({ toast: '' })
+};
+}
+}
+</script>
+</body>
+</html>

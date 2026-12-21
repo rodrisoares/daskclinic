@@ -1,0 +1,46 @@
+# DaskClinic: o que nunca vai para o git
+
+# Documentos de trabalho, só na máquina do autor
+CLAUDE.md
+docs/plano-implementacao.md
+docs/reaproveitamento-daskfinances.md
+sobre projeto.txt
+
+# Segredos: só o exemplo vai para o git
+.env
+.env.*
+!.env.example
+
+# Arquivos enviados pelos usuários (fotos, anexos, termos assinados)
+uploads/
+
+# Backups do banco (npm run backup)
+backups/
+*.dump
+
+# Dependências e arquivos gerados
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+**/generated/prisma/
+
+# Logs e temporários
+logs/
+*.log
+.temp/
+.tmp/
+*.pid
+
+# Claude Code e editores
+.claude/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

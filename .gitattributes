@@ -1,0 +1,15 @@
+# Fim de linha LF no repositório e nas cópias de trabalho, em qualquer sistema.
+# O Prettier grava LF, e assim o git do Windows não converte para CRLF.
+* text=auto eol=lf
+
+# Arquivos binários: nunca converter.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.dump binary

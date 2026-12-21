@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Juliana Prado · Antes e depois para divulgação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+.dk-it:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-ic{position:relative}
+.dk-ic:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;font:500 12px/1.3 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:40;pointer-events:none}
+.dk-ic:hover .dk-tip,.dk-ic:focus-visible .dk-tip{display:block}
+.dk-it:focus-visible,.dk-ic:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.dk-conta-it:hover{background:#F0F2F5}.dk-conta-it:focus-visible{outline:2px solid #1976D2;outline-offset:-2px}.dk-conta-av:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+
+.ad-range{-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;background:#7D8696;margin:0;cursor:pointer}.ad-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:#1976D2;border:2px solid #FFFFFF;box-shadow:0 0 0 1px #1565C0}.ad-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#1976D2;border:2px solid #FFFFFF;box-shadow:0 0 0 1px #1565C0}.ad-range:focus-visible{outline:2px solid #1976D2;outline-offset:4px}
+/* DK-MENU-DONA: INICIO DO CSS */
+.dk-sub:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-sub:focus-visible{outline:2px solid #1976D2;outline-offset:-2px}
+.dk-it[data-on="1"]:hover,.dk-ic[data-on="1"]:hover{background:#E3F2FD!important}
+.dk-ic[aria-expanded="true"]:hover{background:#E3F2FD!important}
+.dk-ic[aria-expanded="true"] .dk-tip{display:none!important}
+/* DK-MENU-DONA: FIM DO CSS */
+.k-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+::placeholder{color:#667085;opacity:1}
+.th-ord{padding:0;border:0;background:transparent;font:inherit;color:inherit;display:inline-flex;align-items:center;min-height:32px;cursor:pointer;white-space:nowrap}.th-ord:hover{color:#1565C0}.th-ord:focus-visible{outline:2px solid #1976D2;outline-offset:2px;border-radius:4px}
+</style>
+</helmet>
+<div style="position:relative;min-height:980px;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-wrap:wrap;align-items:stretch">
+
+<!-- DK-MENU-DONA: INICIO DA MARCACAO (menu lateral aberto e recolhido) -->
+<sc-if value="{{ menu.aberto }}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Menu principal" style="flex:1 1 232px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<sc-if value="{{ menu.ajuda.aberto }}" hint-placeholder-val="{{ false }}"><div onClick="{{ menu.ajuda.fechar }}" aria-hidden="true" style="position:fixed;inset:0;z-index:0;background:transparent"></div></sc-if>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 8px 18px"><div aria-hidden="true" style="width:30px;height:30px;flex:none;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</div><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span></div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px"><sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="5"><li style="display:flex;flex-direction:column;gap:2px"><sc-if value="{{ m.link }}" hint-placeholder-val="{{ true }}"><a href="{{ m.href }}" class="dk-it" aria-current="{{ m.cur }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;text-decoration:none;font-weight:{{ m.peso }};color:{{ m.cor }};background:{{ m.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg>{{ m.nome }}</a></sc-if><sc-if value="{{ m.grupo }}" hint-placeholder-val="{{ false }}"><button type="button" class="dk-it" data-on="{{ m.on }}" onClick="{{ m.alternar }}" aria-expanded="{{ m.exp }}" aria-controls="{{ m.lid }}" style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;font-family:'Roboto',sans-serif;font-size:14px;font-weight:{{ m.peso }};text-align:left;cursor:pointer;color:{{ m.cor }};background:{{ m.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span style="flex:1;min-width:0">{{ m.nome }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{ m.giro }});transition:transform 0.15s"><path d="m6 9 6 6 6-6"></path></svg></button><ul id="{{ m.lid }}" aria-label="Áreas de {{ m.nome }}" style="display:{{ m.disp }};flex-direction:column;gap:1px;list-style:none;margin:0 0 6px;padding:0"><sc-for list="{{ m.filhos }}" as="f" hint-placeholder-count="4"><li style="display:flex;flex-direction:column"><a href="{{ f.href }}" class="dk-sub" aria-current="{{ f.cur }}" style="display:block;padding:7px 10px 7px 38px;border-radius:8px;font-size:13px;line-height:1.35;text-decoration:none;font-weight:{{ f.peso }};color:{{ f.cor }};background:{{ f.bg }};box-shadow:{{ f.barra }}">{{ f.nome }}</a></li></sc-for></ul></sc-if></li></sc-for></ul>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid #E1E4E8;padding-top:10px"><div data-dk-ajuda="1" onKeyDown="{{ menu.ajuda.tecla }}" style="position:relative;display:flex;flex-direction:column"><button type="button" id="dk-ajuda-btn" class="dk-it" data-on="{{ menu.ajuda.on }}" onClick="{{ menu.ajuda.alternar }}" aria-expanded="{{ menu.ajuda.exp }}" aria-controls="dk-ajuda" style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;font-family:'Roboto',sans-serif;font-size:14px;font-weight:{{ menu.ajuda.peso }};text-align:left;cursor:pointer;color:{{ menu.ajuda.cor }};background:{{ menu.ajuda.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg><span style="flex:1;min-width:0">Ajuda e suporte</span><sc-if value="{{ menu.ajuda.temBadge }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">{{ menu.ajuda.badge }}</span></sc-if><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span class="k-sr">{{ menu.ajuda.srTxt }}</span></button><div id="dk-ajuda" style="display:{{ menu.ajuda.disp }};position:absolute;left:calc(100% + 14px);bottom:0;width:280px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);padding:6px;z-index:45;text-align:left"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;display:flex;flex-direction:column;gap:2px"><span style="font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:#1A1A2E">Ajuda e suporte</span><span style="font-size:12px;color:#475467">{{ menu.ajuda.sub }}</span></p><ul aria-label="Ajuda e suporte" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px"><sc-for list="{{ menu.ajuda.itens }}" as="h" hint-placeholder-count="5"><li style="display:flex;flex-direction:column"><a href="{{ h.href }}" class="dk-sub" aria-current="{{ h.cur }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35;text-decoration:none;font-weight:{{ h.peso }};color:{{ h.cor }};background:{{ h.bg }};box-shadow:{{ h.barra }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ h.icone }}"></path></svg><span style="flex:1;min-width:0">{{ h.nome }}</span><sc-if value="{{ h.temBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FEE4E2;color:#912018;white-space:nowrap">{{ h.badge }}</span></sc-if></a></li></sc-for></ul></div></div><a href="{{ menu.perfil }}" class="dk-it" aria-current="{{ menu.perfilCur }}" title="Meu perfil" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E;background:{{ menu.perfilBg }}"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ini }}</span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:13px;font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.papel }}</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">, abrir Meu perfil</span></span></a><button type="button" class="dk-it" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#3D4250;font:400 14px 'Roboto',sans-serif;text-align:left;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"></path></svg>Recolher menu</button></div>
+</nav>
+</sc-if>
+<sc-if value="{{ menu.recolhido }}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Menu principal" style="flex:0 0 64px;width:64px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:12px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px">
+<sc-if value="{{ menu.ajuda.aberto }}" hint-placeholder-val="{{ false }}"><div onClick="{{ menu.ajuda.fechar }}" aria-hidden="true" style="position:fixed;inset:0;z-index:0;background:transparent"></div></sc-if>
+<sc-if value="{{ menu.flyAberto }}" hint-placeholder-val="{{ false }}"><div onClick="{{ menu.flyFechar }}" aria-hidden="true" style="position:fixed;inset:0;z-index:0;background:transparent"></div></sc-if>
+<div aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:10px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:18px;font-weight:700;margin-bottom:12px">D</div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px"><sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="5"><li style="display:flex"><sc-if value="{{ m.link }}" hint-placeholder-val="{{ true }}"><a href="{{ m.href }}" class="dk-ic" aria-label="{{ m.nome }}" aria-current="{{ m.cur }}" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:{{ m.cor }};background:{{ m.bg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span class="dk-tip" aria-hidden="true">{{ m.nome }}</span></a></sc-if><sc-if value="{{ m.grupo }}" hint-placeholder-val="{{ false }}"><div data-dk-fly="1" onKeyDown="{{ m.flyTecla }}" style="position:relative;display:flex;flex:none"><button type="button" id="{{ m.fid }}" class="dk-ic" data-on="{{ m.icOn }}" onClick="{{ m.flyAlternar }}" aria-expanded="{{ m.flyExp }}" aria-controls="{{ m.flid }}" aria-label="{{ m.flyRot }}" style="width:44px;height:44px;flex:none;border:0;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:{{ m.icCor }};background:{{ m.icBg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span class="dk-tip" aria-hidden="true">{{ m.nome }}</span></button><div id="{{ m.flid }}" style="display:{{ m.flyDisp }};position:absolute;left:54px;top:0;width:248px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);padding:6px;z-index:45;text-align:left"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:#1A1A2E">{{ m.nome }}</p><ul aria-label="Áreas de {{ m.nome }}" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px"><sc-for list="{{ m.filhos }}" as="f" hint-placeholder-count="4"><li style="display:flex;flex-direction:column"><a href="{{ f.href }}" class="dk-sub" aria-current="{{ f.cur }}" style="display:block;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35;text-decoration:none;font-weight:{{ f.peso }};color:{{ f.cor }};background:{{ f.bg }};box-shadow:{{ f.barra }}">{{ f.nome }}</a></li></sc-for></ul></div></div></sc-if></li></sc-for></ul>
+<div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;border-top:1px solid #E1E4E8;padding-top:8px"><div data-dk-ajuda="1" onKeyDown="{{ menu.ajuda.tecla }}" style="position:relative;display:flex;flex:none"><button type="button" id="dk-ajuda-ic" class="dk-ic" data-on="{{ menu.ajuda.on }}" onClick="{{ menu.ajuda.alternar }}" aria-expanded="{{ menu.ajuda.exp }}" aria-controls="dk-ajuda-fly" aria-label="{{ menu.ajuda.rot }}" style="width:44px;height:44px;flex:none;border:0;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:{{ menu.ajuda.icCor }};background:{{ menu.ajuda.icBg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg><sc-if value="{{ menu.ajuda.temBadge }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#B42318;color:#FFFFFF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ajuda.badge }}</span></sc-if><span class="dk-tip" aria-hidden="true">Ajuda e suporte</span></button><div id="dk-ajuda-fly" style="display:{{ menu.ajuda.disp }};position:absolute;left:54px;bottom:0;width:280px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);padding:6px;z-index:45;text-align:left"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;display:flex;flex-direction:column;gap:2px"><span style="font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:#1A1A2E">Ajuda e suporte</span><span style="font-size:12px;color:#475467">{{ menu.ajuda.sub }}</span></p><ul aria-label="Ajuda e suporte" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px"><sc-for list="{{ menu.ajuda.itens }}" as="h" hint-placeholder-count="5"><li style="display:flex;flex-direction:column"><a href="{{ h.href }}" class="dk-sub" aria-current="{{ h.cur }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35;text-decoration:none;font-weight:{{ h.peso }};color:{{ h.cor }};background:{{ h.bg }};box-shadow:{{ h.barra }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ h.icone }}"></path></svg><span style="flex:1;min-width:0">{{ h.nome }}</span><sc-if value="{{ h.temBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FEE4E2;color:#912018;white-space:nowrap">{{ h.badge }}</span></sc-if></a></li></sc-for></ul></div></div><a href="{{ menu.perfil }}" class="dk-ic" aria-label="Meu perfil, {{ menu.nome }}" aria-current="{{ menu.perfilCur }}" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;background:{{ menu.perfilBg }}"><span aria-hidden="true" style="width:30px;height:30px;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ini }}</span><span class="dk-tip" aria-hidden="true">Meu perfil</span></a><button type="button" class="dk-ic" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" aria-label="Abrir menu" style="width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:#3D4250;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"></path></svg><span class="dk-tip" aria-hidden="true">Abrir menu</span></button></div>
+</nav>
+</sc-if>
+<!-- DK-MENU-DONA: FIM DA MARCACAO -->
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;position:relative">
+<header style="min-height:64px;flex:none;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 24px">
+<button type="button" style="height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Clínica Modelo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+<label for="busca-topo" style="flex:1 1 200px;max-width:420px;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:#F0F2F5;color:#616161;box-shadow:inset 0 0 0 1px #7D8696"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar</span><input id="busca-topo" type="search" placeholder="Buscar paciente por nome, CPF ou celular" style="flex:1;min-width:0;border:0;background:transparent;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;outline-offset:2px"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+<a href="vf-r11b-paciente-dono.dc.html" aria-label="Mudar para o tema escuro" title="Tema escuro" style="width:40px;height:40px;border-radius:50%;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;box-sizing:border-box;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg></a>
+<button type="button" onClick="{{ toggleSino }}" aria-expanded="{{ sino }}" aria-label="Avisos, 5 não lidos" style="position:relative;width:40px;height:40px;border-radius:50%;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">5</span></button>
+<div data-dk-conta="1" onKeyDown="{{ menu.conta.tecla }}" style="position:relative;display:flex;flex:none"><button type="button" id="dk-conta-btn" class="dk-conta-av" onClick="{{ menu.conta.alternar }}" aria-expanded="{{ menu.conta.expandida }}" aria-controls="dk-conta" aria-label="Sua conta, {{ menu.nome }}" style="width:36px;height:36px;padding:0;border:0;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-family:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer">{{ menu.ini }}</button>
+<div id="dk-conta" style="display:{{ menu.conta.disp }};position:absolute;right:0;top:46px;width:250px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.14);padding:6px;font-size:14px;line-height:1.35;color:#1A1A2E;text-align:left;z-index:40"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.conta.cab }}</span></p>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column"><li><a href="{{ menu.perfil }}" class="dk-conta-it" aria-current="{{ menu.perfilCur }}" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E">Meu perfil</a></li><li><a href="{{ menu.perfil }}" class="dk-conta-it" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E">Preferências de avisos</a></li><li><button type="button" class="dk-conta-it" onClick="{{ menu.ajuda.contaAlt }}" aria-expanded="{{ menu.ajuda.contaExp }}" aria-controls="dk-conta-ajuda" style="width:100%;display:flex;align-items:center;gap:8px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#1A1A2E;font:400 14px 'Roboto',sans-serif;text-align:left;cursor:pointer"><span style="flex:1;min-width:0">Ajuda e suporte</span><sc-if value="{{ menu.ajuda.temBadge }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">{{ menu.ajuda.badge }}</span></sc-if><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{ menu.ajuda.contaGiro }})"><path d="m6 9 6 6 6-6"></path></svg></button><ul id="dk-conta-ajuda" aria-label="Ajuda e suporte" style="display:{{ menu.ajuda.contaDisp }};flex-direction:column;list-style:none;margin:0 0 4px;padding:0"><sc-for list="{{ menu.ajuda.itens }}" as="h" hint-placeholder-count="5"><li><a href="{{ h.href }}" class="dk-conta-it" aria-current="{{ h.cur }}" style="display:flex;align-items:center;gap:8px;padding:8px 10px 8px 22px;border-radius:8px;font-size:13px;text-decoration:none;color:#1A1A2E;font-weight:{{ h.peso }}"><span style="flex:1;min-width:0">{{ h.nome }}</span><sc-if value="{{ h.temBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FEE4E2;color:#912018;white-space:nowrap">{{ h.badge }}</span></sc-if></a></li></sc-for></ul></li><li><a href="vf-r7b-login.dc.html" class="dk-conta-it" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#B42318">Sair</a></li></ul></div></div>
+</div>
+</header>
+
+<sc-if value="{{ sino }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Avisos" style="position:absolute;top:58px;right:20px;width:400px;max-width:calc(100% - 40px);box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);z-index:30;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E1E4E8"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avisos</h2><button type="button" onClick="{{ toggleSino }}" style="border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer">Fechar</button></div>
+<ul style="list-style:none;margin:0;padding:4px 0;max-height:430px;overflow:auto">
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="vf-r4b-estoque.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Estoque baixo</span><span style="font-size:13px;color:#3D4250">Toxina botulínica 100U: 2 frascos, abaixo do mínimo de 3.</span><span style="font-size:12px;color:#616161">Há 2 min</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="vf-r1b-filas.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Solicitação online para aprovar</span><span style="font-size:13px;color:#3D4250">Sofia Martins pediu Avaliação facial hoje, 11:00, com você.</span><span style="font-size:12px;color:#616161">Há 10 min</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="vf-r4b-cobrar.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Pedido de desconto acima do limite</span><span style="font-size:13px;color:#3D4250">Fernanda pediu 15% para Renata Dias na limpeza de pele (R$ 180,00 → R$ 153,00). Aprove ou recuse.</span><span style="font-size:12px;color:#616161">Há 14 min</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="vf-r5b-orcamentos.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Orçamento aceito pela paciente</span><span style="font-size:13px;color:#3D4250">Camila Rocha aceitou pela página só a toxina (R$ 760,00). Confirme para cobrar e marcar.</span><span style="font-size:12px;color:#616161">Há 33 min</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="vf-r4b-caixa.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Pagamento recebido</span><span style="font-size:13px;color:#3D4250">Mariana Alves pagou R$ 150,00 no PIX.</span><span style="font-size:12px;color:#616161">Há 33 min</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;"></span><a href="vf-r5b-orcamentos.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Orçamento aceito pela paciente</span><span style="font-size:13px;color:#3D4250">Juliana Prado aceitou pela página a toxina e o pacote de bioestimulador (R$ 3.555,00). Confirme para cobrar e marcar.</span><span style="font-size:12px;color:#616161">Há 15 min</span></a></li>
+</ul>
+<div style="display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid #E1E4E8"><a href="{{ menu.avisos }}" style="font-size:13px;font-weight:500">Ver todos os avisos</a><a href="{{ menu.perfil }}" style="font-size:13px;font-weight:500">Preferências de avisos</a></div>
+</div>
+</sc-if>
+
+<main style="flex:1;padding:20px 24px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0">
+
+<nav aria-label="Caminho" style="font-size:13px;color:#616161;display:flex;gap:6px;align-items:center"><a href="vf-r2a-lista.dc.html" style="font-size:13px">Pacientes</a><span aria-hidden="true">›</span><span aria-current="page">{{ vp.nome }}</span></nav>
+
+<section aria-label="Paciente" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;position:relative">
+<span style="width:56px;height:56px;flex:none;border-radius:50%;background:#E3F2FD;color:#1565C0;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ vp.ini }}</span>
+<div style="flex:1 1 380px;display:flex;flex-direction:column;gap:6px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><h1 style="margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600">{{ vp.nome }}</h1><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:6px;background:#F0F2F5;color:#3D4250;font-size:12px">VIP</span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:6px;background:#F0F2F5;color:#3D4250;font-size:12px">Pacote ativo</span></div>
+<span style="font-size:14px;color:#3D4250">{{ vp.linha1 }}</span>
+<span style="display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:#3D4250"><span>{{ vp.cel }}</span><sc-if value="{{ vp.temEmail }}" hint-placeholder-val="{{ true }}"><span>{{ vp.email }}</span></sc-if><span>{{ vp.cpfTxt }}</span></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<a href="vf-r1b-agenda-dia.dc.html" style="height:38px;padding:0 16px;display:flex;align-items:center;gap:6px;border-radius:8px;background:#1976D2;color:#FFFFFF;font-size:14px;font-weight:500;text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Agendar</a>
+<button type="button" id="ed-abrir-topo" onClick="{{ abrirEditar }}" aria-haspopup="dialog" style="box-sizing:content-box;height:38px;padding:0 14px;display:flex;align-items:center;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Editar</button>
+<button type="button" onClick="{{ toggleMais }}" aria-expanded="{{ mais }}" aria-haspopup="true" style="height:38px;padding:0 12px;display:flex;align-items:center;gap:6px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Mais ações<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+</div>
+<sc-if value="{{ mais }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;top:64px;right:20px;width:300px;max-width:calc(100% - 40px);background:#FFFFFF;border:1px solid #E1E4E8;border-radius:10px;box-shadow:0 12px 32px rgba(16,24,40,0.16);z-index:20;padding:6px;display:flex;flex-direction:column">
+<a href="vf-r2b-lgpd.dc.html" style="display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;text-decoration:none;color:#1A1A2E"><span style="font-size:14px;font-weight:500">Exportar os dados da paciente</span><span style="font-size:12px;color:#616161">Cópia para entregar a ela (LGPD)</span></a>
+<a href="vf-r2b-lgpd.dc.html" style="display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;text-decoration:none;color:#1A1A2E"><span style="font-size:14px;font-weight:500">Desativar paciente</span><span style="font-size:12px;color:#616161">Sai da lista de ativos; dá para reativar</span></a>
+<div style="height:1px;background:#E1E4E8;margin:4px 0"></div>
+<a href="vf-r2b-lgpd.dc.html" style="display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;text-decoration:none;color:#B42318"><span style="font-size:14px;font-weight:500">Anonimizar (LGPD)</span><span style="font-size:12px;color:#616161">Irreversível. Só a dona pode fazer.</span></a>
+</div>
+</sc-if>
+</section>
+
+<div role="note" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;border-radius:10px;background:#FEF3F2;border:1px solid #FDA29B;color:#912018;font-size:14px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"></path><path d="M12 10v4M12 17v.01"></path></svg>
+<strong style="font-weight:700">Alergia: lidocaína.</strong><span>Não usar anestésico com lidocaína.</span>
+<span style="color:#3D4250">Contraindicações: nenhuma informada · revisado na anamnese de 12/11</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;border-radius:10px;background:#EDE9FE;color:#3B1C7A;font-size:14px">
+<span style="width:8px;height:8px;border-radius:50%;background:#5B21B6"></span>
+<span><strong style="font-weight:500">Hoje, 09:00:</strong> Toxina botulínica com a Dra. Ana Lima · em atendimento</span>
+<a href="vf-r1b-atendimento.dc.html" style="margin-left:auto;font-size:14px;font-weight:500;color:#3B1C7A">Abrir atendimento</a>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px">
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#616161">Próximo horário</span><span style="font-size:16px;font-weight:500">09/12, 10:00</span><span style="font-size:13px;color:#3D4250">Drenagem com a Carla (sessão 6 de 10)</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#616161">Saldo pendente</span><span style="font-size:16px;font-weight:500;color:#B42318">R$ 375,00</span><span style="font-size:13px;color:#3D4250">Parcela do pacote, venceu em 10/11</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#616161">Pacote</span><span style="font-size:16px;font-weight:500">5 de 10 sessões</span><span style="font-size:13px;color:#3D4250">Drenagem linfática · sem sessões desde 20/06, sessão 6 marcada para 09/12</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#616161">Crédito</span><span style="font-size:16px;font-weight:500">R$ 150,00</span><span style="font-size:13px;color:#3D4250">Da avaliação de 12/11, desconta ao finalizar</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#616161">Presença</span><span style="font-size:16px;font-weight:500">10 atendimentos</span><span style="font-size:13px;color:#3D4250">1 falta · 0 cancelamentos</span></div>
+</div>
+
+<section style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;display:flex;flex-direction:column;min-width:0">
+<div role="tablist" aria-label="Seções da paciente" style="display:flex;gap:2px;padding:0 12px;border-bottom:1px solid #E1E4E8;overflow-x:auto">
+<sc-for list="{{ abas }}" as="a" hint-placeholder-count="8"><button type="button" role="tab" aria-selected="{{ a.on }}" onClick="{{ a.pick }}" style="height:46px;padding:0 12px;border:0;border-bottom:2px solid {{ a.linha }};background:transparent;color:{{ a.cor }};font:{{ a.peso }} 14px 'Roboto',sans-serif;white-space:nowrap;cursor:pointer">{{ a.nome }}</button></sc-for>
+</div>
+
+<div role="tabpanel" style="padding:16px;display:flex;flex-direction:column;gap:16px">
+
+<sc-if value="{{ t.resumo }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Próximos agendamentos</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid #E1E4E8;border-radius:10px;border-left:4px solid #F3C6DA"><span style="font-size:14px;font-weight:500;min-width:92px">Hoje, 09:00</span><span style="font-size:14px;flex:1">Toxina botulínica · Dra. Ana Lima</span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:12px;font-weight:500">Em atendimento</span></li>
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid #E1E4E8;border-radius:10px;border-left:4px solid #C3DAF5"><span style="font-size:14px;font-weight:500;min-width:92px">09/12, 10:00</span><span style="font-size:14px;flex:1">Drenagem linfática · sessão 6 de 10 · Carla Souza</span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#DCFCE7;color:#166534;font-size:12px;font-weight:500">Confirmado</span></li>
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid #E1E4E8;border-radius:10px;border-left:4px solid #F3C6DA"><span style="font-size:14px;font-weight:500;min-width:92px">22/12, 09:00</span><span style="font-size:14px;flex:1">Retorno da toxina · Dra. Ana Lima</span><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#E9EDF3;color:#344054;font-size:12px;font-weight:500">Agendado</span></li>
+</ul>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Histórico de atendimentos</h2><button type="button" onClick="{{ irAgendamentos }}" style="margin-left:auto;border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer">Ver todos (14)</button></div>
+<div style="overflow-x:auto"><table style="width:100%;min-width:480px;border-collapse:collapse;font-size:13px">
+<thead><tr style="text-align:left;color:#3D4250;background:#F8F9FB"><th scope="col" aria-sort="{{ oHist.data.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oHist.data.go }}"><span>Data</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oHist.data.cor }}">{{ oHist.data.seta }}</span></button></th><th scope="col" aria-sort="{{ oHist.serv.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oHist.serv.go }}"><span>Serviço</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oHist.serv.cor }}">{{ oHist.serv.seta }}</span></button></th><th scope="col" aria-sort="{{ oHist.prof.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oHist.prof.go }}"><span>Profissional</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oHist.prof.cor }}">{{ oHist.prof.seta }}</span></button></th><th scope="col" aria-sort="{{ oHist.valor.aria }}" style="padding:0 10px;font-weight:500;text-align:right"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oHist.valor.go }}"><span>Valor</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oHist.valor.cor }}">{{ oHist.valor.seta }}</span></button></th></tr></thead>
+<tbody>
+<sc-for list="{{ hist }}" as="r" hint-placeholder-count="8"><tr style="border-top:1px solid #F0F1F4"><td style="padding:8px 10px">{{ r.data }}</td><td style="padding:8px 10px">{{ r.serv }}</td><td style="padding:8px 10px">{{ r.prof }}</td><td style="padding:8px 10px;text-align:right"><sc-if value="{{ r.faltou }}" hint-placeholder-val="{{ false }}"><span style="height:20px;padding:0 7px;display:inline-flex;align-items:center;border-radius:999px;background:#FEE2E2;color:#991B1B;font-size:12px;font-weight:500">Faltou</span></sc-if><sc-if value="{{ r.texto }}" hint-placeholder-val="{{ true }}"><span>{{ r.valor }}</span></sc-if></td></tr></sc-for>
+</tbody></table></div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Indicações</h2>
+<dl style="margin:0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 10px;font-size:14px">
+<dt style="color:#616161">Veio por</dt><dd style="margin:0">{{ vp.origem }}</dd>
+<dt style="color:#616161">Indicou</dt><dd style="margin:0"><a href="#">Paula Nunes</a>, que é paciente desde abr/2025</dd>
+</dl>
+</div>
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Observações</h2>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">{{ vp.obs }}</p>
+<span style="font-size:12px;color:#616161">{{ obsEditada }}</span>
+</div>
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Termos</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px">
+<li style="display:flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Termo de consentimento da toxina botulínica (v1), assinado em 10/03</li>
+<sc-if value="{{ ad.pode }}" hint-placeholder-val="{{ true }}"><li style="display:flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Termo de uso de imagem, assinado em 10/03: permite divulgação</li></sc-if><sc-if value="{{ ad.bloq }}" hint-placeholder-val="{{ false }}"><li style="display:flex;gap:8px;align-items:center;color:#616161"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"></path></svg>Sem termo de uso de imagem: fotos só no prontuário</li></sc-if>
+</ul>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ t.agendamentos }}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x:auto"><table style="width:100%;min-width:640px;border-collapse:collapse;font-size:13px">
+<caption style="text-align:left;padding:0 0 10px;font-family:'Sora',sans-serif;font-size:15px;font-weight:600;color:#1A1A2E">Agendamentos</caption>
+<thead><tr style="text-align:left;color:#3D4250;background:#F8F9FB"><th scope="col" aria-sort="{{ oAg.quando.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oAg.quando.go }}"><span>Data e hora</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oAg.quando.cor }}">{{ oAg.quando.seta }}</span></button></th><th scope="col" aria-sort="{{ oAg.serv.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oAg.serv.go }}"><span>Serviço</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oAg.serv.cor }}">{{ oAg.serv.seta }}</span></button></th><th scope="col" aria-sort="{{ oAg.prof.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oAg.prof.go }}"><span>Profissional</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oAg.prof.cor }}">{{ oAg.prof.seta }}</span></button></th><th scope="col" aria-sort="{{ oAg.st.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oAg.st.go }}"><span>Situação</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oAg.st.cor }}">{{ oAg.st.seta }}</span></button></th><th scope="col" aria-sort="{{ oAg.origem.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oAg.origem.go }}"><span>Como foi marcado</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oAg.origem.cor }}">{{ oAg.origem.seta }}</span></button></th></tr></thead>
+<tbody>
+<sc-for list="{{ agend }}" as="g" hint-placeholder-count="8"><tr style="border-top:1px solid #F0F1F4"><td style="padding:8px 10px;white-space:nowrap">{{ g.quando }}</td><td style="padding:8px 10px">{{ g.serv }}</td><td style="padding:8px 10px">{{ g.prof }}</td><td style="padding:8px 10px"><span style="height:20px;padding:0 7px;display:inline-flex;align-items:center;border-radius:999px;background:{{ g.bg }};color:{{ g.fg }};font-size:12px;font-weight:500">{{ g.st }}</span></td><td style="padding:8px 10px;color:#3D4250">{{ g.origem }}</td></tr></sc-for>
+</tbody></table></div>
+</sc-if>
+
+<sc-if value="{{ t.ficha }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Ficha estética</h2><span style="font-size:13px;color:#616161">A dona vê a ficha de todos os pacientes. A recepção nunca vê.</span><a href="vf-r1b-atendimento.dc.html" style="margin-left:auto;font-size:14px;font-weight:500">Abrir a ficha completa</a></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px">
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:500">Anamnese</span><span style="font-size:13px;color:#3D4250;line-height:1.5">Modelo Facial padrão. Alergia a lidocaína; sem medicamentos de uso contínuo; não gestante.</span><span style="font-size:12px;color:#616161">12/11/2026 · Dra. Ana Lima</span></div>
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:500">Avaliação</span><span style="font-size:13px;color:#3D4250;line-height:1.5">Rugas dinâmicas moderadas na testa e na glabela, leves na região periorbital.</span><span style="font-size:12px;color:#616161">12/11/2026 · Dra. Ana Lima · editada em 13/11</span></div>
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:500">Plano sugerido</span><span style="font-size:13px;color:#3D4250;line-height:1.5">Toxina botulínica no terço superior (1 sessão). Preenchimento labial como opção, sem pressa.</span><span style="font-size:12px;color:#616161">Toxina aprovada em 12/11</span></div>
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:500">Evoluções</span><span style="font-size:13px;color:#3D4250;line-height:1.5">10 evoluções: 5 sessões de drenagem da Carla Souza, 2 avaliações, 1 toxina, 1 retorno e 1 limpeza de pele.</span><span style="font-size:12px;color:#616161">Última em 05/12/2026</span></div>
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:500">Medidas</span><span style="font-size:13px;color:#3D4250;line-height:1.5">5 registros. Desde a 1ª sessão: −0,7 kg, −2 cm de cintura, −2 cm de abdômen.</span><span style="font-size:12px;color:#616161">Última em 20/06/2026</span></div>
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:500">Atendimento de hoje</span><span style="font-size:13px;color:#3D4250;line-height:1.5">Toxina botulínica, em andamento desde 09:04.</span><a href="vf-r1b-atendimento.dc.html" style="font-size:13px;font-weight:500">Continuar o atendimento</a></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ t.fotos }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Fotos por área</h2><sc-if value="{{ ad.pode }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:#14532D">Termo de uso de imagem assinado em 10/03/2026: permite divulgação.</span></sc-if><sc-if value="{{ ad.bloq }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#616161">Sem termo de uso de imagem: as fotos ficam só no prontuário.</span></sc-if></div>
+<section aria-labelledby="cmp-t" style="border:1px solid #E1E4E8;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px"><div style="flex:1 1 320px;display:flex;flex-direction:column;gap:2px"><h3 id="cmp-t" style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Comparar antes e depois · Rosto, frente</h3><span style="font-size:13px;color:#616161">Toxina botulínica de 10/03/2026 e retorno de 24/03/2026, com a Dra. Ana Lima</span></div><sc-if value="{{ ad.pode }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ ad.abrir }}" aria-haspopup="dialog" style="height:40px;padding:0 16px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;cursor:pointer;text-decoration:none;font:500 14px 'Roboto',sans-serif;border:0;background:#1976D2;color:#FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"></path></svg>Montar para divulgação</button></sc-if><sc-if value="{{ ad.bloq }}" hint-placeholder-val="{{ false }}"><span role="button" aria-disabled="true" aria-describedby="cmp-motivo" style="height:40px;padding:0 16px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;cursor:pointer;text-decoration:none;font:500 14px 'Roboto',sans-serif;border:1px solid #D0D5DD;background:#E1E4E8;color:#475467;cursor:not-allowed"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"></path></svg>Montar para divulgação</span></sc-if></div>
+<sc-if value="{{ ad.bloq }}" hint-placeholder-val="{{ false }}"><div id="cmp-motivo" role="note" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border-radius:10px;background:#F9FAFB;border:1px solid #D0D5DD;font-size:13px;line-height:1.45;color:#344054"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475467" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"></path></svg><span style="flex:1 1 360px">Bloqueado: a Juliana não tem termo de uso de imagem que permita divulgação. As fotos ficam só no prontuário.</span><a href="{{ ad.mpHref }}" style="font-weight:500">Assinar no modo paciente</a></div></sc-if>
+<div style="position:relative;height:240px;border-radius:10px;overflow:hidden;display:flex"><div style="width:{{ ad.cmpEsq }};display:flex;overflow:hidden"><div role="img" aria-label="Foto de antes: rosto, frente, 10 de março de 2026" style="position:relative;flex:1;min-width:0;min-height:0;background:#E9EDF3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#475467;"><span style="position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#FFFFFF;color:#1A1A2E">Antes</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="4"></circle><path d="M5 21c1.2-4 3.8-6 7-6s5.8 2 7 6"></path></svg><span style="font-size:12px;font-weight:500;color:#344054">Foto · rosto, frente</span><span style="font-size:11px;color:#475467">10/03/2026</span></div></div><span aria-hidden="true" style="width:3px;flex:none;background:#FFFFFF;box-shadow:0 0 0 1px rgba(16,24,40,0.2)"></span><div style="flex:1;display:flex;overflow:hidden"><div role="img" aria-label="Foto de depois: rosto, frente, 24 de março de 2026" style="position:relative;flex:1;min-width:0;min-height:0;background:#E6F6F4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#475467;"><span style="position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#FFFFFF;color:#1A1A2E">Depois</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="4"></circle><path d="M5 21c1.2-4 3.8-6 7-6s5.8 2 7 6"></path></svg><span style="font-size:12px;font-weight:500;color:#344054">Foto · rosto, frente</span><span style="font-size:11px;color:#475467">24/03/2026</span></div></div></div>
+<label style="display:flex;align-items:center;gap:12px;font-size:13px;color:#344054">Divisão<input type="range" min="10" max="90" value="{{ ad.cmpPos }}" onChange="{{ ad.mudaCmp }}" aria-label="Divisão entre antes e depois" class="ad-range" style="flex:1"></label>
+<sc-if value="{{ ad.temUltima }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;display:flex;align-items:center;gap:8px;font-size:13px;color:#14532D"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12 5 5L20 7"></path></svg><span>{{ ad.ultima }}</span></p></sc-if>
+</section>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">
+<sc-for list="{{ fotos }}" as="ft" hint-placeholder-count="6"><figure style="margin:0;display:flex;flex-direction:column;gap:6px"><div role="img" aria-label="{{ ft.alt }}" style="aspect-ratio:4 / 5;border-radius:10px;background:{{ ft.bg }};display:flex;align-items:center;justify-content:center;color:#5A4A40"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="4"></circle><path d="M5 21c1.2-4 3.8-6 7-6s5.8 2 7 6"></path></svg></div><figcaption style="font-size:12px;color:#3D4250"><strong style="font-weight:500;color:#1A1A2E">{{ ft.area }}</strong> · {{ ft.quando }}</figcaption></figure></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ t.financeiro }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Cobranças e recebimentos</h2><span style="font-size:13px;color:#616161">Pago no total: R$ 2.555,00 · pendente: R$ 375,00</span><a href="#" style="margin-left:auto;height:36px;padding:0 14px;display:flex;align-items:center;border-radius:8px;background:#1976D2;color:#FFFFFF;font-size:14px;font-weight:500;text-decoration:none">Cobrar R$ 375,00</a></div>
+<div style="overflow-x:auto"><table style="width:100%;min-width:640px;border-collapse:collapse;font-size:13px">
+<thead><tr style="text-align:left;color:#3D4250;background:#F8F9FB"><th scope="col" aria-sort="{{ oFin.data.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oFin.data.go }}"><span>Data</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oFin.data.cor }}">{{ oFin.data.seta }}</span></button></th><th scope="col" aria-sort="{{ oFin.desc.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oFin.desc.go }}"><span>Descrição</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oFin.desc.cor }}">{{ oFin.desc.seta }}</span></button></th><th scope="col" aria-sort="{{ oFin.valor.aria }}" style="padding:0 10px;font-weight:500;text-align:right"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oFin.valor.go }}"><span>Valor</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oFin.valor.cor }}">{{ oFin.valor.seta }}</span></button></th><th scope="col" aria-sort="{{ oFin.pag.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oFin.pag.go }}"><span>Pagamento</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oFin.pag.cor }}">{{ oFin.pag.seta }}</span></button></th><th scope="col" aria-sort="{{ oFin.sit.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oFin.sit.go }}"><span>Situação</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oFin.sit.cor }}">{{ oFin.sit.seta }}</span></button></th></tr></thead>
+<tbody>
+<sc-for list="{{ fin }}" as="r" hint-placeholder-count="7"><tr style="border-top:1px solid #F0F1F4"><td style="padding:8px 10px">{{ r.data }}</td><td style="padding:8px 10px">{{ r.desc }}</td><td style="padding:8px 10px;text-align:right;color:{{ r.vCor }};font-weight:{{ r.vPeso }}">{{ r.valor }}</td><td style="padding:8px 10px;color:{{ r.pCor }}">{{ r.pag }}</td><td style="padding:8px 10px"><span style="height:20px;padding:0 7px;display:inline-flex;align-items:center;border-radius:999px;background:{{ r.bg }};color:{{ r.fg }};font-size:12px;font-weight:500">{{ r.sit }}</span></td></tr></sc-for>
+</tbody></table></div>
+</sc-if>
+
+<sc-if value="{{ t.pacotes }}" hint-placeholder-val="{{ false }}">
+<div style="border:1px solid #E1E4E8;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;max-width:640px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Drenagem linfática · 10 sessões</h2><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:500">Sem sessões desde 20/06, sessão 6 marcada para 09/12</span></div>
+<div role="progressbar" aria-label="Sessões usadas" aria-valuenow="5" aria-valuemin="0" aria-valuemax="10" style="height:10px;border-radius:5px;background:#E9EDF3;overflow:hidden"><div style="width:50%;height:100%;background:#1976D2"></div></div>
+<dl style="margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;font-size:14px">
+<div><dt style="font-size:12px;color:#616161">Usadas</dt><dd style="margin:0;font-weight:500">5 sessões</dd></div>
+<div><dt style="font-size:12px;color:#616161">Restam</dt><dd style="margin:0;font-weight:500">5 sessões</dd></div>
+<div><dt style="font-size:12px;color:#616161">Valor</dt><dd style="margin:0;font-weight:500">R$ 1.250,00</dd></div>
+<div><dt style="font-size:12px;color:#616161">Vendido em</dt><dd style="margin:0;font-weight:500">02/05 por Fernanda Lopes</dd></div>
+</dl>
+<a href="vf-r1b-agenda-dia.dc.html" style="align-self:flex-start;height:36px;padding:0 14px;display:flex;align-items:center;border-radius:8px;border:1px solid #D0D5DD;color:#1A1A2E;font-size:14px;font-weight:500;text-decoration:none">Agendar a sessão 7</a>
+</div>
+</sc-if>
+
+<sc-if value="{{ t.termos }}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x:auto"><table style="width:100%;min-width:560px;border-collapse:collapse;font-size:13px">
+<caption style="text-align:left;padding:0 0 10px;font-family:'Sora',sans-serif;font-size:15px;font-weight:600;color:#1A1A2E">Termos assinados</caption>
+<thead><tr style="text-align:left;color:#3D4250;background:#F8F9FB"><th scope="col" aria-sort="{{ oTer.termo.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oTer.termo.go }}"><span>Termo</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oTer.termo.cor }}">{{ oTer.termo.seta }}</span></button></th><th scope="col" aria-sort="{{ oTer.quando.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oTer.quando.go }}"><span>Assinado em</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oTer.quando.cor }}">{{ oTer.quando.seta }}</span></button></th><th scope="col" aria-sort="{{ oTer.como.aria }}" style="padding:0 10px;font-weight:500"><button type="button" class="th-ord" style="min-height:31px" onClick="{{ oTer.como.go }}"><span>Como</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oTer.como.cor }}">{{ oTer.como.seta }}</span></button></th><th scope="col" style="padding:8px 10px;font-weight:500;white-space:nowrap">Ações</th></tr></thead>
+<tbody>
+<sc-for list="{{ termos }}" as="r" hint-placeholder-count="2"><tr style="border-top:1px solid #F0F1F4"><td style="padding:8px 10px">{{ r.termo }}</td><td style="padding:8px 10px">{{ r.quando }}</td><td style="padding:8px 10px">{{ r.como }}</td><td style="padding:8px 10px"><a href="#">Ver PDF</a></td></tr></sc-for>
+</tbody></table></div>
+</sc-if>
+
+<sc-if value="{{ t.dados }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Dados do cadastro</h2><button type="button" id="ed-abrir-dados" onClick="{{ abrirEditarDados }}" aria-haspopup="dialog" style="margin-left:auto;padding:0;border:0;background:transparent;color:#1565C0;font:500 14px 'Roboto',sans-serif;text-decoration:underline;cursor:pointer">Editar</button></div>
+<dl style="margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 24px;font-size:14px">
+<div><dt style="font-size:12px;color:#616161">Nome completo</dt><dd style="margin:0">{{ vp.nome }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">CPF</dt><dd style="margin:0">{{ vp.dCpf }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">Nascimento</dt><dd style="margin:0">{{ vp.dNasc }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">Sexo</dt><dd style="margin:0">{{ vp.dSexo }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">Celular</dt><dd style="margin:0">{{ vp.dCel }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">E-mail</dt><dd style="margin:0">{{ vp.dEmail }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">Endereço</dt><dd style="margin:0">{{ vp.dEnd }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">Origem</dt><dd style="margin:0">{{ vp.origem }}</dd></div>
+<div><dt style="font-size:12px;color:#616161">Cadastrada por</dt><dd style="margin:0">Fernanda Lopes, em 10/03/2026</dd></div>
+</dl>
+</sc-if>
+
+</div>
+</section>
+</main>
+</div>
+<sc-if value="{{ ed.aberto }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:40;background:rgba(16,24,40,0.45);display:flex;justify-content:center;align-items:flex-start;padding:32px 16px;box-sizing:border-box;overflow:auto">
+<section role="dialog" aria-modal="true" aria-labelledby="titulo-editar" aria-describedby="editar-quem" onKeyDown="{{ ed.tecla }}" style="width:100%;max-width:780px;background:#FFFFFF;color:#1A1A2E;border-radius:18px;box-shadow:0 24px 64px rgba(16,24,40,0.28);display:flex;flex-direction:column">
+
+<div style="display:flex;align-items:flex-start;gap:12px;padding:18px 22px;border-bottom:1px solid #E1E4E8">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><h2 id="titulo-editar" style="margin:0;font-family:'Sora',sans-serif;font-size:20px;font-weight:600">Editar cadastro</h2><span id="editar-quem" style="font-size:14px;color:#4B5563">{{ ed.quem }}</span></div>
+<button type="button" onClick="{{ ed.fechar }}" aria-label="Fechar sem salvar" style="width:36px;height:36px;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:#4B5563;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+
+<div role="tablist" aria-label="Seções do cadastro" style="padding:14px 22px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #F0F1F4">
+<sc-for list="{{ ed.abas }}" as="a" hint-placeholder-count="3"><button type="button" role="tab" id="{{ a.id }}" aria-selected="{{ a.on }}" aria-controls="ed-painel" onClick="{{ a.go }}" style="flex:1 1 140px;min-height:40px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:0;text-align:left;font:500 13px 'Roboto',sans-serif;cursor:pointer;{{ a.css }}"><span>{{ a.t }}</span><sc-if value="{{ a.temFalta }}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto;height:20px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:500;white-space:nowrap">{{ a.falta }}</span></sc-if></button></sc-for>
+</div>
+
+<div id="ed-painel" role="tabpanel" aria-labelledby="{{ ed.abaId }}" style="padding:20px 22px;display:flex;flex-direction:column;gap:16px">
+
+<sc-if value="{{ ed.p1 }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-if value="{{ ed.temFaltaTxt }}" hint-placeholder-val="{{ false }}"><div role="note" style="padding:10px 12px;border-radius:10px;background:#FEF3C7;color:#7A3E00;font-size:13px;line-height:1.45">{{ ed.faltaTxt }}</div></sc-if>
+<sc-if value="{{ ed.temDup }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 12px;border-radius:10px;background:#FFF7ED;border:1px solid #FDBA74;color:#7C2D12;font-size:13px;line-height:1.45"><span>Este celular também é de Mariana Alves. Se for a mesma pessoa, junte os cadastros em vez de completar este. </span><a href="vf-r2b-duplicados.dc.html" style="color:#9A3412;font-weight:500">Comparar</a></div></sc-if>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Nome completo</span><input id="ed-nome" type="text" value="{{ ed.f.nome }}" onChange="{{ ed.on.nome }}" aria-invalid="{{ ed.inv.nome }}" style="height:42px;border-radius:10px;border:1px solid {{ ed.bd.nome }};padding:0 12px;background:{{ ed.fd.nome }};font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><sc-if value="{{ ed.err.nome }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.nome }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Celular com DDD</span><input type="tel" value="{{ ed.f.cel }}" onChange="{{ ed.on.cel }}" aria-invalid="{{ ed.inv.cel }}" style="height:42px;border-radius:10px;border:1px solid {{ ed.bd.cel }};padding:0 12px;background:{{ ed.fd.cel }};font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><sc-if value="{{ ed.err.cel }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.cel }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px"><span>CPF</span><span style="font-weight:400;color:#616161">{{ ed.dica.cpf }}</span><sc-if value="{{ ed.falta.cpf }}" hint-placeholder-val="{{ false }}"><span style="height:20px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:500">Falta preencher</span></sc-if></span><input type="text" inputmode="numeric" value="{{ ed.f.cpf }}" onChange="{{ ed.on.cpf }}" aria-invalid="{{ ed.inv.cpf }}" placeholder="000.000.000-00" style="height:42px;border-radius:10px;border:1px solid {{ ed.bd.cpf }};padding:0 12px;background:{{ ed.fd.cpf }};font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><sc-if value="{{ ed.err.cpf }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-weight:400;color:#B42318">{{ ed.err.cpf }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px"><span>Data de nascimento</span><span style="font-weight:400;color:#616161">{{ ed.idadeTxt }}</span><sc-if value="{{ ed.falta.nasc }}" hint-placeholder-val="{{ false }}"><span style="height:20px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:500">Falta preencher</span></sc-if></span><input type="text" inputmode="numeric" value="{{ ed.f.nasc }}" onChange="{{ ed.on.nasc }}" aria-invalid="{{ ed.inv.nasc }}" placeholder="dd/mm/aaaa" style="height:42px;border-radius:10px;border:1px solid {{ ed.bd.nasc }};padding:0 12px;background:{{ ed.fd.nasc }};font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><sc-if value="{{ ed.err.nasc }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.nasc }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Sexo <span style="font-weight:400;color:#616161">(opcional)</span></span><select value="{{ ed.f.sexo }}" onChange="{{ ed.on.sexo }}" style="height:42px;border-radius:10px;border:1px solid #7D8696;padding:0 10px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><option value="">Não informar</option><option value="F">Feminino</option><option value="M">Masculino</option><option value="O">Outro</option></select></label>
+</div>
+
+<sc-if value="{{ ed.menor }}" hint-placeholder-val="{{ false }}">
+<fieldset style="margin:0;padding:16px;border-radius:14px;border:1.5px solid #1976D2;background:#F5F9FF;display:flex;flex-direction:column;gap:12px">
+<legend style="padding:0 6px;font-size:14px;font-weight:700;color:#1565C0"><span>Responsável legal</span><sc-if value="{{ ed.falta.resp }}" hint-placeholder-val="{{ false }}"><span style="margin-left:8px;height:20px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:500">Falta preencher</span></sc-if></legend>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><span style="flex:1 1 300px;font-size:13px;line-height:1.45;color:#344054">{{ ed.menorTxt }} Os dados do responsável são obrigatórios: é ele quem assina os termos, e o celular dele é o contato da paciente (o dela fica opcional). Pode ser alguém que já é paciente. Aos 18 anos, o responsável deixa de ser exigido.</span><button type="button" onClick="{{ ed.usarRenata }}" style="height:34px;padding:0 12px;border-radius:8px;border:1px solid #1976D2;background:#FFFFFF;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer">Usar Renata Dias, já paciente</button></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Nome do responsável</span><input type="text" value="{{ ed.f.rNome }}" onChange="{{ ed.on.rNome }}" aria-invalid="{{ ed.inv.rNome }}" style="height:40px;border-radius:10px;border:1px solid {{ ed.bd.rNome }};padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:{{ ed.fd.rNome }}"><sc-if value="{{ ed.err.rNome }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.rNome }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Parentesco</span><select value="{{ ed.f.rPar }}" onChange="{{ ed.on.rPar }}" aria-invalid="{{ ed.inv.rPar }}" style="height:40px;border-radius:10px;border:1px solid {{ ed.bd.rPar }};padding:0 10px;background:{{ ed.fd.rPar }};font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><option value="">Escolha</option><option value="Mãe">Mãe</option><option value="Pai">Pai</option><option value="Avó ou avô">Avó ou avô</option><option value="Tutor legal">Tutor legal</option><option value="Outro">Outro</option></select><sc-if value="{{ ed.err.rPar }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.rPar }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>CPF do responsável</span><input type="text" inputmode="numeric" value="{{ ed.f.rCpf }}" onChange="{{ ed.on.rCpf }}" aria-invalid="{{ ed.inv.rCpf }}" placeholder="000.000.000-00" style="height:40px;border-radius:10px;border:1px solid {{ ed.bd.rCpf }};padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:{{ ed.fd.rCpf }}"><sc-if value="{{ ed.err.rCpf }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.rCpf }}</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Celular do responsável</span><input type="tel" value="{{ ed.f.rCel }}" onChange="{{ ed.on.rCel }}" aria-invalid="{{ ed.inv.rCel }}" style="height:40px;border-radius:10px;border:1px solid {{ ed.bd.rCel }};padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:{{ ed.fd.rCel }}"><sc-if value="{{ ed.err.rCel }}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;color:#B42318">{{ ed.err.rCel }}</span></sc-if></label>
+</div>
+</fieldset>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ ed.p2 }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="padding:16px;border-radius:14px;border:1.5px solid #B42318;background:#FFF8F7;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#912018" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 9v5M12 17h.01"></path></svg><h3 style="margin:0;font-size:16px;font-weight:700;color:#912018">Alergias</h3><span style="font-size:12px;color:#7A271A">Aparecem em destaque para toda a equipe</span></div>
+<div role="group" aria-label="Alergias" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ ed.alergias }}" as="a" hint-placeholder-count="6"><button type="button" aria-pressed="{{ a.on }}" onClick="{{ a.go }}" style="height:34px;padding:0 12px;border-radius:999px;font:500 13px 'Roboto',sans-serif;cursor:pointer;{{ a.css }}">{{ a.t }}</button></sc-for></div>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:#1A1A2E"><span>Outras alergias</span><input type="text" value="{{ ed.f.outrasAlerg }}" onChange="{{ ed.on.outrasAlerg }}" placeholder="Por exemplo: esparadrapo, níquel" style="height:40px;border-radius:10px;border:1px solid #7D8696;padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"></label>
+</div>
+<div style="padding:16px;border-radius:14px;border:1.5px solid #B45309;background:#FFFBEB;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><h3 style="margin:0;font-size:16px;font-weight:700;color:#7A3E00">Contraindicações</h3><span style="font-size:12px;color:#7A3E00">Conferidas de novo na anamnese de cada procedimento</span></div>
+<div role="group" aria-label="Contraindicações" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ ed.contras }}" as="a" hint-placeholder-count="6"><button type="button" aria-pressed="{{ a.on }}" onClick="{{ a.go }}" style="height:34px;padding:0 12px;border-radius:999px;font:500 13px 'Roboto',sans-serif;cursor:pointer;{{ a.css }}">{{ a.t }}</button></sc-for></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ ed.p3 }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>E-mail</span><input type="email" value="{{ ed.f.email }}" onChange="{{ ed.on.email }}" style="height:42px;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>CEP</span><input type="text" inputmode="numeric" value="{{ ed.f.cep }}" onChange="{{ ed.on.cep }}" placeholder="00000-000" style="height:42px;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;grid-column:1 / -1"><span>Endereço</span><input type="text" value="{{ ed.f.end }}" onChange="{{ ed.on.end }}" placeholder="Rua, número, complemento, bairro e cidade" style="height:42px;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label>
+</div>
+<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px">
+<legend style="padding:0;margin-bottom:8px;font-size:13px;font-weight:500">Como conheceu a clínica</legend>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ ed.origens }}" as="o" hint-placeholder-count="5"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.go }}" style="height:36px;padding:0 14px;border-radius:10px;font:500 13px 'Roboto',sans-serif;cursor:pointer;{{ o.css }}">{{ o.t }}</button></sc-for></div>
+<sc-if value="{{ ed.indicacao }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;max-width:360px"><span>Quem indicou</span><select value="{{ ed.f.indicou }}" onChange="{{ ed.on.indicou }}" style="height:40px;border-radius:10px;border:1px solid #7D8696;padding:0 10px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><option value="">Escolha um paciente</option><option value="Juliana Prado">Juliana Prado</option><option value="Renata Dias">Renata Dias</option><option value="Paula Nunes">Paula Nunes</option><option value="__outro">Não é paciente: digitar o nome</option></select></label><sc-if value="{{ ed.indicaOutro }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;max-width:360px"><span>Nome de quem indicou</span><input type="text" value="{{ ed.f.indicouNome }}" onChange="{{ ed.on.indicouNome }}" style="height:40px;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label></sc-if></sc-if>
+</fieldset>
+<fieldset style="margin:0;padding:0;border:0">
+<legend style="padding:0;margin-bottom:8px;font-size:13px;font-weight:500">Etiquetas</legend>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ ed.etqs }}" as="a" hint-placeholder-count="4"><button type="button" aria-pressed="{{ a.on }}" onClick="{{ a.go }}" style="height:32px;padding:0 12px;border-radius:999px;font:500 13px 'Roboto',sans-serif;cursor:pointer;{{ a.css }}">{{ a.t }}</button></sc-for></div>
+</fieldset>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500"><span>Observações</span><textarea rows="2" value="{{ ed.f.obs }}" onChange="{{ ed.on.obs }}" style="border-radius:10px;border:1px solid #7D8696;padding:10px 12px;background:#FFFFFF;font:400 14px/1.5 'Roboto',sans-serif;color:#1A1A2E;resize:vertical"></textarea></label>
+</div>
+</sc-if>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 22px;border-top:1px solid #E1E4E8">
+<span style="flex:1 1 260px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:#616161"><span>As alterações ficam registradas no histórico de alterações do cadastro.</span><sc-if value="{{ ed.temErroMsg }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:13px;color:#B42318">{{ ed.erroMsg }}</span></sc-if></span>
+<button type="button" onClick="{{ ed.fechar }}" style="height:40px;padding:0 16px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Cancelar</button>
+<button type="button" onClick="{{ ed.salvar }}" style="height:40px;padding:0 18px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;cursor:pointer">Salvar alterações</button>
+</div>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{ ad.drawer }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:40;background:rgba(16,24,40,0.45);display:flex;justify-content:flex-end">
+<section role="dialog" aria-modal="true" aria-labelledby="ad-t" onKeyDown="{{ ad.tecla }}" style="width:600px;max-width:100%;background:#FFFFFF;color:#1A1A2E;display:flex;flex-direction:column;box-shadow:-12px 0 32px rgba(16,24,40,0.2)">
+<div style="display:flex;align-items:flex-start;gap:12px;padding:18px 24px;border-bottom:1px solid #E1E4E8"><div style="flex:1;display:flex;flex-direction:column;gap:3px"><h2 id="ad-t" style="margin:0;font-family:'Sora',sans-serif;font-size:19px;font-weight:600">Montar antes e depois para divulgação</h2><span style="font-size:13px;color:#616161">Rosto, frente · toxina botulínica com a Dra. Ana Lima</span></div><button type="button" onClick="{{ ad.fechar }}" aria-label="Fechar" style="width:36px;height:36px;flex:none;border:0;border-radius:10px;background:#F2F4F7;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div style="flex:1;padding:18px 24px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-size:14px;font-weight:700">Fotos</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500">Antes<select value="{{ ad.antes }}" onChange="{{ ad.mudaAntes }}" style="box-sizing:border-box;width:100%;height:40px;border-radius:8px;border:1px solid #7D8696;padding:0 10px;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"><option value="r1003">Rosto, frente · 10/03/2026</option><option value="t1211">Terço superior · 12/11/2026</option></select></label><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500">Depois<select value="{{ ad.depois }}" onChange="{{ ad.mudaDepois }}" style="box-sizing:border-box;width:100%;height:40px;border-radius:8px;border:1px solid #7D8696;padding:0 10px;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"><option value="r2403">Rosto, frente · 24/03/2026</option><option value="thoje">Terço superior · hoje</option></select></label></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div style="display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-size:14px;font-weight:700">Formato</h3><div role="radiogroup" aria-label="Formato" style="display:grid;grid-template-columns:1fr;gap:8px"><sc-for list="{{ ad.formatos }}" as="o"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.go }}" style="min-height:40px;padding:8px 12px;border-radius:10px;text-align:left;display:flex;flex-direction:column;gap:2px;font:500 14px 'Roboto',sans-serif;cursor:pointer;{{ o.css }}"><span>{{ o.t }}</span><span style="font-size:12px;font-weight:400;color:#475467">{{ o.sub }}</span></button></sc-for></div></div><div style="display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-size:14px;font-weight:700">Posição do logo</h3><div role="radiogroup" aria-label="Posição do logo" style="display:grid;grid-template-columns:1fr;gap:8px"><sc-for list="{{ ad.posicoes }}" as="o"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.go }}" style="min-height:40px;padding:8px 12px;border-radius:10px;text-align:left;display:flex;flex-direction:column;gap:2px;font:500 14px 'Roboto',sans-serif;cursor:pointer;{{ o.css }}"><span>{{ o.t }}</span><span style="font-size:12px;font-weight:400;color:#475467">{{ o.sub }}</span></button></sc-for></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-size:14px;font-weight:700">Prévia</h3><div style="display:flex;justify-content:center;padding:16px;border-radius:12px;background:#F2F4F7"><div role="img" aria-label="{{ ad.previaAlt }}" style="position:relative;width:{{ ad.prevW }};height:{{ ad.prevH }};display:flex;flex-direction:{{ ad.prevDir }};gap:3px;background:#FFFFFF;border-radius:6px;overflow:hidden;box-shadow:0 4px 12px rgba(16,24,40,0.15)"><div role="img" aria-label="Foto de antes" style="position:relative;flex:1;min-width:0;min-height:0;background:#E9EDF3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#475467;"><span style="position:absolute;{{ ad.tagPos }};font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#FFFFFF;color:#1A1A2E">Antes</span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="4"></circle><path d="M5 21c1.2-4 3.8-6 7-6s5.8 2 7 6"></path></svg><span style="font-size:12px;font-weight:500;color:#344054">{{ ad.antesLbl }}</span><span style="font-size:11px;color:#475467">{{ ad.antesData }}</span></div><div role="img" aria-label="Foto de depois" style="position:relative;flex:1;min-width:0;min-height:0;background:#E6F6F4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#475467;"><span style="position:absolute;{{ ad.tagPos }};font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#FFFFFF;color:#1A1A2E">Depois</span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="4"></circle><path d="M5 21c1.2-4 3.8-6 7-6s5.8 2 7 6"></path></svg><span style="font-size:12px;font-weight:500;color:#344054">{{ ad.depoisLbl }}</span><span style="font-size:11px;color:#475467">{{ ad.depoisData }}</span></div><span style="position:absolute;{{ ad.logoPos }};display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:999px;background:#FFFFFF;white-space:nowrap;box-shadow:0 1px 3px rgba(16,24,40,0.25)"><span aria-hidden="true" style="width:22px;height:22px;border-radius:7px;background:#E3F2FD;color:#1565C0;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:10px;font-weight:700">CM</span><span style="font-family:'Sora',sans-serif;font-size:11px;font-weight:600;color:#1A1A2E">Clínica Modelo</span></span></div></div><ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;color:#344054"><li style="display:flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12 5 5L20 7"></path></svg>Sem o nome da paciente</li><li style="display:flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12 5 5L20 7"></path></svg>Sem tarja nem desfoque: o termo de uso de imagem autoriza</li><li style="display:flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12 5 5L20 7"></path></svg>Com o logo da clínica</li></ul></div>
+<div role="note" style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:#F5FAFF;border:1px solid #BBDEFB;font-size:13px;line-height:1.5;color:#0D3C78"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg><span><strong style="font-weight:700">Antes de publicar:</strong> a divulgação segue as regras do conselho de cada profissional. Confira as do conselho da Dra. Ana Lima (CRBM 12345/SP).</span></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 24px 18px;border-top:1px solid #E1E4E8"><span style="flex:1 1 220px"><span style="font-size:12px;line-height:1.45;color:#616161">Cada montagem fica na auditoria: quem montou, quando e com quais fotos.</span></span><button type="button" onClick="{{ ad.fechar }}" style="height:40px;padding:0 16px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;cursor:pointer;text-decoration:none;font:500 14px 'Roboto',sans-serif;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E">Cancelar</button><button type="button" onClick="{{ ad.baixar }}" style="height:40px;padding:0 16px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;cursor:pointer;text-decoration:none;font:500 14px 'Roboto',sans-serif;border:0;background:#1976D2;color:#FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>{{ ad.baixarTxt }}</button></div>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{ temToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;max-width:calc(100% - 32px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:#1A1A2E;color:#FFFFFF;font-size:14px;box-shadow:0 12px 32px rgba(16,24,40,0.3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg><span style="display:flex;flex-wrap:wrap;gap:2px 6px"><strong style="font-weight:500">{{ toast.t }}</strong><sc-if value="{{ toast.temSub }}" hint-placeholder-val="{{ false }}"><span>{{ toast.sub }}</span></sc-if></span><button type="button" onClick="{{ fecharToast }}" style="border:0;background:transparent;color:#90CAF9;font:500 14px 'Roboto',sans-serif;min-height:32px;cursor:pointer">OK</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"termoImagem":{"editor":"enum","label":"Termo de uso de imagem (protótipo)","options":["Assinado, permite divulgação","Sem termo de uso de imagem"],"default":"Assinado, permite divulgação"},"janela":{"editor":"enum","label":"Gaveta de montagem (protótipo)","options":["Fechada","Aberta"],"default":"Aberta"},"formato":{"editor":"enum","label":"Formato (protótipo)","options":["Quadrado","Stories"],"default":"Quadrado"},"menuRecolhido":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1231}}'>
+function dkConta(self, chave) {
+  // Lista do avatar da barra do topo (rodada 1): Meu perfil, Preferências de avisos, Ajuda e suporte e Sair.
+  const st = self.state || {};
+  const aberta = !!st.menuConta;
+  const CAB = { dono: 'Dona titular · atende como Dra. Ana Lima', recepcao: 'Recepção · Clínica Modelo', lucas: 'Recepção · Clínica Modelo', profissional: 'Profissional · Clínica Modelo', marina: 'Profissional · Clínica Modelo' };
+  const voltar = (w) => { const ir = () => { const b = w && w.querySelector ? w.querySelector('#dk-conta-btn') : null; if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  return {
+    aberta: aberta, expandida: aberta ? 'true' : 'false', disp: aberta ? 'block' : 'none', cab: CAB[chave] || CAB.dono,
+    alternar: () => self.setState(aberta ? { menuConta: false } : { menuConta: true, sino: false, mais: false, menuFly: null }),
+    fechar: () => self.setState({ menuConta: false }),
+    tecla: (e) => {
+      if (!aberta || !e || e.key !== 'Escape') return;
+      const w = e.currentTarget && e.currentTarget.querySelector ? e.currentTarget : (e.target && e.target.closest ? e.target.closest('[data-dk-conta]') : null);
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      self.setState({ menuConta: false });
+      voltar(w);
+    }
+  };
+}
+// Ordenação de tabelas (padrão DaskClinic)
+const ORD_VAZIO = (v) => v == null || v === '' || v === '—';
+const ordenar = (lista, acesso, dir) => lista.map((x, i) => [x, i]).sort((p, q) => {
+  const a = acesso(p[0]), b = acesso(q[0]);
+  const va = ORD_VAZIO(a), vb = ORD_VAZIO(b);
+  if (va !== vb) return va ? 1 : -1;
+  let c = 0;
+  if (!va) c = (typeof a === 'number' && typeof b === 'number') ? a - b : String(a).localeCompare(String(b), 'pt-BR', { numeric: true, sensitivity: 'base' });
+  return (c * dir) || (p[1] - q[1]);
+}).map((p) => p[0]);
+// cabOrd(): o que o <th> precisa para uma coluna
+const cabOrd = (ord, tab, col, mudar) => {
+  const o = ord[tab] || {}; const on = o.col === col;
+  return {
+    aria: on ? (o.dir > 0 ? 'ascending' : 'descending') : 'none',
+    seta: on ? (o.dir > 0 ? '↑' : '↓') : '↕',
+    cor: on ? '#3D4250' : '#7D8698',
+    go: () => mudar(tab, col, on ? -o.dir : 1),
+  };
+};
+// Chaves de ordenação. Datas: "08/12/2026", "09/12, 10:00", "Hoje, 09:00" (hoje = 08/12/2026) viram número aaaammddhhmm.
+const ordData = (t) => {
+  const s = String(t == null ? '' : t);
+  if (!s || s === '—') return null;
+  let d, m, a;
+  const md = /(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/.exec(s);
+  if (/^hoje/i.test(s)) { d = 8; m = 12; a = 2026; }
+  else if (md) { d = +md[1]; m = +md[2]; a = md[3] ? +md[3] : 2026; }
+  else return null;
+  const hm = /(\d{1,2}):(\d{2})/.exec(s);
+  return ((a * 100 + m) * 100 + d) * 10000 + (hm ? +hm[1] * 100 + +hm[2] : 0);
+};
+// Números e dinheiro: "R$ 1.200,00", "64,2 kg", "72 cm".
+const ordNum = (t) => {
+  const m = /\d[\d.]*(?:,\d+)?/.exec(String(t == null ? '' : t));
+  return m ? parseFloat(m[0].replace(/\./g, '').replace(',', '.')) : null;
+};
+// Modal "Editar cadastro": o formulário do Novo paciente, já preenchido com os dados do paciente, com as seções em abas livres.
+// cfg: { cores, cpfs (CPF de outros pacientes, só dígitos -> nome), quem, incompleto, dup, salvar(f, info) -> id para focar }
+function dkEditar(self, cfg) {
+  const K = cfg.cores;
+  const st = self.state || {};
+  const ed = st.ed || null;
+  const set = (o) => self.setState(o);
+  const focar = (id) => { if (typeof document === 'undefined') return; const ir = () => { const b = document.getElementById(id); if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  const abrir = (dados, extra) => { set({ ed: Object.assign({ aba: 'id', f: Object.assign({}, dados), tentou: false, de: '' }, extra || {}), toast: null, sino: false, menuConta: false, mais: false }); focar('ed-nome'); };
+  if (!ed) return { aberto: false, abrir: abrir };
+  const f = ed.f;
+  const inc = !!cfg.incompleto;
+  const dig = (s) => String(s || '').replace(/\D/g, '');
+  const cpfOk = (s) => {
+    const d = dig(s);
+    if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+    const calc = (n) => { let t = 0; for (let i = 0; i < n; i++) t += Number(d[i]) * (n + 1 - i); const r = (t * 10) % 11; return r === 10 ? 0 : r; };
+    return calc(9) === Number(d[9]) && calc(10) === Number(d[10]);
+  };
+  const idade = dkIdade(f.nasc);
+  const menor = idade !== null && idade >= 0 && idade < 18;
+  const cpfDig = dig(f.cpf);
+  const cpfDono = cpfDig.length === 11 ? (cfg.cpfs[cpfDig] || '') : '';
+  const respVazio = !String(f.rNome || '').trim() && !f.rPar && !dig(f.rCpf) && !dig(f.rCel);
+  // Erros: nome e celular são obrigatórios; CPF precisa ser válido e não pode repetir na clínica (RN-PAC-01).
+  const err = {};
+  const nomeT = String(f.nome || '').trim();
+  if (!nomeT || nomeT.split(' ').filter(Boolean).length < 2) err.nome = 'Escreva nome e sobrenome.';
+  if ((!menor || dig(f.cel).length > 0) && dig(f.cel).length < 10) err.cel = 'Celular com DDD, por exemplo (11) 90000-0000.';
+  if (f.cpf && !cpfOk(f.cpf)) err.cpf = 'CPF inválido.';
+  else if (cpfDono) err.cpf = 'Este CPF já está no cadastro de ' + cpfDono + '.';
+  if (f.nasc && idade === null) err.nasc = 'Use o formato dd/mm/aaaa.';
+  if (idade === -1) err.nasc = 'Data de nascimento inválida.';
+  if (menor && !(inc && respVazio)) {
+    if (!String(f.rNome || '').trim()) err.rNome = 'Obrigatório para menor de idade.';
+    if (!f.rPar) err.rPar = 'Obrigatório.';
+    if (!cpfOk(f.rCpf)) err.rCpf = f.rCpf ? 'CPF inválido.' : 'Obrigatório para menor de idade.';
+    if (dig(f.rCel).length < 10) err.rCel = 'Obrigatório para menor de idade.';
+  }
+  const CAMPOS = ['nome', 'cel', 'cpf', 'nasc', 'rNome', 'rPar', 'rCpf', 'rCel'];
+  const mostra = {};
+  CAMPOS.forEach((k) => { mostra[k] = err[k] && (ed.tentou || (k === 'cpf' && cpfDig.length === 11)) ? err[k] : ''; });
+  // Em Cadastros incompletos: o que ainda falta para o cadastro ficar completo.
+  const falta = { cpf: inc && !cpfDig, nasc: inc && !String(f.nasc || '').trim(), resp: inc && menor && respVazio };
+  const faltaDe = (k) => (k === 'cpf' ? falta.cpf : k === 'nasc' ? falta.nasc : k.charAt(0) === 'r' ? falta.resp : false);
+  const inv = {}, bd = {}, fd = {};
+  CAMPOS.forEach((k) => { inv[k] = mostra[k] ? 'true' : 'false'; bd[k] = mostra[k] ? K.erro : faltaDe(k) ? K.falta : K.borda; fd[k] = !mostra[k] && faltaDe(k) ? K.faltaFundo : K.campo; });
+  const listaFalta = [falta.cpf ? 'CPF' : '', falta.nasc ? 'data de nascimento' : '', falta.resp ? 'dados do responsável legal' : ''].filter(Boolean);
+  const juntar = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a.join(''));
+  const upd = (o) => { const cur = self.state.ed; if (!cur) return; set({ ed: Object.assign({}, cur, { f: Object.assign({}, cur.f, o) }) }); };
+  const on = {};
+  ['nome', 'cel', 'cpf', 'nasc', 'sexo', 'rNome', 'rPar', 'rCpf', 'rCel', 'outrasAlerg', 'email', 'cep', 'end', 'indicou', 'indicouNome', 'obs'].forEach((k) => { on[k] = (e) => upd({ [k]: e && e.target ? e.target.value : '' }); });
+  const tog = (k, v) => () => {
+    const cur = self.state.ed; if (!cur) return;
+    const arr = (cur.f[k] || []).slice(); const i = arr.indexOf(v);
+    if (i >= 0) arr.splice(i, 1); else arr.push(v);
+    if (k === 'alerg' && v === 'Nenhuma conhecida') { upd({ alerg: i >= 0 ? [] : ['Nenhuma conhecida'] }); return; }
+    if (k === 'alerg') { const j = arr.indexOf('Nenhuma conhecida'); if (j >= 0) arr.splice(j, 1); }
+    upd({ [k]: arr });
+  };
+  const pill = (o, cor) => (o ? (cor === 'red' ? K.pRed : cor === 'amber' ? K.pAmber : K.pBlue) : K.pOff);
+  const ALG = ['Nenhuma conhecida', 'Lidocaína', 'Látex', 'Ácido hialurônico', 'Iodo', 'Dipirona'];
+  const CTR = ['Gestante ou amamentando', 'Usa anticoagulante', 'Doença autoimune', 'Herpes recorrente', 'Marca-passo', 'Diabetes', 'Queloide'];
+  const ORG = ['Instagram', 'Indicação', 'Google', 'Passagem', 'Outra'];
+  const ETQ = ['VIP', 'Harmonização', 'Corporal', 'Pós-operatório', 'Primeira visita'];
+  const alerg = f.alerg || [], contra = f.contra || [], etq = f.etq || [];
+  const nFalta = listaFalta.length;
+  const abas = [['id', 'Identificação'], ['saude', 'Saúde'], ['contato', 'Contato e origem']].map((a) => {
+    const id = a[0]; const on1 = ed.aba === id; const nf = id === 'id' ? nFalta : 0;
+    return { id: 'ed-aba-' + id, t: a[1], on: on1 ? 'true' : 'false', css: on1 ? K.abaOn : K.abaOff, temFalta: nf > 0, falta: nf === 1 ? 'Falta 1' : 'Faltam ' + nf,
+      go: () => { const cur = self.state.ed; if (cur) set({ ed: Object.assign({}, cur, { aba: id }) }); } };
+  });
+  const fechar = () => { const de = ed.de; set({ ed: null }); if (de) focar(de); };
+  const temErro = Object.keys(err).length > 0;
+  const salvar = () => {
+    const cur = self.state.ed; if (!cur) return;
+    if (temErro) { set({ ed: Object.assign({}, cur, { tentou: true, aba: 'id' }) }); return; }
+    const alvo = cfg.salvar(Object.assign({}, cur.f), { menor: menor, idade: idade, falta: listaFalta }) || cur.de;
+    if (alvo) focar(alvo);
+  };
+  return {
+    aberto: true, abrir: abrir, fechar: fechar, salvar: salvar,
+    tecla: (e) => { if (!e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); fechar(); },
+    quem: cfg.quem || nomeT,
+    abas: abas, abaId: 'ed-aba-' + ed.aba, p1: ed.aba === 'id', p2: ed.aba === 'saude', p3: ed.aba === 'contato',
+    f: f, on: on, inv: inv, bd: bd, fd: fd, err: mostra,
+    dica: { cpf: inc ? '' : '(opcional)' },
+    falta: falta, temFaltaTxt: nFalta > 0, faltaTxt: 'Falta preencher: ' + juntar(listaFalta) + '. Os campos que faltam estão marcados.',
+    temDup: !!cfg.dup,
+    idadeTxt: idade !== null && idade >= 0 ? '· ' + idade + ' anos' : '',
+    menor: menor, menorTxt: (nomeT.split(' ')[0] || 'A paciente') + ' tem ' + idade + ' anos.',
+    usarRenata: () => upd({ rNome: 'Renata Dias', rPar: 'Mãe', rCpf: '228.019.664-60', rCel: '(11) 93345-7781' }),
+    alergias: ALG.map((t) => { const o = alerg.indexOf(t) >= 0; return { t: t, on: o ? 'true' : 'false', css: pill(o, t === 'Nenhuma conhecida' ? 'blue' : 'red'), go: tog('alerg', t) }; }),
+    contras: CTR.map((t) => { const o = contra.indexOf(t) >= 0; return { t: t, on: o ? 'true' : 'false', css: pill(o, 'amber'), go: tog('contra', t) }; }),
+    origens: ORG.map((t) => ({ t: t, on: f.origem === t ? 'true' : 'false', css: pill(f.origem === t, 'blue'), go: () => upd({ origem: t }) })),
+    indicacao: f.origem === 'Indicação', indicaOutro: f.origem === 'Indicação' && f.indicou === '__outro',
+    etqs: ETQ.map((t) => { const o = etq.indexOf(t) >= 0; return { t: t, on: o ? 'true' : 'false', css: pill(o, 'blue'), go: tog('etq', t) }; }),
+    temErroMsg: !!ed.tentou && temErro, erroMsg: 'Não foi salvo. Corrija os campos com aviso em Identificação.',
+  };
+}
+// Idade em 08/12/2026 (o "hoje" do protótipo) a partir de dd/mm/aaaa: null sem data, -1 se inválida.
+function dkIdade(nasc) {
+  const m = String(nasc || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return null;
+  const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1900 || y > 2026) return -1;
+  let a = 2026 - y; if (mo === 12 && d > 8) a -= 1;
+  return a;
+}
+// O que a ficha mostra a partir do cadastro salvo (muda depois de "Salvar alterações" no modal Editar cadastro).
+function dkFicha(pac, cor) {
+  const idade = dkIdade(pac.nasc);
+  const ps = String(pac.nome || '').trim().split(' ').filter(Boolean);
+  const ini = ps.length ? (ps[0].charAt(0) + (ps.length > 1 ? ps[ps.length - 1].charAt(0) : '')).toUpperCase() : '—';
+  const VEIO = { Instagram: 'veio pelo Instagram', Google: 'veio pelo Google', 'Indicação': 'veio por indicação', Passagem: 'veio por passagem', Outra: 'veio por outro meio' };
+  const alg = (pac.alerg || []).concat(pac.outrasAlerg ? [pac.outrasAlerg] : []);
+  const temAlg = alg.length > 0 && alg[0] !== 'Nenhuma conhecida';
+  const quem = pac.indicou === '__outro' ? pac.indicouNome : pac.indicou;
+  return {
+    nome: pac.nome, ini: ini,
+    linha1: [idade !== null && idade >= 0 ? idade + ' anos' : '', pac.nasc ? (pac.sexo === 'M' ? 'nascido' : 'nascida') + ' em ' + pac.nasc : '', 'paciente desde mar/2024', VEIO[pac.origem] || ''].filter(Boolean).join(' · '),
+    cel: pac.cel || 'Celular não informado', temEmail: !!pac.email, email: pac.email || '', cpfTxt: pac.cpf ? 'CPF ' + pac.cpf : 'CPF não informado',
+    dCpf: pac.cpf || 'Não informado', dCel: pac.cel || 'Não informado', dEmail: pac.email || 'Não informado',
+    dNasc: pac.nasc ? pac.nasc + (idade !== null && idade >= 0 ? ' (' + idade + ' anos)' : '') : 'Não informada',
+    dSexo: { F: 'Feminino', M: 'Masculino', O: 'Outro' }[pac.sexo] || 'Não informado',
+    dEnd: pac.end || 'Não informado',
+    origem: pac.origem ? pac.origem + (pac.origem === 'Indicação' && quem ? ', de ' + quem : '') : 'Não informada',
+    obs: pac.obs || 'Sem observações.',
+    alerg: alg.length ? alg.join(', ') : 'Nenhuma informada', alergCor: temAlg ? cor.alerta : cor.texto, alergPeso: temAlg ? '500' : '400',
+    contra: (pac.contra || []).length ? pac.contra.join(', ') : 'Nenhuma informada',
+  };
+}
+const PAC_JULIANA = { nome: 'Juliana Prado', cel: '(11) 99320-4410', cpf: '318.204.957-79', nasc: '17/02/1992', sexo: 'F', rNome: '', rPar: '', rCpf: '', rCel: '', alerg: ['Lidocaína'], outrasAlerg: '', contra: [], email: 'juliana.prado@exemplo.com', cep: '04117-040', end: 'Rua das Acácias, 120, ap. 52 · Vila Mariana, São Paulo/SP', origem: 'Instagram', indicou: '', indicouNome: '', etq: ['VIP'], obs: 'Prefere horários pela manhã. Sensível a dor: oferecer anestésico tópico sem lidocaína.' };
+// CPFs de outras pacientes da clínica (vf-r2a-lista), para a regra do CPF único (RN-PAC-01).
+const CPFS_OUTROS = { '40211833029': 'Mariana Alves', '25587011429': 'Paula Nunes', '16044298795': 'Sofia Martins', '08733156263': 'Bianca Rocha', '31277804516': 'Larissa Costa', '22801966460': 'Renata Dias', '50122638476': 'Manuela Dias', '19056322826': 'Rafaela Gomes', '27461583026': 'Patrícia Lemos' };
+const ED_CORES = { erro: '#B42318', falta: '#B45309', borda: '#7D8696', campo: '#FFFFFF', faltaFundo: '#FFFBEB', abaOn: 'background:#E3F2FD;color:#1565C0', abaOff: 'background:transparent;color:#4B5563', pRed: 'border:1.5px solid #B42318;background:#FEE4E2;color:#912018', pAmber: 'border:1.5px solid #B45309;background:#FEF3C7;color:#7A3E00', pBlue: 'border:1.5px solid #1976D2;background:#E3F2FD;color:#1565C0', pOff: 'border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E' };
+class Component extends DCLogic {
+  state = { sino: false, mais: false, aba: 'fotos', ed: null, pac: null, toast: null, ord: { hist: { col: 'data', dir: -1 }, ag: { col: 'quando', dir: -1 }, fin: {}, ter: { col: 'quando', dir: -1 } } };
+
+// DK-MENU-DONA: INICIO DA LOGICA (menuVals)
+menuVals(papel, ativo, padrao, ajudaAtual) {
+const I = {
+inicio: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+agenda: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18',
+pacientes: 'M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2',
+vendas: 'M3 4h18l-7 8.5V19l-4 2v-8.5z',
+carteira: 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2',
+grafico: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
+estoque: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9',
+config: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 15a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
+admin: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z'
+};
+const CFG = [['Dados da clínica', 'vf-r8a-config-clinica.dc.html'], ['Horários e feriados', 'vf-r8b-config-horarios.dc.html'], ['Serviços', 'vf-r8b-config-servicos.dc.html'], ['Profissionais', 'vf-r8b-config-profissionais.dc.html'], ['Modelos de ficha e termos', 'vf-r8b-config-modelos.dc.html'], ['Link público', 'vf-r8b-config-link.dc.html'], ['Pagamentos e taxas', 'vf-r8b-config-pagamentos.dc.html'], ['Comissões', 'vf-r8b-config-comissoes.dc.html'], ['Mensagens de WhatsApp', 'vf-r8b-config-mensagens.dc.html'], ['Parâmetros e avisos', 'vf-r8b-config-parametros.dc.html']];
+const ADM = [['Usuários', 'vf-r8b-adm-usuarios.dc.html'], ['Auditoria', 'vf-r8b-adm-auditoria.dc.html'], ['Meu plano', 'vf-r8b-adm-plano.dc.html'], ['Transferir a titularidade', 'vf-r8b-adm-titularidade.dc.html'], ['Chamados da equipe', 'vf-r10b-chamados-equipe.dc.html']];
+const P = {
+dono: { avisos: 'vf-r12-avisos-dono.dc.html', nome: 'Ana Lima', papel: 'Dona · também atende', ini: 'AL', cor: '#F3C6DA', ink: '#6B1D45', itens: [['Início', 'inicio', 'vf-r6b-inicio-dono.dc.html'], ['Agenda', 'agenda', 'vf-r1b-agenda-dia.dc.html'], ['Pacientes', 'pacientes', 'vf-r2a-lista.dc.html'], ['Vendas', 'vendas', 'vf-r5b-orcamentos.dc.html'], ['Financeiro', 'carteira', 'vf-r4b-fluxo.dc.html'], ['Relatórios', 'grafico', 'vf-r6b-relatorios.dc.html'], ['Estoque', 'estoque', 'vf-r4b-estoque.dc.html'], ['Configurações', 'config', CFG, 'config'], ['Administração', 'admin', ADM, 'admin']], perfil: 'vf-r7a-meu-perfil.dc.html' },
+recepcao: { avisos: 'vf-r12-avisos-recepcao.dc.html', nome: 'Fernanda Lopes', papel: 'Recepção', ini: 'FL', cor: '#FDE7C8', ink: '#7A3E00', itens: [['Início', 'inicio', 'vf-r6b-inicio-recepcao.dc.html'], ['Agenda', 'agenda', 'vf-r1b-agenda-dia.dc.html'], ['Pacientes', 'pacientes', 'vf-r2a-lista.dc.html'], ['Caixa e cobranças', 'carteira', 'vf-r4b-cobrar.dc.html'], ['Vendas', 'vendas', 'vf-r5b-orcamentos-recepcao.dc.html']], perfil: 'vf-r7a-meu-perfil-recepcao.dc.html' },
+profissional: { avisos: 'vf-r12-avisos-profissional.dc.html', nome: 'Carla Souza', papel: 'Profissional', ini: 'CS', cor: '#C3DAF5', ink: '#123E6B', itens: [['Início', 'inicio', 'vf-r6b-inicio-profissional.dc.html'], ['Minha agenda', 'agenda', 'vf-r1a-agenda-profissional.dc.html'], ['Pacientes', 'pacientes', 'vf-r2a-paciente-profissional.dc.html'], ['Orçamentos', 'vendas', 'vf-r5b-orcamentos-profissional.dc.html'], ['Meus números', 'grafico', 'vf-r6b-meus-numeros.dc.html']], perfil: 'vf-r7a-meu-perfil-profissional.dc.html' }
+};
+P.lucas = Object.assign({}, P.recepcao, { nome: 'Lucas Pereira', ini: 'LP', cor: '#D5F0E3', ink: '#0B5A36' });
+P.marina = Object.assign({}, P.profissional, { nome: 'Marina Castro', ini: 'MC', cor: '#E4DCF7', ink: '#43307A' });
+const p = P[papel] || P.dono;
+const st = this.state || {};
+const set = (o) => this.setState(o);
+const pr = this.props && this.props.menuRecolhido;
+const rec = typeof st.menuRec === 'boolean' ? st.menuRec : typeof pr === 'boolean' ? pr : !!padrao;
+const fly = rec ? (st.menuFly || null) : null;
+const grp = st.menuGrp || {};
+const focar = (id) => { if (typeof document === 'undefined') return; const ir = () => { const b = document.getElementById(id); if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+const itens = p.itens.map((x) => {
+if (!Array.isArray(x[2])) {
+const on = x[0] === ativo;
+return { link: true, grupo: false, nome: x[0], href: x[2], icone: I[x[1]], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#3D4250', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400' };
+}
+const k = x[3];
+const atual = x[2].filter((f) => f[0] === ativo).length > 0;
+const temAtual = atual || x[0] === ativo;
+const aberto = typeof grp[k] === 'boolean' ? grp[k] : temAtual;
+const flyOn = fly === k;
+const filhos = x[2].map((f) => { const on = f[0] === ativo; return { nome: f[0], href: f[1], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#3D4250', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400', barra: on ? 'inset 3px 0 0 #1976D2' : 'none' }; });
+return { link: false, grupo: true, nome: x[0], icone: I[x[1]], filhos: filhos, on: temAtual && !aberto ? '1' : '0',
+lid: 'dk-grp-' + k, exp: aberto ? 'true' : 'false', disp: aberto ? 'flex' : 'none', giro: aberto ? '180deg' : '0deg',
+cor: temAtual ? '#1565C0' : '#3D4250', bg: temAtual && !aberto ? '#E3F2FD' : 'transparent', peso: temAtual ? '500' : '400',
+alternar: () => set({ menuGrp: Object.assign({}, grp, { [k]: !aberto }) }),
+fid: 'dk-fly-' + k, flid: 'dk-fly-' + k + '-lista', flyExp: flyOn ? 'true' : 'false', flyDisp: flyOn ? 'block' : 'none',
+icCor: temAtual || flyOn ? '#1565C0' : '#3D4250', icBg: temAtual || flyOn ? '#E3F2FD' : 'transparent', icOn: temAtual || flyOn ? '1' : '0',
+flyRot: atual ? x[0] + ', você está em ' + ativo : x[0],
+flyAlternar: () => set(flyOn ? { menuFly: null } : { menuFly: k, menuConta: false, sino: false, maisAberto: false, mais: false, cli: false, menuAjuda: false }),
+flyTecla: (e) => { if (!flyOn || !e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); set({ menuFly: null }); focar('dk-fly-' + k); }
+};
+});
+// Menu "Ajuda e suporte" (RF-SUP-13): abre ao lado do item, no pé do menu, e dentro da lista do avatar.
+const AJ_IC = { central: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11', chamados: 'M4 5h16v11H8l-4 4z', novo: 'M12 5v14M5 12h14', tour: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z', passos: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2' };
+const AJ_TOUR = { dono: 'vf-r7b-tour-dono.dc.html', recepcao: 'vf-r7b-tour-recepcao.dc.html', profissional: 'vf-r7b-tour-profissional.dc.html' };
+const AJ_INI = { dono: 'vf-r6b-inicio-dono.dc.html', recepcao: 'vf-r6b-inicio-recepcao.dc.html', profissional: 'vf-r6b-inicio-profissional.dc.html' };
+// Chamados que esperam a pessoa: resposta pedida pelo suporte ou avaliação de um resolvido.
+const AJ_ESPERA = { dono: 2, recepcao: 1, profissional: 0 };
+const ajBase = { lucas: 'recepcao', marina: 'profissional' }[papel] || papel;
+const nEsp = AJ_ESPERA[papel] || 0;
+const ajAberto = !!st.menuAjuda;
+const ajAtual = !!ajudaAtual;
+const AJ = [['central', 'Central de ajuda', 'vf-r10b-central.dc.html'], ['chamados', 'Meus chamados', 'vf-r10b-chamados.dc.html'], ['novo', 'Abrir chamado', 'vf-r10b-chamado-novo.dc.html'], ['tour', 'Rever o tour', AJ_TOUR[ajBase] || AJ_TOUR.dono], ['passos', 'Primeiros passos', AJ_INI[ajBase] || AJ_INI.dono]];
+const ajuda = {
+aberto: ajAberto, exp: ajAberto ? 'true' : 'false', disp: ajAberto ? 'block' : 'none',
+on: ajAtual ? '1' : '0', cor: ajAtual || ajAberto ? '#1565C0' : '#3D4250', bg: ajAtual || ajAberto ? '#E3F2FD' : 'transparent', peso: ajAtual ? '500' : '400',
+icCor: ajAtual || ajAberto ? '#1565C0' : '#3D4250', icBg: ajAtual || ajAberto ? '#E3F2FD' : 'transparent',
+temBadge: nEsp > 0, badge: String(nEsp),
+srTxt: nEsp ? ', ' + (nEsp === 1 ? '1 chamado espera você' : nEsp + ' chamados esperam você') : '',
+rot: 'Ajuda e suporte' + (nEsp ? ', ' + (nEsp === 1 ? '1 chamado espera você' : nEsp + ' chamados esperam você') : ''),
+sub: nEsp ? (nEsp === 1 ? '1 chamado espera você em Meus chamados.' : nEsp + ' chamados esperam você em Meus chamados.') : 'Artigos, chamados e o tour do sistema.',
+itens: AJ.map((a) => { const on = a[0] === ajudaAtual; const b = a[0] === 'chamados' && nEsp > 0; return { nome: a[1], href: a[2], icone: AJ_IC[a[0]], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#1A1A2E', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400', barra: on ? 'inset 3px 0 0 #1976D2' : 'none', temBadge: b, badge: b ? (nEsp === 1 ? '1 espera você' : nEsp + ' esperam você') : '' }; }),
+alternar: () => set(ajAberto ? { menuAjuda: false } : { menuAjuda: true, menuFly: null, menuConta: false, sino: false }),
+fechar: () => set({ menuAjuda: false }),
+tecla: (e) => { if (!ajAberto || !e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); set({ menuAjuda: false }); focar(rec ? 'dk-ajuda-ic' : 'dk-ajuda-btn'); },
+contaExp: st.contaAjuda ? 'true' : 'false', contaDisp: st.contaAjuda ? 'flex' : 'none', contaGiro: st.contaAjuda ? '180deg' : '0deg',
+contaAlt: () => set({ contaAjuda: !st.contaAjuda })
+};
+const noPerfil = ativo === 'Meu perfil';
+return { aberto: !rec, recolhido: rec, expandido: !rec ? 'true' : 'false', itens: itens, nome: p.nome, papel: p.papel, ini: p.ini, cor: p.cor, ink: p.ink, avisos: p.avisos, perfil: p.perfil, perfilCur: noPerfil ? 'page' : 'false', perfilBg: noPerfil ? '#E3F2FD' : 'transparent', conta: typeof dkConta === 'function' ? dkConta(this, papel) : null, ajuda: ajuda,
+flyAberto: !!fly, flyFechar: () => set({ menuFly: null }),
+alternar: () => set({ menuRec: !rec, menuFly: null }) };
+}
+// DK-MENU-DONA: FIM DA LOGICA
+renderVals() {
+    const s = this.state;
+    // Antes e depois para divulgação (RF-ATD-11, RF-ATD-15, RN-ATD-11)
+    const P = this.props || {};
+    const semImg = P.termoImagem === 'Sem termo de uso de imagem';
+    const JAN_P = { 'Fechada': '', 'Aberta': 'aberta' };
+    const jan = s.adJan === undefined ? (semImg ? '' : (JAN_P[P.janela] === undefined ? 'aberta' : JAN_P[P.janela])) : s.adJan;
+    const FMT_P = { 'Quadrado': 'q', 'Stories': 'st' };
+    const fmt = s.adFmt || FMT_P[P.formato] || 'q';
+    const pos = s.adPos || 'dir';
+    const antes = s.adAntes || 'r1003';
+    const depois = s.adDepois || 'r2403';
+    const cmpPos = typeof s.adCmp === 'number' ? s.adCmp : 50;
+    const SELc = 'border:1.5px solid #1976D2;background:#E3F2FD;color:#1565C0';
+    const OFFc = 'border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E';
+    const FOT = { r1003: ['Rosto, frente', '10/03/2026', '#E9EDF3'], t1211: ['Terço superior', '12/11/2026', '#EEE7F6'], r2403: ['Rosto, frente', '24/03/2026', '#E6F6F4'], thoje: ['Terço superior', 'hoje', '#FCEFF5'] };
+    const POS = { dir: 'right:8px;bottom:8px', esq: 'left:8px;bottom:8px', topo: 'top:8px;left:50%;transform:translateX(-50%)' };
+    const fechar = () => this.setState({ adJan: '' });
+    const passoN = jan === 'p1' ? 1 : jan === 'p2' ? 2 : 3;
+    const nomeArq = fmt === 'q' ? 'antes-e-depois-quadrado.png' : 'antes-e-depois-stories.png';
+    const ad = {
+      pode: !semImg, bloq: semImg, mpHref: 'r14a-modo-paciente.dc.html',
+      abrir: () => this.setState({ adJan: 'aberta' }), fechar: fechar,
+      tecla: (e) => { if (e && e.key === 'Escape') fechar(); },
+      drawer: !semImg && jan === 'aberta', dlg: !semImg && (jan === 'p1' || jan === 'p2' || jan === 'p3'),
+      p1: jan === 'p1', p2: jan === 'p2', p3: jan === 'p3', voltaOk: jan === 'p2' || jan === 'p3', segueOk: jan === 'p1' || jan === 'p2',
+      seguir: () => this.setState({ adJan: jan === 'p1' ? 'p2' : 'p3' }), voltar: () => this.setState({ adJan: jan === 'p3' ? 'p2' : 'p1' }),
+      passos: [[1, 'Fotos'], [2, 'Formato e logo'], [3, 'Conferir e baixar']].map((p) => ({ n: p[0], t: p[1], cur: passoN === p[0] ? 'step' : 'false', css: passoN === p[0] ? 'background:#E3F2FD;color:#1565C0' : 'background:#F2F4F7;color:#344054', num: passoN === p[0] ? 'background:#1976D2;color:#FFFFFF' : passoN > p[0] ? 'background:#166534;color:#FFFFFF' : 'background:#FFFFFF;color:#344054;border:1px solid #D0D5DD' })),
+      cmpPos: String(cmpPos), cmpEsq: cmpPos + '%', mudaCmp: (e) => { const v = parseInt(e && e.target ? e.target.value : '50', 10); if (!isNaN(v)) this.setState({ adCmp: v }); },
+      antes: antes, depois: depois,
+      mudaAntes: (e) => this.setState({ adAntes: e && e.target ? String(e.target.value) : antes }),
+      mudaDepois: (e) => this.setState({ adDepois: e && e.target ? String(e.target.value) : depois }),
+      cAntes: ['r1003', 't1211'].map((k) => ({ t: FOT[k][0], sub: FOT[k][1], bg: FOT[k][2], alt: 'Foto: ' + FOT[k][0].toLowerCase() + ', ' + FOT[k][1], on: antes === k, marca: antes === k ? 'Escolhida' : '', css: antes === k ? 'border:1.5px solid #1976D2;background:#F5FAFF' : 'border:1px solid #D0D5DD;background:#FFFFFF', go: () => this.setState({ adAntes: k }) })),
+      cDepois: ['r2403', 'thoje'].map((k) => ({ t: FOT[k][0], sub: FOT[k][1], bg: FOT[k][2], alt: 'Foto: ' + FOT[k][0].toLowerCase() + ', ' + FOT[k][1], on: depois === k, marca: depois === k ? 'Escolhida' : '', css: depois === k ? 'border:1.5px solid #1976D2;background:#F5FAFF' : 'border:1px solid #D0D5DD;background:#FFFFFF', go: () => this.setState({ adDepois: k }) })),
+      formatos: [['q', 'Quadrado', 'Para o feed · 1080 × 1080'], ['st', 'Vertical', 'Para os stories · 1080 × 1920']].map((f) => ({ t: f[1], sub: f[2], on: fmt === f[0], css: fmt === f[0] ? SELc : OFFc, go: () => this.setState({ adFmt: f[0] }) })),
+      posicoes: [['dir', 'Embaixo, à direita'], ['esq', 'Embaixo, à esquerda'], ['topo', 'Em cima, no centro']].map((p) => ({ t: p[1], sub: '', on: pos === p[0], css: pos === p[0] ? SELc : OFFc, go: () => this.setState({ adPos: p[0] }) })),
+      prevW: fmt === 'q' ? '300px' : '196px', prevH: fmt === 'q' ? '300px' : '348px', prevDir: fmt === 'q' ? 'row' : 'column',
+      logoPos: POS[pos], tagPos: pos === 'topo' ? 'bottom:8px;left:8px' : 'top:8px;left:8px',
+      antesLbl: 'Foto · ' + FOT[antes][0].toLowerCase(), antesData: FOT[antes][1], depoisLbl: 'Foto · ' + FOT[depois][0].toLowerCase(), depoisData: FOT[depois][1],
+      previaAlt: 'Prévia ' + (fmt === 'q' ? 'quadrada' : 'vertical') + ': antes à ' + (fmt === 'q' ? 'esquerda' : 'cima') + ', depois à ' + (fmt === 'q' ? 'direita' : 'baixo') + ', logo da Clínica Modelo, sem o nome da paciente',
+      resumoFmt: (fmt === 'q' ? 'Quadrado, para o feed · 1080 × 1080' : 'Vertical, para os stories · 1080 × 1920'),
+      baixarTxt: 'Baixar imagem',
+      baixar: () => this.setState({ adJan: '', adUlt: fmt, toast: { t: 'Imagem baixada: ' + nomeArq, sub: 'A montagem foi registrada na auditoria.' } }),
+      temUltima: !!s.adUlt, ultima: 'Última montagem: hoje, às 09:20, por Dra. Ana Lima · ' + (s.adUlt === 'st' ? 'vertical, para os stories' : 'quadrado, para o feed') + '. Registrada na auditoria.',
+    };
+    const nomes = [['resumo', 'Resumo'], ['agendamentos', 'Agendamentos (14)'], ['ficha', 'Ficha'], ['fotos', 'Fotos (6)'], ['financeiro', 'Financeiro'], ['pacotes', 'Pacotes (1)'], ['termos', semImg ? 'Termos (1)' : 'Termos (2)'], ['dados', 'Dados do cadastro']];
+    const abas = nomes.map(([id, nome]) => {
+      const on = s.aba === id;
+      return { nome, on, linha: on ? '#1976D2' : 'transparent', cor: on ? '#1565C0' : '#3D4250', peso: on ? '500' : '400', pick: () => this.setState({ aba: id, mais: false }) };
+    });
+    const t = {};
+    nomes.forEach(([id]) => { t[id] = s.aba === id; });
+
+    const ST = {
+      'Agendado': ['#E9EDF3', '#344054'], 'Confirmado': ['#DCFCE7', '#166534'], 'Em atendimento': ['#EDE9FE', '#5B21B6'], 'Finalizado': ['#344054', '#FFFFFF'], 'Faltou': ['#FEE2E2', '#991B1B'],
+    };
+    const ag = (quando, serv, prof, st, origem) => ({ quando, serv, prof, st, origem, bg: ST[st][0], fg: ST[st][1] });
+    const agend = [
+      ag('22/12/2026, 09:00', 'Retorno da toxina', 'Dra. Ana Lima', 'Agendado', 'Recepção, ao marcar a toxina'),
+      ag('09/12/2026, 10:00', 'Drenagem linfática · 6 de 10', 'Carla Souza', 'Confirmado', 'Recepção · confirmou pelo WhatsApp'),
+      ag('Hoje, 09:00', 'Toxina botulínica', 'Dra. Ana Lima', 'Em atendimento', 'Link público · confirmou pelo link'),
+      ag('05/12/2026, 10:00', 'Avaliação facial', 'Beatriz Melo', 'Finalizado', 'Recepção'),
+      ag('12/11/2026, 10:00', 'Avaliação facial', 'Dra. Ana Lima', 'Finalizado', 'Link público'),
+      ag('20/06/2026, 09:00', 'Drenagem linfática · 5 de 10', 'Carla Souza', 'Finalizado', 'Recepção'),
+      ag('13/06/2026, 09:00', 'Drenagem linfática · 4 de 10', 'Carla Souza', 'Finalizado', 'Recepção'),
+      ag('06/06/2026, 09:00', 'Drenagem linfática', 'Carla Souza', 'Faltou', 'Recepção'),
+      ag('02/06/2026, 09:00', 'Limpeza de pele', 'Beatriz Melo', 'Finalizado', 'Recepção'),
+      ag('30/05/2026, 09:00', 'Drenagem linfática · 3 de 10', 'Carla Souza', 'Finalizado', 'Recepção'),
+      ag('16/05/2026, 09:00', 'Drenagem linfática · 2 de 10', 'Carla Souza', 'Finalizado', 'Recepção'),
+      ag('02/05/2026, 09:00', 'Drenagem linfática · 1 de 10', 'Carla Souza', 'Finalizado', 'Recepção'),
+      ag('24/03/2026, 09:00', 'Retorno', 'Dra. Ana Lima', 'Finalizado', 'Recepção, ao marcar a toxina'),
+      ag('10/03/2026, 09:00', 'Toxina botulínica', 'Dra. Ana Lima', 'Finalizado', 'Recepção'),
+    ];
+    const foto = (area, quando, bg) => ({ area, quando, bg, alt: 'Foto de ' + area.toLowerCase() + ', ' + quando });
+    const fotos = [
+      foto('Terço superior', '12/11 · antes', 'linear-gradient(160deg,#E9DCD3,#CDB9AC)'),
+      foto('Terço superior', 'hoje · durante', 'linear-gradient(160deg,#E6D7CD,#C7B2A4)'),
+      foto('Abdômen', '02/05 · antes', 'linear-gradient(160deg,#EADFD6,#D2C0B2)'),
+      foto('Abdômen', '20/06 · depois', 'linear-gradient(160deg,#E4D6CB,#CBB7A9)'),
+      foto('Rosto, frente', '10/03 · antes', 'linear-gradient(160deg,#ECE1D9,#D5C4B8)'),
+      foto('Rosto, frente', '24/03 · depois', 'linear-gradient(160deg,#E8DCD2,#CFBCAE)'),
+    ];
+
+    // Tabelas: cada uma com a sua ordem (clique no título; de novo inverte).
+    const ord = s.ord || {};
+    const mudar = (tab, col, dir) => this.setState({ ord: Object.assign({}, this.state.ord, { [tab]: { col: col, dir: dir } }) });
+    const aplica = (tab, lista, ACC) => { const o = ord[tab] || {}; return o.col && ACC[o.col] ? ordenar(lista, ACC[o.col], o.dir) : lista; };
+    const cabs = (tab, cols) => { const r = {}; cols.forEach((c) => { r[c] = cabOrd(ord, tab, c, mudar); }); return r; };
+    // Valor do histórico: "Pacote" e "Sem custo" contam como R$ 0,00; a falta fica sem valor (vai para o fim).
+    const hist = [
+      ['05/12/2026', 'Avaliação facial · gerou o ORC-0142', 'Beatriz Melo', 'R$ 150,00 · pago', 150],
+      ['12/11/2026', 'Avaliação facial', 'Dra. Ana Lima', 'R$ 150,00 · pago', 150],
+      ['20/06/2026', 'Drenagem linfática · sessão 5 de 10', 'Carla Souza', 'Pacote', 0],
+      ['13/06/2026', 'Drenagem linfática · sessão 4 de 10', 'Carla Souza', 'Pacote', 0],
+      ['06/06/2026', 'Drenagem linfática', 'Carla Souza', 'Faltou', null],
+      ['02/06/2026', 'Limpeza de pele', 'Beatriz Melo', 'R$ 180,00 · pago', 180],
+      ['24/03/2026', 'Retorno', 'Dra. Ana Lima', 'Sem custo', 0],
+      ['10/03/2026', 'Toxina botulínica', 'Dra. Ana Lima', 'R$ 1.200,00 · pago', 1200],
+    ].map((r) => ({ data: r[0], serv: r[1], prof: r[2], valor: r[3], v: r[4], faltou: r[3] === 'Faltou', texto: r[3] !== 'Faltou' }));
+    const SF = { 'Em atendimento': ['#E9EDF3', '#344054'], 'Vencida': ['#FEE2E2', '#991B1B'], 'Paga': ['#DCFCE7', '#166534'] };
+    const fin = [
+      ['Hoje', 'Toxina botulínica (crédito de R$ 150,00 da avaliação)', 'R$ 1.050,00', 'Ao finalizar', 'Em atendimento'],
+      ['10/11/2026', 'Pacote de drenagem linfática · 2ª parcela', 'R$ 375,00', '—', 'Vencida'],
+      ['05/12/2026', 'Avaliação facial', 'R$ 150,00', 'PIX', 'Paga'],
+      ['12/11/2026', 'Avaliação facial', 'R$ 150,00', 'PIX', 'Paga'],
+      ['02/06/2026', 'Limpeza de pele', 'R$ 180,00', 'Cartão de débito', 'Paga'],
+      ['02/05/2026', 'Pacote de drenagem linfática · 1ª parcela', 'R$ 875,00', 'Cartão de crédito', 'Paga'],
+      ['10/03/2026', 'Toxina botulínica', 'R$ 1.200,00', 'Cartão de crédito', 'Paga'],
+    ].map((r) => ({ data: r[0], desc: r[1], valor: r[2], pag: r[3], sit: r[4], bg: SF[r[4]][0], fg: SF[r[4]][1],
+      vCor: r[4] === 'Vencida' ? '#B42318' : '#1A1A2E', vPeso: r[4] === 'Vencida' ? '500' : '400', pCor: r[4] === 'Paga' ? '#1A1A2E' : '#616161' }));
+    const termos = [
+      { termo: 'Termo de consentimento · Toxina botulínica (versão 1)', quando: '10/03/2026, 08:52', como: 'Na tela da clínica' },
+      { termo: 'Termo de uso de imagem · permite divulgação (versão 1)', quando: '10/03/2026, 08:55', como: 'Na tela da clínica' },
+    ].filter((r) => !semImg || r.termo.indexOf('imagem') < 0);
+
+    // Cadastro salvo e modal "Editar cadastro"
+    const pac = s.pac || PAC_JULIANA;
+    const ed = dkEditar(this, { cores: ED_CORES, cpfs: CPFS_OUTROS, quem: pac.nome, salvar: (f) => { this.setState({ ed: null, pac: f, toast: { t: 'Cadastro atualizado', sub: '' } }); return ''; } });
+    return {
+      hist: aplica('hist', hist, { data: (r) => ordData(r.data), serv: (r) => r.serv, prof: (r) => r.prof, valor: (r) => r.v }), oHist: cabs('hist', ['data', 'serv', 'prof', 'valor']),
+      oAg: cabs('ag', ['quando', 'serv', 'prof', 'st', 'origem']),
+      fin: aplica('fin', fin, { data: (r) => ordData(r.data), desc: (r) => r.desc, valor: (r) => ordNum(r.valor), pag: (r) => r.pag, sit: (r) => r.sit }), oFin: cabs('fin', ['data', 'desc', 'valor', 'pag', 'sit']),
+      termos: aplica('ter', termos, { termo: (r) => r.termo, quando: (r) => ordData(r.quando), como: (r) => r.como }), oTer: cabs('ter', ['termo', 'quando', 'como']),
+      vp: dkFicha(pac, { alerta: '#B42318', texto: '#1A1A2E' }),
+      obsEditada: pac.obs === PAC_JULIANA.obs ? 'Editado por Fernanda Lopes em 12/11' : 'Editado por Ana Lima hoje',
+      ed: ed,
+      abrirEditar: () => ed.abrir(pac, { de: 'ed-abrir-topo' }),
+      abrirEditarDados: () => ed.abrir(pac, { de: 'ed-abrir-dados' }),
+      temToast: !!s.toast, toast: Object.assign({ t: '', sub: '' }, s.toast || {}, { temSub: !!(s.toast && s.toast.sub) }),
+      fecharToast: () => this.setState({ toast: null }),
+menu: this.menuVals('dono', 'Pacientes', false),
+      sino: s.sino,
+      toggleSino: () => this.setState({ menuConta: false, menuFly: null, sino: !s.sino, mais: false }),
+      mais: s.mais,
+      toggleMais: () => this.setState({ mais: !s.mais, sino: false, menuConta: false, menuFly: null }),
+      abas, t, fotos, ad,
+      agend: aplica('ag', agend, { quando: (r) => ordData(r.quando), serv: (r) => r.serv, prof: (r) => r.prof, st: (r) => r.st, origem: (r) => r.origem }),
+      irAgendamentos: () => this.setState({ aba: 'agendamentos' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Minha agenda</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;min-height:100vh;box-sizing:border-box;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex">
+
+<nav aria-label="Menu principal" style="width:64px;flex:none;background:#FFFFFF;border-right:1px solid #E1E4E8;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;box-sizing:border-box">
+<div aria-hidden="true" style="width:36px;height:36px;border-radius:10px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:18px;font-weight:700;margin-bottom:12px">D</div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+<a href="{{n.href}}" title="{{n.label}}" aria-label="{{n.label}}" aria-current="{{n.cur}}" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;{{n.css}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg></a>
+</sc-for>
+<a href="#" title="Ajuda e suporte" aria-label="Ajuda e suporte" style="margin-top:auto;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#4B5262"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"></path></svg></a>
+</nav>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+<header style="min-height:60px;flex:none;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 20px;box-sizing:border-box">
+<span style="font-size:14px;font-weight:500">Clínica Modelo</span>
+<label style="flex:1 1 180px;min-width:0;max-width:420px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;background:#F0F2F5;color:#616161"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"></path></svg><input type="search" aria-label="Buscar entre os meus pacientes" placeholder="Buscar entre os meus pacientes" style="flex:1;min-width:0;border:0;background:transparent;outline:none;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+<button type="button" onClick="{{toggleSino}}" aria-label="{{sinoAria}}" aria-expanded="{{sino}}" style="position:relative;width:40px;height:40px;border-radius:10px;border:1px solid #E1E4E8;background:{{sinoBg}};color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"></path></svg><sc-if value="{{naoLidos}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font:700 11px 'Roboto',sans-serif;display:flex;align-items:center;justify-content:center">{{naoLidos}}</span></sc-if></button>
+<div style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#C3DAF5;color:#123E6B;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">CS</span><span style="display:flex;flex-direction:column;line-height:1.2"><span style="font-size:13px;font-weight:500">Carla Souza</span><span style="font-size:12px;color:#616161">Profissional</span></span></div>
+</div>
+</header>
+
+<main style="flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600">Minha agenda</h1>
+<div style="display:flex;align-items:center;gap:4px">
+<button type="button" aria-label="Dia anterior" style="width:34px;height:34px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="font-size:15px;font-weight:500;padding:0 8px">Terça, 8 de dezembro</span>
+<button type="button" aria-label="Próximo dia" style="width:34px;height:34px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div role="group" aria-label="Visualização" style="display:flex;border:1px solid #E1E4E8;border-radius:10px;overflow:hidden;background:#FFFFFF"><span aria-current="page" style="padding:8px 14px;font-size:14px;font-weight:500;background:#E3F2FD;color:#1565C0">Dia</span><a href="r1b-agenda-semana.dc.html" style="padding:8px 14px;font-size:14px;color:#1A1A2E;text-decoration:none">Semana</a></div>
+<div style="margin-left:auto;display:flex;flex-wrap:wrap;gap:8px">
+<button type="button" onClick="{{abrirBloq}}" style="height:38px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Bloquear horário</button>
+<button type="button" onClick="{{abrirNova}}" style="height:38px;padding:0 16px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif">+ Novo agendamento</button>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<aside aria-label="Agora" style="flex:1 1 320px;max-width:400px;display:flex;flex-direction:column;gap:12px">
+<section style="background:#1565C0;color:#FFFFFF;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#E3F2FD">{{hero.rotulo}}</span>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:'Sora',sans-serif;font-size:22px;font-weight:600">{{hero.pac}}</span><span style="font-size:14px;color:#E3F2FD">{{hero.det}}</span></div>
+<sc-if value="{{hero.aviso}}" hint-placeholder-val="{{ true }}"><span style="align-self:flex-start;font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px;background:#FFFFFF;color:#1565C0">{{hero.aviso}}</span></sc-if>
+<sc-if value="{{hero.btn}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{hero.go}}" style="height:42px;border-radius:10px;border:0;background:#FFFFFF;color:#1565C0;font:700 15px 'Roboto',sans-serif">{{hero.btn}}</button></sc-if>
+</section>
+<section style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Meu dia</h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<sc-for list="{{nums}}" as="k"><div style="display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:10px;background:#F0F2F5"><span style="font-family:'Sora',sans-serif;font-size:20px;font-weight:600">{{k.v}}</span><span style="font-size:12px;color:#4B5563">{{k.t}}</span></div></sc-for>
+</div>
+<sc-for list="{{lembretes}}" as="l"><div style="display:flex;gap:8px;font-size:13px;line-height:1.45;color:#344054"><span aria-hidden="true" style="width:6px;height:6px;margin-top:7px;flex:none;border-radius:50%;background:{{l.cor}}"></span><span>{{l.t}}</span></div></sc-for>
+</section>
+<section style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:13px;font-weight:700">O que fica com a recepção</span>
+<span style="font-size:13px;line-height:1.5;color:#4B5563">Marcar chegada e falta, encaixes, horários fora da grade e cobranças. Você vê e mexe só na sua agenda.</span>
+</section>
+</aside>
+
+<section aria-label="Meus horários de hoje" style="flex:999 1 560px;min-width:0;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;box-sizing:border-box">
+<div style="position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;height:602px">
+<div style="position:relative">
+<sc-for list="{{horas}}" as="h" hint-placeholder-count="6"><span style="position:absolute;right:6px;top:{{h.top}}px;font-size:12px;color:#616161">{{h.txt}}</span></sc-for>
+</div>
+<div style="position:relative;border:1px solid #E1E4E8;border-radius:10px;background-color:#FFFFFF;background-image:repeating-linear-gradient(to bottom,#DDE1E6 0,#DDE1E6 1px,transparent 1px,transparent 120px),repeating-linear-gradient(to bottom,#F0F1F4 0,#F0F1F4 1px,transparent 1px,transparent 30px)">
+<sc-for list="{{bloqs}}" as="e"><div style="position:absolute;left:6px;right:6px;top:{{e.top}}px;height:{{e.h}}px;box-sizing:border-box;border-radius:8px;border:1px solid #E4E7EC;background:repeating-linear-gradient(135deg,#F2F4F7 0,#F2F4F7 6px,#FFFFFF 6px,#FFFFFF 12px);padding:6px 10px;display:flex;align-items:center;gap:10px;font-size:13px;color:#475467"><span style="font-weight:500">{{e.txt}}</span><span>{{e.hora}}</span></div></sc-for>
+<sc-for list="{{ags}}" as="a" hint-placeholder-count="5">
+<button type="button" onClick="{{a.pick}}" aria-label="{{a.aria}}" style="position:absolute;top:{{a.top}}px;height:{{a.h}}px;{{a.pos}};box-sizing:border-box;border-radius:8px;padding:6px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;overflow:hidden;font:400 12px 'Roboto',sans-serif;color:#1A1A2E;{{a.box}}">
+<span style="display:flex;align-items:center;gap:8px;white-space:nowrap"><span style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis">{{a.pac}}</span><span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;{{a.chip}}">{{a.s}}</span><sc-if value="{{a.tag}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;color:#1565C0">{{a.tag}}</span></sc-if></span>
+<span style="color:#4B5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{a.srv}} · {{a.hora}}</span>
+</button>
+</sc-for>
+<sc-if value="{{temPop}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Detalhe do agendamento" style="position:absolute;top:{{pop.top}}px;right:12px;width:330px;z-index:20;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;box-shadow:0 12px 32px rgba(16,24,40,0.18);padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:'Sora',sans-serif;font-size:16px;font-weight:600">{{pop.pac}}</span><span style="font-size:13px;color:#616161">{{pop.sub}}</span></div><button type="button" onClick="{{fechar}}" aria-label="Fechar detalhe" style="width:32px;height:32px;flex:none;border-radius:8px;border:0;background:#F0F2F5;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<span style="align-self:flex-start;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;{{pop.chip}}">{{pop.s}}</span>
+<sc-if value="{{pop.semCancel}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{pop.temAcoes}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{pop.acoes}}" as="b"><button type="button" onClick="{{b.go}}" style="height:34px;padding:0 12px;border-radius:8px;font:500 13px 'Roboto',sans-serif;{{b.css}}">{{b.label}}</button></sc-for></div></sc-if>
+<sc-if value="{{pop.nota}}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:12px;line-height:1.45;color:#616161">{{pop.nota}}</p></sc-if>
+<div style="display:flex;gap:16px;border-top:1px solid #E1E4E8;padding-top:10px"><a href="#" style="font-size:13px;font-weight:500">Abrir ficha</a><button type="button" onClick="{{whats}}" style="border:0;background:transparent;padding:0;color:#1565C0;font:500 13px 'Roboto',sans-serif">Enviar no WhatsApp</button></div>
+</sc-if>
+<sc-if value="{{pop.cancel}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #E1E4E8;padding-top:10px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">Quem cancelou<select style="height:36px;border-radius:8px;border:1px solid #D0D5DD;padding:0 8px;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"><option>Paciente</option><option>Clínica</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">Motivo<select style="height:36px;border-radius:8px;border:1px solid #D0D5DD;padding:0 8px;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"><option>Imprevisto pessoal</option><option>Doença</option><option>Agenda da profissional</option><option>Outro</option></select></label>
+<div style="display:flex;gap:8px"><button type="button" onClick="{{confirmarCancel}}" style="height:34px;padding:0 14px;border-radius:8px;border:0;background:#B42318;color:#FFFFFF;font:500 13px 'Roboto',sans-serif">Cancelar agendamento</button><button type="button" onClick="{{voltarCancel}}" style="height:34px;padding:0 12px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif">Voltar</button></div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+<div aria-hidden="true" style="position:absolute;left:56px;right:0;top:161px;height:2px;background:#1976D2"></div>
+<span style="position:absolute;left:0;top:154px;width:48px;text-align:right;font-size:11px;font-weight:700;color:#1565C0">09:20</span>
+</div>
+</section>
+</div>
+</main>
+</div>
+
+<sc-if value="{{sino}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Avisos" style="position:absolute;top:64px;right:16px;width:380px;max-width:calc(100% - 32px);z-index:30;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;box-shadow:0 16px 40px rgba(16,24,40,0.18);display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E1E4E8"><span style="font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avisos</span><button type="button" onClick="{{lerTodos}}" style="border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif">Marcar todos como lidos</button></div>
+<sc-for list="{{avisos}}" as="v" hint-placeholder-count="6">
+<a href="#" style="display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid #F0F1F4;text-decoration:none;color:#1A1A2E;background:{{v.bg}}"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:{{v.dot}}"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">{{v.titulo}}</span><span style="font-size:13px;color:#4B5563;line-height:1.4">{{v.texto}}</span><span style="font-size:12px;color:#616161">{{v.quando}}</span></span></a>
+</sc-for>
+<span style="padding:12px 16px;font-size:12px;color:#616161">Você recebe só os avisos dos seus pacientes. Ajuste em Meu perfil, Avisos.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{modal}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:40;background:rgba(16,24,40,0.45);display:flex;align-items:flex-start;justify-content:center;padding:72px 16px;box-sizing:border-box">
+<div role="dialog" aria-label="{{mTitulo}}" style="width:560px;max-width:100%;background:#FFFFFF;border-radius:16px;box-shadow:0 24px 48px rgba(16,24,40,0.25);display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 8px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:19px;font-weight:600">{{mTitulo}}</h2><button type="button" onClick="{{fecharModal}}" aria-label="Fechar" style="width:34px;height:34px;border-radius:8px;border:0;background:#F0F2F5;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<span style="padding:0 20px 12px;font-size:13px;color:#616161">Agenda: Carla Souza (a sua)</span>
+<div style="padding:4px 20px 16px;display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{mBloq}}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">Dia<select style="height:38px;border-radius:8px;border:1px solid #D0D5DD;padding:0 8px;font:400 14px 'Roboto',sans-serif;background:#FFFFFF;color:#1A1A2E"><option>Hoje, 08/12</option><option>Amanhã, 09/12</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">Das<select style="height:38px;border-radius:8px;border:1px solid #D0D5DD;padding:0 8px;font:400 14px 'Roboto',sans-serif;background:#FFFFFF;color:#1A1A2E"><option>12:00</option><option>12:30</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">Até<select style="height:38px;border-radius:8px;border:1px solid #D0D5DD;padding:0 8px;font:400 14px 'Roboto',sans-serif;background:#FFFFFF;color:#1A1A2E"><option>13:00</option><option>13:30</option></select></label>
+</div>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">Motivo<input type="text" value="Almoço" style="height:38px;border-radius:8px;border:1px solid #D0D5DD;padding:0 10px;font:400 14px 'Roboto',sans-serif"></label>
+<span style="font-size:12px;color:#616161">O horário some do link público. Bloquear a clínica toda é só com a dona ou a recepção.</span>
+</sc-if>
+<sc-if value="{{mNova}}" hint-placeholder-val="{{ true }}">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">Paciente<select style="height:38px;border-radius:8px;border:1px solid #D0D5DD;padding:0 8px;font:400 14px 'Roboto',sans-serif;background:#FFFFFF;color:#1A1A2E"><option>Mariana Alves</option><option>Camila Reis</option><option>Larissa Costa</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500">Serviço<select style="height:38px;border-radius:8px;border:1px solid #D0D5DD;padding:0 8px;font:400 14px 'Roboto',sans-serif;background:#FFFFFF;color:#1A1A2E"><option>Drenagem linfática · 50 min</option><option>Depilação a laser (axilas) · 30 min</option><option>Retorno · 30 min</option></select></label>
+<span style="font-size:13px;font-weight:500">Horários livres hoje</span>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"><sc-for list="{{slots}}" as="h"><button type="button" aria-pressed="{{h.on}}" aria-disabled="{{h.off}}" onClick="{{h.go}}" style="height:40px;border-radius:10px;font:500 13px 'Roboto',sans-serif;{{h.css}}">{{h.h}}</button></sc-for></div>
+<span style="font-size:12px;color:#616161">Horário ocupado não aceita encaixe por aqui. Para encaixar, peça à recepção.</span>
+</sc-if>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid #E1E4E8">
+<button type="button" onClick="{{fecharModal}}" style="height:40px;padding:0 16px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Cancelar</button>
+<button type="button" onClick="{{salvarModal}}" style="height:40px;padding:0 20px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif">{{mBotao}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:#1A1A2E;color:#FFFFFF;font-size:14px;box-shadow:0 12px 32px rgba(16,24,40,0.3)"><span>{{toast}}</span><button type="button" onClick="{{fecharToast}}" style="border:0;background:transparent;color:#90CAF9;font:500 14px 'Roboto',sans-serif">OK</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { sel: null, cancel: false, st: {}, sino: false, lidos: false, modal: '', hora: '', bloqAlmoco: false, extra: false, toast: '' };
+}
+renderVals() {
+const st = this.state;
+const set = (o) => this.setState(o);
+const PX = 2;
+const hm = (m) => { const t = 480 + m; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+const BTN = 'border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E';
+const PRI = 'border:0;background:#1976D2;color:#FFFFFF';
+const CH = {
+'Agendado': 'background:#E9EDF3;color:#344054',
+'Confirmado': 'background:#DCFCE7;color:#166534',
+'Chegou': 'background:#DBEAFE;color:#1E40AF',
+'Em atendimento': 'background:#EDE9FE;color:#5B21B6',
+'Finalizado': 'background:#344054;color:#FFFFFF',
+'Faltou': 'background:#FEE2E2;color:#991B1B',
+'Cancelado': 'background:#F2F4F7;color:#475467;text-decoration:line-through'
+};
+const AG = [
+{ id: 'c1', pac: 'Bianca Rocha', srv: 'Drenagem linfática', i: 0, f: 50, s: 'Faltou' },
+{ id: 'c2', pac: 'Larissa Costa', srv: 'Drenagem linfática', i: 90, f: 140, s: 'Chegou' },
+{ id: 'c3', pac: 'Camila Reis', srv: 'Drenagem linfática', i: 150, f: 200, s: 'Confirmado', lado: 'esq' },
+{ id: 'c4', pac: 'Rafaela Gomes', srv: 'Retorno', i: 165, f: 195, s: 'Agendado', lado: 'dir', tag: 'Encaixe da recepção' }
+];
+if (st.extra) AG.push({ id: 'c5', pac: 'Mariana Alves', srv: 'Drenagem linfática', i: 240, f: 290, s: 'Agendado' });
+const sOf = (a) => st.st[a.id] || a.s;
+const mudar = (a, novo, msg) => () => set({ st: Object.assign({}, st.st, { [a.id]: novo }), toast: msg, sel: null, cancel: false });
+const mk = (label, go, prim) => ({ label: label, go: go, css: prim ? PRI : BTN });
+const remarcar = (a) => () => set({ modal: 'nova', remarcar: a.pac, hora: '', sel: null });
+const acoes = (a, s) => {
+if (s === 'Agendado') return [mk('Confirmar presença', mudar(a, 'Confirmado', 'Presença de ' + a.pac + ' confirmada.'), true), mk('Remarcar', remarcar(a)), mk('Cancelar', () => set({ cancel: true }))];
+if (s === 'Confirmado') return [mk('Remarcar', remarcar(a)), mk('Cancelar', () => set({ cancel: true }))];
+if (s === 'Chegou') return [mk('Iniciar atendimento', mudar(a, 'Em atendimento', 'Atendimento de ' + a.pac + ' iniciado. A ficha abre na tela de atendimento.'), true)];
+if (s === 'Em atendimento') return [mk('Finalizar atendimento', mudar(a, 'Finalizado', 'Atendimento finalizado. A recepção recebe o aviso para cobrar.'), true)];
+return [];
+};
+const nota = (s) => s === 'Agendado' || s === 'Confirmado' ? 'A chegada e a falta são marcadas pela recepção.' : s === 'Faltou' || s === 'Cancelado' ? 'Só a recepção ou a dona corrigem uma falta ou um cancelamento.' : s === 'Finalizado' ? 'A cobrança fica com a recepção.' : '';
+let pop = null;
+const ags = AG.map((a) => {
+const s = sOf(a);
+const hora = hm(a.i) + '–' + hm(a.f);
+let box = 'background:#EAF3FD;border:1px solid #C3DAF5';
+if (s === 'Cancelado') box = 'background:#F9FAFB;border:1px solid #E4E7EC';
+if (st.sel === a.id) { box += ';outline:2px solid #1976D2;outline-offset:1px'; const ac = acoes(a, s); pop = { top: Math.min(Math.round(a.i * PX), 280), pac: a.pac, sub: a.srv + ' · ' + hora, s: s, chip: CH[s], acoes: ac, temAcoes: ac.length > 0, nota: nota(s), cancel: st.cancel, semCancel: !st.cancel }; }
+return { pac: a.pac, srv: a.srv, s: s, chip: CH[s], hora: hora, tag: a.tag || '', top: Math.round(a.i * PX) + 1, h: Math.round((a.f - a.i) * PX) - 3, pos: a.lado === 'esq' ? 'left:6px;right:calc(50% + 3px)' : a.lado === 'dir' ? 'left:calc(50% + 3px);right:6px' : 'left:6px;right:6px', box: box, aria: a.pac + ', ' + a.srv + ', ' + hora + ', ' + s, pick: () => set({ sel: st.sel === a.id ? null : a.id, cancel: false, sino: false }) };
+});
+const bl = [{ txt: 'Bloqueio · Reunião de equipe', i: 210, f: 240 }];
+if (st.bloqAlmoco) bl.push({ txt: 'Bloqueio · Almoço', i: 240, f: 300 });
+const bloqs = bl.map((e) => ({ txt: e.txt, hora: hm(e.i) + '–' + hm(e.f), top: Math.round(e.i * PX) + 1, h: Math.round((e.f - e.i) * PX) - 3 }));
+const lar = AG[1]; const sl = sOf(lar);
+let hero;
+if (sl === 'Chegou') hero = { rotulo: 'Próxima · 09:30', pac: 'Larissa Costa', det: 'Drenagem linfática · 50 min · sala 2', aviso: 'Chegou às 09:12 e está na recepção', btn: 'Iniciar atendimento', go: mudar(lar, 'Em atendimento', 'Atendimento de Larissa Costa iniciado. A ficha abre na tela de atendimento.') };
+else if (sl === 'Em atendimento') hero = { rotulo: 'Em atendimento agora', pac: 'Larissa Costa', det: 'Drenagem linfática · até 10:20', aviso: 'Depois: Camila Reis às 10:30', btn: 'Finalizar atendimento', go: mudar(lar, 'Finalizado', 'Atendimento finalizado. A recepção recebe o aviso para cobrar.') };
+else hero = { rotulo: 'Próxima · 10:30', pac: 'Camila Reis', det: 'Drenagem linfática · 50 min', aviso: 'Confirmou pelo link', btn: '', go: null };
+const ativos = AG.filter((a) => sOf(a) !== 'Cancelado' && sOf(a) !== 'Faltou').length;
+const nums = [{ v: String(ativos), t: 'horários' }, { v: String(AG.filter((a) => sOf(a) === 'Finalizado').length), t: 'finalizados' }, { v: String(AG.filter((a) => sOf(a) === 'Faltou').length), t: 'falta' }];
+const lembretes = [
+{ t: 'Fernanda (recepção) encaixou Rafaela Gomes às 10:45, ao lado de Camila Reis.', cor: '#1976D2' },
+{ t: 'Bianca Rocha faltou às 08:00. É a 2ª falta dela este ano.', cor: '#B42318' },
+{ t: 'Reunião de equipe às 11:30.', cor: '#98A2B3' }
+];
+const NAVD = [
+['Início', 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+['Minha agenda', 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18'],
+['Pacientes', 'M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2'],
+['Meus números', 'M4 20V10M10 20V4M16 20v-7M21 20H3']
+];
+const nav = NAVD.map((n) => ({ label: n[0], d: n[1], href: '#', cur: n[0] === 'Minha agenda' ? 'page' : 'false', css: n[0] === 'Minha agenda' ? 'background:#E3F2FD;color:#1565C0' : 'color:#4B5262' }));
+const AV = [
+{ titulo: 'Paciente chegou', texto: 'Larissa Costa chegou para as 09:30.', quando: 'Há 8 min' },
+{ titulo: 'Próximo do horário', texto: 'Larissa Costa tem horário com você às 09:30.', quando: 'Há 5 min' },
+{ titulo: 'Sua agenda foi alterada', texto: 'Fernanda Lopes encaixou Rafaela Gomes hoje às 10:45 (retorno).', quando: 'Há 20 min' },
+{ titulo: 'Paciente confirmou presença', texto: 'Camila Reis confirmou pelo link: hoje, 10:30.', quando: 'Há 1 h' },
+{ titulo: 'Novo agendamento pelo link', texto: 'Helena Duarte marcou drenagem linfática na quinta, 10/12, às 14:00.', quando: 'Ontem, 21:10' },
+{ titulo: 'Cancelado pelo link', texto: 'Bianca Rocha cancelou quinta, 10/12, às 15:00. Motivo: imprevisto.', quando: 'Ontem, 18:40' }
+];
+const avisos = AV.map((v, i) => Object.assign({}, v, { bg: st.lidos || i > 2 ? '#FFFFFF' : '#F5FAFF', dot: st.lidos || i > 2 ? '#D0D5DD' : '#1976D2' }));
+const naoLidos = st.lidos ? 0 : 3;
+const SL = [{ h: '10:30', oc: true }, { h: '11:30', oc: true }, { h: '12:00', oc: st.bloqAlmoco }, { h: '13:00' }, { h: '14:00' }, { h: '14:50' }, { h: '15:40' }, { h: '16:30' }];
+const slots = SL.map((s) => { const on = st.hora === s.h; return { h: s.oc ? s.h + ' · ocupado' : s.h, on: on, off: !!s.oc, css: s.oc ? 'border:1px dashed #98A2B3;background:#F9FAFB;color:#475467;cursor:not-allowed' : on ? PRI : BTN, go: () => s.oc ? set({ toast: 'Horário ocupado. Encaixe só pela recepção ou pela dona.' }) : set({ hora: s.h }) }; });
+return {
+nav: nav, ags: ags, bloqs: bloqs, hero: hero, nums: nums, lembretes: lembretes,
+horas: [{ txt: '08:00', top: 2 }, { txt: '09:00', top: 122 }, { txt: '10:00', top: 242 }, { txt: '11:00', top: 362 }, { txt: '12:00', top: 482 }, { txt: '13:00', top: 586 }],
+temPop: !!pop, pop: pop || {},
+fechar: () => set({ sel: null, cancel: false }),
+whats: () => set({ toast: 'Abrindo o WhatsApp com a mensagem pronta.' }),
+voltarCancel: () => set({ cancel: false }),
+confirmarCancel: () => { const a = AG.find((x) => x.id === st.sel); if (a) set({ st: Object.assign({}, st.st, { [a.id]: 'Cancelado' }), sel: null, cancel: false, toast: 'Agendamento de ' + a.pac + ' cancelado. A recepção e a dona recebem o aviso.' }); },
+sino: st.sino, sinoBg: st.sino ? '#E3F2FD' : '#FFFFFF', sinoAria: naoLidos ? 'Avisos, ' + naoLidos + ' não lidos' : 'Avisos', naoLidos: naoLidos,
+toggleSino: () => set({ sino: !st.sino, sel: null }), lerTodos: () => set({ lidos: true }), avisos: avisos,
+modal: !!st.modal, mBloq: st.modal === 'bloq', mNova: st.modal === 'nova',
+mTitulo: st.modal === 'bloq' ? 'Bloquear horário' : st.remarcar ? 'Remarcar ' + st.remarcar : 'Novo agendamento',
+mBotao: st.modal === 'bloq' ? 'Bloquear' : st.remarcar ? 'Remarcar' : 'Agendar',
+slots: slots,
+abrirBloq: () => set({ modal: 'bloq', sel: null, sino: false }),
+abrirNova: () => set({ modal: 'nova', remarcar: '', hora: '', sel: null, sino: false }),
+fecharModal: () => set({ modal: '' }),
+salvarModal: () => {
+if (st.modal === 'bloq') return set({ modal: '', bloqAlmoco: true, toast: 'Horário bloqueado das 12:00 às 13:00. Ele sumiu do link público.' });
+if (!st.hora) return set({ toast: 'Escolha um horário livre.' });
+if (st.remarcar) return set({ modal: '', toast: st.remarcar + ' remarcada para hoje, ' + st.hora + '. A paciente recebe o aviso.' });
+set({ modal: '', extra: st.hora === '12:00' || st.extra, toast: 'Agendamento criado para hoje às ' + st.hora + '.' });
+},
+toast: st.toast, fecharToast: () => set({ toast: '' })
+};
+}
+}
+</script>
+</body>
+</html>

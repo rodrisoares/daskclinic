@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Atendimento no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-direction:column">
+
+<header style="height:56px;flex:none;box-sizing:border-box;background:#FFFFFF;display:flex;align-items:center;gap:8px;padding:0 10px 0 6px">
+<a href="r1a-cel-agenda.dc.html" aria-label="Voltar à agenda" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#1A1A2E"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></a>
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Atendimento</h1>
+<span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:#EDE9FE;color:#5B21B6">Em atendimento</span>
+<a href="r1a-cel-agenda.dc.html" aria-label="Avisos, 4 não lidos" style="margin-left:auto;position:relative;width:40px;height:40px;border-radius:50%;background:#F0F2F5;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span style="position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">4</span></a>
+</header>
+
+<div style="flex:none;background:#FFFFFF;padding:4px 16px 10px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:40px;height:40px;flex:none;border-radius:50%;background:#E3F2FD;color:#1565C0;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center">JP</span><span style="display:flex;flex-direction:column"><span style="font-size:16px;font-weight:500">Juliana Prado · 34 anos</span><span style="font-size:13px;color:#616161">Toxina botulínica · 09:45 · desde 09:46</span></span></div>
+<p role="alert" style="margin:0;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;background:#B42318;color:#FFFFFF;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"></path><path d="M12 10v4M12 17v.01"></path></svg><span><strong style="font-weight:700">Alergia a lidocaína.</strong> Não use anestésico com lidocaína.</span></p>
+</div>
+
+<div role="tablist" aria-label="Partes da ficha" style="flex:none;display:flex;overflow-x:auto;background:#FFFFFF;border-bottom:1px solid #E1E4E8;padding:0 8px">
+<sc-for list="{{ abas }}" as="a" hint-placeholder-count="6"><button type="button" role="tab" aria-selected="{{ a.on }}" onClick="{{ a.pick }}" style="flex:none;height:44px;padding:0 12px;border:0;border-bottom:3px solid {{ a.linha }};background:transparent;color:{{ a.cor }};font:500 14px 'Roboto',sans-serif;cursor:pointer">{{ a.nome }}</button></sc-for>
+</div>
+
+<div style="flex:1;min-height:0;overflow-y:auto;padding:14px 16px 96px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+
+<sc-if value="{{ tResumo }}" hint-placeholder-val="{{ false }}">
+<section style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Histórico</h2>
+<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px"><li style="padding-left:10px;border-left:3px solid #F3C6DA">24/11 · Avaliação facial · Dra. Ana Lima</li><li style="padding-left:10px;border-left:3px solid #C3DAF5">Mai–jun · Drenagem, 5 sessões · Carla Souza</li><li style="padding-left:10px;border-left:3px solid #C3DAF5">12/03 · Limpeza de pele · Carla Souza</li></ol></section>
+<section style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Orientações do serviço</h2>
+<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#3D4250"><li>Não deitar nas 4 horas seguintes.</li><li>Não massagear a área por 24 horas.</li><li>Evitar exercício intenso por 24 horas.</li><li>Retorno em 15 dias.</li></ul></section>
+<section style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:14px"><span><span style="color:#616161">Termo:</span> toxina assinado em 24/11 (v3)</span><span><span style="color:#616161">Uso de imagem:</span> só prontuário</span></section>
+</sc-if>
+
+<sc-if value="{{ tEvol }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ semSalvar }}" hint-placeholder-val="{{ true }}">
+<section style="background:#FFFFFF;border:1.5px solid #1976D2;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Evolução de hoje</h2>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500">O que foi feito<textarea rows="3" onChange="{{ setTexto }}" placeholder="Toque para escrever ou ditar pelo teclado" style="box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #D0D5DD;font:400 16px 'Roboto',sans-serif;color:#1A1A2E;resize:vertical"></textarea></label>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">Áreas</span><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ areasEvol }}" as="ar" hint-placeholder-count="3"><button type="button" onClick="{{ ar.pick }}" aria-pressed="{{ ar.on }}" style="height:40px;padding:0 14px;border-radius:999px;border:1.5px solid {{ ar.bd }};background:{{ ar.bg }};color:{{ ar.fg }};font:500 14px 'Roboto',sans-serif;cursor:pointer">{{ ar.nome }}</button></sc-for></div></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500">Produto e lote<select style="height:46px;border-radius:10px;border:1px solid #D0D5DD;padding:0 10px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"><option>Toxina tipo A 100U · lote TB2611-04</option><option>Toxina tipo A 50U · lote TB2609-11</option></select></label>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500">Quantidade<input type="text" inputMode="decimal" placeholder="32 U" style="height:46px;box-sizing:border-box;padding:0 12px;border-radius:10px;border:1px solid #D0D5DD;font:400 16px 'Roboto',sans-serif"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500">Intercorrências<input type="text" placeholder="Nenhuma" style="height:46px;box-sizing:border-box;padding:0 12px;border-radius:10px;border:1px solid #D0D5DD;font:400 16px 'Roboto',sans-serif"></label>
+</div>
+<label style="display:flex;align-items:center;gap:10px;font-size:14px"><input type="checkbox" checked="{{ orientOk }}" onChange="{{ toggleOrient }}" style="width:20px;height:20px">Passei as 4 orientações do serviço</label>
+<button type="button" onClick="{{ salvarEvol }}" style="height:48px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 16px 'Roboto',sans-serif;cursor:pointer">Salvar evolução</button>
+</section>
+</sc-if>
+<sc-if value="{{ salva }}" hint-placeholder-val="{{ false }}">
+<article style="background:#F6FBF7;border:1px solid #A6D8B6;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:500">Hoje · salva às 10:08</span><button type="button" onClick="{{ editarHoje }}" style="margin-left:auto;height:34px;padding:0 12px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;cursor:pointer">Editar</button></div><p style="margin:0;font-size:14px;line-height:1.5">{{ textoHoje }}</p><span style="font-size:12px;color:#3D4250">Áreas: {{ areasTxt }}</span></article>
+</sc-if>
+<article style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:14px;font-weight:500">24/11 · Avaliação facial</span><span style="font-size:12px;color:#616161">Dra. Ana Lima · editada em 25/11</span>
+<p style="margin:0;font-size:14px;line-height:1.5">Rugas dinâmicas moderadas na testa e na glabela, leves na região periorbital. Alergia a lidocaína. Indicada toxina no terço superior.</p>
+<button type="button" onClick="{{ toggleVersoes }}" aria-expanded="{{ versoes }}" style="align-self:flex-start;border:0;background:transparent;padding:4px 0;color:#1565C0;font:500 14px 'Roboto',sans-serif;cursor:pointer">{{ versoesTxt }}</button>
+<sc-if value="{{ versoes }}" hint-placeholder-val="{{ false }}"><ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px"><li style="padding:8px 10px;border-radius:8px;background:#E3F2FD;font-size:13px"><strong style="font-weight:500">Versão 2 · atual</strong> · 25/11, 08:40<br>Acrescentou a periorbital e a alergia.</li><li style="padding:8px 10px;border-radius:8px;background:#F8F9FB;font-size:13px;color:#3D4250"><strong style="font-weight:500">Versão 1 · original</strong> · 24/11, 10:05<br>Rugas dinâmicas moderadas na testa e na glabela. Indicada toxina.</li></ol></sc-if>
+</article>
+<article style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;font-weight:500">12/03 · Limpeza de pele</span><span style="font-size:12px;color:#616161">Carla Souza · só ela pode editar</span><p style="margin:0;font-size:14px;line-height:1.5">Limpeza profunda com extração, sem intercorrências.</p></article>
+</sc-if>
+
+<sc-if value="{{ tFotos }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ areasFoto }}" as="af" hint-placeholder-count="3"><button type="button" onClick="{{ af.pick }}" aria-pressed="{{ af.on }}" style="height:40px;padding:0 14px;border-radius:999px;border:1.5px solid {{ af.bd }};background:{{ af.bg }};color:{{ af.fg }};font:500 14px 'Roboto',sans-serif;cursor:pointer">{{ af.nome }}</button></sc-for></div>
+<button type="button" onClick="{{ abrirCamera }}" style="height:56px;border-radius:12px;border:0;background:#1976D2;color:#FFFFFF;font:500 16px 'Roboto',sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Tirar foto da {{ areaMin }}</button>
+<button type="button" style="height:44px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 15px 'Roboto',sans-serif">Escolher da galeria</button>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<figure style="margin:0;display:flex;flex-direction:column;gap:4px"><div style="aspect-ratio:4 / 5;border-radius:10px;background:linear-gradient(160deg,#E9DCD3,#CDB9AC);display:flex;align-items:center;justify-content:center;color:#6E5A4E"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="11" rx="6" ry="7.5"></ellipse><path d="M9.5 9.5h.01M14.5 9.5h.01M10 14.5c1.2.8 2.8.8 4 0"></path></svg></div><figcaption style="font-size:12px"><strong style="font-weight:500">Antes</strong> · 24/11</figcaption></figure>
+<figure style="margin:0;display:flex;flex-direction:column;gap:4px"><sc-if value="{{ temFoto }}" hint-placeholder-val="{{ false }}"><div style="aspect-ratio:4 / 5;border-radius:10px;background:linear-gradient(160deg,#EADFD6,#D3C0B3);border:2px solid #1976D2;display:flex;align-items:center;justify-content:center;color:#6E5A4E"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="11" rx="6" ry="7.5"></ellipse><path d="M9.5 9.5h.01M14.5 9.5h.01M10 14.5c1.2.8 2.8.8 4 0"></path></svg></div></sc-if><sc-if value="{{ semFoto }}" hint-placeholder-val="{{ true }}"><div style="aspect-ratio:4 / 5;border-radius:10px;border:2px dashed #D0D5DD;background:#FFFFFF;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 12px;font-size:13px;color:#616161">Foto de hoje ainda não tirada</div></sc-if><figcaption style="font-size:12px"><strong style="font-weight:500">Hoje</strong> · {{ fotoInfo }}</figcaption></figure>
+</div>
+<p style="margin:0;font-size:12px;color:#616161">A foto é comprimida no celular antes de subir e não fica na galeria do aparelho. Só abre com login e permissão.</p>
+</sc-if>
+
+<sc-if value="{{ tAnam }}" hint-placeholder-val="{{ false }}">
+<dl style="margin:0;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:6px 14px;font-size:14px">
+<dt style="padding-top:10px;font-size:12px;color:#616161">Queixa principal</dt><dd style="margin:2px 0 0;padding-bottom:10px;border-bottom:1px solid #F0F1F4">Rugas na testa e entre as sobrancelhas.</dd>
+<dt style="padding-top:10px;font-size:12px;color:#616161">Alergias</dt><dd style="margin:2px 0 0;padding-bottom:10px;border-bottom:1px solid #F0F1F4;color:#B42318;font-weight:500">Lidocaína</dd>
+<dt style="padding-top:10px;font-size:12px;color:#616161">Medicamentos em uso</dt><dd style="margin:2px 0 0;padding-bottom:10px;border-bottom:1px solid #F0F1F4">Nenhum</dd>
+<dt style="padding-top:10px;font-size:12px;color:#616161">Gestação ou amamentação</dt><dd style="margin:2px 0 0;padding-bottom:10px;border-bottom:1px solid #F0F1F4">Não</dd>
+<dt style="padding-top:10px;font-size:12px;color:#616161">Procedimentos anteriores</dt><dd style="margin:2px 0 0;padding-bottom:10px">Toxina em 2025, sem intercorrências</dd>
+</dl>
+</sc-if>
+
+<sc-if value="{{ tOutros }}" hint-placeholder-val="{{ false }}">
+<section style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">{{ outroTitulo }}</h2><p style="margin:0;font-size:14px;color:#3D4250;line-height:1.5">{{ outroTexto }}</p></section>
+</sc-if>
+</div>
+
+<div style="position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;background:#FFFFFF;border-top:1px solid #E1E4E8;padding:10px 16px 14px;display:flex;gap:8px;z-index:5">
+<a href="r1a-cel-agenda.dc.html" style="height:50px;padding:0 16px;display:flex;align-items:center;border-radius:12px;border:1px solid #D0D5DD;color:#1A1A2E;font-size:15px;font-weight:500;text-decoration:none">Sair</a>
+<button type="button" onClick="{{ abrirFim }}" style="flex:1;height:50px;border-radius:12px;border:0;background:#1976D2;color:#FFFFFF;font:500 16px 'Roboto',sans-serif;cursor:pointer">Finalizar atendimento</button>
+</div>
+
+<sc-if value="{{ fimAberto }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ fecharFim }}" aria-label="Fechar" style="position:absolute;inset:0;border:0;background:rgba(16,24,40,0.45);z-index:8;cursor:pointer"></button>
+<section aria-label="Finalizar atendimento" style="position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;background:#FFFFFF;border-radius:18px 18px 0 0;padding:8px 16px 20px;display:flex;flex-direction:column;gap:12px;z-index:9">
+<span aria-hidden="true" style="align-self:center;width:40px;height:4px;border-radius:2px;background:#D0D5DD"></span>
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:19px;font-weight:600">Finalizar atendimento?</h2>
+<sc-if value="{{ semEvolucao }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:10px 12px;border-radius:10px;background:#FFF7ED;border:1px solid #FDBA74;color:#7C2D12;font-size:13px">A evolução de hoje ainda não foi salva. Dá para salvar depois, mas o ideal é agora.</p></sc-if>
+<div style="display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:10px;background:#F8F9FB;font-size:14px"><div style="display:flex;justify-content:space-between"><span>Toxina botulínica</span><span>R$ 1.200,00</span></div><div style="display:flex;justify-content:space-between;color:#1565C0"><span>Crédito da avaliação</span><span>− R$ 150,00</span></div><div style="display:flex;justify-content:space-between;font-weight:500;border-top:1px solid #E1E4E8;padding-top:6px"><span>Cobrança gerada</span><span>R$ 1.050,00</span></div></div>
+<a href="r1a-finalizar.dc.html" style="height:50px;border-radius:12px;background:#1976D2;color:#FFFFFF;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;text-decoration:none">Finalizar e cobrar agora</a>
+<a href="r1a-cel-agenda.dc.html" style="height:48px;border-radius:12px;border:1px solid #D0D5DD;color:#1A1A2E;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;text-decoration:none">Finalizar e deixar para a recepção</a>
+</section>
+</sc-if>
+
+<sc-if value="{{ camera }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Câmera" style="position:absolute;inset:0;background:#0B0B10;z-index:20;display:flex;flex-direction:column;color:#FFFFFF">
+<div style="height:56px;display:flex;align-items:center;padding:0 12px;gap:10px"><button type="button" onClick="{{ fecharCamera }}" style="height:40px;padding:0 12px;border-radius:999px;border:0;background:rgba(255,255,255,0.14);color:#FFFFFF;font:500 14px 'Roboto',sans-serif;cursor:pointer">Cancelar</button><span style="margin-left:auto;font-size:14px">{{ area }} · Juliana Prado</span></div>
+<div style="position:relative;flex:1;margin:0 16px;border-radius:16px;overflow:hidden;background:{{ camFundo }};display:flex;align-items:center;justify-content:center">
+<div aria-hidden="true" style="width:210px;height:270px;border-radius:50%;border:2px dashed rgba(255,255,255,0.7)"></div>
+<sc-if value="{{ fantasma }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;width:190px;height:250px;border-radius:50%;background:rgba(233,220,211,0.25)"></div></sc-if>
+<span style="position:absolute;left:12px;right:12px;bottom:12px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,0.5);font-size:13px;text-align:center">{{ camDica }}</span>
+</div>
+<label style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-size:14px"><input type="checkbox" checked="{{ fantasma }}" onChange="{{ toggleFantasma }}" style="width:20px;height:20px">Mostrar a foto de antes por cima</label>
+<sc-if value="{{ mirando }}" hint-placeholder-val="{{ true }}"><div style="height:120px;display:flex;align-items:center;justify-content:center"><button type="button" onClick="{{ disparar }}" aria-label="Tirar foto" style="width:74px;height:74px;border-radius:50%;border:4px solid rgba(255,255,255,0.5);background:#FFFFFF;cursor:pointer"></button></div></sc-if>
+<sc-if value="{{ revisando }}" hint-placeholder-val="{{ false }}"><div style="height:120px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px"><button type="button" onClick="{{ repetir }}" style="flex:1;height:50px;border-radius:12px;border:1px solid rgba(255,255,255,0.4);background:transparent;color:#FFFFFF;font:500 15px 'Roboto',sans-serif;cursor:pointer">Repetir</button><button type="button" onClick="{{ usarFoto }}" style="flex:1;height:50px;border-radius:12px;border:0;background:#1976D2;color:#FFFFFF;font:500 15px 'Roboto',sans-serif;cursor:pointer">Usar foto</button></div></sc-if>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { tab: 'evol', salva: false, texto: '', areas: { Testa: true, Glabela: true, Periorbital: false }, orient: true, versoes: false, area: 'Testa', fotos: {}, camera: false, clicou: false, fantasma: true, fim: false };
+
+  renderVals() {
+    const s = this.state;
+    const nomes = [['resumo', 'Resumo'], ['evol', 'Evolução'], ['fotos', 'Fotos'], ['anam', 'Anamnese'], ['aval', 'Avaliação'], ['plano', 'Plano'], ['med', 'Medidas']];
+    const abas = nomes.map(([id, nome]) => ({ nome, on: s.tab === id, pick: () => this.setState({ tab: id }), linha: s.tab === id ? '#1976D2' : 'transparent', cor: s.tab === id ? '#1565C0' : '#3D4250' }));
+    const pill = (on) => ({ bd: on ? '#1976D2' : '#D0D5DD', bg: on ? '#E3F2FD' : '#FFFFFF', fg: on ? '#1565C0' : '#1A1A2E' });
+    const areasEvol = ['Testa', 'Glabela', 'Periorbital'].map((nome) => Object.assign({ nome, on: !!s.areas[nome], pick: () => this.setState({ areas: Object.assign({}, s.areas, { [nome]: !s.areas[nome] }) }) }, pill(!!s.areas[nome])));
+    const areasFoto = ['Testa', 'Glabela', 'Periorbital'].map((nome) => Object.assign({ nome, on: s.area === nome, pick: () => this.setState({ area: nome }) }, pill(s.area === nome)));
+    const outros = {
+      aval: ['Avaliação', 'Pele mista, fototipo III. Testa e glabela com rugas dinâmicas moderadas; periorbital leve. Feita em 24/11 por Dra. Ana Lima.'],
+      plano: ['Plano sugerido', 'Toxina botulínica no terço superior (aprovado, hoje) · Retorno em 23/12 · Preenchimento labial em aberto, R$ 1.500,00.'],
+      med: ['Medidas', 'Usadas nos tratamentos corporais. Última: 20/06, 62,4 kg, cintura 72 cm, abdômen 80 cm, quadril 97 cm.'],
+    };
+    const o = outros[s.tab] || ['', ''];
+    const temFoto = !!s.fotos[s.area];
+    const sel = Object.keys(s.areas).filter((k) => s.areas[k]);
+    return {
+      abas, areasEvol, areasFoto,
+      tResumo: s.tab === 'resumo', tEvol: s.tab === 'evol', tFotos: s.tab === 'fotos', tAnam: s.tab === 'anam', tOutros: !!outros[s.tab],
+      outroTitulo: o[0], outroTexto: o[1],
+      setTexto: (e) => this.setState({ texto: e && e.target ? e.target.value : '' }),
+      orientOk: s.orient, toggleOrient: () => this.setState({ orient: !s.orient }),
+      salva: s.salva, semSalvar: !s.salva,
+      salvarEvol: () => this.setState({ salva: true }),
+      editarHoje: () => this.setState({ salva: false }),
+      textoHoje: s.texto || 'Aplicação de toxina conforme marcação, sem anestésico. Sem intercorrências.' + (s.orient ? ' Orientações passadas.' : ''),
+      areasTxt: sel.length ? sel.join(', ') : 'nenhuma',
+      versoes: s.versoes, versoesTxt: s.versoes ? 'Esconder versões' : 'Ver versões (2)',
+      toggleVersoes: () => this.setState({ versoes: !s.versoes }),
+      area: s.area, areaMin: s.area.toLowerCase(),
+      temFoto, semFoto: !temFoto,
+      fotoInfo: temFoto ? 'enviada, 380 KB (era 4,2 MB)' : 'falta tirar',
+      camera: s.camera, mirando: !s.clicou, revisando: s.clicou,
+      camFundo: s.clicou ? 'linear-gradient(160deg,#5B4A40,#3A2F29)' : 'linear-gradient(160deg,#2A2A33,#15151B)',
+      camDica: s.clicou ? 'Confira se a foto ficou nítida' : 'Enquadre a ' + s.area.toLowerCase() + ' na mesma distância da foto de antes',
+      fantasma: s.fantasma, toggleFantasma: () => this.setState({ fantasma: !s.fantasma }),
+      abrirCamera: () => this.setState({ camera: true, clicou: false }),
+      fecharCamera: () => this.setState({ camera: false, clicou: false }),
+      disparar: () => this.setState({ clicou: true }),
+      repetir: () => this.setState({ clicou: false }),
+      usarFoto: () => this.setState({ camera: false, clicou: false, fotos: Object.assign({}, s.fotos, { [s.area]: true }) }),
+      fimAberto: s.fim, semEvolucao: !s.salva,
+      abrirFim: () => this.setState({ fim: true }), fecharFim: () => this.setState({ fim: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

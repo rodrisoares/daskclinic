@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Configurações · Horários e feriados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+svg{flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1565C0;outline-offset:2px}
+.dk-it:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-ic{position:relative}
+.dk-ic:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;font:500 12px/1.3 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:40;pointer-events:none}
+.dk-ic:hover .dk-tip,.dk-ic:focus-visible .dk-tip{display:block}
+.dk-it:focus-visible,.dk-ic:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.dv-m{position:relative;outline:none}
+.dv-m:focus-visible{outline:2px solid #1565C0;outline-offset:2px;border-radius:4px}
+.dv-tip{display:none;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:6px 10px;border-radius:8px;background:#1A1A2E;color:#FFFFFF;font:400 12px/1.4 'Roboto',sans-serif;box-shadow:0 6px 16px rgba(16,24,40,0.22);z-index:20;pointer-events:none}
+.dv-m:hover .dv-tip,.dv-m:focus-visible .dv-tip{display:block}
+.dv-m:hover .dv-bar,.dv-m:focus-visible .dv-bar{filter:brightness(0.88)}
+.dk-card-a:hover{border-color:#90CAF9!important;box-shadow:0 4px 14px rgba(16,24,40,0.08)}
+.dk-conta-it:hover{background:#F0F2F5}.dk-conta-it:focus-visible{outline:2px solid #1976D2;outline-offset:-2px}.dk-conta-av:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.r8-sub:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.r8-sub:focus-visible{outline:2px solid #1976D2;outline-offset:-2px}
+.r8-tr:hover{background:#F8FAFC}
+.r8-sw:focus-visible{outline:2px solid #1565C0;outline-offset:2px}
+input:disabled,select:disabled,textarea:disabled{background:#F2F4F7!important;color:#475467!important;cursor:not-allowed}
+button:disabled{cursor:not-allowed}
+.r8-chip-b:hover{background:#E3F2FD!important}
+</style>
+</helmet>
+<div style="position:relative;min-height:100vh;box-sizing:border-box;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-wrap:wrap;align-items:stretch">
+
+<sc-if value="{{ menu.aberto }}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Menu principal" style="flex:1 1 232px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:8px;padding:4px 8px 18px"><div aria-hidden="true" style="width:30px;height:30px;flex:none;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</div><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span></div>
+<sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="5"><a href="{{ m.href }}" class="dk-it" aria-current="{{ m.cur }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;text-decoration:none;font-weight:{{ m.peso }};color:{{ m.cor }};background:{{ m.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg>{{ m.nome }}</a></sc-for>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid #E1E4E8;padding-top:10px">
+<a href="#" class="dk-it" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg>Ajuda e suporte</a>
+<a href="{{ menu.perfil }}" class="dk-it" aria-current="{{ menu.perfilCur }}" title="Meu perfil" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E;background:{{ menu.perfilBg }}"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ini }}</span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:13px;font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.papel }}</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">, abrir Meu perfil</span></span></a>
+<button type="button" class="dk-it" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#3D4250;font:400 14px 'Roboto',sans-serif;text-align:left;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"></path></svg>Recolher menu</button>
+</div>
+</nav>
+</sc-if>
+<sc-if value="{{ menu.recolhido }}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Menu principal" style="flex:0 0 64px;width:64px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:12px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px">
+<div aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:10px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:18px;font-weight:700;margin-bottom:12px">D</div>
+<sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="5"><a href="{{ m.href }}" class="dk-ic" aria-label="{{ m.nome }}" aria-current="{{ m.cur }}" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:{{ m.cor }};background:{{ m.bg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span class="dk-tip" aria-hidden="true">{{ m.nome }}</span></a></sc-for>
+<div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;border-top:1px solid #E1E4E8;padding-top:8px">
+<a href="#" class="dk-ic" aria-label="Ajuda e suporte" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3D4250"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg><span class="dk-tip" aria-hidden="true">Ajuda e suporte</span></a>
+<a href="{{ menu.perfil }}" class="dk-ic" aria-label="Meu perfil, {{ menu.nome }}" aria-current="{{ menu.perfilCur }}" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;background:{{ menu.perfilBg }}"><span aria-hidden="true" style="width:30px;height:30px;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ini }}</span><span class="dk-tip" aria-hidden="true">Meu perfil</span></a>
+<button type="button" class="dk-ic" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" aria-label="Abrir menu" style="width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:#3D4250;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"></path></svg><span class="dk-tip" aria-hidden="true">Abrir menu</span></button>
+</div>
+</nav>
+</sc-if>
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;position:relative">
+<header style="min-height:64px;flex:none;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 24px">
+<button type="button" style="height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Clínica Modelo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+<label for="busca-topo" style="flex:1 1 200px;max-width:420px;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:#F0F2F5;color:#616161"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar</span><input id="busca-topo" type="search" placeholder="Buscar paciente por nome, CPF ou celular" style="flex:1;min-width:0;border:0;background:transparent;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;outline-offset:2px"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+<button type="button" onClick="{{ toggleSino }}" aria-expanded="{{ sino }}" aria-label="{{ sinoAria }}" style="position:relative;width:40px;height:40px;border-radius:50%;border:1px solid #E1E4E8;background:{{ sinoBg }};color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><sc-if value="{{ temNovos }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ nNovos }}</span></sc-if></button>
+<div data-dk-conta="1" onKeyDown="{{ menu.conta.tecla }}" style="position:relative;display:flex;flex:none"><button type="button" id="dk-conta-btn" class="dk-conta-av" onClick="{{ menu.conta.alternar }}" aria-expanded="{{ menu.conta.expandida }}" aria-controls="dk-conta" aria-label="Sua conta, {{ menu.nome }}" style="width:36px;height:36px;padding:0;border:0;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-family:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer">{{ menu.ini }}</button>
+<div id="dk-conta" style="display:{{ menu.conta.disp }};position:absolute;right:0;top:46px;width:250px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.14);padding:6px;font-size:14px;line-height:1.35;color:#1A1A2E;text-align:left;z-index:40"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.conta.cab }}</span></p>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column"><li><a href="{{ menu.perfil }}" class="dk-conta-it" aria-current="{{ menu.perfilCur }}" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E">Meu perfil</a></li><li><a href="{{ menu.perfil }}" class="dk-conta-it" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E">Preferências de avisos</a></li><li><a href="#" class="dk-conta-it" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E">Ajuda e suporte</a></li><li><a href="r7b-login.dc.html" class="dk-conta-it" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#B42318">Sair</a></li></ul></div></div>
+</div>
+</header>
+
+<sc-if value="{{ sino }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Avisos" style="position:absolute;top:58px;right:20px;width:400px;max-width:calc(100% - 40px);box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);z-index:35;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E1E4E8"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avisos</h2><span style="display:flex;gap:14px"><button type="button" onClick="{{ lerTodos }}" style="border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer;min-height:32px">Marcar como lidos</button><button type="button" onClick="{{ toggleSino }}" style="border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer;min-height:32px">Fechar</button></span></div>
+<ul style="list-style:none;margin:0;padding:4px 0;max-height:430px;overflow:auto">
+<sc-for list="{{ avisos }}" as="v" hint-placeholder-count="5"><li style="display:flex;gap:10px;padding:10px 16px;background:{{ v.bg }}"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:{{ v.dot }}"></span><a href="{{ v.href }}" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">{{ v.titulo }}</span><span style="font-size:13px;color:#3D4250">{{ v.texto }}</span><span style="font-size:12px;color:#616161">{{ v.quando }}</span></a></li></sc-for>
+</ul>
+<div style="display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid #E1E4E8"><a href="#" style="font-size:13px;font-weight:500">Ver todos os avisos</a><a href="{{ menu.perfil }}" style="font-size:13px;font-weight:500">Preferências de avisos</a></div>
+</div>
+</sc-if>
+
+<main style="flex:1;padding:18px 22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 16px">
+<div style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 520px">
+<nav aria-label="Caminho" style="font-size:13px;color:#616161"><a href="r8a-config-clinica.dc.html" style="color:#1565C0">Configurações</a> <span aria-hidden="true">›</span> <span aria-current="page">Horários e feriados</span></nav>
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:22px;font-weight:600;line-height:1.25">Horários e feriados</h1>
+<p style="margin:0;font-size:14px;line-height:1.45;color:#3D4250;max-width:820px">O horário fixo da clínica, os feriados e os recessos. Só os donos mudam esta tela; antes de salvar, o sistema mostra o que fica de fora.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div role="group" aria-label="Protótipo: Mostrar a prévia" style="border:1.5px dashed #98A2B3;border-radius:10px;padding:6px 10px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#475467;background:#FFFFFF"><span style="font-weight:700;color:#344054">Protótipo</span><span style="color:#475467">Mostrar a prévia</span><button type="button" onClick="{{ simular }}" style="height:30px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Simular: sábado abre às 09:00 e recesso de fim de ano</button></div></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px">
+<nav aria-label="Seções de Configurações e Administração" style="flex:0 0 220px;width:220px;align-self:flex-start;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:8px 6px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px">
+<p style="margin:4px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#616161">Configurações</p>
+<a href="r8a-config-clinica.dc.html" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Dados da clínica</a>
+<a href="r8a-config-horarios.dc.html" class="r8-sub" aria-current="page" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;background:#E3F2FD;color:#0D47A1;font-weight:600;box-shadow:inset 3px 0 0 #1976D2">Horários e feriados</a>
+<a href="r8a-config-servicos.dc.html" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Serviços</a>
+<a href="r8a-config-profissionais.dc.html" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Profissionais</a>
+<a href="r8a-config-modelos.dc.html" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Modelos de ficha e termos</a>
+<a href="r8a-config-link.dc.html" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Link público</a>
+<a href="r8a-config-pagamentos.dc.html" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Pagamentos e taxas</a>
+<a href="r8a-config-comissoes.dc.html" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Comissões</a>
+<a href="r8a-config-mensagens.dc.html" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Mensagens de WhatsApp</a>
+<a href="r8a-config-parametros.dc.html" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Parâmetros e avisos</a>
+<p style="margin:12px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#616161">Administração</p>
+<a href="r8a-adm-usuarios.dc.html" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Usuários</a>
+<a href="r8a-adm-auditoria.dc.html" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Auditoria</a>
+<a href="r8a-adm-plano.dc.html" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Meu plano</a>
+<a href="r8a-adm-titularidade.dc.html" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Transferir a titularidade</a>
+<a href="#" class="r8-sub" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;text-decoration:none;color:#3D4250;font-weight:400">Chamados da equipe</a>
+</nav>
+<div style="flex:999 1 600px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<section aria-labelledby="c-horario-de-funcionamento-t" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 300px"><h2 id="c-horario-de-funcionamento-t" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Horário de funcionamento</h2><p style="margin:0;font-size:13px;line-height:1.45;color:#616161">Os dias e as faixas em que a clínica atende. Pode ter mais de um período no dia, por exemplo com pausa para o almoço.</p></div></div>
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:640px">
+<caption style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Horário de funcionamento por dia da semana</caption>
+<thead><tr><th scope="col" style="height:36px;padding:0 10px;font-size:12px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F8FAFC;width:120px">Dia</th><th scope="col" style="height:36px;padding:0 10px;font-size:12px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F8FAFC;width:110px">Situação</th><th scope="col" style="height:36px;padding:0 10px;font-size:12px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F8FAFC">Períodos de atendimento</th><th scope="col" style="height:36px;padding:0 10px;font-size:12px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F8FAFC;width:150px;text-align:right">Total</th></tr></thead>
+<tbody><sc-for list="{{ dias }}" as="d" hint-placeholder-count="7"><tr class="r8-tr" style="{{ d.linha }}">
+<th scope="row" style="padding:8px 10px;font-size:13px;border-bottom:1px solid #F0F1F4;vertical-align:middle;font-weight:600;text-align:left">{{ d.nome }}<sc-if value="{{ d.mudou }}" hint-placeholder-val="{{ false }}"> <span style="font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:#FEF3C7;color:#92400E;margin-left:4px">alterado</span></sc-if></th>
+<td style="padding:8px 10px;font-size:13px;border-bottom:1px solid #F0F1F4;vertical-align:middle"><label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13px"><input type="checkbox" checked="{{ d.aberta }}" onChange="{{ d.alternar }}" aria-label="{{ d.rotAberta }}" style="width:16px;height:16px;margin:0;accent-color:#1976D2">{{ d.sit }}</label></td>
+<td style="padding:8px 10px;font-size:13px;border-bottom:1px solid #F0F1F4;vertical-align:middle"><div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center">
+<sc-for list="{{ d.per }}" as="p" hint-placeholder-count="1"><span style="display:inline-flex;align-items:center;gap:4px"><input type="time" value="{{ p.ini }}" onChange="{{ p.setIni }}" aria-label="{{ p.rotIni }}" style="height:32px;box-sizing:border-box;border-radius:7px;border:1px solid #D0D5DD;padding:0 8px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;width:96px"><span aria-hidden="true" style="color:#616161">às</span><input type="time" value="{{ p.fim }}" onChange="{{ p.setFim }}" aria-label="{{ p.rotFim }}" style="height:32px;box-sizing:border-box;border-radius:7px;border:1px solid #D0D5DD;padding:0 8px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;width:96px"><sc-if value="{{ p.podeTirar }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ p.tirar }}" aria-label="{{ p.rotTirar }}" style="width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:#B42318;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></sc-if></span></sc-for>
+<sc-if value="{{ d.aberta }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ d.mais }}" aria-label="{{ d.rotMais }}" style="border:0;background:transparent;padding:0;min-height:28px;color:#1565C0;font:500 13px 'Roboto',sans-serif;text-decoration:underline;cursor:pointer;text-align:left;display:inline-flex;align-items:center;gap:4px;text-decoration:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Período</button></sc-if>
+<sc-if value="{{ d.fechada }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#616161">Fechada o dia todo</span></sc-if>
+</div></td>
+<td style="padding:8px 10px;font-size:13px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;font-variant-numeric:tabular-nums;color:#3D4250">{{ d.total }}</td>
+</tr></sc-for></tbody></table></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" onClick="{{ copiarSeg }}" style="height:30px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h11v12H8zM5 16V4h11"></path></svg>Copiar a segunda para terça a sexta</button><span style="font-size:12px;font-weight:400;color:#616161;line-height:1.4">A grade de cada profissional fica sempre dentro deste horário. Fora dele, o link não oferece vagas.</span></div>
+<div role="note" style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:10px;background:#F8FAFC;border:1px solid #E1E4E8;color:#344054;font-size:13px;line-height:1.5"><span style="display:flex;flex:none;margin-top:1px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg></span><span style="min-width:0">Fechar um dia só, uma tarde ou um horário de alguém é um <strong style="font-weight:600">bloqueio na agenda</strong>, que a recepção também cria. Aqui ficam o horário fixo, os feriados e os recessos, que só os donos mudam. <a href="r1b-agenda-dia.dc.html" style="color:#0D3C78;font-weight:600">Ir para a agenda</a></span></div>
+</section>
+<section aria-labelledby="c-feriados-t" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 300px"><h2 id="c-feriados-t" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Feriados</h2><p style="margin:0;font-size:13px;line-height:1.45;color:#616161">Os feriados nacionais já vêm cadastrados; a clínica decide se fecha. Os estaduais e municipais você cadastra aqui.</p></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+<div role="group" aria-label="Mostrar feriados" style="display:inline-flex;border:1px solid #D0D5DD;border-radius:8px;overflow:hidden"><sc-for list="{{ ferFiltro }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height:30px;padding:0 10px;border:0;font:13px 'Roboto',sans-serif;cursor:pointer;{{ o.css }}">{{ o.t }}</button></sc-for></div>
+<span style="font-size:12px;font-weight:400;color:#616161;line-height:1.4">{{ ferResumo }}</span></div>
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:640px">
+<caption style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Feriados dos próximos 12 meses</caption>
+<thead><tr><th scope="col" style="height:36px;padding:0 10px;font-size:12px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F8FAFC;width:150px">Data</th><th scope="col" style="height:36px;padding:0 10px;font-size:12px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F8FAFC">Feriado</th><th scope="col" style="height:36px;padding:0 10px;font-size:12px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F8FAFC;width:170px">Tipo</th><th scope="col" style="height:36px;padding:0 10px;font-size:12px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F8FAFC;width:190px">A clínica</th><th scope="col" style="height:36px;padding:0 10px;font-size:12px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F8FAFC;width:60px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Ações</span></th></tr></thead>
+<tbody><sc-for list="{{ feriados }}" as="f" hint-placeholder-count="6"><tr class="r8-tr" style="{{ f.linha }}">
+<td style="padding:8px 10px;font-size:13px;border-bottom:1px solid #F0F1F4;vertical-align:middle;font-variant-numeric:tabular-nums;white-space:nowrap">{{ f.data }}</td>
+<th scope="row" style="padding:8px 10px;font-size:13px;border-bottom:1px solid #F0F1F4;vertical-align:middle;font-weight:500;text-align:left">{{ f.nome }}<sc-if value="{{ f.mudou }}" hint-placeholder-val="{{ false }}"> <span style="font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:#FEF3C7;color:#92400E;margin-left:4px">alterado</span></sc-if></th>
+<td style="padding:8px 10px;font-size:13px;border-bottom:1px solid #F0F1F4;vertical-align:middle"><span style="font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;{{ f.tipoCss }}">{{ f.tipo }}</span></td>
+<td style="padding:8px 10px;font-size:13px;border-bottom:1px solid #F0F1F4;vertical-align:middle"><div role="group" aria-label="{{ f.rotGrupo }}" style="display:inline-flex;border:1px solid #D0D5DD;border-radius:8px;overflow:hidden"><button type="button" onClick="{{ f.fechar }}" aria-pressed="{{ f.fechaP }}" style="height:28px;padding:0 10px;border:0;font:13px 'Roboto',sans-serif;cursor:pointer;{{ f.fechaCss }}">Fecha</button><button type="button" onClick="{{ f.abrir }}" aria-pressed="{{ f.abreP }}" style="height:28px;padding:0 10px;border:0;border-left:1px solid #D0D5DD;font:13px 'Roboto',sans-serif;cursor:pointer;{{ f.abreCss }}">Abre normal</button></div></td>
+<td style="padding:8px 10px;font-size:13px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right"><sc-if value="{{ f.local }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ f.tirar }}" aria-label="{{ f.rotTirar }}" style="width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:#B42318;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button></sc-if></td>
+</tr></sc-for></tbody></table></div>
+<form onSubmit="{{ addFer }}" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:10px 12px;border:1px dashed #D0D5DD;border-radius:10px;background:#F8FAFC">
+<span style="flex:1 1 100%;font-size:13px;font-weight:600;color:#1A1A2E">Cadastrar feriado estadual ou municipal</span>
+<label for="fer-data" style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:500;color:#344054;min-width:0;flex:0 0 160px">Data<input id="fer-data" type="date" value="{{ novoFer.data }}" onChange="{{ novoFer.setData }}" style="height:36px;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;padding:0 10px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<label for="fer-nome" style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:500;color:#344054;min-width:0;flex:1 1 220px">Nome<input id="fer-nome" type="text" value="{{ novoFer.nome }}" onChange="{{ novoFer.setNome }}" placeholder="Ex.: Aniversário da cidade" style="height:36px;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;padding:0 10px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<label for="fer-tipo" style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:500;color:#344054;min-width:0;flex:0 0 150px">Tipo<select id="fer-tipo" value="{{ novoFer.tipo }}" onChange="{{ novoFer.setTipo }}" style="height:36px;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;padding:0 10px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"><option value="Municipal">Municipal</option><option value="Estadual">Estadual</option></select></label>
+<label style="display:flex;align-items:center;gap:7px;height:36px;font-size:13px;cursor:pointer"><input type="checkbox" checked="{{ novoFer.repete }}" onChange="{{ novoFer.setRepete }}" style="width:16px;height:16px;margin:0;accent-color:#1976D2">Repete todo ano</label>
+<button type="submit" style="height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:9px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Adicionar</button>
+<span role="status" style="flex:1 1 100%;font-size:12px;color:#B42318">{{ novoFer.erro }}</span>
+</form>
+</section>
+<section aria-labelledby="c-recessos-t" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 300px"><h2 id="c-recessos-t" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Recessos</h2><p style="margin:0;font-size:13px;line-height:1.45;color:#616161">Um período em que a clínica toda fecha, como as férias coletivas. Ninguém pode ser agendado nesses dias.</p></div></div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ recessos }}" as="r" hint-placeholder-count="1"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 12px;border:1px solid #E1E4E8;border-radius:10px;{{ r.css }}">
+<span style="display:flex;color:#3D4250"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18"></path></svg></span>
+<span style="flex:1 1 260px;font-size:14px"><strong style="font-weight:600">{{ r.nome }}</strong> · {{ r.periodo }} <span style="color:#616161">({{ r.dias }})</span></span>
+<sc-if value="{{ r.novo }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:#FEF3C7;color:#92400E">Não salvo</span></sc-if>
+<button type="button" onClick="{{ r.tirar }}" style="height:30px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;color:#B42318;border-color:#FDA29B">Tirar</button>
+</div></sc-for>
+<sc-if value="{{ semRecesso }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#616161">Nenhum recesso marcado.</p></sc-if>
+</div>
+<form onSubmit="{{ addRec }}" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:10px 12px;border:1px dashed #D0D5DD;border-radius:10px;background:#F8FAFC">
+<label for="rec-nome" style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:500;color:#344054;min-width:0;flex:1 1 220px">Nome<input id="rec-nome" type="text" value="{{ novoRec.nome }}" onChange="{{ novoRec.setNome }}" style="height:36px;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;padding:0 10px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<label for="rec-de" style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:500;color:#344054;min-width:0;flex:0 0 160px">De<input id="rec-de" type="date" value="{{ novoRec.de }}" onChange="{{ novoRec.setDe }}" style="height:36px;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;padding:0 10px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<label for="rec-ate" style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:500;color:#344054;min-width:0;flex:0 0 160px">Até<input id="rec-ate" type="date" value="{{ novoRec.ate }}" onChange="{{ novoRec.setAte }}" style="height:36px;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;padding:0 10px;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<button type="submit" style="height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:9px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Adicionar recesso</button>
+<span role="status" style="flex:1 1 100%;font-size:12px;color:#B42318">{{ novoRec.erro }}</span>
+</form>
+</section>
+<div style="position:sticky;bottom:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 14px;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 -6px 18px rgba(16,24,40,0.07)">
+<span role="status" style="flex:1 1 300px;display:flex;align-items:center;gap:8px;font-size:13px;color:{{ bar.cor }}"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;flex:none;background:{{ bar.dot }}"></span><span><strong style="font-weight:600">{{ bar.tit }}</strong> {{ bar.txt }}</span></span>
+<button type="button" onClick="{{ bar.descartar }}" disabled="{{ bar.offD }}" style="height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:9px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;{{ bar.sCss }}">Descartar</button>
+<button type="button" id="bar-salvar" onClick="{{ bar.salvar }}" disabled="{{ bar.off }}" style="height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:9px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;{{ bar.pCss }}">{{ bar.rotulo }}</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+<sc-if value="{{ d.fora }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ fecharDlg }}" aria-hidden="true" style="position:fixed;inset:0;z-index:70;background:rgba(16,24,40,0.45)"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="dlg-fora-t" onKeyDown="{{ teclaDlg }}" style="position:fixed;z-index:71;top:64px;left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 32px));max-height:calc(100% - 96px);overflow:auto;box-sizing:border-box;background:#FFFFFF;border-radius:14px;box-shadow:0 24px 60px rgba(16,24,40,0.28);display:flex;flex-direction:column">
+<div style="display:flex;align-items:flex-start;gap:12px;padding:16px 18px 10px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><h2 id="dlg-fora-t" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600;font-size:18px">Antes de salvar: o que fica de fora</h2></div><button type="button" id="dlg-fechar" onClick="{{ fecharDlg }}" aria-label="Fechar" style="width:34px;height:34px;flex:none;border:0;border-radius:8px;background:transparent;color:#3D4250;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div style="padding:4px 18px 14px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.5;color:#1A1A2E">
+<p style="margin:0">Estas mudanças deixam de fora o que está abaixo. <strong style="font-weight:600">Nenhum agendamento é cancelado:</strong> todos continuam marcados e ficam destacados na agenda e na fila Remarcar, para a recepção falar com cada paciente.</p>
+<div style="display:flex;flex-direction:column;gap:4px"><h3 style="margin:0;font-size:14px;font-weight:600">Mudanças</h3><ul style="margin:0;padding-left:20px;font-size:13px;color:#3D4250"><sc-for list="{{ fora.mudancas }}" as="m" hint-placeholder-count="2"><li>{{ m }}</li></sc-for></ul></div>
+<div style="display:flex;flex-direction:column;gap:6px"><h3 style="margin:0;font-size:14px;font-weight:600">{{ fora.tAg }}</h3>
+<sc-if value="{{ fora.temAg }}" hint-placeholder-val="{{ true }}"><table style="width:100%;border-collapse:collapse"><caption style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Agendamentos que ficam fora</caption><thead><tr><th scope="col" style="height:36px;padding:0 10px;font-size:12px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F8FAFC">Quando</th><th scope="col" style="height:36px;padding:0 10px;font-size:12px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F8FAFC">Paciente e serviço</th><th scope="col" style="height:36px;padding:0 10px;font-size:12px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F8FAFC">Profissional</th><th scope="col" style="height:36px;padding:0 10px;font-size:12px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F8FAFC">Por quê</th></tr></thead><tbody><sc-for list="{{ fora.ags }}" as="a" hint-placeholder-count="3"><tr><td style="padding:8px 10px;font-size:13px;border-bottom:1px solid #F0F1F4;vertical-align:middle;white-space:nowrap;font-variant-numeric:tabular-nums">{{ a.quando }}</td><td style="padding:8px 10px;font-size:13px;border-bottom:1px solid #F0F1F4;vertical-align:middle"><strong style="font-weight:500">{{ a.pac }}</strong><br><span style="color:#616161">{{ a.serv }}</span></td><td style="padding:8px 10px;font-size:13px;border-bottom:1px solid #F0F1F4;vertical-align:middle">{{ a.prof }}</td><td style="padding:8px 10px;font-size:13px;border-bottom:1px solid #F0F1F4;vertical-align:middle;color:#7A2E0E">{{ a.motivo }}</td></tr></sc-for></tbody></table></sc-if>
+<sc-if value="{{ fora.semAg }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#166534">Nenhum agendamento fica de fora.</p></sc-if></div>
+<div style="display:flex;flex-direction:column;gap:6px"><h3 style="margin:0;font-size:14px;font-weight:600">{{ fora.tGr }}</h3>
+<sc-if value="{{ fora.temGr }}" hint-placeholder-val="{{ true }}"><ul style="margin:0;padding-left:20px;font-size:13px;display:flex;flex-direction:column;gap:3px"><sc-for list="{{ fora.grades }}" as="g" hint-placeholder-count="1"><li><strong style="font-weight:500">{{ g.prof }}</strong>: {{ g.trecho }}</li></sc-for></ul><p style="margin:0;font-size:12px;font-weight:400;color:#616161;line-height:1.4">Essas partes das grades deixam de valer. O resto da grade continua igual; cada profissional vê a mudança em Meu perfil.</p></sc-if>
+<sc-if value="{{ fora.semGr }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#166534">Nenhuma grade muda.</p></sc-if></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid #E1E4E8"><button type="button" id="dlg-foco" onClick="{{ fecharDlg }}" style="height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:9px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Voltar e ajustar</button><button type="button" onClick="{{ confirmar }}" style="height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:9px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Salvar mesmo assim</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ temToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;max-width:calc(100% - 32px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:#1A1A2E;color:#FFFFFF;font-size:14px;box-shadow:0 12px 32px rgba(16,24,40,0.3)"><span>{{ toast }}</span><button type="button" onClick="{{ fecharToast }}" style="border:0;background:transparent;color:#90CAF9;font:500 14px 'Roboto',sans-serif;min-height:32px">OK</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"menuRecolhido":{"editor":"boolean","default":false},"previa":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":2110}}'>
+function dkConta(self, chave) {
+  // Lista do avatar da barra do topo (rodada 1): Meu perfil, Preferências de avisos, Ajuda e suporte e Sair.
+  const st = self.state || {};
+  const aberta = !!st.menuConta;
+  const CAB = { dono: 'Dona titular · atende como Dra. Ana Lima', recepcao: 'Recepção · Clínica Modelo', lucas: 'Recepção · Clínica Modelo', profissional: 'Profissional · Clínica Modelo', marina: 'Profissional · Clínica Modelo' };
+  const voltar = (w) => { const ir = () => { const b = w && w.querySelector ? w.querySelector('#dk-conta-btn') : null; if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  return {
+    aberta: aberta, expandida: aberta ? 'true' : 'false', disp: aberta ? 'block' : 'none', cab: CAB[chave] || CAB.dono,
+    alternar: () => self.setState(aberta ? { menuConta: false } : { menuConta: true, sino: false, maisAberto: false }),
+    fechar: () => self.setState({ menuConta: false }),
+    tecla: (e) => {
+      if (!aberta || !e || e.key !== 'Escape') return;
+      const w = e.currentTarget && e.currentTarget.querySelector ? e.currentTarget : (e.target && e.target.closest ? e.target.closest('[data-dk-conta]') : null);
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      self.setState({ menuConta: false });
+      voltar(w);
+    }
+  };
+}
+const brl = (v) => { const n = Math.round((Number(v) || 0) * 100) / 100; const s = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '−' : '') + 'R$ ' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + s[1]; };
+const brl0 = (v) => brl(v).replace(',00', '');
+const milhar = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const pctf = (v, d) => (Math.round(v * Math.pow(10, d == null ? 1 : d)) / Math.pow(10, d == null ? 1 : d)).toFixed(d == null ? 1 : d).replace('.', ',') + '%';
+const val = (e) => (e && e.target ? e.target.value : '');
+const chk = (e) => !!(e && e.target && e.target.checked);
+function sinoVals(st, set, AVISOS, NOVOS) {
+  const lidos = st.lidos;
+  const lista = AVISOS.map((a, i) => { const novo = !lidos && i < NOVOS; return { titulo: a[0], texto: a[1], quando: a[2], href: a[3], bg: novo ? '#F5FAFF' : '#FFFFFF', dot: novo ? '#1976D2' : 'transparent' }; });
+  const n = lidos ? 0 : NOVOS;
+  return { avisos: lista, sino: !!st.sino, sinoBg: st.sino ? '#E3F2FD' : '#FFFFFF', temNovos: n > 0, nNovos: String(n), sinoAria: n ? 'Avisos, ' + n + ' não lidos' : 'Avisos, nenhum novo',
+    toggleSino: () => set({ menuConta: false, sino: !st.sino }), lerTodos: () => set({ lidos: true }),
+    temToast: !!st.toast, toast: st.toast || '', fecharToast: () => set({ toast: '' }) };
+}
+const num = (s) => { const t = String(s == null ? '' : s).replace(/[^\d,.-]/g, ''); const u = t.indexOf(',') >= 0 ? t.replace(/\./g, '').replace(',', '.') : t; const n = parseFloat(u); return isNaN(n) ? 0 : Math.round(n * 100) / 100; };
+const vstr = (n) => brl(n).replace('R$ ', '').replace('−', '-');
+const segOpc = (opcoes, atual, set, chave) => opcoes.map((v, i) => { const on = atual === v[0]; return { t: v[1], on: on ? 'true' : 'false', css: (on ? 'background:#E3F2FD;color:#0D47A1;font-weight:600' : 'background:#FFFFFF;color:#344054;font-weight:500') + (i ? ';border-left:1px solid #D0D5DD' : ''), pick: () => set(Object.assign({ [chave]: v[0] }, v[2] || {})) }; });
+const radioOpc = (opcoes, atual, pick, off) => opcoes.map((o) => { const on = atual === o[0]; return { k: o[0], t: o[1], d: o[2] || '', on: on, off: !!off, css: on ? 'border:1.5px solid #1976D2;background:#F5FAFF' : 'border:1px solid #D0D5DD;background:#FFFFFF', pick: () => pick(o[0]) }; });
+const AVISOS_DONA = [["Solicitação online para aprovar","Sofia Martins pediu Avaliação facial hoje, 11:00.","09:10","r1b-filas.dc.html"],["Atendimento pronto para cobrar","Renata Dias, Limpeza de pele, Beatriz Melo: R$ 180,00.","09:00","r4b-cobrar.dc.html"],["Paciente chegou","Larissa Costa chegou para as 09:30, com a Carla.","09:12","r1b-agenda-dia.dc.html"],["Pagamento recebido","Mariana Alves pagou R$ 150,00 no PIX.","08:47","r4b-caixa.dc.html"],["Orçamento aberto há 7 dias","Rafaela Gomes · Pacote Criolipólise, R$ 2.400,00 (Carla).","08:00","r5b-orcamentos.dc.html"],["Fatura da DaskClinic","A fatura de dezembro, de R$ 237,00, vence em 10/12.","07:00","r8a-adm-plano.dc.html"],["Conta a pagar vencida","Água, R$ 180,00, venceu em 05/12. O aluguel vence em 10/12.","Ontem","r4b-contas.dc.html"],["Segurança","Novo acesso pelo Chrome no Windows, hoje 07:02.","07:02","#"]];
+function menuDe(self, ativo) {
+  const I = {
+    inicio: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+    agenda: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18',
+    pacientes: 'M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2',
+    vendas: 'M3 4h18l-7 8.5V19l-4 2v-8.5z',
+    carteira: 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2',
+    grafico: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
+    estoque: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9',
+    config: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 15a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
+    admin: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z'
+  };
+  const ITENS = [['Início', 'inicio', 'r6b-inicio-dono.dc.html'], ['Agenda', 'agenda', 'r1b-agenda-dia.dc.html'], ['Pacientes', 'pacientes', 'r2a-lista.dc.html'], ['Vendas', 'vendas', 'r5b-orcamentos.dc.html'], ['Financeiro', 'carteira', 'r4b-fluxo.dc.html'], ['Relatórios', 'grafico', 'r6b-relatorios.dc.html'], ['Estoque', 'estoque', 'r4b-estoque.dc.html'], ['Configurações', 'config', 'r8a-config-clinica.dc.html'], ['Administração', 'admin', 'r8a-adm-usuarios.dc.html']];
+  const st = self.state || {};
+  const pr = self.props && self.props.menuRecolhido;
+  const rec = typeof st.menuRec === 'boolean' ? st.menuRec : typeof pr === 'boolean' ? pr : false;
+  const semEstoque = st.estoqueOff === true;
+  const itens = ITENS.filter((x) => !(semEstoque && x[0] === 'Estoque')).map((x) => { const on = x[0] === ativo; return { nome: x[0], href: x[2], icone: I[x[1]], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#3D4250', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400' }; });
+  return { aberto: !rec, recolhido: rec, expandido: !rec, itens: itens, nome: 'Ana Lima', papel: 'Dona · também atende', ini: 'AL', cor: '#F3C6DA', ink: '#6B1D45', perfil: 'r7a-meu-perfil.dc.html', perfilCur: 'false', perfilBg: 'transparent', conta: dkConta(self, 'dono'), alternar: () => self.setState({ menuRec: !rec }) };
+}
+// Formulário com rascunho: base (salvo) + ed (editado). bar = barra de salvar.
+function formDe(self, BASE, opt) {
+  opt = opt || {};
+  const st = self.state || {};
+  const base = st.base || BASE;
+  const ed = st.ed || {};
+  const f = Object.assign({}, base, ed);
+  const mudou = Object.keys(ed).filter((k) => (opt.ignorar || []).indexOf(k) < 0 && JSON.stringify(ed[k]) !== JSON.stringify(base[k]));
+  const dirty = mudou.length > 0;
+  const setEd = (k, v) => self.setState({ ed: Object.assign({}, (self.state || {}).ed, { [k]: v }) });
+  const c = {};
+  Object.keys(f).forEach((k) => { c[k] = { v: f[k], on: (e) => setEd(k, val(e)), onChk: (e) => setEd(k, chk(e)), set: (v) => setEd(k, v) }; });
+  const ro = !!opt.ro;
+  const off = ro || !dirty || !!opt.bloqueado;
+  const n = mudou.length;
+  const bar = {
+    off: off, offD: ro || !dirty,
+    tit: ro ? 'Somente leitura.' : dirty ? (n === 1 ? '1 alteração não salva.' : n + ' alterações não salvas.') : 'Tudo salvo.',
+    txt: ro ? 'Nada pode ser alterado até a assinatura voltar ao normal.' : dirty ? (opt.txtSujo || 'Ao salvar, a mudança vai para a auditoria com o antes e o depois.') : (opt.txtLimpo || 'As mudanças ficam registradas na auditoria.'),
+    cor: ro ? '#912018' : dirty ? '#7A2E0E' : '#3D4250', dot: ro ? '#B42318' : dirty ? '#F79009' : '#12B76A',
+    rotulo: opt.rotulo || 'Salvar alterações',
+    pCss: off ? 'background:#E1E4E8;color:#616161' : '', sCss: off ? 'color:#616161' : '',
+    descartar: () => self.setState({ ed: {} }),
+    salvar: () => { if (opt.antesDeSalvar && opt.antesDeSalvar(f, mudou) === false) return; self.setState({ base: f, ed: {}, toast: opt.msgSalvo ? opt.msgSalvo(f, mudou) : 'Alterações salvas e registradas na auditoria.' }); },
+  };
+  return { f: f, c: c, dirty: dirty, mudou: mudou, bar: bar, ro: ro, base: base, setEd: setEd };
+}
+// Janelas: estado dlg = chave aberta; dlgDe = id do botão que abriu (o foco volta para ele).
+function dlgVals(self, chaves, st0) {
+  const st = st0 || self.state || {};
+  const d = {}; chaves.forEach((k) => { d[k] = st.dlg === k; });
+  return { d: d, fecharDlg: () => self.setState({ dlg: null }), teclaDlg: (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); self.setState({ dlg: null }); } },
+    abrir: (k, de, extra) => () => self.setState(Object.assign({ dlg: k, dlgDe: de || null }, extra || {})) };
+}
+function focoDlg(self, ps) {
+  if (typeof document === 'undefined' || !ps || ps.dlg === (self.state || {}).dlg) return;
+  const st = self.state || {};
+  const ir = (id) => { const el = id ? document.getElementById(id) : null; if (el && el.focus) el.focus(); };
+  if (st.dlg) { const alvo = document.getElementById('dlg-foco') ? 'dlg-foco' : 'dlg-fechar'; ir(alvo); if (typeof setTimeout === 'function') setTimeout(() => ir(alvo), 0); }
+  else if (ps.dlgDe) { ir(ps.dlgDe); if (typeof setTimeout === 'function') setTimeout(() => ir(ps.dlgDe), 0); }
+}
+
+const NOMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const CURTO = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const ORDEM = [1, 2, 3, 4, 5, 6, 0];
+const DIAS0 = { 0: [], 1: [['08:00', '19:00']], 2: [['08:00', '19:00']], 3: [['08:00', '19:00']], 4: [['08:00', '19:00']], 5: [['08:00', '19:00']], 6: [['08:00', '13:00']] };
+const GRADES = [
+  ['Dra. Ana Lima', { 1: [['08:00', '12:00'], ['13:00', '18:00']], 2: [['08:00', '12:00'], ['13:00', '18:00']], 3: [['08:00', '12:00'], ['13:00', '18:00']], 4: [['08:00', '12:00'], ['13:00', '18:00']], 5: [['08:00', '12:00'], ['13:00', '18:00']] }],
+  ['Carla Souza', { 1: [['08:00', '12:00'], ['13:00', '17:00']], 2: [['08:00', '12:00'], ['13:00', '17:00']], 3: [['08:00', '12:00'], ['13:00', '17:00']], 4: [['08:00', '12:00'], ['13:00', '17:00']], 5: [['08:00', '12:00'], ['13:00', '17:00']], 6: [['08:00', '12:00']] }],
+  ['Beatriz Melo', { 1: [['09:00', '12:00'], ['13:00', '19:00']], 2: [['09:00', '12:00'], ['13:00', '19:00']], 3: [['09:00', '12:00'], ['13:00', '19:00']], 4: [['09:00', '12:00'], ['13:00', '19:00']], 5: [['09:00', '12:00'], ['13:00', '19:00']] }],
+];
+const AGS = [
+  ['2026-12-10', '18:00', 60, 'Mariana Alves', 'Limpeza de pele', 'Beatriz Melo'],
+  ['2026-12-12', '08:00', 60, 'Larissa Costa', 'Drenagem linfática', 'Carla Souza'],
+  ['2026-12-12', '10:00', 90, 'Rafaela Gomes', 'Criolipólise · sessão 2 de 6', 'Carla Souza'],
+  ['2026-12-19', '08:00', 90, 'Patrícia Nunes', 'Criolipólise · sessão 3 de 6', 'Carla Souza'],
+  ['2026-12-28', '09:00', 30, 'Camila Rocha', 'Retorno da toxina botulínica', 'Dra. Ana Lima'],
+  ['2026-12-29', '14:00', 60, 'Juliana Prado', 'Limpeza de pele', 'Beatriz Melo'],
+  ['2026-12-30', '10:00', 60, 'Bianca Freitas', 'Drenagem linfática', 'Carla Souza'],
+  ['2027-01-04', '09:00', 45, 'Sofia Martins', 'Avaliação facial', 'Dra. Ana Lima'],
+  ['2027-01-09', '08:30', 45, 'Renata Dias', 'Avaliação corporal', 'Carla Souza'],
+  ['2027-02-09', '15:00', 60, 'Mariana Alves', 'Preenchimento labial', 'Beatriz Melo'],
+];
+const FER0 = [
+  ['natal', '2026-12-25', 'Natal', 'Nacional', true], ['ano', '2027-01-01', 'Confraternização Universal', 'Nacional', true],
+  ['sp', '2027-01-25', 'Aniversário de São Paulo', 'Municipal', true], ['carn1', '2027-02-08', 'Carnaval', 'Ponto facultativo', false],
+  ['carn2', '2027-02-09', 'Carnaval', 'Ponto facultativo', false], ['cinzas', '2027-02-10', 'Quarta-feira de Cinzas (até 14h)', 'Ponto facultativo', false],
+  ['santa', '2027-03-26', 'Sexta-feira Santa', 'Nacional', true], ['tira', '2027-04-21', 'Tiradentes', 'Nacional', true],
+  ['trab', '2027-05-01', 'Dia do Trabalho', 'Nacional', true], ['corpus', '2027-05-27', 'Corpus Christi', 'Ponto facultativo', false],
+  ['rev32', '2027-07-09', 'Revolução Constitucionalista', 'Estadual', true], ['indep', '2027-09-07', 'Independência do Brasil', 'Nacional', true],
+  ['apar', '2027-10-12', 'Nossa Senhora Aparecida', 'Nacional', true], ['finados', '2027-11-02', 'Finados', 'Nacional', true],
+  ['rep', '2027-11-15', 'Proclamação da República', 'Nacional', true], ['negra', '2027-11-20', 'Dia da Consciência Negra', 'Nacional', true],
+].map((x) => ({ id: x[0], d: x[1], nome: x[2], tipo: x[3], fecha: x[4], local: x[3] === 'Municipal' || x[3] === 'Estadual' }));
+const BASE = { dias: DIAS0, fer: FER0, rec: [] };
+const PREVIA = { ed: { dias: Object.assign({}, DIAS0, { 6: [['09:00', '13:00']] }), rec: [{ id: 'r1', nome: 'Recesso de fim de ano', de: '2026-12-26', ate: '2027-01-02' }] }, dlg: 'fora' };
+const mi = (h) => { const p = String(h || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); };
+const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const dow = (s) => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getDay(); };
+const dbr = (s) => { const p = s.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+const dcur = (s) => { const p = s.split('-'); return p[2] + '/' + p[1]; };
+const durTxt = (m) => m < 60 ? m + ' min' : (m % 60 ? Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') : (m / 60) + 'h');
+const nDias = (a, b) => { const pa = a.split('-'), pb = b.split('-'); return Math.round((new Date(+pb[0], +pb[1] - 1, +pb[2]) - new Date(+pa[0], +pa[1] - 1, +pa[2])) / 86400000) + 1; };
+// trechos de [a,b] que nenhum período cobre
+function sobra(a, b, pers) {
+  let seg = [[a, b]];
+  pers.map((p) => [mi(p[0]), mi(p[1])]).forEach((p) => { const nv = []; seg.forEach((s) => { if (p[1] <= s[0] || p[0] >= s[1]) { nv.push(s); return; } if (p[0] > s[0]) nv.push([s[0], p[0]]); if (p[1] < s[1]) nv.push([p[1], s[1]]); }); seg = nv; });
+  return seg.filter((s) => s[1] > s[0]);
+}
+function motivoFora(ag, f) {
+  const fer = f.fer.find((x) => x.d === ag[0] && x.fecha);
+  if (fer) return 'Feriado: ' + fer.nome;
+  const rec = f.rec.find((r) => ag[0] >= r.de && ag[0] <= r.ate);
+  if (rec) return 'Recesso de ' + dcur(rec.de) + ' a ' + dcur(rec.ate);
+  const pers = f.dias[dow(ag[0])] || [];
+  if (!pers.length) return 'A clínica passa a fechar ' + (dow(ag[0]) === 6 || dow(ag[0]) === 0 ? 'no ' : 'na ') + NOMES[dow(ag[0])].toLowerCase();
+  const ini = mi(ag[1]), fim = ini + ag[2];
+  if (sobra(ini, fim, pers).length) return 'Fora do novo horário (' + pers.map((p) => p[0] + ' às ' + p[1]).join(' e ') + ')';
+  return '';
+}
+function foraDe(f, base) {
+  const ags = AGS.filter((a) => motivoFora(a, f) && !motivoFora(a, base)).map((a) => ({ quando: CURTO[dow(a[0])] + ' ' + dcur(a[0]) + ', ' + a[1], pac: a[3], serv: a[4] + ' · ' + durTxt(a[2]), prof: a[5], motivo: motivoFora(a, f) }));
+  const grades = [];
+  GRADES.forEach((g) => { ORDEM.forEach((d) => { (g[1][d] || []).forEach((t) => {
+    const novo = sobra(mi(t[0]), mi(t[1]), f.dias[d] || []), velho = sobra(mi(t[0]), mi(t[1]), base.dias[d] || []);
+    novo.forEach((s) => { if (!velho.some((v) => v[0] <= s[0] && v[1] >= s[1])) grades.push({ prof: g[0], trecho: NOMES[d].toLowerCase() + ', ' + hm(s[0]) + ' às ' + hm(s[1]) }); });
+  }); }); });
+  return { ags: ags, grades: grades };
+}
+class Component extends DCLogic {
+  state = { toast: '', filtro: 'prox', nf: { data: '', nome: '', tipo: 'Municipal', repete: true, erro: '' }, nr: { nome: 'Recesso de fim de ano', de: '2026-12-26', ate: '2027-01-02', erro: '' } };
+  componentDidUpdate(pp, ps) { focoDlg(this, ps); }
+  renderVals() {
+    const self = this;
+    const st = Object.assign({}, this.props.previa ? PREVIA : {}, this.state);
+    const set = (o) => this.setState(o);
+    const base = st.base || BASE;
+    const ed = st.ed || {};
+    const f = { dias: ed.dias || base.dias, fer: ed.fer || base.fer, rec: ed.rec || base.rec };
+    const setEd = (k, v) => set({ ed: Object.assign({}, ed, { [k]: v }) });
+    const setDia = (d, pers) => setEd('dias', Object.assign({}, f.dias, { [d]: pers }));
+    const mudDias = ORDEM.filter((d) => JSON.stringify(f.dias[d]) !== JSON.stringify(base.dias[d]));
+    const mudFer = f.fer.filter((x) => { const b = base.fer.find((y) => y.id === x.id); return !b || b.fecha !== x.fecha; }).concat(base.fer.filter((y) => !f.fer.some((x) => x.id === y.id)));
+    const recNovos = f.rec.filter((r) => !base.rec.some((b) => b.id === r.id)), recTirados = base.rec.filter((b) => !f.rec.some((r) => r.id === b.id));
+    const mudancas = mudDias.map((d) => NOMES[d] + ': ' + ((f.dias[d] || []).length ? f.dias[d].map((p) => p[0] + ' às ' + p[1]).join(' e ') : 'fechada') + ' (antes ' + ((base.dias[d] || []).length ? base.dias[d].map((p) => p[0] + ' às ' + p[1]).join(' e ') : 'fechada') + ')')
+      .concat(mudFer.map((x) => { const y = f.fer.find((z) => z.id === x.id); return y ? (dbr(y.d) + ', ' + y.nome + ': ' + (y.fecha ? 'a clínica fecha' : 'a clínica abre normal')) : (dbr(x.d) + ', ' + x.nome + ': feriado tirado'); }))
+      .concat(recNovos.map((r) => r.nome + ': fechada de ' + dbr(r.de) + ' a ' + dbr(r.ate))).concat(recTirados.map((r) => r.nome + ': recesso tirado'));
+    const n = mudancas.length;
+    const fo = foraDe(f, base);
+    const invalido = ORDEM.some((d) => (f.dias[d] || []).some((p) => mi(p[1]) <= mi(p[0])));
+    const off = !n || invalido;
+    const salvar = () => {
+      if (fo.ags.length || fo.grades.length) { set({ ed: ed, dlg: 'fora', dlgDe: 'bar-salvar' }); return; }
+      set({ base: f, ed: {}, dlg: null, toast: 'Horários salvos. Nada ficou de fora.' });
+    };
+    const confirmar = () => set({ base: f, ed: {}, dlg: null, toast: 'Horários salvos. ' + (fo.ags.length ? (fo.ags.length === 1 ? '1 agendamento ficou destacado' : fo.ags.length + ' agendamentos ficaram destacados') + ' para remarcar.' : 'Nenhum agendamento ficou de fora.') });
+    const dias = ORDEM.map((d) => {
+      const pers = f.dias[d] || [];
+      const aberta = pers.length > 0;
+      const tot = pers.reduce((s, p) => s + Math.max(0, mi(p[1]) - mi(p[0])), 0);
+      const ruim = pers.some((p) => mi(p[1]) <= mi(p[0]));
+      return {
+        nome: NOMES[d], aberta: aberta, fechada: !aberta, sit: aberta ? 'Aberta' : 'Fechada', mudou: mudDias.indexOf(d) >= 0,
+        rotAberta: NOMES[d] + ': clínica aberta', rotMais: 'Adicionar período na ' + NOMES[d].toLowerCase(),
+        linha: ruim ? 'background:#FEF3F2' : aberta ? '' : 'background:#F8FAFC',
+        total: ruim ? 'Fim antes do início' : aberta ? durTxt(tot) + (pers.length > 1 ? ' em ' + pers.length + ' períodos' : '') : '—',
+        alternar: () => setDia(d, aberta ? [] : [['08:00', '18:00']]),
+        mais: () => { const ult = pers.length ? mi(pers[pers.length - 1][1]) : 480; const ini = Math.min(ult + 60, 1320); setDia(d, pers.concat([[hm(ini), hm(Math.min(ini + 120, 1380))]])); },
+        per: pers.map((p, i) => ({
+          ini: p[0], fim: p[1], podeTirar: pers.length > 1,
+          rotIni: NOMES[d] + ', início do período ' + (i + 1), rotFim: NOMES[d] + ', fim do período ' + (i + 1), rotTirar: 'Tirar o período ' + (i + 1) + ' de ' + NOMES[d].toLowerCase(),
+          setIni: (e) => setDia(d, pers.map((q, j) => (j === i ? [val(e), q[1]] : q))),
+          setFim: (e) => setDia(d, pers.map((q, j) => (j === i ? [q[0], val(e)] : q))),
+          tirar: () => setDia(d, pers.filter((q, j) => j !== i)),
+        })),
+      };
+    });
+    const TIPO = { Nacional: 'background:#E3F2FD;color:#0D3C78', 'Ponto facultativo': 'background:#F2F4F7;color:#344054', Municipal: 'background:#EDE9FE;color:#5B21B6', Estadual: 'background:#EDE9FE;color:#5B21B6' };
+    const filtro = st.filtro;
+    const ferVis = f.fer.filter((x) => filtro === 'prox' ? x.d <= '2027-12-09' : filtro === 'fecha' ? x.fecha : x.local).slice().sort((a, b) => (a.d < b.d ? -1 : 1));
+    const nf = st.nf, nr = st.nr;
+    const setNf = (o) => set({ nf: Object.assign({}, nf, o) }), setNr = (o) => set({ nr: Object.assign({}, nr, o) });
+    return Object.assign({
+      menu: menuDe(this, 'Configurações'),
+      dias: dias,
+      copiarSeg: () => setEd('dias', Object.assign({}, f.dias, { 2: f.dias[1], 3: f.dias[1], 4: f.dias[1], 5: f.dias[1] })),
+      ferFiltro: segOpc([['prox', 'Próximos 12 meses'], ['fecha', 'Só os que fecham'], ['local', 'Cadastrados à mão']], filtro, set, 'filtro'),
+      ferResumo: f.fer.filter((x) => x.fecha).length + ' dias com a clínica fechada · ' + f.fer.filter((x) => !x.local).length + ' nacionais e pontos facultativos já vieram cadastrados',
+      feriados: ferVis.map((x) => {
+        const muda = (v) => setEd('fer', f.fer.map((y) => (y.id === x.id ? Object.assign({}, y, { fecha: v }) : y)));
+        const m = mudFer.some((y) => y.id === x.id);
+        return { data: CURTO[dow(x.d)] + ' ' + dbr(x.d), nome: x.nome, tipo: x.local ? x.tipo + ' · à mão' : x.tipo, tipoCss: TIPO[x.tipo], local: x.local, mudou: m, linha: m ? 'background:#FFFAEB' : '',
+          rotGrupo: x.nome + ', ' + dbr(x.d) + ': a clínica fecha ou abre', rotTirar: 'Tirar o feriado ' + x.nome,
+          fechaP: x.fecha ? 'true' : 'false', abreP: x.fecha ? 'false' : 'true',
+          fechaCss: x.fecha ? 'background:#E3F2FD;color:#0D47A1;font-weight:600' : 'background:#FFFFFF;color:#344054',
+          abreCss: !x.fecha ? 'background:#E3F2FD;color:#0D47A1;font-weight:600' : 'background:#FFFFFF;color:#344054',
+          fechar: () => muda(true), abrir: () => muda(false), tirar: () => setEd('fer', f.fer.filter((y) => y.id !== x.id)) };
+      }),
+      novoFer: { data: nf.data, nome: nf.nome, tipo: nf.tipo, repete: nf.repete, erro: nf.erro,
+        setData: (e) => setNf({ data: val(e), erro: '' }), setNome: (e) => setNf({ nome: val(e), erro: '' }), setTipo: (e) => setNf({ tipo: val(e) }), setRepete: (e) => setNf({ repete: chk(e) }) },
+      addFer: (e) => { if (e && e.preventDefault) e.preventDefault(); if (!nf.data || !String(nf.nome).trim()) { setNf({ erro: 'Informe a data e o nome do feriado.' }); return; }
+        set({ ed: Object.assign({}, ed, { fer: f.fer.concat([{ id: 'l' + Date.now(), d: nf.data, nome: String(nf.nome).trim(), tipo: nf.tipo, fecha: true, local: true }]) }), nf: { data: '', nome: '', tipo: 'Municipal', repete: true, erro: '' } }); },
+      recessos: f.rec.map((r) => ({ nome: r.nome, periodo: dbr(r.de) + ' a ' + dbr(r.ate), dias: nDias(r.de, r.ate) + ' dias', novo: recNovos.indexOf(r) >= 0, css: recNovos.indexOf(r) >= 0 ? 'background:#FFFAEB;border-color:#FEDF89' : 'background:#FFFFFF', tirar: () => setEd('rec', f.rec.filter((x) => x.id !== r.id)) })),
+      semRecesso: !f.rec.length,
+      novoRec: { nome: nr.nome, de: nr.de, ate: nr.ate, erro: nr.erro, setNome: (e) => setNr({ nome: val(e), erro: '' }), setDe: (e) => setNr({ de: val(e), erro: '' }), setAte: (e) => setNr({ ate: val(e), erro: '' }) },
+      addRec: (e) => { if (e && e.preventDefault) e.preventDefault(); if (!nr.de || !nr.ate || !String(nr.nome).trim()) { setNr({ erro: 'Informe o nome e as duas datas.' }); return; } if (nr.ate < nr.de) { setNr({ erro: 'A data final vem antes da inicial.' }); return; }
+        set({ ed: Object.assign({}, ed, { rec: f.rec.concat([{ id: 'r' + Date.now(), nome: String(nr.nome).trim(), de: nr.de, ate: nr.ate }]) }), nr: { nome: '', de: '', ate: '', erro: '' } }); },
+      bar: { off: off, offD: !n, tit: invalido ? 'Corrija os horários em vermelho.' : n ? (n === 1 ? '1 alteração não salva.' : n + ' alterações não salvas.') : 'Tudo salvo.',
+        txt: invalido ? 'O fim de um período vem antes do início.' : n ? 'Antes de salvar, você vê o que fica de fora.' : 'As mudanças ficam registradas na auditoria.',
+        cor: invalido ? '#912018' : n ? '#7A2E0E' : '#3D4250', dot: invalido ? '#B42318' : n ? '#F79009' : '#12B76A', rotulo: 'Salvar alterações',
+        pCss: off ? 'background:#E1E4E8;color:#616161' : '', sCss: !n ? 'color:#616161' : '', descartar: () => set({ ed: {} }), salvar: salvar },
+      fora: { mudancas: mudancas, ags: fo.ags, grades: fo.grades, temAg: fo.ags.length > 0, semAg: !fo.ags.length, temGr: fo.grades.length > 0, semGr: !fo.grades.length,
+        tAg: fo.ags.length === 1 ? '1 agendamento já marcado fica de fora' : fo.ags.length + ' agendamentos já marcados ficam de fora', tGr: fo.grades.length === 1 ? '1 trecho de grade deixa de valer' : fo.grades.length + ' trechos de grade deixam de valer' },
+      confirmar: confirmar,
+      simular: () => set(Object.assign({}, PREVIA, { dlgDe: null })),
+    }, dlgVals(this, ['fora'], st), { fecharDlg: () => set({ ed: ed, dlg: null }), teclaDlg: (e) => { if (e && e.key === 'Escape') set({ ed: ed, dlg: null }); } }, sinoVals(st, set, AVISOS_DONA, 5));
+  }
+}
+</script>
+</body>
+</html>

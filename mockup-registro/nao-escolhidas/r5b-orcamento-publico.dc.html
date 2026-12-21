@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Clínica Modelo · Orçamento</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+svg{flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1565C0;outline-offset:2px}
+.dk-it:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-ic{position:relative}
+.dk-ic:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;font:500 12px/1.3 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:40;pointer-events:none}
+.dk-ic:hover .dk-tip,.dk-ic:focus-visible .dk-tip{display:block}
+.dk-it:focus-visible,.dk-ic:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;overflow:hidden">
+
+<header style="flex:none;background:#FFFFFF;border-bottom:1px solid #E1E4E8;padding:10px 20px;min-height:64px;box-sizing:border-box;display:flex;align-items:center;gap:10px">
+<span aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:50%;background:{{cor}};color:{{corSobre}};display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:13px;font-weight:700">CM</span>
+<span style="flex:1;font-size:15px;font-weight:500">Clínica Modelo</span>
+<span style="font-size:13px;color:#616161">Orçamento {{codigo}}</span>
+</header>
+
+<main style="flex:1;min-height:0;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:12px">
+
+<div style="display:flex;flex-direction:column;gap:4px;padding:0 4px">
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:22px;font-weight:600">{{ola}}</h1>
+<p style="margin:0;font-size:15px;line-height:1.45;color:#616161">{{intro}}</p>
+</div>
+
+<sc-if value="{{temMenor}}" hint-placeholder-val="{{ false }}"><div role="note" style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#FFFFFF;border:1px solid #E1E4E8;font-size:14px;line-height:1.45;color:#344054"><span style="display:flex;color:{{corEscura}};margin-top:1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6"></path></svg></span><span>{{menorTxt}}</span></div></sc-if>
+
+<sc-if value="{{ehVencido}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;background:#FFFBEB;border:1px solid #FCD34D">
+<div style="display:flex;gap:10px;align-items:flex-start;color:#92400E"><span style="display:flex;margin-top:1px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 7v5l3 2"></path></svg></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Este orçamento venceu em {{validade}}</span><span style="font-size:14px;line-height:1.45;color:#78350F">Fale com a clínica para renovar. Os itens abaixo ficam só para consulta.</span></span></div>
+</div></sc-if>
+
+<sc-if value="{{ehBloqueado}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;gap:10px;align-items:flex-start;padding:14px;border-radius:14px;background:#FEF3F2;border:1px solid #FDA29B;color:#912018"><span style="display:flex;margin-top:1px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"></path></svg></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Aceite pela página bloqueado</span><span style="font-size:14px;line-height:1.45">A data de nascimento não conferiu 3 vezes. Por segurança, fale com a clínica no WhatsApp para aceitar.</span></span></div></sc-if>
+
+<sc-if value="{{ehRecebido}}" hint-placeholder-val="{{ false }}"><section aria-labelledby="t-ok" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:stretch">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:6px 0 2px">
+<span aria-hidden="true" style="width:56px;height:56px;border-radius:50%;background:#DCFCE7;color:#166534;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<h2 id="t-ok" style="margin:0;font-family:'Sora',sans-serif;font-size:20px;font-weight:600">{{okTitulo}}</h2>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#344054">A clínica vai confirmar e combinar as datas com você.</p>
+<span style="font-size:13px;color:#616161">{{okQuando}}</span>
+</div>
+<ul style="list-style:none;margin:0;padding:12px 14px;border-radius:12px;background:#F7F8FA;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{aceitos}}" as="a" hint-placeholder-count="2"><li style="display:flex;justify-content:space-between;gap:12px;font-size:15px"><span style="display:flex;gap:8px;min-width:0"><span style="display:flex;color:#166534;margin-top:2px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span>{{a.nome}}</span></span><span style="white-space:nowrap">{{a.valorTxt}}</span></li></sc-for>
+<li style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:8px;border-top:1px solid #D0D5DD"><span style="font-size:15px;font-weight:500">Total aceito</span><span style="font-family:'Sora',sans-serif;font-size:20px;font-weight:600">{{totalTxt}}</span></li>
+</ul>
+<sc-if value="{{temCondTotal}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;line-height:1.45;color:#616161">{{condTotal}}</span></sc-if>
+<sc-if value="{{temFora}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;line-height:1.45;color:#344054">{{foraTxt}}</span></sc-if>
+<span style="font-size:14px;line-height:1.45;color:#344054">Nada foi cobrado pela página. O pagamento é combinado com a clínica.</span>
+</section></sc-if>
+
+<sc-if value="{{mostraItens}}" hint-placeholder-val="{{ true }}"><section aria-labelledby="t-itens" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:column;gap:2px"><h2 id="t-itens" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600">O que a clínica propôs</h2><span style="font-size:14px;color:#616161">{{itensSub}}</span></div>
+<div role="group" aria-labelledby="t-itens" style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{itens}}" as="i" hint-placeholder-count="3"><label style="display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:12px;cursor:{{i.cursor}};{{i.css}}">
+<sc-if value="{{i.escolhe}}" hint-placeholder-val="{{ true }}"><input type="checkbox" checked="{{i.on}}" onChange="{{i.toggle}}" style="width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:{{corEscura}}"></sc-if>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:500;line-height:1.3">{{i.nome}}</span><span style="font-size:14px;line-height:1.4;color:#616161">{{i.sub}}</span><sc-if value="{{i.pacote}}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;background:#EDE9FE;color:#5B21B6">Pacote</span></sc-if></span>
+<span style="font-size:16px;font-weight:600;white-space:nowrap">{{i.valorTxt}}</span>
+</label></sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:#F7F8FA;font-size:15px">
+<sc-for list="{{contas}}" as="r" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:12px;color:#344054"><span>{{r.k}}</span><span style="white-space:nowrap">{{r.v}}</span></div></sc-for>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;{{totalBorda}}"><span style="font-weight:500">{{totalRot}}</span><span style="font-family:'Sora',sans-serif;font-size:22px;font-weight:600;white-space:nowrap">{{totalTxt}}</span></div>
+</div>
+<sc-if value="{{nadaSel}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:14px;color:#B42318">Marque pelo menos um item para aceitar.</span></sc-if>
+</section></sc-if>
+
+<section aria-labelledby="t-cond" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<h2 id="t-cond" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Condições</h2>
+<dl style="margin:0;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45">
+<div style="display:flex;flex-direction:column;gap:2px"><dt style="font-size:13px;font-weight:500;color:#616161">Pagamento</dt><dd style="margin:0">PIX ou dinheiro à vista, ou cartão de crédito em até 6x sem juros.</dd></div>
+<div style="display:flex;flex-direction:column;gap:2px"><dt style="font-size:13px;font-weight:500;color:#616161">Validade</dt><dd style="margin:0">{{validadeTxt}}</dd></div>
+<sc-if value="{{temPacote}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:2px"><dt style="font-size:13px;font-weight:500;color:#616161">Pacote</dt><dd style="margin:0">O pacote é pago na compra, e as 3 sessões valem por 180 dias a partir dela.</dd></div></sc-if>
+</dl>
+<a href="r5b-orcamento-pdf.dc.html" style="min-height:48px;box-sizing:border-box;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px 'Roboto',sans-serif;text-decoration:none;padding:0 16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M9.5 13h5M9.5 17h5"></path></svg>Baixar o PDF</a>
+</section>
+
+<sc-if value="{{ehAberto}}" hint-placeholder-val="{{ true }}"><section aria-labelledby="t-como" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<h2 id="t-como" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Como aceitar</h2>
+<ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45">
+<li>Marque o que você quer fazer. Pode ser tudo ou só uma parte.</li>
+<li>Toque em Aceitar e confirme {{nascQuem}}.</li>
+<li>A clínica confirma e combina as datas com você. Nada é cobrado pela página.</li>
+</ol>
+</section></sc-if>
+
+<section aria-labelledby="t-duvida" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 id="t-duvida" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Ficou com alguma dúvida?</h2><p style="margin:0;font-size:15px;line-height:1.45;color:#616161">Fale com a clínica no WhatsApp, <span style="white-space:nowrap">(11) 91234-5678</span>.</p></div>
+<a href="#" style="min-height:48px;box-sizing:border-box;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px 'Roboto',sans-serif;text-decoration:none;padding:0 16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.3a8.5 8.5 0 1 1 15.4-4.7z"></path></svg>Falar com a clínica no WhatsApp</a>
+</section>
+
+<p style="margin:4px 0 0;font-size:12px;color:#616161;text-align:center">Agendamento online por DaskClinic</p>
+</main>
+
+<sc-if value="{{temBarra}}" hint-placeholder-val="{{ true }}"><div style="flex:none;background:#FFFFFF;border-top:1px solid #E1E4E8;padding:10px 16px 14px;display:flex;flex-direction:column;gap:8px">
+<div aria-live="polite" style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><span style="font-size:14px;color:#616161">{{barraRot}}</span><span style="font-family:'Sora',sans-serif;font-size:20px;font-weight:600">{{totalTxt}}</span></div>
+<button type="button" onClick="{{aceitar}}" style="height:52px;border-radius:12px;border:0;background:{{btnBg}};color:{{btnCor}};font:500 16px 'Roboto',sans-serif;cursor:pointer">{{aceitarTxt}}</button>
+</div></sc-if>
+<sc-if value="{{temBarraWa}}" hint-placeholder-val="{{ false }}"><div style="flex:none;background:#FFFFFF;border-top:1px solid #E1E4E8;padding:12px 16px 14px;display:flex;flex-direction:column">
+<a href="#" style="height:52px;border-radius:12px;background:{{cor}};color:{{corSobre}};display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.3a8.5 8.5 0 1 1 15.4-4.7z"></path></svg>{{barraWaTxt}}</a>
+</div></sc-if>
+
+<sc-if value="{{folha}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:rgba(26,26,46,0.45);display:flex;flex-direction:column;justify-content:flex-end">
+<section role="dialog" aria-modal="true" aria-labelledby="t-conf" style="background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 20px 16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 id="t-conf" style="margin:0;font-family:'Sora',sans-serif;font-size:20px;font-weight:600">Confirme que é você</h2><p style="margin:0;font-size:15px;line-height:1.45;color:#616161">Para aceitar, informe {{nascQuem}}.</p></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 14px;border-radius:12px;background:#F7F8FA;font-size:15px"><span>{{folhaResumo}}</span><span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600;white-space:nowrap">{{totalTxt}}</span></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:#344054">{{nascRot}}<input type="text" inputmode="numeric" autocomplete="bday" placeholder="dd/mm/aaaa" value="{{nasc}}" onChange="{{setNasc}}" aria-invalid="{{nascInvalido}}" style="height:52px;box-sizing:border-box;border-radius:12px;border:{{nascBorda}};padding:0 14px;font:400 17px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF"></label>
+<sc-if value="{{nascErro}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:14px;line-height:1.45;color:#B42318">{{nascErroTxt}}</span></sc-if>
+<button type="button" onClick="{{confirmar}}" style="height:52px;border-radius:12px;border:0;background:{{cor}};color:{{corSobre}};font:500 16px 'Roboto',sans-serif;cursor:pointer">Confirmar o aceite</button>
+<button type="button" onClick="{{fecharFolha}}" style="min-height:44px;border:0;background:none;color:{{corEscura}};font:500 15px 'Roboto',sans-serif;cursor:pointer">Voltar</button>
+</section>
+</div></sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"corClinica":{"editor":"color","default":"#1976D2","options":["#1976D2","#7A2E5C","#0F766E","#B45309"]},"situacao":{"editor":"enum","default":"Aberto","options":["Aberto","Confirmar a data","Data errada","Aceite recebido","Já aceito","Vencido"]},"paciente":{"editor":"enum","default":"Juliana Prado","options":["Juliana Prado","Manuela Dias (menor de idade)"]},"$preview":{"width":390,"height":844}}'>
+const brl = (v) => { const n = Math.round((Number(v) || 0) * 100) / 100; const s = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '−' : '') + 'R$ ' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + s[1]; };
+const val = (e) => (e && e.target ? e.target.value : '');
+const ORC = {
+  'Juliana Prado': { codigo: 'ORC-0142', ola: 'Olá, Juliana', intro: 'Este é o orçamento da sua avaliação facial de 05/12, com Beatriz Melo.', menor: '',
+    itens: [
+      { k: 'tox', nome: 'Toxina botulínica · terço superior', sub: '1 sessão', valor: 1200 },
+      { k: 'pre', nome: 'Preenchimento labial', sub: '1 sessão', valor: 1350 },
+      { k: 'bio', nome: 'Bioestimulador de colágeno', sub: '3 sessões, R$ 900,00 cada', valor: 2700, pacote: true }
+    ], desc: 5, cred: 150, nasc: '15031994', nascQuem: 'sua data de nascimento', nascRot: 'Sua data de nascimento', validade: '20/12/2026', jaAceito: ['tox', 'bio'] },
+  'Manuela Dias (menor de idade)': { codigo: 'ORC-0140', ola: 'Olá, Renata', intro: 'Orçamento de Manuela Dias, enviado para a responsável Renata Dias.', menor: 'A Manuela tem 16 anos. Por isso, quem vê e aceita este orçamento é você, como responsável.',
+    itens: [{ k: 'acne', nome: 'Tratamento de acne', sub: '6 sessões, R$ 150,00 cada', valor: 900 }], desc: 0, cred: 0, nasc: '22082010', nascQuem: 'a data de nascimento da Manuela', nascRot: 'Data de nascimento da Manuela', validade: '20/12/2026', jaAceito: ['acne'] }
+};
+const SITS = ['Aberto', 'Confirmar a data', 'Data errada', 'Aceite recebido', 'Já aceito', 'Vencido'];
+const novo = (pac, sit) => { const O = ORC[pac], sel = {}; O.itens.forEach((i) => { sel[i.k] = sit === 'Já aceito' ? O.jaAceito.indexOf(i.k) >= 0 : true; });
+  return { fase: sit === 'Aceite recebido' || sit === 'Já aceito' ? 'ok' : sit === 'Vencido' ? 'vencido' : 'aberto', ja: sit === 'Já aceito', sel: sel, folha: sit === 'Confirmar a data' || sit === 'Data errada', nasc: sit === 'Data errada' ? '15/03/1995' : '', erro: sit === 'Data errada' ? 'nao' : '', tent: sit === 'Data errada' ? 1 : 0, nada: false }; };
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = novo('Juliana Prado', 'Aberto'); }
+
+  cores() {
+    let h = String(this.props.corClinica || '#1976D2').trim().replace('#', '');
+    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+    let rgb = [0, 2, 4].map(function (i) { return parseInt(h.slice(i, i + 2), 16); });
+    if (h.length !== 6 || rgb.some(function (v) { return isNaN(v); })) rgb = [25, 118, 210];
+    const lin = function (c) { c = c / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const lum = function (a) { return 0.2126 * lin(a[0]) + 0.7152 * lin(a[1]) + 0.0722 * lin(a[2]); };
+    const mix = function (alvo, k) { return rgb.map(function (c) { return Math.round(c + (alvo - c) * k); }); };
+    const hex = function (a) { return '#' + a.map(function (c) { return c.toString(16).padStart(2, '0'); }).join(''); };
+    let esc = rgb, k = 0;
+    while (k < 0.9 && 1.05 / (lum(esc) + 0.05) < 5.2) { k += 0.05; esc = mix(0, k); }
+    return { cor: hex(rgb), corSobre: 1.05 / (lum(rgb) + 0.05) >= 4.5 ? '#FFFFFF' : '#1A1A2E', corEscura: hex(esc), corSuave: hex(mix(255, 0.92)) };
+  }
+
+  renderVals() {
+    const set = (o) => this.setState(o);
+    const pac = ORC[this.props.paciente] ? this.props.paciente : 'Juliana Prado';
+    const sitP = SITS.indexOf(this.props.situacao) >= 0 ? this.props.situacao : 'Aberto';
+    const key = pac + '|' + sitP;
+    if (this.state.key !== key) this.state = Object.assign(novo(pac, sitP), { key: key });
+    const st = this.state, O = ORC[pac], c = this.cores();
+    const out = { cor: c.cor, corSobre: c.corSobre, corEscura: c.corEscura, codigo: O.codigo, ola: O.ola, intro: O.intro, temMenor: !!O.menor, menorTxt: O.menor,
+      validade: O.validade, validadeTxt: '', nascQuem: O.nascQuem, nascRot: O.nascRot, temPacote: O.itens.some((i) => i.pacote) };
+    const bloq = st.tent >= 3;
+    const aberto = st.fase === 'aberto' && !bloq, venc = st.fase === 'vencido', ok = st.fase === 'ok';
+    out.ehAberto = aberto; out.ehVencido = venc; out.ehRecebido = ok; out.ehBloqueado = st.fase === 'aberto' && bloq; out.mostraItens = !ok;
+    // contas
+    const sel = O.itens.filter((i) => st.sel[i.k]), fora = O.itens.filter((i) => !st.sel[i.k]);
+    const base = venc || (st.fase === 'aberto' && bloq) ? O.itens : sel;
+    const sub = base.reduce((a, i) => a + i.valor, 0), desc = Math.round(sub * O.desc) / 100, cred = sub > 0 ? O.cred : 0, total = sub - desc - cred;
+    out.contas = (O.desc || O.cred ? [['Subtotal', brl(sub)]] : []).concat(O.desc ? [['Desconto de ' + O.desc + '%', desc ? '−' + brl(desc) : brl(0)]] : []).concat(O.cred ? [['Avaliação já paga', cred ? '−' + brl(cred) : brl(0)]] : []).map((r) => ({ k: r[0], v: r[1] }));
+    out.totalTxt = brl(total); out.totalBorda = out.contas.length ? 'padding-top:8px;border-top:1px solid #D0D5DD' : '';
+    out.validadeTxt = venc ? 'Venceu em ' + O.validade + '. Para renovar, fale com a clínica.' : 'Até ' + O.validade + '. Depois disso, a página deixa de aceitar.'; out.totalRot = aberto ? 'Total marcado' : 'Total';
+    out.itensSub = aberto ? 'Marque o que você quer fazer.' : 'Válido até ' + O.validade + '.';
+    out.itens = O.itens.map((i) => { const on = !!st.sel[i.k], esc = aberto;
+      return { nome: i.nome, sub: i.sub, valorTxt: brl(i.valor), pacote: !!i.pacote, escolhe: esc, on: on, cursor: esc ? 'pointer' : 'default',
+        css: esc && on ? 'border:1.5px solid ' + c.corEscura + ';background:' + c.corSuave : 'border:1px solid #E1E4E8;background:#FFFFFF',
+        toggle: () => { const s = Object.assign({}, st.sel); s[i.k] = !s[i.k]; set({ sel: s, nada: false }); } }; });
+    out.nadaSel = aberto && st.nada && sel.length === 0;
+    // barra fixa
+    out.temBarra = aberto; out.temBarraWa = !aberto;
+    out.barraWaTxt = venc ? 'Falar com a clínica para renovar' : 'Falar com a clínica no WhatsApp';
+    out.barraRot = sel.length === O.itens.length ? (O.itens.length === 1 ? 'O item proposto' : 'Todos os ' + O.itens.length + ' itens') : sel.length + ' de ' + O.itens.length + ' itens';
+    out.aceitarTxt = sel.length === 0 ? 'Marque um item para aceitar' : sel.length === O.itens.length ? 'Aceitar o orçamento' : 'Aceitar ' + sel.length + (sel.length === 1 ? ' item' : ' itens');
+    out.btnBg = sel.length ? c.cor : '#E1E4E8'; out.btnCor = sel.length ? c.corSobre : '#616161';
+    out.aceitar = () => (sel.length ? set({ folha: true, nasc: '', erro: '' }) : set({ nada: true }));
+    // folha da data de nascimento
+    out.folha = aberto && st.folha; out.fecharFolha = () => set({ folha: false, erro: '' });
+    out.folhaResumo = sel.length === O.itens.length ? (O.itens.length === 1 ? 'Você vai aceitar o orçamento' : 'Você vai aceitar os ' + O.itens.length + ' itens') : 'Você vai aceitar ' + sel.length + (sel.length === 1 ? ' item' : ' itens');
+    out.nasc = st.nasc; out.setNasc = (e) => set({ nasc: val(e), erro: '' });
+    out.nascErro = !!st.erro; out.nascInvalido = st.erro ? 'true' : 'false'; out.nascBorda = st.erro ? '1.5px solid #B42318' : '1px solid #98A2B3';
+    out.nascErroTxt = st.erro === 'formato' ? 'Escreva a data com dia, mês e ano, no formato dd/mm/aaaa.' : 'A data não confere com o cadastro da clínica. Confira e tente de novo' + (st.tent === 2 ? ': falta 1 tentativa.' : '.');
+    out.confirmar = () => {
+      const d = String(st.nasc || '').replace(/\D/g, '');
+      if (d.length !== 8) return set({ erro: 'formato' });
+      if (d !== O.nasc) { const t = st.tent + 1; return t >= 3 ? set({ tent: t, folha: false, erro: '' }) : set({ tent: t, erro: 'nao' }); }
+      set({ fase: 'ok', ja: false, folha: false, erro: '' });
+    };
+    // aceite recebido / já aceito
+    out.okTitulo = st.ja ? 'Você já aceitou este orçamento' : 'Recebemos seu aceite';
+    out.okQuando = st.ja ? 'Aceite feito em 08/12/2026, às 09:05.' : 'Aceite registrado hoje, às 09:05.';
+    out.aceitos = sel.map((i) => ({ nome: i.nome + (i.pacote ? ' (pacote)' : ''), valorTxt: brl(i.valor) }));
+    out.temCondTotal = !!(O.desc || O.cred) && sel.length > 0; out.condTotal = 'Já com ' + (O.desc ? O.desc + '% de desconto' : '') + (O.desc && O.cred ? ' e ' : '') + (O.cred ? 'a avaliação já paga descontada' : '') + '.';
+    out.temFora = ok && fora.length > 0; out.foraTxt = (fora.length === 1 ? fora[0].nome + ' ficou de fora.' : fora.map((i) => i.nome).join(' e ') + ' ficaram de fora.') + ' Se mudar de ideia, fale com a clínica.';
+    return out;
+  }
+}
+
+</script>
+</body>
+</html>

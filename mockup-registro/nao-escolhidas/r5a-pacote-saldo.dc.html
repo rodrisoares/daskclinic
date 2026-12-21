@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pacotes vendidos e saldos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+svg{flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.lin:hover{background:#F8FAFF}
+.lin-on{background:#EEF6FF}
+.th-b{padding:0;border:0;background:transparent;font:500 13px 'Roboto',sans-serif;color:#3D4250;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.th-b:hover{color:#1565C0}
+.dk-it:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-ic{position:relative}
+.dk-ic:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;font:500 12px/1.3 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:40;pointer-events:none}
+.dk-ic:hover .dk-tip,.dk-ic:focus-visible .dk-tip{display:block}
+.dk-it:focus-visible,.dk-ic:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height:1020px;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-wrap:wrap;align-items:stretch">
+<sc-if value="{{ menu.aberto }}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Menu principal" style="flex:1 1 232px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:8px;padding:4px 8px 18px"><div aria-hidden="true" style="width:30px;height:30px;flex:none;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</div><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span></div>
+<sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="5"><a href="{{ m.href }}" class="dk-it" aria-current="{{ m.cur }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;text-decoration:none;font-weight:{{ m.peso }};color:{{ m.cor }};background:{{ m.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg>{{ m.nome }}</a></sc-for>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid #E1E4E8;padding-top:10px">
+<a href="#" class="dk-it" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg>Ajuda e suporte</a>
+<div style="display:flex;align-items:center;gap:10px;padding:8px 10px"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ini }}</span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:13px;font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.papel }}</span></span></div>
+<button type="button" class="dk-it" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#3D4250;font:400 14px 'Roboto',sans-serif;text-align:left;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"></path></svg>Recolher menu</button>
+</div>
+</nav>
+</sc-if>
+<sc-if value="{{ menu.recolhido }}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Menu principal" style="flex:0 0 64px;width:64px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:12px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px">
+<div aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:10px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:18px;font-weight:700;margin-bottom:12px">D</div>
+<sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="5"><a href="{{ m.href }}" class="dk-ic" aria-label="{{ m.nome }}" aria-current="{{ m.cur }}" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:{{ m.cor }};background:{{ m.bg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span class="dk-tip" aria-hidden="true">{{ m.nome }}</span></a></sc-for>
+<div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;border-top:1px solid #E1E4E8;padding-top:8px">
+<a href="#" class="dk-ic" aria-label="Ajuda e suporte" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3D4250"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg><span class="dk-tip" aria-hidden="true">Ajuda e suporte</span></a>
+<button type="button" class="dk-ic" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" aria-label="Abrir menu" style="width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:#3D4250;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"></path></svg><span class="dk-tip" aria-hidden="true">Abrir menu</span></button>
+</div>
+</nav>
+</sc-if>
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;position:relative">
+<header style="min-height:64px;flex:none;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 24px">
+<button type="button" style="height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Clínica Modelo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+<label for="busca-topo" style="flex:1 1 200px;max-width:420px;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:#F0F2F5;color:#616161"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar</span><input id="busca-topo" type="search" placeholder="Buscar paciente, orçamento ou pacote" style="flex:1;min-width:0;border:0;background:transparent;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;outline-offset:2px"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+<button type="button" onClick="{{ toggleSino }}" aria-expanded="{{ sino }}" aria-label="Avisos, 5 não lidos" style="position:relative;width:40px;height:40px;border-radius:50%;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">5</span></button>
+<span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#F3C6DA;color:#6B1D45;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">AL</span>
+</div>
+</header>
+<sc-if value="{{ sino }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Avisos" style="position:absolute;top:58px;right:20px;width:400px;max-width:calc(100% - 40px);box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);z-index:35;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E1E4E8"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avisos</h2><button type="button" onClick="{{ toggleSino }}" style="border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer">Fechar</button></div>
+<ul style="list-style:none;margin:0;padding:4px 0;max-height:430px;overflow:auto">
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="r5a-orcamentos.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Orçamento aceito pela paciente</span><span style="font-size:13px;color:#3D4250">Camila Rocha aceitou pela página só a toxina, área dos olhos (R$ 515,00), do ORC-0143, com Beatriz Melo. O skinbooster ficou de fora. Confirme para cobrar e marcar.</span><span style="font-size:12px;color:#616161">Hoje, 08:47</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="r5a-pacote-saldo.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Pedido de prorrogação de pacote</span><span style="font-size:13px;color:#3D4250">Fernanda Lopes pede mais 30 dias para o pacote de Drenagem linfática de Tânia Ribeiro, que vence em 18/12. Motivo: recuperação de uma cirurgia.</span><span style="font-size:12px;color:#616161">Hoje, 09:05</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="r5a-orcamentos.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Orçamento aberto há 7 dias</span><span style="font-size:13px;color:#3D4250">Rafaela Gomes ainda não respondeu ao orçamento de Criolipólise (R$ 2.400,00), com Carla Souza.</span><span style="font-size:12px;color:#616161">Hoje, 08:00</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="r5a-orcamentos.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Orçamento aberto há 6 dias</span><span style="font-size:13px;color:#3D4250">Bruna Teles ainda não respondeu ao orçamento de Limpeza de pele + peeling (R$ 780,00), com você.</span><span style="font-size:12px;color:#616161">Hoje, 08:00</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Orçamento aprovado</span><span style="font-size:13px;color:#3D4250">Mariana Alves aprovou o pacote de Drenagem linfática, 10 sessões (R$ 1.500,00), com Carla Souza.</span><span style="font-size:12px;color:#616161">02/12, 16:40</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Orçamento recusado</span><span style="font-size:13px;color:#3D4250">Paula Nunes recusou Limpeza de pele, 4 sessões (R$ 560,00). Motivo: preço.</span><span style="font-size:12px;color:#616161">28/11, 11:12</span></span></li>
+</ul>
+<div style="display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid #E1E4E8"><a href="#" style="font-size:13px;font-weight:500">Ver todos os avisos</a><a href="#" style="font-size:13px;font-weight:500">Preferências de avisos</a></div>
+</div>
+</sc-if>
+<main style="flex:1;padding:20px 24px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0">
+<nav aria-label="Seções de vendas" style="display:flex;gap:2px;border-bottom:1px solid #E1E4E8;overflow-x:auto"><a href="r5a-orcamentos.dc.html" style="padding:10px 14px;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:14px;color:#3D4250;text-decoration:none;white-space:nowrap">Orçamentos</a><a href="r5a-funil.dc.html" style="padding:10px 14px;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:14px;color:#3D4250;text-decoration:none;white-space:nowrap">Funil</a><a href="r5a-pacotes-modelos.dc.html" aria-current="page" style="padding:10px 14px;margin-bottom:-1px;border-bottom:2px solid #1976D2;font-size:14px;font-weight:500;color:#1565C0;text-decoration:none;white-space:nowrap">Pacotes</a><a href="r5a-dinheiro-parado.dc.html" style="padding:10px 14px;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:14px;color:#3D4250;text-decoration:none;white-space:nowrap">Dinheiro parado</a></nav>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+<div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600">Pacotes vendidos e saldos</h1><span style="font-size:14px;color:#3D4250">Quanto cada paciente ainda tem para usar, até quando vale e se já pagou.</span></div>
+<a href="r5a-pacote-venda.dc.html" style="height:38px;padding:0 16px;display:inline-flex;align-items:center;box-sizing:border-box;border-radius:8px;background:#1976D2;color:#FFFFFF;font-size:14px;font-weight:500;text-decoration:none">Vender pacote</a>
+</div>
+<div role="tablist" aria-label="Pacotes" style="display:flex;gap:2px">
+<a href="r5a-pacotes-modelos.dc.html" role="tab" aria-selected="false" style="height:34px;padding:0 14px;display:inline-flex;align-items:center;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#3D4250;font-size:13px;font-weight:500;text-decoration:none">Modelos</a>
+<a href="r5a-pacote-saldo.dc.html" role="tab" aria-selected="true" style="height:34px;padding:0 14px;display:inline-flex;align-items:center;border-radius:8px;border:1px solid #1976D2;background:#E3F2FD;color:#0D47A1;font-size:13px;font-weight:500;text-decoration:none">Vendidos e saldos</a>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#616161">Pacotes em andamento</span><span style="font-family:'Sora',sans-serif;font-size:20px;font-weight:600">{{ k.ativos }}</span><span style="font-size:12px;color:#3D4250">{{ k.ativosSub }}</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#616161">Saldo a realizar</span><span style="font-family:'Sora',sans-serif;font-size:20px;font-weight:600">{{ k.saldo }}</span><span style="font-size:12px;color:#3D4250">sessões vendidas e ainda não feitas</span></div>
+<a href="r5a-dinheiro-parado.dc.html" style="background:#FFFFFF;border:1px solid #FEDF89;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:#1A1A2E"><span style="font-size:12px;color:#616161">Parados há mais de 30 dias</span><span style="font-family:'Sora',sans-serif;font-size:20px;font-weight:600;color:#93370D">{{ k.parados }}</span><span style="font-size:12px;color:#1565C0;text-decoration:underline">ver em Dinheiro parado</span></a>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#616161">Vencem nos próximos 30 dias</span><span style="font-family:'Sora',sans-serif;font-size:20px;font-weight:600">{{ k.vencem }}</span><span style="font-size:12px;color:#3D4250">{{ k.vencemSub }}</span></div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<section aria-labelledby="t-lista" style="flex:999 1 640px;min-width:0;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px">
+<h2 id="t-lista" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Pacotes vendidos</h2>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #E1E4E8">
+<label style="flex:0 1 200px;height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;color:#616161"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar paciente</span><input type="search" value="{{ busca }}" onChange="{{ setBusca }}" placeholder="Paciente" style="flex:1;min-width:0;border:0;background:transparent;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<div role="group" aria-label="Situação" style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{ filtros }}" as="f" hint-placeholder-count="5"><button type="button" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}" style="height:32px;padding:0 10px;border-radius:8px;border:1px solid {{ f.borda }};background:{{ f.bg }};color:{{ f.fg }};font:500 13px 'Roboto',sans-serif;cursor:pointer;white-space:nowrap">{{ f.t }} <span style="font-weight:400">{{ f.n }}</span></button></sc-for></div>
+</div>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:13px;min-width:700px">
+<thead><tr style="background:#F8F9FB;color:#3D4250">
+<th style="height:38px;padding:0 12px 0 16px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8">Paciente e pacote</th>
+<th style="height:38px;padding:0 12px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;min-width:110px">Sessões</th>
+<th style="height:38px;padding:0 12px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8"><button type="button" class="th-b" onClick="{{ ordSaldo }}" aria-label="Ordenar por saldo">Saldo {{ setaSaldo }}</button></th>
+<th style="height:38px;padding:0 12px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Última sessão</th>
+<th style="height:38px;padding:0 12px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8"><button type="button" class="th-b" onClick="{{ ordValidade }}" aria-label="Ordenar por validade">Válido até {{ setaValidade }}</button></th>
+<th style="height:38px;padding:0 12px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8">Pagamento</th>
+<th style="height:38px;padding:0 16px 0 12px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8">Situação</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ linhas }}" as="r" hint-placeholder-count="7">
+<tr class="lin {{ r.cls }}">
+<td style="padding:9px 12px 9px 16px;border-bottom:1px solid #F0F1F4;box-shadow:inset {{ r.marca }} 0 0 #1976D2"><button type="button" onClick="{{ r.abrir }}" aria-pressed="{{ r.on }}" style="padding:0;border:0;background:transparent;font:500 13px 'Roboto',sans-serif;color:#1565C0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left">{{ r.pac }}</button><div style="font-size:12px;color:#616161">{{ r.pacote }} · {{ r.prof }}</div></td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4"><div style="display:flex;flex-direction:column;gap:4px"><span style="white-space:nowrap"><strong style="font-weight:600">{{ r.restam }}</strong> de {{ r.n }} restam</span><span aria-hidden="true" style="display:block;width:96px;height:6px;border-radius:3px;background:#E1E4E8;overflow:hidden"><span style="display:block;height:6px;width:{{ r.pct }};background:{{ r.barra }}"></span></span></div></td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500">{{ r.saldo }}</td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;white-space:nowrap"><span>{{ r.ultima }}</span><div style="font-size:12px;color:{{ r.paradoCor }};font-weight:{{ r.paradoPeso }}">{{ r.ha }}</div></td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;white-space:nowrap"><span>{{ r.validade }}</span><div style="font-size:12px;color:{{ r.vCor }};font-weight:{{ r.vPeso }}">{{ r.falta }}</div></td>
+<td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;white-space:nowrap;color:{{ r.pagCor }}">{{ r.pag }}</td>
+<td style="padding:9px 16px 9px 12px;border-bottom:1px solid #F0F1F4"><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:{{ r.chipBg }};color:{{ r.chipFg }}">{{ r.sit }}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{ vazio }}" hint-placeholder-val="{{ false }}"><div style="padding:28px 16px;text-align:center;font-size:14px;color:#3D4250">Nenhum pacote com esse filtro.</div></sc-if>
+<div style="padding:10px 16px;font-size:12px;color:#616161;border-top:1px solid #E1E4E8">Saldo = sessões que faltam × valor proporcional da sessão. "Parado" é pacote sem sessão há mais de 30 dias, prazo definido em <a href="r5a-dinheiro-parado.dc.html">Dinheiro parado</a>.</div>
+</section>
+
+<sc-if value="{{ painel }}" hint-placeholder-val="{{ true }}">
+<aside aria-labelledby="t-painel" style="flex:1 1 360px;min-width:0;max-width:100%;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;display:flex;flex-direction:column">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #E1E4E8">
+<div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><h2 id="t-painel" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">{{ sel.pac }}</h2><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;font-size:12px;font-weight:500;background:{{ sel.chipBg }};color:{{ sel.chipFg }}">{{ sel.sit }}</span></div>
+<span style="font-size:13px;color:#3D4250">{{ sel.pacoteLongo }} · {{ sel.prof }}</span>
+<a href="r2a-paciente-dono.dc.html" style="font-size:13px">Ver a página da paciente</a>
+</div>
+<button type="button" onClick="{{ fechar }}" aria-label="Fechar o painel" style="width:34px;height:34px;flex:none;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#3D4250;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+<dl style="margin:0;padding:12px 16px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px">
+<dt style="color:#616161">Comprado</dt><dd style="margin:0">{{ sel.compra }}</dd>
+<dt style="color:#616161">Pagamento</dt><dd style="margin:0">{{ sel.pagLongo }}</dd>
+<dt style="color:#616161">Válido até</dt><dd style="margin:0;color:{{ sel.vCor }};font-weight:{{ sel.vPeso }}">{{ sel.validadeLonga }}</dd>
+<dt style="color:#616161">Por sessão</dt><dd style="margin:0">{{ sel.por }} · saldo {{ sel.saldo }}</dd>
+</dl>
+<div style="padding:0 16px 12px">
+<table style="width:100%;border-collapse:collapse;font-size:12px">
+<caption style="text-align:left;font-size:13px;font-weight:500;padding-bottom:6px">Sessões · {{ sel.usadas }} de {{ sel.n }} feitas</caption>
+<tbody>
+<sc-for list="{{ sel.sessL }}" as="x" hint-placeholder-count="4"><tr><td style="padding:4px 8px 4px 0;border-bottom:1px solid #F0F1F4;color:#616161;width:40px;white-space:nowrap">{{ x.i }}</td><td style="padding:4px 8px;border-bottom:1px solid #F0F1F4">{{ x.d }}</td><td style="padding:4px 0 4px 8px;border-bottom:1px solid #F0F1F4;color:{{ x.cor }};text-align:right">{{ x.st }}</td></tr></sc-for>
+</tbody>
+</table>
+</div>
+
+<sc-if value="{{ sel.vencido }}" hint-placeholder-val="{{ false }}"><p style="margin:0 16px 12px;padding:10px 12px;border-radius:8px;background:#F0F2F5;font-size:13px;line-height:1.45;color:#1A1A2E">{{ sel.vencidoTxt }}</p></sc-if>
+<sc-if value="{{ sel.temPedido }}" hint-placeholder-val="{{ false }}">
+<div role="note" style="margin:0 16px 12px;padding:10px 12px;border-radius:8px;background:#FFFAEB;border:1px solid #FEDF89;color:#7A2E0E;font-size:13px;display:flex;flex-direction:column;gap:8px">
+<span><strong style="font-weight:600">Pedido de prorrogação.</strong> {{ sel.pedidoTxt }}</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" onClick="{{ usarPedido }}" style="height:32px;padding:0 12px;border-radius:8px;border:1px solid #DC6803;background:#FFFFFF;color:#7A2E0E;font:500 13px 'Roboto',sans-serif;cursor:pointer">Prorrogar como pedido</button><button type="button" onClick="{{ recusarPedido }}" style="height:32px;padding:0 12px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;cursor:pointer">Recusar o pedido</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ sel.podeAgir }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px">
+<button type="button" onClick="{{ abrirProrrogar }}" aria-expanded="{{ prorrogando }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;cursor:pointer">Prorrogar validade</button>
+<sc-if value="{{ sel.podeCancelar }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ abrirCancelar }}" aria-expanded="{{ cancelando }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#B42318;font:500 13px 'Roboto',sans-serif;cursor:pointer">Cancelar pacote</button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ prorrogando }}" hint-placeholder-val="{{ false }}">
+<div style="margin:0 16px 12px;padding:12px;border-radius:10px;border:1px solid #E1E4E8;background:#F8F9FB;display:flex;flex-direction:column;gap:8px;font-size:13px">
+<div style="display:flex;flex-direction:column;gap:2px"><strong style="font-weight:600">Prorrogar a validade</strong><span style="font-size:12px;color:#3D4250">O preço não muda. A prorrogação fica na auditoria.</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><label style="display:flex;align-items:center;gap:8px">Prorrogar<select value="{{ prorDias }}" onChange="{{ setProrDias }}" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 13px 'Roboto',sans-serif;color:#1A1A2E"><option value="30">mais 30 dias</option><option value="60">mais 60 dias</option><option value="90">mais 90 dias</option><option value="data">até uma data</option></select></label>
+<sc-if value="{{ prorLivre }}" hint-placeholder-val="{{ false }}"><label style="display:flex;align-items:center;gap:8px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Nova validade</span><input type="date" value="{{ prorData }}" min="{{ prorMin }}" onChange="{{ setProrData }}" aria-invalid="{{ prorDataRuim }}" aria-describedby="e-data" style="height:32px;padding:0 8px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 13px 'Roboto',sans-serif;color:#1A1A2E"></label></sc-if>
+<sc-if value="{{ prorFixo }}" hint-placeholder-val="{{ true }}"><span>→ vale até <strong style="font-weight:600">{{ novaValidade }}</strong></span></sc-if>
+</div>
+<sc-if value="{{ prorDataRuim }}" hint-placeholder-val="{{ false }}"><span id="e-data" style="font-size:12px;color:#B42318">{{ prorDataErro }}</span></sc-if>
+<label style="display:flex;flex-direction:column;gap:4px;font-weight:500">Motivo (obrigatório)<input type="text" value="{{ prorMotivo }}" onChange="{{ setProrMotivo }}" placeholder="Ex.: paciente viajou, recuperação de cirurgia" style="height:34px;padding:0 10px;border-radius:8px;border:1px solid #D0D5DD;font:400 13px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<button type="button" onClick="{{ confirmarProrrogar }}" disabled="{{ semProrMotivo }}" style="align-self:flex-start;height:32px;padding:0 12px;border-radius:8px;border:0;background:{{ prorBg }};color:#FFFFFF;font:500 13px 'Roboto',sans-serif;cursor:pointer">Prorrogar</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ cancelando }}" hint-placeholder-val="{{ false }}">
+<div style="margin:0 16px 12px;padding:12px;border-radius:10px;border:1px solid #FDA29B;background:#FFFBFA;display:flex;flex-direction:column;gap:8px;font-size:13px">
+<strong style="font-weight:600">Cancelar o pacote</strong>
+<dl style="margin:0;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;gap:8px"><dt style="color:#3D4250">Pago pela paciente</dt><dd style="margin:0">{{ canc.pago }}</dd></div>
+<div style="display:flex;justify-content:space-between;gap:8px"><dt style="color:#3D4250">Sessões feitas, {{ canc.usadasTxt }}</dt><dd style="margin:0">{{ canc.usadasV }}</dd></div>
+<div style="display:flex;justify-content:space-between;gap:8px"><dt style="color:#3D4250">Valor das sessões não feitas</dt><dd style="margin:0">{{ canc.base }}</dd></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><dt style="color:#3D4250;padding-top:6px"><label for="multa">Multa (opcional)</label></dt><dd style="margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span style="display:flex;align-items:center;gap:6px"><input id="multa" type="number" inputmode="decimal" min="0" max="100" step="1" value="{{ multa }}" onChange="{{ setMulta }}" aria-describedby="multa-d" style="width:64px;height:30px;padding:0 6px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 13px 'Roboto',sans-serif;color:#1A1A2E;text-align:right"><span aria-hidden="true">%</span><span style="min-width:80px;text-align:right">{{ canc.multaV }}</span></span><span role="group" aria-label="Atalhos de multa" style="display:flex;gap:4px"><sc-for list="{{ atalhosMulta }}" as="a" hint-placeholder-count="3"><button type="button" aria-pressed="{{ a.on }}" onClick="{{ a.pick }}" style="height:28px;padding:0 10px;border-radius:999px;border:1px solid {{ a.borda }};background:{{ a.bg }};color:{{ a.fg }};font:500 12px 'Roboto',sans-serif;cursor:pointer">{{ a.t }}</button></sc-for></span><span id="multa-d" style="font-size:12px;color:#3D4250">Percentual livre sobre as sessões não feitas.</span></dd></div>
+<div style="border-top:1px solid #FDA29B;padding-top:6px;display:flex;justify-content:space-between;gap:8px;font-weight:600"><dt>Fica para a paciente</dt><dd style="margin:0">{{ canc.devolver }}</dd></div>
+</dl>
+<sc-if value="{{ canc.temPendente }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;color:#3D4250">{{ canc.pendenteTxt }}</p></sc-if>
+<span id="l-dest" style="font-weight:500">Como devolver</span>
+<div role="radiogroup" aria-labelledby="l-dest" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ destinos }}" as="d" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ d.on }}" onClick="{{ d.pick }}" style="height:32px;padding:0 10px;border-radius:8px;border:1px solid {{ d.borda }};background:{{ d.bg }};color:{{ d.fg }};font:500 13px 'Roboto',sans-serif;cursor:pointer">{{ d.t }}</button></sc-for></div>
+<span style="font-size:12px;color:#3D4250">{{ destinoNota }}</span>
+<label style="display:flex;flex-direction:column;gap:4px;font-weight:500">Motivo (obrigatório)<input type="text" value="{{ cancMotivo }}" onChange="{{ setCancMotivo }}" placeholder="Ex.: mudou de cidade" style="height:34px;padding:0 10px;border-radius:8px;border:1px solid #D0D5DD;font:400 13px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<button type="button" onClick="{{ confirmarCancelar }}" disabled="{{ semCancMotivo }}" style="align-self:flex-start;height:32px;padding:0 12px;border-radius:8px;border:0;background:{{ cancBg }};color:#FFFFFF;font:500 13px 'Roboto',sans-serif;cursor:pointer">Cancelar o pacote</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ msg }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin:0 16px 12px;padding:10px 12px;border-radius:8px;background:#ECFDF3;border:1px solid #ABEFC6;color:#085D3A;font-size:13px;display:flex;flex-direction:column;gap:4px"><span>{{ msgTxt }}</span><sc-if value="{{ msgLink }}" hint-placeholder-val="{{ false }}"><a href="{{ msgHref }}" style="font-weight:500;color:#085D3A">{{ msgLinkTxt }}</a></sc-if></div></sc-if>
+
+<div style="padding:10px 16px 14px;border-top:1px solid #E1E4E8;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:13px;font-weight:500">Histórico do pacote</span>
+<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#3D4250">
+<sc-for list="{{ sel.histL }}" as="h" hint-placeholder-count="3"><li style="display:flex;gap:8px"><span style="flex:none;width:76px;color:#616161">{{ h.q }}</span><span>{{ h.t }}</span></li></sc-for>
+</ol>
+<span style="font-size:12px;color:#616161">A validade conta a partir da compra. Só a dona prorroga e cancela, sempre com motivo. A recepção pede a prorrogação pelo sino. Tudo fica na auditoria.</span>
+</div>
+</aside>
+</sc-if>
+</div>
+</main>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"menuRecolhido":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1020}}'>
+class Component extends DCLogic {
+state = { sino: false, filtro: 'Todos', busca: '', ord: 'validade', dir: 1, sel: 'mar', over: {}, acao: '', prorDias: '30', prorData: '', prorMotivo: '', multa: '0', destino: 'estorno', cancMotivo: '', msg: '', msgLink: '', msgHref: '' };
+
+menuVals(papel, ativo, padrao) {
+const I = {
+inicio: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+agenda: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18',
+pacientes: 'M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2',
+vendas: 'M3 4h18l-7 8.5V19l-4 2v-8.5z',
+carteira: 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2',
+grafico: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
+estoque: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9',
+config: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 15a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
+admin: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z'
+};
+const P = {
+dono: { nome: 'Ana Lima', papel: 'Dona · também atende', ini: 'AL', cor: '#F3C6DA', ink: '#6B1D45', itens: [['Início', 'inicio', '#'], ['Agenda', 'agenda', 'r1b-agenda-dia.dc.html'], ['Pacientes', 'pacientes', 'r2a-lista.dc.html'], ['Vendas', 'vendas', 'r5a-orcamentos.dc.html'], ['Financeiro', 'carteira', 'r4b-fluxo.dc.html'], ['Relatórios', 'grafico', '#'], ['Estoque', 'estoque', 'r4b-estoque.dc.html'], ['Configurações', 'config', '#'], ['Administração', 'admin', '#']] },
+recepcao: { nome: 'Fernanda Lopes', papel: 'Recepção', ini: 'FL', cor: '#FDE7C8', ink: '#7A3E00', itens: [['Início', 'inicio', '#'], ['Agenda', 'agenda', 'r1b-agenda-dia.dc.html'], ['Pacientes', 'pacientes', 'r2a-lista.dc.html'], ['Caixa e cobranças', 'carteira', 'r4b-cobrar.dc.html'], ['Vendas', 'vendas', 'r5a-orcamentos-recepcao.dc.html']] },
+profissional: { nome: 'Carla Souza', papel: 'Profissional', ini: 'CS', cor: '#C3DAF5', ink: '#123E6B', itens: [['Início', 'inicio', '#'], ['Minha agenda', 'agenda', 'r1a-agenda-profissional.dc.html'], ['Pacientes', 'pacientes', 'r2a-paciente-profissional.dc.html'], ['Orçamentos', 'vendas', 'r5a-orcamentos-profissional.dc.html'], ['Meus números', 'grafico', 'r4b-comissoes-profissional.dc.html']] }
+};
+const p = P[papel] || P.dono;
+const st = this.state || {};
+const pr = this.props && this.props.menuRecolhido;
+const rec = typeof st.menuRec === 'boolean' ? st.menuRec : typeof pr === 'boolean' ? pr : !!padrao;
+const itens = p.itens.map((x) => {
+const on = x[0] === ativo;
+return { nome: x[0], href: x[2], icone: I[x[1]], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#3D4250', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400' };
+});
+return { aberto: !rec, recolhido: rec, expandido: !rec, itens: itens, nome: p.nome, papel: p.papel, ini: p.ini, cor: p.cor, ink: p.ink, alternar: () => this.setState({ menuRec: !rec }) };
+}
+baseVals(papel, ativo, padrao) {
+const s = this.state || {};
+return { menu: this.menuVals(papel, ativo, padrao), sino: !!s.sino, toggleSino: () => this.setState({ sino: !s.sino }) };
+}
+
+brl(n) {
+  const v = Math.round(n * 100) / 100;
+  const [i, d] = Math.abs(v).toFixed(2).split('.');
+  return (v < 0 ? '− ' : '') + 'R$ ' + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + d;
+}
+
+renderVals() {
+  const s = this.state;
+  const DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const D = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+  const fmt = (d) => String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear();
+  const curto = (d) => fmt(d).slice(0, 5);
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const hoje = D('2026-12-08');
+  const dias = (a, b) => Math.round((b - a) / 86400000);
+  const P = [
+    { k: 'mar', pac: 'Mariana Alves', nome: 'Drenagem linfática', n: 10, prof: 'Carla Souza', por: 150, preco: 1500, compra: '2026-12-02', val: '2027-04-01', pago: 1500, forma: 'PIX à vista', origem: 'a partir do ORC-0136', vend: 'Fernanda Lopes', sess: ['2026-12-03', '2026-12-04', '2026-12-05', '2026-12-07'], prox: 'Marcada: Qui, 10/12/2026 · 15:00' },
+    { k: 'gab', pac: 'Gabriela Torres', nome: 'Drenagem linfática', n: 10, prof: 'Carla Souza', por: 150, preco: 1500, compra: '2026-11-23', val: '2027-03-23', pago: 1500, forma: 'cartão de crédito em 3x', origem: 'a partir do ORC-0129', vend: 'Fernanda Lopes', sess: ['2026-11-24', '2026-11-26', '2026-12-01', '2026-12-03', '2026-12-07'], prox: 'Marcada: Seg, 14/12/2026 · 10:00' },
+    { k: 'sof', pac: 'Sofia Martins', nome: 'Limpeza de pele', n: 4, prof: 'Dra. Ana Lima', por: 140, preco: 560, compra: '2026-11-10', val: '2027-02-08', pago: 560, forma: 'débito à vista', origem: '', vend: 'Fernanda Lopes', sess: ['2026-11-17'], prox: '' },
+    { k: 'tan', pac: 'Tânia Ribeiro', nome: 'Drenagem linfática', n: 10, prof: 'Carla Souza', por: 150, preco: 1500, compra: '2026-08-20', val: '2026-12-18', pago: 1500, forma: 'PIX à vista', origem: '', vend: 'Fernanda Lopes', sess: ['2026-08-27', '2026-09-10', '2026-09-24', '2026-10-15', '2026-10-31'], prox: '', pedido: { quem: 'Fernanda Lopes', quando: 'hoje, 09:05', dias: '30', motivo: 'Recuperação de uma cirurgia, volta em janeiro' } },
+    { k: 'deb', pac: 'Débora Matos', nome: 'Limpeza de pele', n: 4, prof: 'Dra. Ana Lima', por: 140, preco: 560, compra: '2026-09-15', val: '2026-12-14', pago: 420, deve: 140, forma: 'entrada + saldo', origem: '', vend: 'Ana Lima', sess: ['2026-09-16', '2026-10-17'], prox: '' },
+    { k: 'pat', pac: 'Patrícia Lemos', nome: 'Bioestimulador de colágeno', n: 3, prof: 'Beatriz Melo', por: 900, preco: 2700, compra: '2026-08-01', val: '2027-01-28', pago: 2700, forma: 'cartão de crédito em 6x', origem: '', vend: 'Fernanda Lopes', sess: ['2026-09-26', '2026-10-28'], prox: '' },
+    { k: 'luc', pac: 'Lúcia Ferraz', nome: 'Limpeza de pele', n: 4, prof: 'Dra. Ana Lima', por: 140, preco: 560, compra: '2026-09-01', val: '2026-11-30', pago: 560, forma: 'PIX à vista', origem: '', vend: 'Fernanda Lopes', sess: ['2026-09-03', '2026-10-01', '2026-10-20'], prox: '' },
+  ];
+  const CHIP = { Ativo: ['#DCFAE6', '#085D3A'], Parado: ['#FEF0C7', '#7A2E0E'], Vencido: ['#F0F2F5', '#3D4250'], Cancelado: ['#FEE4E2', '#912018'] };
+  const pk = P.map((p) => {
+    const o = s.over[p.k] || {};
+    const val = o.val || p.val;
+    const usadas = p.sess.length;
+    const restam = p.n - usadas;
+    const ult = D(p.sess[usadas - 1]);
+    const parado = dias(ult, hoje);
+    const falta = dias(hoje, D(val));
+    const sit = o.cancelado ? 'Cancelado' : falta < 0 ? 'Vencido' : parado > 30 ? 'Parado' : 'Ativo';
+    return Object.assign({}, p, { o, val, usadas, restam, ult, parado, falta, sit, saldo: restam * p.por });
+  });
+  const vivos = pk.filter((p) => p.sit === 'Ativo' || p.sit === 'Parado');
+  const parados = pk.filter((p) => p.sit === 'Parado');
+  const vencem = vivos.filter((p) => p.falta <= 30).sort((a, b) => a.falta - b.falta);
+  const regra = {
+    Todos: () => true, Andamento: (p) => p.sit === 'Ativo' || p.sit === 'Parado', Parados: (p) => p.sit === 'Parado',
+    Vencem: (p) => (p.sit === 'Ativo' || p.sit === 'Parado') && p.falta <= 30, Vencidos: (p) => p.sit === 'Vencido', Cancelados: (p) => p.sit === 'Cancelado',
+  };
+  const filtros = [['Todos', 'Todos'], ['Andamento', 'Em andamento'], ['Parados', 'Parados'], ['Vencem', 'Vencem em 30 dias'], ['Vencidos', 'Vencidos'], ['Cancelados', 'Cancelados']].map(([k, t]) => {
+    const on = s.filtro === k;
+    return { t, n: String(pk.filter(regra[k]).length), on, borda: on ? '#1976D2' : '#D0D5DD', bg: on ? '#E3F2FD' : '#FFFFFF', fg: on ? '#0D47A1' : '#3D4250', pick: () => this.setState({ filtro: k }) };
+  });
+  const q = s.busca.trim().toLowerCase();
+  const lista = pk.filter(regra[s.filtro]).filter((p) => !q || p.pac.toLowerCase().includes(q))
+    .sort((a, b) => s.ord === 'saldo' ? (a.saldo - b.saldo) * s.dir : (D(a.val) - D(b.val)) * s.dir);
+  const linhas = lista.map((p) => {
+    const [bg, fg] = CHIP[p.sit];
+    const on = s.sel === p.k;
+    const vivo = p.sit === 'Ativo' || p.sit === 'Parado';
+    return {
+      pac: p.pac, pacote: p.nome + ' ' + p.n, prof: p.prof, restam: String(p.restam), n: String(p.n),
+      pct: Math.round(p.usadas / p.n * 100) + '%', barra: p.sit === 'Parado' ? '#DC6803' : vivo ? '#1976D2' : '#98A2B3',
+      saldo: this.brl(p.saldo), ultima: curto(p.ult), ha: 'há ' + p.parado + (p.parado === 1 ? ' dia' : ' dias'),
+      paradoCor: p.parado > 30 && vivo ? '#93370D' : '#616161', paradoPeso: p.parado > 30 && vivo ? '600' : '400',
+      validade: fmt(D(p.val)), falta: p.sit === 'Cancelado' ? 'cancelado' : p.falta < 0 ? 'venceu' : 'faltam ' + p.falta + ' dias',
+      vCor: vivo && p.falta <= 30 ? '#93370D' : '#616161', vPeso: vivo && p.falta <= 30 ? '600' : '400',
+      sit: p.sit, chipBg: bg, chipFg: fg,
+      on, cls: on ? 'lin-on' : '', marca: on ? '3px' : '0',
+      abrir: () => this.setState({ sel: p.k, acao: '', msg: '', prorDias: '30', prorData: '', prorMotivo: '', cancMotivo: '', multa: '0', destino: 'estorno' }),
+    };
+  });
+  linhas.forEach((l, i) => {
+    const p = lista[i];
+    l.pag = p.deve ? 'Falta ' + this.brl(p.deve) : 'Pago';
+    l.pagCor = p.deve ? '#93370D' : '#085D3A';
+  });
+  const p = pk.find((x) => x.k === s.sel);
+  let sel = null, canc = {}, novaValidade = '';
+  if (p) {
+    const [bg, fg] = CHIP[p.sit];
+    const vivo = p.sit === 'Ativo' || p.sit === 'Parado';
+    const sessL = p.sess.map((d, i) => { const dd = D(d); return { i: String(i + 1), d: DIA[dd.getUTCDay()] + ', ' + fmt(dd), st: 'Feita · ' + p.prof.replace('Dra. ', '').split(' ')[0], cor: '#067647' }; });
+    if (p.restam > 0) {
+      if (p.prox && vivo) {
+        sessL.push({ i: String(p.usadas + 1), d: p.prox.replace('Marcada: ', ''), st: 'Marcada', cor: '#1565C0' });
+        if (p.restam > 1) sessL.push({ i: (p.usadas + 2) + (p.restam > 2 ? '–' + p.n : ''), d: '—', st: 'A marcar', cor: '#616161' });
+      } else {
+        sessL.push({ i: (p.usadas + 1) + (p.restam > 1 ? '–' + p.n : ''), d: '—', st: p.sit === 'Vencido' ? 'Não usadas' : p.sit === 'Cancelado' ? 'Canceladas' : 'A marcar', cor: p.sit === 'Ativo' || p.sit === 'Parado' ? '#616161' : '#912018' });
+      }
+    }
+    const hist = [[curto(D(p.compra)) + ', 15:10', 'Vendido por ' + p.vend + (p.origem ? ' ' + p.origem : '') + ' · ' + this.brl(p.preco)]];
+    if (p.deve) hist.push(['15/10, 18:00', 'Parcela de ' + this.brl(p.deve) + ' não paga · foi para Valores a receber']);
+    hist.push([curto(p.ult) + ', 10:00', 'Sessão ' + p.usadas + ' de ' + p.n + ' feita com ' + p.prof]);
+    if (p.sit === 'Vencido' && !p.o.val) hist.push(['30/11, 23:59', 'Pacote venceu com ' + p.restam + (p.restam === 1 ? ' sessão sem usar' : ' sessões sem usar') + '. O valor, ' + this.brl(p.restam * p.por) + ', ficou com a clínica']);
+    if (p.pedido) hist.push(['08/12, 09:05', 'Prorrogação de ' + p.pedido.dias + ' dias pedida por ' + p.pedido.quem + ' pelo sino. Motivo: ' + p.pedido.motivo.charAt(0).toLowerCase() + p.pedido.motivo.slice(1)]);
+    const histL = hist.concat(p.o.histX || []).slice().reverse().map(([qq, t]) => ({ q: qq, t }));
+    sel = {
+      pac: p.pac, sit: p.sit, chipBg: bg, chipFg: fg, prof: p.prof, n: String(p.n), usadas: String(p.usadas),
+      pacoteLongo: p.nome + ', ' + p.n + ' sessões',
+      compra: fmt(D(p.compra)) + ' · ' + p.vend + (p.origem ? ', ' + p.origem : ''),
+      pagLongo: p.deve ? this.brl(p.pago) + ' de ' + this.brl(p.preco) + ' · falta ' + this.brl(p.deve) + ', vencida em 15/10' : this.brl(p.pago) + ', ' + p.forma,
+      validadeLonga: fmt(D(p.val)) + (p.sit === 'Cancelado' ? '' : p.falta < 0 ? ' · venceu há ' + (-p.falta) + ' dias' : ' · faltam ' + p.falta + ' dias') + (p.o.val ? ' (prorrogado)' : ''),
+      vCor: vivo && p.falta <= 30 ? '#93370D' : p.sit === 'Vencido' ? '#912018' : '#1A1A2E', vPeso: vivo && p.falta <= 30 ? '600' : '400',
+      por: this.brl(p.por), saldo: this.brl(p.saldo), sessL, histL,
+      podeAgir: p.sit !== 'Cancelado', podeCancelar: vivo,
+      vencido: p.sit === 'Vencido', vencidoTxt: 'Venceu em ' + fmt(D(p.val)) + '. O valor ' + (p.restam === 1 ? 'da sessão que sobrou' : 'das ' + p.restam + ' sessões que sobraram') + ', ' + this.brl(p.restam * p.por) + ', ficou com a clínica. Se você prorrogar, ' + (p.restam === 1 ? 'ela volta' : 'elas voltam') + ' a valer.',
+      temPedido: !!p.pedido && !p.o.val && !p.o.pedidoResp,
+      pedidoTxt: p.pedido ? p.pedido.quem + ' pediu mais ' + p.pedido.dias + ' dias ' + p.pedido.quando + '. Motivo: ' + p.pedido.motivo + '.' : '',
+    };
+    const base = Math.max(0, p.pago - p.usadas * p.por);
+    const mp = Math.min(100, Math.max(0, parseFloat(String(s.multa).replace(',', '.')) || 0));
+    const multaV = Math.round(base * mp) / 100;
+    canc = {
+      pago: this.brl(p.pago), usadasTxt: p.usadas + ' × ' + this.brl(p.por), usadasV: this.brl(-p.usadas * p.por), base: this.brl(base),
+      multaV: this.brl(-multaV), devolver: this.brl(base - multaV), devolverN: base - multaV,
+      temPendente: !!p.deve, pendenteTxt: 'A parcela pendente de ' + this.brl(p.deve || 0) + ' é cancelada junto e sai de Valores a receber.',
+    };
+    const minimo = D(p.val) > hoje ? D(p.val) : hoje;
+    const livre = s.prorDias === 'data';
+    const dataIso = s.prorData || iso(new Date(D(p.val).getTime() + 30 * 86400000));
+    const nv = livre ? D(dataIso) : new Date(D(p.val).getTime() + +s.prorDias * 86400000);
+    novaValidade = fmt(nv);
+    sel.nvIso = iso(nv);
+    sel.livre = livre; sel.dataIso = dataIso; sel.minIso = iso(new Date(minimo.getTime() + 86400000));
+    sel.dataRuim = livre && !(nv > minimo);
+    sel.dataErro = 'Escolha uma data depois de ' + fmt(minimo) + '.';
+    sel.prorTxt = livre ? 'até ' + novaValidade : 'mais ' + s.prorDias + ' dias, até ' + novaValidade;
+  }
+  const destinos = [['estorno', 'Estornar para a paciente'], ['credito', 'Deixar como crédito']].map(([k, t]) => {
+    const on = s.destino === k;
+    return { t, on, borda: on ? '#1976D2' : '#D0D5DD', bg: on ? '#E3F2FD' : '#FFFFFF', fg: on ? '#0D47A1' : '#3D4250', pick: () => this.setState({ destino: k }) };
+  });
+  const setOver = (extra) => {
+    const atual = s.over[s.sel] || {};
+    return Object.assign({}, s.over, { [s.sel]: Object.assign({}, atual, extra, { histX: (atual.histX || []).concat(extra.novo ? [extra.novo] : []) }) });
+  };
+  const seta = (k) => (s.ord === k ? (s.dir === 1 ? '↑' : '↓') : '↕');
+  return Object.assign(this.baseVals('dono', 'Vendas', false), {
+    k: {
+      ativos: String(vivos.length), ativosSub: vivos.reduce((a, x) => a + x.restam, 0) + ' sessões a fazer',
+      saldo: this.brl(vivos.reduce((a, x) => a + x.saldo, 0)),
+      parados: parados.length + ' · ' + this.brl(parados.reduce((a, x) => a + x.saldo, 0)),
+      vencem: String(vencem.length), vencemSub: vencem.map((x) => x.pac.split(' ')[0] + ' (' + curto(D(x.val)) + ')').join(' e ') || 'nenhum',
+    },
+    filtros, linhas, vazio: !linhas.length, busca: s.busca, setBusca: (e) => this.setState({ busca: e.target.value }),
+    ordSaldo: () => this.setState({ ord: 'saldo', dir: s.ord === 'saldo' ? -s.dir : -1 }), setaSaldo: seta('saldo'),
+    ordValidade: () => this.setState({ ord: 'validade', dir: s.ord === 'validade' ? -s.dir : 1 }), setaValidade: seta('validade'),
+    painel: !!sel, sel: sel || {}, fechar: () => this.setState({ sel: '', acao: '' }),
+    prorrogando: s.acao === 'prorrogar', cancelando: s.acao === 'cancelar',
+    abrirProrrogar: () => this.setState({ acao: s.acao === 'prorrogar' ? '' : 'prorrogar', msg: '' }),
+    abrirCancelar: () => this.setState({ acao: s.acao === 'cancelar' ? '' : 'cancelar', msg: '' }),
+    prorDias: s.prorDias, setProrDias: (e) => this.setState({ prorDias: e.target.value }), novaValidade,
+    prorData: sel ? sel.dataIso : '', setProrData: (e) => this.setState({ prorData: e.target.value }), prorLivre: !!(sel && sel.livre), prorFixo: !(sel && sel.livre),
+    prorDataRuim: !!(sel && sel.dataRuim), prorDataErro: sel ? sel.dataErro : '', prorMin: sel ? sel.minIso : '',
+    prorMotivo: s.prorMotivo, setProrMotivo: (e) => this.setState({ prorMotivo: e.target.value }),
+    semProrMotivo: !s.prorMotivo.trim() || !!(sel && sel.dataRuim), prorBg: s.prorMotivo.trim() && !(sel && sel.dataRuim) ? '#1976D2' : '#98A2B3',
+    usarPedido: () => p && p.pedido && this.setState({ acao: 'prorrogar', prorDias: p.pedido.dias, prorMotivo: p.pedido.motivo + ' (pedido de ' + p.pedido.quem.split(' ')[0] + ')', msg: '' }),
+    recusarPedido: () => p && p.pedido && this.setState({ acao: '', over: setOver({ pedidoResp: 'recusado', novo: ['08/12, 09:20', 'Pedido de prorrogação recusado por Ana Lima'] }), msg: 'Pedido recusado. ' + p.pedido.quem.split(' ')[0] + ' recebe a resposta no sino.', msgLink: '' }),
+    confirmarProrrogar: () => {
+      if (!s.prorMotivo.trim() || !sel || sel.dataRuim) return;
+      const doPedido = p && p.pedido && !p.o.pedidoResp;
+      this.setState({ acao: '', over: setOver({ val: sel.nvIso, pedidoResp: doPedido ? 'aceito' : '', novo: ['08/12, 09:20', 'Validade prorrogada por Ana Lima: ' + sel.prorTxt + ', sem mudar o preço. Motivo: ' + s.prorMotivo.trim()] }), msg: 'Validade prorrogada até ' + novaValidade + ', sem mudar o preço. A paciente recebe o aviso no WhatsApp.' + (doPedido ? ' ' + p.pedido.quem.split(' ')[0] + ' recebe a resposta no sino.' : ''), msgLink: '', prorMotivo: '' });
+    },
+    multa: s.multa, setMulta: (e) => this.setState({ multa: e.target.value }), canc,
+    atalhosMulta: [['0', 'Sem multa'], ['10', '10%'], ['20', '20%']].map(([v, t]) => { const on = String(s.multa) === v; return { t, on, borda: on ? '#1976D2' : '#D0D5DD', bg: on ? '#E3F2FD' : '#FFFFFF', fg: on ? '#0D47A1' : '#3D4250', pick: () => this.setState({ multa: v }) }; }),
+    destinos, destinoNota: s.destino === 'estorno' ? 'O estorno volta pela forma de pagamento original e entra no Financeiro.' : 'O valor vira crédito da paciente e vale para qualquer serviço da clínica.',
+    cancMotivo: s.cancMotivo, setCancMotivo: (e) => this.setState({ cancMotivo: e.target.value }),
+    semCancMotivo: !s.cancMotivo.trim(), cancBg: s.cancMotivo.trim() ? '#B42318' : '#98A2B3',
+    confirmarCancelar: () => {
+      if (!s.cancMotivo.trim() || !p) return;
+      const v = this.brl(canc.devolverN);
+      const mp = Math.min(100, Math.max(0, parseFloat(String(s.multa).replace(',', '.')) || 0));
+      const multaTxt = mp ? ', multa de ' + String(mp).replace('.', ',') + '%' : ', sem multa';
+      this.setState({
+        acao: '', cancMotivo: '',
+        over: setOver({ cancelado: true, novo: ['08/12, 09:20', 'Cancelado por Ana Lima' + multaTxt + '. ' + v + (s.destino === 'estorno' ? ' em estorno' : ' em crédito') + '. Motivo: ' + s.cancMotivo.trim()] }),
+        msg: s.destino === 'estorno' ? 'Pacote cancelado. O estorno de ' + v + ' foi criado.' + (p.prox ? ' A sessão marcada foi desmarcada.' : '') : 'Pacote cancelado. ' + v + ' ficaram como crédito de ' + p.pac.split(' ')[0] + '.' + (p.prox ? ' A sessão marcada foi desmarcada.' : ''),
+        msgLink: s.destino === 'estorno' ? 'Abrir o estorno' : 'Ver a página da paciente', msgHref: s.destino === 'estorno' ? 'r4b-estorno.dc.html' : 'r2a-paciente-dono.dc.html',
+      });
+    },
+    msg: !!s.msg, msgTxt: s.msg, msgLink: !!s.msgLink, msgLinkTxt: s.msgLink, msgHref: s.msgHref || '#',
+  });
+}
+
+}
+</script>
+</body>
+</html>

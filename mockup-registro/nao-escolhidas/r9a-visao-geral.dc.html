@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Plataforma · Visão geral</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+svg{flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1565C0;outline-offset:2px}
+.dk-it:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-ic{position:relative}
+.dk-ic:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;font:500 12px/1.3 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:40;pointer-events:none}
+.dk-ic:hover .dk-tip,.dk-ic:focus-visible .dk-tip{display:block}
+.dk-it:focus-visible,.dk-ic:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.dv-m{position:relative;outline:none}
+.dv-m:focus-visible{outline:2px solid #1565C0;outline-offset:2px;border-radius:4px}
+.dv-tip{display:none;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:6px 10px;border-radius:8px;background:#1A1A2E;color:#FFFFFF;font:400 12px/1.4 'Roboto',sans-serif;box-shadow:0 6px 16px rgba(16,24,40,0.22);z-index:20;pointer-events:none}
+.dv-m:hover .dv-tip,.dv-m:focus-visible .dv-tip{display:block}
+.dv-m:hover .dv-bar,.dv-m:focus-visible .dv-bar{filter:brightness(0.88)}
+.dk-card-a:hover{border-color:#90CAF9!important;box-shadow:0 4px 14px rgba(16,24,40,0.08)}
+.dk-conta-it:hover{background:#F0F2F5}.dk-conta-it:focus-visible{outline:2px solid #1976D2;outline-offset:-2px}.dk-conta-av:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+
+.k-in:focus{outline:2px solid #1565C0;outline-offset:1px;border-color:#1565C0!important}
+.k-grp:focus-within{outline:2px solid #1565C0;outline-offset:1px;border-color:#1565C0!important}
+.k-grp .k-in:focus{outline:none}
+.k-in:disabled{background:#F2F4F7!important;color:#475467!important;cursor:not-allowed}
+.k-pill:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.k-row:hover td,.k-row:hover th{background:#F9FAFB!important}
+.k-row[data-sel="1"]:hover td,.k-row[data-sel="1"]:hover th{background:#EAF4FE!important}
+.k-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button:disabled{cursor:not-allowed;opacity:0.55}
+.t-srv{table-layout:fixed;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #E1E4E8;border-radius:12px;background:#FFFFFF}
+.t-srv tbody tr:last-child th,.t-srv tbody tr:last-child td{border-bottom:0}
+.t-fix thead th{position:sticky;top:0;z-index:2}
+.k-ord{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
+.k-ord:hover{color:#1565C0}
+.k-tab:hover{color:#1565C0!important}
+.k-ind:hover{filter:brightness(0.97);text-decoration:none}
+/* DK-MENU-PLATAFORMA: INICIO DO CSS */
+.dk-sub:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-sub:focus-visible{outline:2px solid #1976D2;outline-offset:-2px}
+.dk-it[data-on="1"]:hover,.dk-ic[data-on="1"]:hover{background:#E3F2FD!important}
+.dk-ic[aria-expanded="true"]:hover{background:#E3F2FD!important}
+.dk-ic[aria-expanded="true"] .dk-tip{display:none!important}
+/* DK-MENU-PLATAFORMA: FIM DO CSS */
+</style>
+</helmet>
+<div style="position:relative;min-height:100vh;box-sizing:border-box;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-wrap:wrap;align-items:stretch">
+
+<!-- DK-MENU-PLATAFORMA: INICIO DA MARCACAO (menu lateral aberto e recolhido) -->
+<sc-if value="{{ menu.aberto }}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Menu principal" style="flex:1 1 232px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:8px;padding:4px 8px 18px"><div aria-hidden="true" style="width:30px;height:30px;flex:none;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</div><span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span><span style="font-size:11px;font-weight:500;color:#475467;letter-spacing:.04em;text-transform:uppercase">Plataforma</span></span></div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px"><sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="6"><li style="display:flex;flex-direction:column;gap:2px"><sc-if value="{{ m.link }}" hint-placeholder-val="{{ true }}"><a href="{{ m.href }}" class="dk-it" aria-current="{{ m.cur }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;text-decoration:none;font-weight:{{ m.peso }};color:{{ m.cor }};background:{{ m.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg>{{ m.nome }}</a></sc-if><sc-if value="{{ m.grupo }}" hint-placeholder-val="{{ false }}"><button type="button" class="dk-it" data-on="{{ m.on }}" onClick="{{ m.alternar }}" aria-expanded="{{ m.exp }}" aria-controls="{{ m.lid }}" style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;font-family:'Roboto',sans-serif;font-size:14px;font-weight:{{ m.peso }};text-align:left;cursor:pointer;color:{{ m.cor }};background:{{ m.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span style="flex:1;min-width:0">{{ m.nome }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{ m.giro }});transition:transform 0.15s"><path d="m6 9 6 6 6-6"></path></svg></button><ul id="{{ m.lid }}" aria-label="Áreas de {{ m.nome }}" style="display:{{ m.disp }};flex-direction:column;gap:1px;list-style:none;margin:0 0 6px;padding:0"><sc-for list="{{ m.filhos }}" as="f" hint-placeholder-count="4"><li style="display:flex;flex-direction:column"><a href="{{ f.href }}" class="dk-sub" aria-current="{{ f.cur }}" style="display:block;padding:7px 10px 7px 38px;border-radius:8px;font-size:13px;line-height:1.35;text-decoration:none;font-weight:{{ f.peso }};color:{{ f.cor }};background:{{ f.bg }};box-shadow:{{ f.barra }}">{{ f.nome }}</a></li></sc-for></ul></sc-if></li></sc-for></ul>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid #E1E4E8;padding-top:10px"><a href="{{ menu.perfil }}" class="dk-it" aria-current="{{ menu.perfilCur }}" title="Meu perfil" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E;background:{{ menu.perfilBg }}"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ini }}</span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:13px;font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.papel }}</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">, abrir Meu perfil</span></span></a><button type="button" class="dk-it" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#3D4250;font:400 14px 'Roboto',sans-serif;text-align:left;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"></path></svg>Recolher menu</button></div>
+</nav>
+</sc-if>
+<sc-if value="{{ menu.recolhido }}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Menu principal" style="flex:0 0 64px;width:64px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:12px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px">
+<sc-if value="{{ menu.flyAberto }}" hint-placeholder-val="{{ false }}"><div onClick="{{ menu.flyFechar }}" aria-hidden="true" style="position:fixed;inset:0;z-index:0;background:transparent"></div></sc-if>
+<div aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:10px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:18px;font-weight:700;margin-bottom:12px">D</div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px"><sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="6"><li style="display:flex"><sc-if value="{{ m.link }}" hint-placeholder-val="{{ true }}"><a href="{{ m.href }}" class="dk-ic" aria-label="{{ m.nome }}" aria-current="{{ m.cur }}" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:{{ m.cor }};background:{{ m.bg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span class="dk-tip" aria-hidden="true">{{ m.nome }}</span></a></sc-if><sc-if value="{{ m.grupo }}" hint-placeholder-val="{{ false }}"><div data-dk-fly="1" onKeyDown="{{ m.flyTecla }}" style="position:relative;display:flex;flex:none"><button type="button" id="{{ m.fid }}" class="dk-ic" data-on="{{ m.icOn }}" onClick="{{ m.flyAlternar }}" aria-expanded="{{ m.flyExp }}" aria-controls="{{ m.flid }}" aria-label="{{ m.flyRot }}" style="width:44px;height:44px;flex:none;border:0;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:{{ m.icCor }};background:{{ m.icBg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span class="dk-tip" aria-hidden="true">{{ m.nome }}</span></button><div id="{{ m.flid }}" style="display:{{ m.flyDisp }};position:absolute;left:54px;top:0;width:248px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);padding:6px;z-index:45;text-align:left"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:#1A1A2E">{{ m.nome }}</p><ul aria-label="Áreas de {{ m.nome }}" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px"><sc-for list="{{ m.filhos }}" as="f" hint-placeholder-count="4"><li style="display:flex;flex-direction:column"><a href="{{ f.href }}" class="dk-sub" aria-current="{{ f.cur }}" style="display:block;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35;text-decoration:none;font-weight:{{ f.peso }};color:{{ f.cor }};background:{{ f.bg }};box-shadow:{{ f.barra }}">{{ f.nome }}</a></li></sc-for></ul></div></div></sc-if></li></sc-for></ul>
+<div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;border-top:1px solid #E1E4E8;padding-top:8px"><a href="{{ menu.perfil }}" class="dk-ic" aria-label="Meu perfil, {{ menu.nome }}" aria-current="{{ menu.perfilCur }}" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;background:{{ menu.perfilBg }}"><span aria-hidden="true" style="width:30px;height:30px;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ini }}</span><span class="dk-tip" aria-hidden="true">Meu perfil</span></a><button type="button" class="dk-ic" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" aria-label="Abrir menu" style="width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:#3D4250;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"></path></svg><span class="dk-tip" aria-hidden="true">Abrir menu</span></button></div>
+</nav>
+</sc-if>
+<!-- DK-MENU-PLATAFORMA: FIM DA MARCACAO -->
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;position:relative">
+<header style="min-height:64px;flex:none;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 24px">
+<span style="height:38px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:#E3F2FD;color:#0D3C78;font:600 14px 'Sora',sans-serif;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"></path></svg>DaskClinic · Plataforma</span>
+<label for="busca-topo" style="flex:1 1 200px;max-width:420px;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:#F0F2F5;color:#616161"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar</span><input id="busca-topo" type="search" placeholder="{{ buscaPh }}" style="flex:1;min-width:0;border:0;background:transparent;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;outline-offset:2px"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+<button type="button" onClick="{{ toggleSino }}" aria-expanded="{{ sino }}" aria-label="{{ sinoAria }}" style="position:relative;width:40px;height:40px;border-radius:50%;border:1px solid #E1E4E8;background:{{ sinoBg }};color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><sc-if value="{{ temNovos }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ nNovos }}</span></sc-if></button>
+<div data-dk-conta="1" onKeyDown="{{ menu.conta.tecla }}" style="position:relative;display:flex;flex:none"><button type="button" id="dk-conta-btn" class="dk-conta-av" onClick="{{ menu.conta.alternar }}" aria-expanded="{{ menu.conta.expandida }}" aria-controls="dk-conta" aria-label="Sua conta, {{ menu.nome }}" style="width:36px;height:36px;padding:0;border:0;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-family:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer">{{ menu.ini }}</button>
+<div id="dk-conta" style="display:{{ menu.conta.disp }};position:absolute;right:0;top:46px;width:250px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.14);padding:6px;font-size:14px;line-height:1.35;color:#1A1A2E;text-align:left;z-index:40"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.conta.cab }}</span></p>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column"><li><a href="{{ menu.perfil }}" class="dk-conta-it" aria-current="{{ menu.perfilCur }}" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E">Meu perfil</a></li><li><a href="{{ menu.perfil }}" class="dk-conta-it" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E">Preferências de avisos</a></li><li><a href="r7b-login.dc.html" class="dk-conta-it" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#B42318">Sair</a></li></ul></div></div>
+</div>
+</header>
+
+<sc-if value="{{ ind.mostra }}" hint-placeholder-val="{{ true }}">
+<div role="region" aria-label="Situação da plataforma agora" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 24px;background:#FFFFFF;border-bottom:1px solid #E1E4E8;position:relative;z-index:25">
+<span style="font-size:12px;font-weight:600;color:#475467;text-transform:uppercase;letter-spacing:.05em;margin-right:2px">Agora</span>
+<a href="r9a-manutencao.dc.html" class="k-ind" aria-current="{{ ind.curMan }}" style="height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:999px;background:#FFFAEB;border:1px solid #FEDF89;color:#7A2E0E;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"></path></svg>Manutenção agendada · dom 13/12, 23:00</a>
+<a href="r9a-avisos.dc.html" class="k-ind" aria-current="{{ ind.curAv }}" style="height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:999px;background:#F5FAFF;border:1px solid #B2DDFF;color:#0D3C78;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l6 4V6L7 10zM16.5 8.5a5 5 0 0 1 0 7"></path></svg>1 aviso no ar</a>
+<div style="position:relative;display:flex"><button type="button" class="k-ind" onClick="{{ ind.alternar }}" aria-expanded="{{ ind.exp }}" aria-controls="ind-sup" style="height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:999px;background:#F4F3FF;border:1px solid #D9D6FE;color:#3E1C96;font:500 13px 'Roboto',sans-serif;white-space:nowrap;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg>1 acesso de suporte em andamento<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+<div id="ind-sup" style="position:absolute;left:0;top:38px;width:380px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);padding:14px 16px;z-index:45;display:{{ ind.disp }};flex-direction:column;gap:8px;font-size:13px;line-height:1.45"><strong style="font-family:'Sora',sans-serif;font-size:14px;font-weight:600">Acesso de suporte em andamento</strong><dl style="margin:0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 10px"><dt style="color:#475467">Quem</dt><dd style="margin:0">Júlia Ramos, atendente</dd><dt style="color:#475467">Clínica</dt><dd style="margin:0">Clínica Renova</dd><dt style="color:#475467">Vendo como</dt><dd style="margin:0">Patrícia Gomes (Recepção)</dd><dt style="color:#475467">Motivo</dt><dd style="margin:0">Chamado #1050</dd><dt style="color:#475467">Tempo</dt><dd style="margin:0">9 min restantes · só leitura</dd></dl><a href="r9a-auditoria.dc.html" style="font-weight:500">Ver na auditoria da plataforma</a></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ sino }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Avisos" style="position:absolute;top:58px;right:20px;width:400px;max-width:calc(100% - 40px);box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);z-index:35;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E1E4E8"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avisos</h2><span style="display:flex;gap:14px"><button type="button" onClick="{{ lerTodos }}" style="border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer;min-height:32px">Marcar como lidos</button><button type="button" onClick="{{ toggleSino }}" style="border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer;min-height:32px">Fechar</button></span></div>
+<ul style="list-style:none;margin:0;padding:4px 0;max-height:430px;overflow:auto">
+<sc-for list="{{ avisos }}" as="v" hint-placeholder-count="6"><li style="display:flex;gap:10px;padding:10px 16px;background:{{ v.bg }}"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:{{ v.dot }}"></span><a href="{{ v.href }}" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">{{ v.titulo }}</span><span style="font-size:13px;color:#3D4250">{{ v.texto }}</span><span style="font-size:12px;color:#616161">{{ v.quando }}</span></a></li></sc-for>
+</ul>
+<div style="display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid #E1E4E8"><a href="#" style="font-size:13px;font-weight:500">Ver todos os avisos</a><a href="{{ menu.perfil }}" style="font-size:13px;font-weight:500">Preferências de avisos</a></div>
+</div>
+</sc-if>
+
+<main style="flex:1;padding:20px 24px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px"><div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 520px"><h1 tabindex="-1" style="outline:none;margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600;line-height:1.25">Visão geral</h1><p style="margin:0;font-size:14px;color:#3D4250;line-height:1.45;max-width:860px">Como a plataforma está hoje, terça, 08/12/2026, às 09:15. A clínica de demonstração fica fora de todos os números.</p></div><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" onClick="{{ exportar }}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Exportar CSV</button><a href="r9a-clinica-nova.dc.html" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova clínica</a></div></div>
+<section aria-label="Números da plataforma" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px"><sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4E8;min-width:0"><span style="font-size:13px;font-weight:500;color:#344054">{{ k.t }}</span><strong style="font-family:'Sora',sans-serif;font-size:24px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap">{{ k.v }}</strong><sc-if value="{{ k.temDelta }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:#166534"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(-45deg)"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{{ k.delta }}</span></sc-if><span style="font-size:12px;color:#3D4250;line-height:1.4">{{ k.d }}</span></div></sc-for></section>
+<section aria-labelledby="sit-t" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0;gap:12px"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px"><h2 id="sit-t" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600;line-height:1.3">Clínicas por situação</h2><span style="font-size:13px;color:#475467">155 clínicas · toque numa situação para abrir a lista</span><a href="r9a-clinicas.dc.html" style="margin-left:auto;font-size:14px;font-weight:500">Abrir a lista de clínicas</a></div><div role="img" aria-label="{{ sitAria }}" style="display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden;background:#FFFFFF"><sc-for list="{{ sit }}" as="s" hint-placeholder-count="6"><span style="display:block;height:14px;width:{{ s.w }};background:{{ s.cor }}"></span></sc-for></div><ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px"><sc-for list="{{ sit }}" as="s" hint-placeholder-count="6"><li style="display:flex;min-width:0"><a href="r9a-clinicas.dc.html" class="dk-card-a" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;border:1px solid #E1E4E8;border-left:4px solid {{ s.cor }};text-decoration:none;color:#1A1A2E;background:#FFFFFF"><span style="font-size:13px;color:#344054;font-weight:500">{{ s.t }}</span><span style="display:flex;align-items:baseline;gap:6px"><strong style="font-family:'Sora',sans-serif;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums">{{ s.n }}</strong><span style="font-size:12px;color:#475467">{{ s.pct }}</span></span><span style="font-size:12px;color:#3D4250;line-height:1.35">{{ s.d }}</span></a></li></sc-for></ul></section>
+<section aria-labelledby="ag-t" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0;gap:12px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:10px;background:#FEF3C7;color:#92400E;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9 16H3zM12 10v4M12 17v.01"/></svg></span><h2 id="ag-t" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600;line-height:1.3">Para agir agora</h2><span style="font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:#1A1A2E;color:#FFFFFF">{{ agQtd }}</span><span style="font-size:13px;color:#475467">Na ordem do que vence primeiro. Some daqui quando é resolvido.</span></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px"><div role="group" aria-label="Filtrar o que pede ação" style="display:inline-flex;flex-wrap:wrap;border:1px solid #D0D5DD;border-radius:10px;overflow:hidden;align-self:flex-start"><sc-for list="{{ abaOpc }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height:32px;padding:0 12px;border:0;font:13px 'Roboto',sans-serif;cursor:pointer;{{ o.css }}">{{ o.t }}</button></sc-for></div><span role="status" style="font-size:13px;color:#475467">{{ agTxt }}</span></div><div style="overflow-x:auto"><table class="t-srv" style="width:100%;min-width:980px"><caption class="k-sr">Itens para agir agora</caption><thead><tr><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB;width:150px">Tipo</th><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB;width:200px">Clínica</th><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB">O quê</th><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB;width:190px">Prazo</th><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB;width:180px;text-align:right">Ação</th></tr></thead><tbody><sc-for list="{{ agir }}" as="a" hint-placeholder-count="10"><tr class="k-row"><td style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle"><span style="{{ a.tipoCss }}">{{ a.tipo }}</span></td><th scope="row" style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:left;font-weight:500">{{ a.clinica }}</th><td style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle;font-size:13px;color:#344054;line-height:1.4">{{ a.oque }}</td><td style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle;font-size:13px"><span style="display:inline-flex;align-items:center;gap:6px;font-weight:500;color:{{ a.cor }}"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:{{ a.cor }}"></span>{{ a.prazo }}</span></td><td style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right"><sc-if value="{{ a.ehLink }}" hint-placeholder-val="{{ true }}"><a href="{{ a.href }}" style="height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:9px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;height:32px">{{ a.acao }}<span class="k-sr"> ({{ a.clinica }})</span></a></sc-if><sc-if value="{{ a.ehBotao }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ a.go }}" style="height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:9px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;height:32px">{{ a.acao }}<span class="k-sr"> ({{ a.clinica }})</span></button></sc-if></td></tr></sc-for></tbody></table></div></section>
+<div style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,3fr);gap:16px;align-items:stretch"><section aria-labelledby="rc-t" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><h2 id="rc-t" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600;line-height:1.3;font-size:16px">Receita recorrente · 12 meses</h2><span style="font-size:12px;color:#475467">Jan a dez de 2026 · ciclos semestral e anual pelo valor mensal</span></div><div style="position:relative;height:200px;margin:8px 0 0 44px"><sc-for list="{{ gradeR }}" as="g" hint-placeholder-count="4"><div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:{{ g.b }};border-top:1px solid {{ g.cor }}"><span style="position:absolute;left:-44px;top:-8px;width:38px;text-align:right;font-size:11px;color:#475467">{{ g.t }}</span></div></sc-for><div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;align-items:end"><sc-for list="{{ receita }}" as="b" hint-placeholder-count="12"><div class="dv-m" tabindex="0" aria-label="{{ b.aria }}" style="height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center"><sc-if value="{{ b.rot }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;color:#1A1A2E;white-space:nowrap;margin-bottom:3px">{{ b.rotTxt }}</span></sc-if><span class="dv-bar" style="display:block;width:70%;max-width:26px;height:{{ b.h }};background:{{ b.cor }};border-radius:4px 4px 0 0"></span><span class="dv-tip" role="tooltip">{{ b.tip }}</span></div></sc-for></div></div><div aria-hidden="true" style="margin-left:44px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;font-size:11px;color:#475467;text-align:center"><sc-for list="{{ receita }}" as="b" hint-placeholder-count="12"><span>{{ b.m }}</span></sc-for></div><span style="font-size:13px;color:#344054">Dezembro: <strong style="font-weight:600">R$ 25.486,40</strong>, +4,8% sobre novembro. Em 12 meses, +126,7%.</span></section><section aria-labelledby="nc-t" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><h2 id="nc-t" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600;line-height:1.3;font-size:16px">Clínicas novas e cancelamentos</h2><span style="font-size:12px;color:#475467">Por mês · dezembro até hoje</span></div><div style="display:flex;gap:14px;font-size:12px;color:#344054"><span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:2px;background:#1976D2"></span>Clínicas novas (132)</span><span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:2px;background:#C2410C"></span>Cancelamentos (23)</span></div><div style="position:relative;height:172px;margin:4px 0 0 24px"><sc-for list="{{ gradeN }}" as="g" hint-placeholder-count="4"><div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:{{ g.b }};border-top:1px solid {{ g.cor }}"><span style="position:absolute;left:-24px;top:-8px;width:18px;text-align:right;font-size:11px;color:#475467">{{ g.t }}</span></div></sc-for><div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end"><sc-for list="{{ novas }}" as="b" hint-placeholder-count="12"><div class="dv-m" tabindex="0" aria-label="{{ b.aria }}" style="height:100%;display:flex;justify-content:center;align-items:flex-end;gap:2px"><span class="dv-bar" style="display:block;width:42%;max-width:11px;height:{{ b.hn }};background:#1976D2;border-radius:4px 4px 0 0"></span><span class="dv-bar" style="display:block;width:42%;max-width:11px;height:{{ b.hc }};background:#C2410C;border-radius:4px 4px 0 0"></span><span class="dv-tip" role="tooltip">{{ b.tip }}</span></div></sc-for></div></div><div aria-hidden="true" style="margin-left:24px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:11px;color:#475467;text-align:center"><sc-for list="{{ novas }}" as="b" hint-placeholder-count="12"><span>{{ b.m }}</span></sc-for></div><span style="font-size:13px;color:#344054">Em 12 meses: 132 novas e 23 cancelamentos, saldo de +109.</span></section><section aria-labelledby="mt-t" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><h2 id="mt-t" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600;line-height:1.3;font-size:16px">Motivos de cancelamento</h2><span style="font-size:12px;color:#475467">Escolhidos pelos titulares · 12 meses · 23</span></div><ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px"><sc-for list="{{ motivos }}" as="b" hint-placeholder-count="5"><li class="dv-m" tabindex="0" aria-label="{{ b.aria }}" style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:1.3"><span>{{ b.t }}</span><span style="font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap">{{ b.n }}</span></span><span class="dv-bar" style="display:block;height:8px;width:{{ b.w }};background:#1976D2;border-radius:0 4px 4px 0"></span><span class="dv-tip" role="tooltip">{{ b.tip }}</span></li></sc-for></ul></section></div>
+<section aria-labelledby="mm-t" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0;gap:10px"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px"><h2 id="mm-t" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600;line-height:1.3;font-size:16px">Mês a mês</h2><span style="font-size:13px;color:#475467">Os mesmos números dos gráficos, em tabela.</span></div><div style="overflow-x:auto"><table class="t-srv" style="width:100%;min-width:1080px"><caption class="k-sr">Evolução de 12 meses</caption><thead><tr><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB;width:170px">2026</th><sc-for list="{{ mesesCab }}" as="m" hint-placeholder-count="12"><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB;text-align:right;padding:0 8px">{{ m.t }}</th></sc-for><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB;text-align:right;width:90px">12 meses</th></tr></thead><tbody><sc-for list="{{ mm }}" as="r" hint-placeholder-count="4"><tr class="k-row"><th scope="row" style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:left;font-weight:500;font-size:13px">{{ r.t }}</th><sc-for list="{{ r.v }}" as="c" hint-placeholder-count="12"><td style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;padding:9px 8px;white-space:nowrap">{{ c.t }}</td></sc-for><td style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap">{{ r.tot }}</td></tr></sc-for></tbody></table></div></section>
+</main>
+
+
+</div>
+
+<sc-if value="{{ temToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;max-width:calc(100% - 32px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:#1A1A2E;color:#FFFFFF;font-size:14px;box-shadow:0 12px 32px rgba(16,24,40,0.3)"><span>{{ toast }}</span><button type="button" onClick="{{ fecharToast }}" style="border:0;background:transparent;color:#90CAF9;font:500 14px 'Roboto',sans-serif;min-height:32px">OK</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"aba": {"editor": "enum", "label": "Para agir agora (protótipo)", "options": ["Todos", "Chamados", "Tolerâncias no fim", "Comprovantes", "Testes", "Faturas vencidas"], "default": "Todos"}, "menuRecolhido": {"editor": "boolean", "default": false}, "$preview": {"width": 1440, "height": 2321}}'>
+function dkConta(self, chave) {
+  // Lista do avatar da barra do topo: Meu perfil, Preferências de avisos e Sair (a equipe da plataforma é o próprio suporte).
+  const st = self.state || {};
+  const aberta = !!st.menuConta;
+  const CAB = { superadmin: 'Super admin · equipe da DaskClinic', atendente: 'Atendente · equipe da DaskClinic' };
+  const voltar = (w) => { const ir = () => { const b = w && w.querySelector ? w.querySelector('#dk-conta-btn') : null; if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  return {
+    aberta: aberta, expandida: aberta ? 'true' : 'false', disp: aberta ? 'block' : 'none', cab: CAB[chave] || CAB.superadmin,
+    alternar: () => self.setState(aberta ? { menuConta: false } : { menuConta: true, sino: false, indSup: false, menuFly: null }),
+    fechar: () => self.setState({ menuConta: false }),
+    tecla: (e) => {
+      if (!aberta || !e || e.key !== 'Escape') return;
+      const w = e.currentTarget && e.currentTarget.querySelector ? e.currentTarget : (e.target && e.target.closest ? e.target.closest('[data-dk-conta]') : null);
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      self.setState({ menuConta: false });
+      voltar(w);
+    }
+  };
+}
+const brl = (v) => { const n = Math.round((Number(v) || 0) * 100) / 100; const s = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '−' : '') + 'R$ ' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + s[1]; };
+const milhar = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const pctf = (v, d) => (Math.round(v * Math.pow(10, d == null ? 1 : d)) / Math.pow(10, d == null ? 1 : d)).toFixed(d == null ? 1 : d).replace('.', ',') + '%';
+const val = (e) => (e && e.target ? e.target.value : '');
+const chk = (e) => !!(e && e.target && e.target.checked);
+const numBR = (s) => { const n = parseFloat(String(s == null ? '' : s).replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.')); return isNaN(n) ? 0 : n; };
+function sinoVals(st, set, AVISOS, NOVOS) {
+  const lidos = st.lidos;
+  const lista = AVISOS.map((a, i) => { const novo = !lidos && i < NOVOS; return { titulo: a[0], texto: a[1], quando: a[2], href: a[3], bg: novo ? '#F5FAFF' : '#FFFFFF', dot: novo ? '#1976D2' : 'transparent' }; });
+  const n = lidos ? 0 : NOVOS;
+  return { avisos: lista, sino: !!st.sino, sinoBg: st.sino ? '#E3F2FD' : '#FFFFFF', temNovos: n > 0, nNovos: String(n), sinoAria: n ? 'Avisos, ' + n + ' não lidos' : 'Avisos, nenhum novo',
+    toggleSino: () => set({ menuConta: false, menuFly: null, indSup: false, sino: !st.sino }), lerTodos: () => set({ lidos: true }),
+    temToast: !!st.toast, toast: st.toast || '', fecharToast: () => set({ toast: '' }) };
+}
+// Avisos do sino: super admin (6 não lidos) e atendente (só os de chamados, 3 não lidos).
+const AVISOS_SA = [["Alerta de saúde", "E-mails com falha: 3 em 30 min.", "Hoje, 08:47", "r9a-saude.dc.html"], ["Prazo de chamado perto de vencer", "#1050 · Clínica Renova · vence em 40 min.", "Hoje, 08:35", "#"], ["Chamado novo", "#1056 · Clínica Modelo · A agenda da semana não mostra a Beatriz.", "Hoje, 08:20", "#"], ["Chamado novo (financeiro)", "#1052 · Clínica Modelo · comprovante da fatura de dezembro, R$ 237,00.", "Hoje, 08:05", "r9a-faturas.dc.html"], ["Nova clínica cadastrada", "Espaço Corpo & Arte · em teste até 15/12.", "Hoje, 07:48", "r9a-clinicas.dc.html"], ["Fatura de clínica vencida", "Instituto Belle Vie · R$ 345,00 · venceu em 06/12.", "Hoje, 07:00", "r9a-faturas.dc.html"], ["Alerta resolvido", "Tarefa Lembretes voltou ao normal.", "Ontem, 18:25", "r9a-saude.dc.html"], ["Pedido de cancelamento", "Clínica Essenza · o preço não cabe agora · vale em 31/12.", "Ontem, 18:20", "r9a-clinicas.dc.html"]];
+const AVISOS_AT = [["Prazo de chamado perto de vencer", "#1050 · Clínica Renova · vence em 40 min.", "Hoje, 08:35", "#"], ["Chamado novo", "#1056 · Clínica Modelo · A agenda da semana não mostra a Beatriz.", "Hoje, 08:20", "#"], ["Chamado novo (financeiro)", "#1052 · Clínica Modelo · comprovante da fatura de dezembro.", "Hoje, 08:05", "#"], ["Resposta do usuário", "#1049 · Estética Vida Plena respondeu ao chamado.", "Ontem", "#"]];
+function indVals(st, set, mostra, atual) {
+  const ab = !!st.indSup;
+  return { mostra: !!mostra, exp: ab ? 'true' : 'false', disp: ab ? 'flex' : 'none', curMan: atual === 'man' ? 'page' : 'false', curAv: atual === 'av' ? 'page' : 'false',
+    alternar: () => set({ indSup: !ab, sino: false, menuConta: false, menuFly: null }) };
+}
+const sw = (on, alt) => ({ on: !!on, aria: on ? 'true' : 'false', trilho: on ? '#1976D2' : '#98A2B3', bola: on ? 'left:20px' : 'left:2px', alt: alt, txt: on ? 'Sim' : 'Não' });
+const opcoes = (atual, OPC, pick) => OPC.map((o, i) => { const on = String(o[0]) === String(atual); return { t: o[1], k: o[0], on: on ? 'true' : 'false', css: (on ? 'background:#E3F2FD;color:#1565C0;font-weight:600' : 'background:#FFFFFF;color:#344054;font-weight:500') + (i ? ';border-left:1px solid #D0D5DD' : ''), pick: () => pick(o[0]) }; });
+const CH = (bg, tx) => 'font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:' + bg + ';color:' + tx;
+const CHIPS = { ativa: CH('#DCFCE7', '#14532D'), teste: CH('#E3F2FD', '#0D3C78'), atrasada: CH('#FEF3C7', '#92400E'), leitura: CH('#F4F3FF', '#4A1FB8'), bloqueada: CH('#FEE4E2', '#912018'), cancelada: CH('#F2F4F7', '#344054'), roxo: CH('#F4F3FF', '#3E1C96'), cinza: CH('#F2F4F7', '#344054'), verde: CH('#DCFCE7', '#14532D'), azul: CH('#E3F2FD', '#0D3C78'), ambar: CH('#FEF3C7', '#92400E'), vermelho: CH('#FEE4E2', '#912018') };
+// Formulário com "antes e depois": BASE = valores salvos; st.f = valores na tela; st.base = último salvo.
+function formVals(self, BASE, ROT, FMT, ro, PRE) {
+  const st = self.state || {}; const set = (o) => self.setState(o);
+  const base = st.base || BASE; const f = st.f || PRE || base;
+  const put = (k, v) => set({ f: Object.assign({}, f, { [k]: v }) });
+  const F = {};
+  Object.keys(BASE).forEach((k) => {
+    const v = f[k];
+    if (typeof BASE[k] === 'boolean') F[k] = sw(v, () => { if (!ro) put(k, !v); });
+    else F[k] = { v: v == null ? '' : v, on: (e) => put(k, val(e)), mudou: String(v) !== String(base[k]) };
+  });
+  const fmt = (k, v) => (FMT && FMT[k] ? FMT[k](v) : typeof v === 'boolean' ? (v ? 'Sim' : 'Não') : (v === '' || v == null ? '(vazio)' : String(v)));
+  const mud = Object.keys(BASE).filter((k) => ROT[k] && String(f[k]) !== String(base[k])).map((k) => ({ t: ROT[k], de: fmt(k, base[k]), para: fmt(k, f[k]), k: k }));
+  return { F: F, f: f, base: base, put: put, mud: mud, n: mud.length, mudou: (k) => String(f[k]) !== String(base[k]) };
+}
+function salvarVals(self, fv, efeitos, msg, ro, op) {
+  const st = self.state || {}; const set = (o) => self.setState(o); op = op || {};
+  const n = ro ? 0 : fv.n;
+  const ciente = !!st.ciente;
+  return {
+    sujo: n > 0, nMud: n === 1 ? '1 alteração não salva' : n + ' alterações não salvas', mud: fv.mud, botao: op.botao || 'Salvar',
+    efeitos: (efeitos || []).map((t) => ({ t: t })), temEfeitos: !!(efeitos && efeitos.length),
+    temBloq: !!op.bloq, bloq: op.bloq || '',
+    pedeCiente: !!op.ciente, cienteTxt: op.ciente || '', ciente: ciente, marcaCiente: (e) => set({ ciente: chk(e) }),
+    travaSalvar: !!op.ciente && !ciente,
+    oqm: (st.dlg === undefined ? op.dlg0 : st.dlg) === 'oqm' && n > 0, abrirOqm: () => { if (!op.bloq) set({ dlg: 'oqm', volta: 'btn-salvar', ciente: false }); }, fecharDlg: () => set({ dlg: null }),
+    confirmarSalvar: () => { if (op.ciente && !ciente) return; set(Object.assign({ dlg: null, ciente: false, base: fv.f, f: fv.f, toast: msg || 'Alterações salvas. Elas ficam na auditoria da plataforma, com o antes e o depois.' }, op.aoSalvar || {})); },
+    descartar: () => set(Object.assign({ f: fv.base, toast: 'Alterações descartadas.' }, op.aoDescartar || {})),
+    teclaDlg: (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); set({ dlg: null }); } },
+  };
+}
+// Foco: ao abrir um diálogo, vai para a caixa; ao fechar, volta para quem abriu (st.volta) ou para o título.
+function focoDlg(self, ps) {
+  if (typeof document === 'undefined' || !ps) return;
+  const a = self.state.dlg, b = ps.dlg;
+  if (a && a !== b) { const ir = () => { const el = document.getElementById('dlg-caixa'); if (el && el.focus) el.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); }
+  if (!a && b) { const ir = () => { const el = document.getElementById(self.state.volta || 'btn-salvar') || document.querySelector('main h1'); if (el && el.focus) el.focus(); }; if (typeof setTimeout === 'function') setTimeout(ir, 0); }
+}
+// Moldura do painel: menu, sino, indicadores do topo e a busca.
+function molduraVals(self, papel, ativo, atual) {
+  const st = self.state || {}; const set = (o) => self.setState(o); const sa = papel !== 'atendente';
+  return Object.assign({ menu: self.menuVals(papel, ativo) }, sinoVals(st, set, sa ? AVISOS_SA : AVISOS_AT, sa ? 6 : 3), {
+    ind: indVals(st, set, sa, atual), buscaPh: sa ? 'Buscar clínica por nome, CNPJ ou e-mail do titular' : 'Buscar clínica por nome ou e-mail do titular' });
+}
+// Prototipo: escolha por data-prop, que pode ser trocada pela caixa tracejada.
+const protoOpc = (atual, LISTA, pick) => opcoes(atual, LISTA.map((x) => (Array.isArray(x) ? x : [x, x])), pick);
+// Ordenação das tabelas: st.ord = { k, dir }.
+function ordVals(st, set, COLS, def) {
+  const o = st.ord || def; const r = { cur: o };
+  COLS.forEach((k) => { const on = o.k === k; r[k] = { aria: on ? (o.dir > 0 ? 'ascending' : 'descending') : 'none', seta: on ? (o.dir > 0 ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6') : 'M8 9l4-4 4 4M8 15l4 4 4-4', cor: on ? '#1565C0' : '#667085', pick: () => set({ ord: { k: k, dir: on ? -o.dir : 1 } }) }; });
+  return r;
+}
+const ordenar = (lista, o, KEY) => lista.slice().sort((a, b) => { const x = KEY[o.k](a), y = KEY[o.k](b); return (x < y ? -1 : x > y ? 1 : 0) * o.dir; });
+const D = (t, v, s) => ({ t: t, v: v, s: s || '', temS: !!s });
+// Gaveta de detalhe: st.sel (escolha na tela) ou a escolha do protótipo.
+function gvVals(self, padrao, vazio) {
+  const st = self.state || {}; const set = (o) => self.setState(o);
+  const sel = st.sel === undefined ? (padrao === vazio ? null : padrao) : st.sel;
+  const voltar = () => { if (typeof document === 'undefined') return; const ir = () => { const el = document.getElementById(st.gvVolta || '') || document.querySelector('main h1'); if (el && el.focus) el.focus(); }; if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  const irGaveta = () => { if (typeof document === 'undefined') return; const ir = () => { const el = document.getElementById('gaveta'); if (el && el.focus) el.focus(); }; if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  return { sel: sel, aberta: sel != null, abrir: (k, de) => { set({ sel: k, gvVolta: de || '' }); irGaveta(); }, fechar: () => { set({ sel: null }); voltar(); },
+    tecla: (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); set({ sel: null }); voltar(); } } };
+}
+const tecla = (set, o) => (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); set(o || { dlg: null }); } };
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const MES_LONGO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const RECEITA = [11240, 12180, 13420, 14360, 15910, 17020, 18150, 19640, 21030, 22870, 24318.60, 25486.40];
+const NOVAS = [9, 8, 11, 10, 13, 9, 12, 14, 11, 15, 14, 6];
+const CANC = [1, 2, 1, 2, 1, 3, 2, 2, 3, 2, 3, 1];
+const MOTIVOS = [['O preço não cabe agora', 8], ['Vamos usar outro sistema', 5], ['A clínica vai fechar', 4], ['Falta algo de que precisamos', 4], ['Outro motivo', 2]];
+const SIT = [['Ativas', 118, '#079455', 'Fatura em dia.'], ['Em teste', 17, '#1976D2', '4 terminam em até 3 dias.'], ['Atrasadas', 6, '#F79009', 'R$ 1.368,00 vencidos; 2 tolerâncias no fim.'], ['Somente leitura', 9, '#7A5AF8', 'Fim do teste ou da tolerância.'], ['Bloqueadas', 1, '#B42318', 'Pele & Laser Moema, desde 28/11.'], ['Canceladas', 4, '#98A2B3', 'Nos 90 dias de somente leitura.']];
+const URG = { agora: '#B42318', hoje: '#B54708', depois: '#1565C0', leve: '#475467' };
+const TIPO = { chamado: ['Chamado no prazo', CHIPS.roxo], tol: ['Tolerância no fim', CHIPS.vermelho], comp: ['Comprovante', CHIPS.verde], teste: ['Teste terminando', CHIPS.azul], venc: ['Fatura vencida', CHIPS.ambar] };
+const TOAST_CH = 'A fila e o detalhe dos chamados ficam para a rodada 10.';
+// Itens de "Para agir agora", na ordem do que vence primeiro.
+const AGIR = [
+  ['chamado', 'Clínica Renova', '#1050 · erro · urgência alta · aberto por Patrícia Gomes.', 'Vence em 40 min', 'agora', 'Abrir o chamado', null],
+  ['chamado', 'Studio Lumi Estética', '#1053 · dúvida · urgência média.', 'Vence em 2 h', 'hoje', 'Abrir o chamado', null],
+  ['tol', 'Clínica Renova', 'Fatura de R$ 291,00 venceu em 01/12. Sem pagamento, a clínica vai para somente leitura.', 'Termina hoje, 08/12', 'agora', 'Registrar pagamento', 'r9a-faturas.dc.html'],
+  ['comp', 'Clínica Modelo', 'Fatura de dezembro, R$ 237,00 · chamado #1052 · comprovante enviado hoje, 08:05.', 'Fatura vence em 10/12', 'hoje', 'Conferir', 'r9a-faturas.dc.html'],
+  ['comp', 'Estética Vida Plena', 'Fatura de R$ 183,00 · chamado #1049.', 'Venceu em 03/12', 'hoje', 'Conferir', 'r9a-faturas.dc.html'],
+  ['comp', 'Ateliê da Pele', 'Fatura de R$ 183,00 · chamado #1055.', 'Venceu em 05/12', 'hoje', 'Conferir', 'r9a-faturas.dc.html'],
+  ['teste', 'Espaço Bella Pele', 'Teste grátis de 7 dias, sem pagamento ainda.', 'Termina amanhã, 09/12', 'hoje', 'Ver a clínica', 'r9a-clinicas.dc.html'],
+  ['tol', 'Harmonize Studio', 'Fatura de R$ 237,00 venceu em 02/12.', 'Termina amanhã, 09/12', 'hoje', 'Registrar pagamento', 'r9a-faturas.dc.html'],
+  ['teste', 'Clínica Modelo Jardins', 'Titular Ana Lima, que também é titular da Clínica Modelo.', 'Termina em 11/12', 'depois', 'Ver a clínica', 'r9a-clinicas.dc.html'],
+  ['teste', 'Studio Lumi Estética', 'Com desconto de parceria de 15% por 6 meses depois de assinar.', 'Termina em 11/12', 'depois', 'Ver a clínica', 'r9a-clinicas.dc.html'],
+  ['teste', 'Derma Prime Campinas', 'Teste já estendido em +3 dias ontem.', 'Termina em 11/12', 'depois', 'Ver a clínica', 'r9a-clinicas.dc.html'],
+  ['venc', 'Clínica Renova', 'R$ 291,00 · fatura 2026-0371.', 'Venceu em 01/12', 'leve', 'Registrar pagamento', 'r9a-faturas.dc.html'],
+  ['venc', 'Harmonize Studio', 'R$ 237,00 · fatura 2026-0374.', 'Venceu em 02/12', 'leve', 'Registrar pagamento', 'r9a-faturas.dc.html'],
+  ['venc', 'Estética Vida Plena', 'R$ 183,00 · fatura 2026-0379 · comprovante enviado.', 'Venceu em 03/12', 'leve', 'Registrar pagamento', 'r9a-faturas.dc.html'],
+  ['venc', 'Bela Forma Estética', 'R$ 129,00 · fatura 2026-0383.', 'Venceu em 04/12', 'leve', 'Registrar pagamento', 'r9a-faturas.dc.html'],
+  ['venc', 'Ateliê da Pele', 'R$ 183,00 · fatura 2026-0386 · comprovante enviado.', 'Venceu em 05/12', 'leve', 'Registrar pagamento', 'r9a-faturas.dc.html'],
+  ['venc', 'Instituto Belle Vie', 'R$ 345,00 · fatura 2026-0390.', 'Venceu em 06/12', 'leve', 'Registrar pagamento', 'r9a-faturas.dc.html'],
+];
+const ABAS = [['todos', 'Todos'], ['chamado', 'Chamados'], ['tol', 'Tolerâncias no fim'], ['comp', 'Comprovantes'], ['teste', 'Testes'], ['venc', 'Faturas vencidas']];
+const ABA_P = { 'Todos': 'todos', 'Chamados': 'chamado', 'Tolerâncias no fim': 'tol', 'Comprovantes': 'comp', 'Testes': 'teste', 'Faturas vencidas': 'venc' };
+const milBR = (v) => (Math.round(v / 100) / 10).toFixed(1).replace('.', ',') + ' mil';
+
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const aba = st.aba || ABA_P[this.props.aba] || 'todos';
+    const lista = AGIR.filter((a) => aba === 'todos' || a[0] === aba);
+    const conta = (k) => AGIR.filter((a) => k === 'todos' || a[0] === k).length;
+    const agir = lista.map((a) => ({ tipo: TIPO[a[0]][0], tipoCss: TIPO[a[0]][1], clinica: a[1], oque: a[2], prazo: a[3], cor: URG[a[4]], acao: a[5], ehLink: !!a[6], ehBotao: !a[6], href: a[6] || '#', go: () => set({ toast: TOAST_CH }) }));
+    const maxR = 30000;
+    const receita = RECEITA.map((v, i) => ({ m: MESES[i], h: (v / maxR * 100).toFixed(1) + '%', cor: i === 11 ? '#1565C0' : '#1976D2', rot: i === 11, rotTxt: milBR(v), aria: MES_LONGO[i] + ' de 2026: ' + brl(v), tip: MES_LONGO[i] + ' · ' + brl(v) }));
+    const novas = NOVAS.map((n, i) => ({ m: MESES[i], hn: (n / 16 * 100).toFixed(1) + '%', hc: Math.max(CANC[i] / 16 * 100, 1.5).toFixed(1) + '%', aria: MES_LONGO[i] + ': ' + n + ' clínicas novas e ' + CANC[i] + (CANC[i] === 1 ? ' cancelamento' : ' cancelamentos'), tip: MES_LONGO[i] + ' · ' + n + ' novas · ' + CANC[i] + (CANC[i] === 1 ? ' cancelamento' : ' cancelamentos') }));
+    const totM = 23;
+    const motivos = MOTIVOS.map((m) => ({ t: m[0], n: m[1] + ' · ' + pctf(m[1] / totM * 100), w: (m[1] / 8 * 100).toFixed(1) + '%', aria: m[0] + ': ' + m[1] + ' de 23', tip: m[1] + ' de 23 cancelamentos' }));
+    const sit = SIT.map((s) => ({ t: s[0], n: String(s[1]), cor: s[2], d: s[3], w: (s[1] / 155 * 100).toFixed(2) + '%', pct: pctf(s[1] / 155 * 100) }));
+    const saldo = NOVAS.map((n, i) => n - CANC[i]);
+    return Object.assign(molduraVals(this, 'superadmin', 'Visão geral'), {
+      kpis: [
+        { t: 'Receita recorrente de dezembro', v: 'R$ 25.486,40', temDelta: true, delta: '+4,8% sobre novembro', d: 'Novembro: R$ 24.318,60. Semestral e anual entram pelo valor mensal.' },
+        { t: 'Conversão dos testes', v: '55,3%', temDelta: false, delta: '', d: '21 de 38 testes que terminaram nos últimos 90 dias viraram pagantes.' },
+        { t: 'Profissionais com agenda', v: '301', temDelta: false, delta: '', d: 'Nas clínicas pagantes. É o que define o valor de cada plano.' },
+        { t: 'Clínicas na plataforma', v: '155', temDelta: false, delta: '', d: '6 novas e 1 cancelamento em dezembro, até hoje.' },
+      ],
+      sit: sit, sitAria: '155 clínicas: ' + SIT.map((s) => s[1] + ' ' + s[0].toLowerCase()).join(', '),
+      agir: agir, agQtd: AGIR.length + ' itens', agTxt: aba === 'todos' ? 'Mostrando os ' + AGIR.length + ' itens' : 'Mostrando ' + lista.length + ' de ' + AGIR.length,
+      abaOpc: opcoes(aba, ABAS.map((a) => [a[0], a[1] + ' (' + conta(a[0]) + ')']), (k) => set({ aba: k })),
+      receita: receita, novas: novas, motivos: motivos,
+      gradeR: [0, 10000, 20000, 30000].map((v) => ({ b: (v / maxR * 100) + '%', t: v ? (v / 1000) + ' mil' : '0', cor: v ? '#EEF0F3' : '#D0D5DD' })),
+      gradeN: [0, 5, 10, 15].map((v) => ({ b: (v / 16 * 100).toFixed(1) + '%', t: String(v), cor: v ? '#EEF0F3' : '#D0D5DD' })),
+      mesesCab: MESES.map((m) => ({ t: m })),
+      mm: [
+        { t: 'Receita recorrente (R$)', v: RECEITA.map((v) => ({ t: brl(v).replace('R$ ', '') })), tot: '+126,7%' },
+        { t: 'Clínicas novas', v: NOVAS.map((v) => ({ t: String(v) })), tot: '132' },
+        { t: 'Cancelamentos', v: CANC.map((v) => ({ t: String(v) })), tot: '23' },
+        { t: 'Saldo de clínicas', v: saldo.map((v) => ({ t: (v > 0 ? '+' : '') + v })), tot: '+109' },
+      ],
+      exportar: () => set({ toast: 'CSV baixado: visao-geral-dezembro-2026.csv, com os números desta tela.' }),
+    });
+  }
+
+
+// DK-MENU-PLATAFORMA: INICIO DA LOGICA (menuVals)
+menuVals(papel, ativo, padrao) {
+const I = {
+visao: 'M4 4h6v9H4zM14 4h6v5h-6zM14 13h6v7h-6zM4 17h6v3H4z',
+clinicas: 'M4 21V7l8-4 8 4v14M9 21v-5h6v5M8 10h.01M12 10h.01M16 10h.01M8 13.5h.01M16 13.5h.01',
+carteira: 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2',
+suporte: 'M4 20l1.3-3.9A8 8 0 1 1 8 19.3z',
+plataforma: 'M4 5h16v5H4zM4 14h16v5H4zM8 7.5h.01M8 16.5h.01',
+demo: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 14h9',
+chamados: 'M4 5h16v11H9l-5 4zM8 9h8M8 12.5h5',
+ajuda: 'M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6',
+modelos: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5'
+};
+const FIN = [['Faturas', 'r9a-faturas.dc.html'], ['Planos e preços', 'r9a-planos.dc.html'], ['Cupons', 'r9a-cupons.dc.html']];
+const SUP = [['Chamados', '#'], ['Central de ajuda', '#'], ['Modelos de resposta', '#']];
+const PLT = [['Avisos', 'r9a-avisos.dc.html'], ['Manutenção', 'r9a-manutencao.dc.html'], ['Saúde do sistema', 'r9a-saude.dc.html'], ['Auditoria', 'r9a-auditoria.dc.html'], ['Equipe', 'r9a-equipe.dc.html']];
+const P = {
+superadmin: { nome: 'Bruno Teixeira', papel: 'Super admin', ini: 'BT', cor: '#D6E4FF', ink: '#1D3A7A', itens: [['Visão geral', 'visao', 'r9a-visao-geral.dc.html'], ['Clínicas', 'clinicas', 'r9a-clinicas.dc.html'], ['Financeiro', 'carteira', FIN, 'fin'], ['Suporte', 'suporte', SUP, 'sup'], ['Plataforma', 'plataforma', PLT, 'plt'], ['Clínica de demonstração', 'demo', 'r9a-demo.dc.html']], perfil: 'r7a-meu-perfil.dc.html' },
+atendente: { nome: 'Júlia Ramos', papel: 'Atendente', ini: 'JR', cor: '#D5F0EC', ink: '#0E4A43', itens: [['Chamados', 'chamados', '#'], ['Clínicas', 'clinicas', 'r9a-clinica-atendente.dc.html'], ['Central de ajuda', 'ajuda', '#'], ['Modelos de resposta', 'modelos', '#']], perfil: 'r7a-meu-perfil.dc.html' }
+};
+const p = P[papel] || P.superadmin;
+const st = this.state || {};
+const set = (o) => this.setState(o);
+const pr = this.props && this.props.menuRecolhido;
+const rec = typeof st.menuRec === 'boolean' ? st.menuRec : typeof pr === 'boolean' ? pr : !!padrao;
+const fly = rec ? (st.menuFly || null) : null;
+const grp = st.menuGrp || {};
+const focar = (id) => { if (typeof document === 'undefined') return; const ir = () => { const b = document.getElementById(id); if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+const itens = p.itens.map((x) => {
+if (!Array.isArray(x[2])) {
+const on = x[0] === ativo;
+return { link: true, grupo: false, nome: x[0], href: x[2], icone: I[x[1]], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#3D4250', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400' };
+}
+const k = x[3];
+const atual = x[2].filter((f) => f[0] === ativo).length > 0;
+const temAtual = atual || x[0] === ativo;
+const aberto = typeof grp[k] === 'boolean' ? grp[k] : temAtual;
+const flyOn = fly === k;
+const filhos = x[2].map((f) => { const on = f[0] === ativo; return { nome: f[0], href: f[1], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#3D4250', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400', barra: on ? 'inset 3px 0 0 #1976D2' : 'none' }; });
+return { link: false, grupo: true, nome: x[0], icone: I[x[1]], filhos: filhos, on: temAtual && !aberto ? '1' : '0',
+lid: 'dk-grp-' + k, exp: aberto ? 'true' : 'false', disp: aberto ? 'flex' : 'none', giro: aberto ? '180deg' : '0deg',
+cor: temAtual ? '#1565C0' : '#3D4250', bg: temAtual && !aberto ? '#E3F2FD' : 'transparent', peso: temAtual ? '500' : '400',
+alternar: () => set({ menuGrp: Object.assign({}, grp, { [k]: !aberto }) }),
+fid: 'dk-fly-' + k, flid: 'dk-fly-' + k + '-lista', flyExp: flyOn ? 'true' : 'false', flyDisp: flyOn ? 'block' : 'none',
+icCor: temAtual || flyOn ? '#1565C0' : '#3D4250', icBg: temAtual || flyOn ? '#E3F2FD' : 'transparent', icOn: temAtual || flyOn ? '1' : '0',
+flyRot: atual ? x[0] + ', você está em ' + ativo : x[0],
+flyAlternar: () => set(flyOn ? { menuFly: null } : { menuFly: k, menuConta: false, sino: false, indSup: false }),
+flyTecla: (e) => { if (!flyOn || !e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); set({ menuFly: null }); focar('dk-fly-' + k); }
+};
+});
+const noPerfil = ativo === 'Meu perfil';
+return { aberto: !rec, recolhido: rec, expandido: !rec ? 'true' : 'false', itens: itens, nome: p.nome, papel: p.papel, ini: p.ini, cor: p.cor, ink: p.ink, perfil: p.perfil, perfilCur: noPerfil ? 'page' : 'false', perfilBg: noPerfil ? '#E3F2FD' : 'transparent', conta: dkConta(this, papel),
+flyAberto: !!fly, flyFechar: () => set({ menuFly: null }),
+alternar: () => set({ menuRec: !rec, menuFly: null }) };
+}
+// DK-MENU-PLATAFORMA: FIM DA LOGICA
+}
+</script>
+</body>
+</html>

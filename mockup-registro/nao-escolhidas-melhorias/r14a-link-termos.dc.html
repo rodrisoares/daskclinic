@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Termo para assinar · Clínica Modelo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+::placeholder{color:#667085;opacity:1}
+main>*{flex-shrink:0}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;overflow:hidden">
+
+<header style="flex:none;background:#FFFFFF;border-bottom:1px solid #E1E4E8;padding:10px 20px;min-height:64px;box-sizing:border-box;display:flex;align-items:center;gap:10px">
+<span aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:50%;background:{{cor}};color:{{corSobre}};display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:13px;font-weight:700">CM</span>
+<span style="font-size:15px;font-weight:500">Clínica Modelo</span>
+</header>
+
+<sc-if value="{{pausado}}" hint-placeholder-val="{{ false }}">
+<main style="flex:1;min-height:0;overflow-y:auto;padding:40px 24px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+<span aria-hidden="true" style="width:64px;height:64px;border-radius:50%;background:#FEF3C7;color:#92400E;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+<h1 role="alert" style="margin:0;font-family:'Sora',sans-serif;font-size:22px;font-weight:600">Link pausado por 15 minutos</h1>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#616161">Houve 5 tentativas com dados que não conferem com o cadastro. Por segurança, este link fica pausado até as 09:35.</p>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#616161">Depois disso, é só abrir o link de novo. Se precisar de ajuda agora, fale com a clínica.</p>
+<a href="#" style="margin-top:8px;align-self:stretch;height:52px;box-sizing:border-box;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500;text-decoration:none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.3a8.5 8.5 0 1 1 15.4-4.7z"></path></svg>
+Falar com a clínica no WhatsApp
+</a>
+<div style="margin-top:auto;align-self:stretch;border:1.5px dashed #868E96;border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;text-align:left">
+<span style="font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#616161">Protótipo</span>
+<sc-for list="{{casos}}" as="k" hint-placeholder-count="5">
+<button type="button" onClick="{{k.pick}}" aria-pressed="{{k.sel}}" style="min-height:36px;padding:0 10px;border-radius:999px;font:500 13px 'Roboto',sans-serif;cursor:pointer;{{k.estilo}}">{{k.rot}}</button>
+</sc-for>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{normal}}" hint-placeholder-val="{{ true }}">
+<main style="flex:1;min-height:0;overflow-y:auto;padding:20px 16px 20px;display:flex;flex-direction:column;gap:12px">
+
+<div style="display:flex;flex-direction:column;gap:4px;padding:0 4px">
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:22px;font-weight:600">{{ola}}</h1>
+<p style="margin:0;font-size:15px;line-height:1.45;color:#616161">{{subtitulo}}</p>
+</div>
+
+<sc-if value="{{temAgendamento}}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="t-serv" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+<h2 id="t-serv" style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">{{ag.serv}}</h2>
+<span style="font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px;white-space:nowrap;{{estiloChip}}">{{textoChip}}</span>
+</div>
+<div style="display:flex;gap:10px;align-items:flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>
+<div style="display:flex;flex-direction:column;gap:2px">
+<span style="font-size:17px;font-weight:500;{{estiloData}}">{{dataTexto}}</span>
+<span style="font-size:15px;color:#616161">{{horaTexto}}</span>
+</div>
+</div>
+<div style="display:flex;gap:10px;align-items:center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>
+<span style="font-size:15px">{{profNome}}</span>
+</div>
+<div style="display:flex;gap:10px;align-items:flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+<div style="display:flex;flex-direction:column">
+<span style="font-size:15px;line-height:1.45">Rua das Palmeiras, 450, sala 12, Centro, São Paulo</span>
+<a href="#" style="align-self:flex-start;min-height:40px;display:flex;align-items:center;font-size:15px;font-weight:500;color:{{corEscura}}">Como chegar</a>
+</div>
+</div>
+</section>
+</sc-if>
+
+<!-- NOVO (RF-LNK-09, RN-LNK-16): termos para assinar, com as etapas na própria página -->
+<sc-if value="{{mostraTermos}}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="t-termos" style="background:#FFFFFF;border:1px solid #E1E4E8;border-left:4px solid {{corBordaTermo}};border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+<h2 id="t-termos" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600">{{tituloTermos}}</h2>
+<span style="font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px;white-space:nowrap;{{estiloChipTermo}}">{{textoChipTermo}}</span>
+</div>
+<div style="display:flex;gap:10px;align-items:flex-start">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{corEscura}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M7 3h8l4 4v14H7z"></path><path d="M15 3v4h4M10 12h6M10 16h4"></path></svg>
+<div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+<span style="font-size:16px;font-weight:500;line-height:1.35">{{k.termo}}</span>
+<span style="font-size:13px;color:#616161">{{k.versao}}</span>
+</div>
+</div>
+<sc-if value="{{mostraMotivo}}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:14px;line-height:1.5">{{k.motivo}}</p></sc-if>
+
+<sc-if value="{{semCpf}}" hint-placeholder-val="{{ false }}">
+<div style="background:#F0F2F5;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M4 21V9l8-6 8 6v12z"></path><path d="M9 21v-6h6v6"></path></svg>
+<p style="margin:0;font-size:14px;line-height:1.5">Seu cadastro na clínica não tem CPF, e por isso este termo não pode ser assinado pelo link. Você assina na clínica, antes do atendimento, na tela ou no papel. Chegue 10 minutos antes.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{podeAssinar}}" hint-placeholder-val="{{ true }}">
+<ol aria-label="Etapas para assinar" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0">
+
+<li style="display:flex;gap:12px">
+<div style="display:flex;flex-direction:column;align-items:center;flex:none">
+<span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 13px 'Roboto',sans-serif;{{p1.bola}}"><sc-if value="{{p1.feito}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{p1.pendente}}" hint-placeholder-val="{{ true }}">{{p1.num}}</sc-if></span>
+<span aria-hidden="true" style="flex:1;width:2px;min-height:12px;background:#E1E4E8"></span>
+</div>
+<div style="flex:1;min-width:0;padding:3px 0 14px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:15px;font-weight:500;{{p1.estiloTitulo}}">{{p1.titulo}}</span>
+<sc-if value="{{p1.feito}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#166534">{{resumoDados}}</span></sc-if>
+<sc-if value="{{p1.atual}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="margin:0;font-size:14px;line-height:1.5;color:#616161">{{textoDados}}</p>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="f-cpf" style="font-size:14px;font-weight:500">{{rotuloCpf}}</label>
+<input id="f-cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" value="{{cpf}}" onChange="{{mudaCpf}}" aria-invalid="{{temErroCpf}}" style="height:48px;box-sizing:border-box;padding:0 12px;border-radius:10px;font:400 16px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF;{{estiloCpf}}">
+<sc-if value="{{temErroCpf}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#B42318">Informe os 11 números do CPF.</span></sc-if>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="f-nasc" style="font-size:14px;font-weight:500">{{rotuloNasc}}</label>
+<input id="f-nasc" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" value="{{nasc}}" onChange="{{mudaNasc}}" aria-invalid="{{temErroNasc}}" style="height:48px;box-sizing:border-box;padding:0 12px;border-radius:10px;font:400 16px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF;{{estiloNasc}}">
+<sc-if value="{{temErroNasc}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#B42318">Informe a data no formato dd/mm/aaaa.</span></sc-if>
+</div>
+<sc-if value="{{naoConfere}}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin:0;padding:10px 12px;border-radius:10px;background:#FEE2E2;color:#991B1B;font-size:14px;line-height:1.45">{{textoNaoConfere}}</p>
+</sc-if>
+<button type="button" onClick="{{conferir}}" style="height:52px;border:0;border-radius:12px;background:{{cor}};color:{{corSobre}};font:500 16px 'Roboto',sans-serif;cursor:pointer">Continuar</button>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#616161">Depois de 5 tentativas com dados errados, este link fica pausado por 15 minutos.</p>
+<div style="border:1.5px dashed #868E96;border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span style="font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#616161">Protótipo</span>
+<button type="button" onClick="{{preencherCerto}}" style="min-height:36px;padding:0 10px;border:1px solid #D0D5DD;border-radius:999px;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;cursor:pointer">Dados certos</button>
+<button type="button" onClick="{{preencherErrado}}" style="min-height:36px;padding:0 10px;border:1px solid #D0D5DD;border-radius:999px;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;cursor:pointer">Dados que não batem</button>
+</div>
+</div>
+</sc-if>
+</div>
+</li>
+
+<li style="display:flex;gap:12px">
+<div style="display:flex;flex-direction:column;align-items:center;flex:none">
+<span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 13px 'Roboto',sans-serif;{{p2.bola}}"><sc-if value="{{p2.feito}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{p2.pendente}}" hint-placeholder-val="{{ true }}">{{p2.num}}</sc-if></span>
+<span aria-hidden="true" style="flex:1;width:2px;min-height:12px;background:#E1E4E8"></span>
+</div>
+<div style="flex:1;min-width:0;padding:3px 0 14px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:15px;font-weight:500;{{p2.estiloTitulo}}">{{p2.titulo}}</span>
+<sc-if value="{{p2.feito}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#166534">Texto lido até o fim.</span></sc-if>
+<sc-if value="{{p2.atual}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div tabindex="0" role="region" aria-label="{{rotuloTexto}}" onScroll="{{rolarTexto}}" style="max-height:300px;overflow-y:auto;border:1px solid #D0D5DD;border-radius:12px;padding:14px;background:#FAFAFB;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:15px;font-weight:600;font-family:'Sora',sans-serif">{{k.termo}}</span>
+<sc-for list="{{texto}}" as="t" hint-placeholder-count="6">
+<p style="margin:0;font-size:14px;line-height:1.55"><span style="font-weight:500">{{t.tit}}</span> <span>{{t.txt}}</span></p>
+</sc-for>
+<span style="font-size:12px;color:#616161">{{rodapeTexto}}</span>
+</div>
+<span role="status" style="display:flex;align-items:center;gap:6px;font-size:14px;{{estiloRolou}}">{{textoRolou}}</span>
+<button type="button" onClick="{{irAssinar}}" disabled="{{naoRolou}}" style="height:52px;border:0;border-radius:12px;font:500 16px 'Roboto',sans-serif;cursor:pointer;{{estiloIrAssinar}}">Continuar para a assinatura</button>
+<div style="border:1.5px dashed #868E96;border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span style="font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#616161">Protótipo</span>
+<button type="button" onClick="{{simularLeitura}}" style="min-height:36px;padding:0 10px;border:1px solid #D0D5DD;border-radius:999px;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;cursor:pointer">Rolar o texto até o fim</button>
+</div>
+</div>
+</sc-if>
+</div>
+</li>
+
+<li style="display:flex;gap:12px">
+<div style="display:flex;flex-direction:column;align-items:center;flex:none">
+<span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 13px 'Roboto',sans-serif;{{p3.bola}}"><sc-if value="{{p3.feito}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{p3.pendente}}" hint-placeholder-val="{{ true }}">{{p3.num}}</sc-if></span>
+</div>
+<div style="flex:1;min-width:0;padding:3px 0 4px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:15px;font-weight:500;{{p3.estiloTitulo}}">{{p3.titulo}}</span>
+<sc-if value="{{p3.feito}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#166534">{{resumoAssinado}}</span></sc-if>
+<sc-if value="{{p3.atual}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<p style="margin:0;font-size:14px;line-height:1.5;color:#616161">Desenhe sua assinatura com o dedo no quadro.</p>
+<button type="button" onClick="{{desenhar}}" aria-label="{{rotuloQuadro}}" style="position:relative;height:170px;padding:0;border:1.5px dashed {{bordaQuadro}};border-radius:12px;background:#FFFFFF;cursor:crosshair;display:flex;align-items:center;justify-content:center">
+<sc-if value="{{semAssinatura}}" hint-placeholder-val="{{ true }}"><span style="font-size:15px;color:#616161">Toque aqui e assine</span></sc-if>
+<sc-if value="{{assinou}}" hint-placeholder-val="{{ false }}"><svg width="280" height="110" viewBox="0 0 280 110" fill="none" stroke="#1A1A2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 78c10-30 22-52 30-48s-8 46-2 50 18-40 28-38 0 30 8 30 14-24 22-22-2 18 6 18 12-20 20-18 4 16 12 14 10-12 18-10"></path><path d="M170 60c18-8 40-14 62-12s26 6 34 2"></path><path d="M150 40c6 2 8 8 6 12"></path></svg></sc-if>
+<span aria-hidden="true" style="position:absolute;left:20px;right:20px;bottom:28px;border-top:1px solid #D0D5DD"></span>
+<span aria-hidden="true" style="position:absolute;left:20px;bottom:32px;font-size:14px;color:#616161">x</span>
+</button>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<span style="font-size:13px;color:#616161">{{quemAssina}}</span>
+<button type="button" onClick="{{limpar}}" disabled="{{semAssinatura}}" style="min-height:40px;padding:0 4px;border:0;background:none;font:500 15px 'Roboto',sans-serif;cursor:pointer;{{estiloLimpar}}">Limpar</button>
+</div>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#616161">Ao assinar, você confirma que leu o termo e concorda com ele. A clínica guarda a data, a hora, o aparelho e a versão do texto.</p>
+<button type="button" onClick="{{assinar}}" disabled="{{semAssinatura}}" style="height:52px;border:0;border-radius:12px;font:500 16px 'Roboto',sans-serif;cursor:pointer;{{estiloAssinar}}">Assinar o termo</button>
+</div>
+</sc-if>
+</div>
+</li>
+</ol>
+</sc-if>
+
+<sc-if value="{{fim}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background:#DCFCE7;color:#14532D;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px">
+<span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Termo assinado</span>
+<span style="font-size:14px;line-height:1.5">{{registro}}</span>
+<span style="font-size:14px;line-height:1.5">A clínica já recebeu a sua assinatura.</span>
+</div>
+<button type="button" onClick="{{baixarPdf}}" style="height:52px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;gap:8px;font:500 16px 'Roboto',sans-serif;cursor:pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>
+<span>{{textoPdf}}</span>
+</button>
+<sc-if value="{{avulso}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:13px;line-height:1.5;color:#616161">Baixe a cópia agora: este link servia só para este termo e deixa de funcionar quando você fechar a página.</p>
+</sc-if>
+</sc-if>
+
+<a href="#" style="align-self:flex-start;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:{{corEscura}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.3a8.5 8.5 0 1 1 15.4-4.7z"></path></svg>
+Tenho dúvidas: falar com a clínica
+</a>
+</section>
+</sc-if>
+
+<sc-if value="{{msgConfirmado}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background:#DCFCE7;color:#166534;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<span>Presença confirmada. A clínica já recebeu o aviso. Até lá!</span>
+</div>
+</sc-if>
+<sc-if value="{{msgRemarcado}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background:{{corSuave}};color:#1A1A2E;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{corEscura}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"></path></svg>
+<span>Horário alterado. A clínica foi avisada, e este mesmo link continua valendo. Quando puder, confirme a presença de novo.</span>
+</div>
+</sc-if>
+<sc-if value="{{msgCancelado}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Horário cancelado</h2>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#616161">A clínica foi avisada. Depois de fechar esta página, este link deixa de funcionar.</p>
+<a href="vf-r3a-agendar.dc.html" style="height:52px;border-radius:12px;background:{{cor}};color:{{corSobre}};display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;text-decoration:none">Agendar outro horário</a>
+</div>
+</sc-if>
+
+<sc-if value="{{mostraAcoes}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{podeConfirmar}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{confirmar}}" style="height:56px;border:0;border-radius:12px;background:{{cor}};color:{{corSobre}};display:flex;align-items:center;justify-content:center;gap:8px;font:500 16px 'Roboto',sans-serif;cursor:pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+Confirmar presença
+</button>
+</sc-if>
+<sc-if value="{{dentroDoPrazo}}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<button type="button" onClick="{{abrirRemarcar}}" style="height:52px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;gap:8px;font:500 16px 'Roboto',sans-serif;cursor:pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"></path></svg>
+Remarcar
+</button>
+<button type="button" onClick="{{abrirCancelar}}" style="height:52px;border-radius:12px;border:1px solid #F1B7B1;background:#FFFFFF;color:#B42318;display:flex;align-items:center;justify-content:center;gap:8px;font:500 16px 'Roboto',sans-serif;cursor:pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+Cancelar
+</button>
+</div>
+<p style="margin:0;padding:0 4px;font-size:13px;line-height:1.5;color:#616161">Pelo link, dá para cancelar ou remarcar até hoje, às 13:30.</p>
+</sc-if>
+<sc-if value="{{foraDoPrazo}}" hint-placeholder-val="{{ false }}">
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:10px;align-items:flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+<p style="margin:0;font-size:15px;line-height:1.5">Faltam menos de 24 horas para o seu horário. Para cancelar ou remarcar agora, fale com a clínica.</p>
+</div>
+<a href="#" style="height:52px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500;text-decoration:none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.3a8.5 8.5 0 1 1 15.4-4.7z"></path></svg>
+Falar com a clínica no WhatsApp
+</a>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{mostraOrientacoes}}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="t-ori" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<h2 id="t-ori" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Antes do procedimento</h2>
+<div style="display:flex;flex-direction:column;gap:6px">
+<h3 style="margin:0;font-size:14px;font-weight:500;color:#616161">Da clínica</h3>
+<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.45">
+<li>Chegue 10 minutos antes.</li>
+</ul>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<h3 style="margin:0;font-size:14px;font-weight:500;color:#616161">Do preenchimento labial</h3>
+<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.45">
+<li>Evite bebida alcoólica nas 24 horas antes.</li>
+<li>Se estiver com herpes labial, avise a clínica antes de vir.</li>
+</ul>
+</div>
+<p style="margin:0;padding-top:10px;border-top:1px solid #E1E4E8;font-size:13px;line-height:1.5;color:#616161">Política de cancelamento: pelo link até 24 horas antes. Depois disso, só pelo WhatsApp da clínica, (11) 91234-5678. Em caso de falta, a clínica pode cobrar a taxa de falta, de R$ 50,00.</p>
+</section>
+</sc-if>
+
+<div style="border:1.5px dashed #868E96;border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span style="font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#616161">Protótipo</span>
+<sc-for list="{{casos}}" as="k" hint-placeholder-count="5">
+<button type="button" onClick="{{k.pick}}" aria-pressed="{{k.sel}}" style="min-height:36px;padding:0 10px;border-radius:999px;font:500 13px 'Roboto',sans-serif;cursor:pointer;{{k.estilo}}">{{k.rot}}</button>
+</sc-for>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{painelCancelar}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(26,26,46,0.45);display:flex;flex-direction:column;justify-content:flex-end">
+<section role="dialog" aria-modal="true" aria-labelledby="t-cancelar" style="background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 20px 16px;display:flex;flex-direction:column;gap:14px">
+<h2 id="t-cancelar" style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Cancelar este horário?</h2>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#616161">{{linhaCancelar}}</p>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="f-motivo" style="font-size:14px;font-weight:500">Motivo (opcional)</label>
+<select id="f-motivo" value="{{motivo}}" onChange="{{mudaMotivo}}" style="height:48px;box-sizing:border-box;padding:0 10px;border:1px solid #7D8696;border-radius:10px;font:400 16px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF">
+<option value="">Prefiro não dizer</option>
+<option value="Tive um imprevisto">Tive um imprevisto</option>
+<option value="Vou marcar outro dia">Vou marcar outro dia</option>
+<option value="Não preciso mais">Não preciso mais</option>
+<option value="Outro motivo">Outro motivo</option>
+</select>
+</div>
+<button type="button" onClick="{{cancelar}}" style="height:52px;border:0;border-radius:12px;background:#B42318;color:#FFFFFF;font:500 16px 'Roboto',sans-serif;cursor:pointer">Sim, cancelar</button>
+<button type="button" onClick="{{fecharPainel}}" style="height:52px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 16px 'Roboto',sans-serif;cursor:pointer">Manter meu horário</button>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{painelRemarcar}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(26,26,46,0.45);display:flex;flex-direction:column;justify-content:flex-end">
+<section role="dialog" aria-modal="true" aria-labelledby="t-remarcar" style="background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 20px 16px;display:flex;flex-direction:column;gap:14px;max-height:90%;overflow-y:auto;box-sizing:border-box">
+<div style="display:flex;flex-direction:column;gap:4px">
+<h2 id="t-remarcar" style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Escolha o novo horário</h2>
+<p style="margin:0;font-size:14px;color:#616161">Preenchimento labial. Você pode trocar o dia, o horário e a profissional.</p>
+</div>
+<div role="group" aria-labelledby="t-rprof" style="display:flex;flex-direction:column;gap:6px">
+<span id="t-rprof" style="font-size:13px;font-weight:500;color:#616161">Profissional</span>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<sc-for list="{{profsRemarcar}}" as="p" hint-placeholder-count="3">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.sel}}" style="min-height:52px;padding:4px 6px;border-radius:10px;box-sizing:border-box;font:500 14px 'Roboto',sans-serif;line-height:1.25;cursor:pointer;{{p.estilo}}">{{p.nome}}</button>
+</sc-for>
+</div>
+</div>
+<span style="font-size:13px;font-weight:500;color:#616161">Dia</span>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">
+<sc-for list="{{diasRemarcar}}" as="d" hint-placeholder-count="5">
+<button type="button" onClick="{{d.pick}}" aria-pressed="{{d.sel}}" aria-label="{{d.rotulo}}" style="height:56px;border-radius:10px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:400 12px 'Roboto',sans-serif;cursor:pointer;{{d.estilo}}"><span>{{d.sem}}</span><span style="font-size:17px;font-weight:600">{{d.num}}</span></button>
+</sc-for>
+</div>
+<sc-if value="{{temNovoDia}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:13px;font-weight:500;color:#616161">Horários livres</span>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+<sc-for list="{{horasRemarcar}}" as="h" hint-placeholder-count="4">
+<button type="button" onClick="{{h.pick}}" aria-pressed="{{h.sel}}" style="height:44px;border-radius:10px;box-sizing:border-box;font:500 15px 'Roboto',sans-serif;cursor:pointer;{{h.estilo}}">{{h.rot}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{mostraQuem}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;line-height:1.45"><span>Com </span><span style="font-weight:500">{{quemNome}}</span><span>, que tem menos atendimentos neste dia.</span></p>
+</sc-if>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#616161">Depois da troca, confirme a presença de novo. Se a clínica aprova os pedidos antes, o novo horário fica reservado até ela responder.</p>
+<button type="button" onClick="{{remarcar}}" disabled="{{semNovoHorario}}" style="height:52px;border:0;border-radius:12px;font:500 16px 'Roboto',sans-serif;cursor:pointer;{{estiloRemarcar}}">Trocar para este horário</button>
+<button type="button" onClick="{{fecharPainel}}" style="height:52px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 16px 'Roboto',sans-serif;cursor:pointer">Manter o horário atual</button>
+</section>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"corClinica":{"editor":"color","default":"#1976D2","options":["#1976D2","#7A2E5C","#0F766E","#B45309"]},"caso":{"editor":"enum","options":["Bianca · link do agendamento","Thaís · link avulso","Helena · sem CPF","Manuela · menor de idade","Link pausado"],"default":"Bianca · link do agendamento"},"etapa":{"editor":"enum","options":["Conferir os dados","Ler o termo","Assinar","Assinado"],"default":"Conferir os dados"},"$preview":{"width":390,"height":844}}'>
+// Termo assinado pelo link (RF-LNK-09, RN-LNK-16). Versão A: as etapas ficam na própria página do link.
+const MODO = 'A';
+const CASOS = ['Bianca · link do agendamento', 'Thaís · link avulso', 'Helena · sem CPF', 'Manuela · menor de idade', 'Link pausado'];
+const ROT_CASOS = ['Bianca', 'Thaís · avulso', 'Helena · sem CPF', 'Manuela · menor', 'Link pausado'];
+const ETAPAS = { 'Página': 'pagina', 'Conferir os dados': 'dados', 'Ler o termo': 'ler', 'Assinar': 'assinar', 'Assinado': 'fim' };
+// Textos de exemplo dos termos (a clínica escreve os dela em Configurações › Termos).
+const TXT_PRE = [
+  ['O procedimento.', 'O ácido hialurônico é aplicado nos lábios com agulha fina ou cânula, depois de um anestésico tópico. A sessão leva cerca de 60 minutos.'],
+  ['Efeitos esperados.', 'Inchaço, vermelhidão, sensibilidade e pequenos roxos nos primeiros dias, que costumam passar em até 7 dias.'],
+  ['Riscos.', 'Raramente podem ocorrer nódulos, assimetria, infecção, reação alérgica ou obstrução de um vaso. Diante de dor forte, mancha branca ou arroxeada, procure a clínica na hora.'],
+  ['Resultado.', 'O resultado varia de pessoa para pessoa e dura, em média, de 6 a 12 meses. Não há garantia de um resultado específico.'],
+  ['Cuidados depois.', 'Evitar calor intenso, exercícios e bebida alcoólica por 24 horas e seguir as orientações que a clínica entregar.'],
+  ['Saúde.', 'Declaro que informei à clínica as minhas alergias, os medicamentos que uso e as doenças que tenho, e que vou avisar se algo mudar.'],
+  ['Declaração.', 'Li este termo, tive a chance de tirar minhas dúvidas e concordo com o procedimento.']
+];
+const TXT_CRI = [
+  ['O procedimento.', 'Um aplicador resfria a área tratada por cerca de 60 minutos. No começo, é normal sentir frio intenso e a sucção do aparelho.'],
+  ['Efeitos esperados.', 'Vermelhidão, dormência, inchaço e sensibilidade na área, que costumam passar em alguns dias ou semanas.'],
+  ['Riscos.', 'Raramente podem ocorrer queimadura pelo frio, dor prolongada ou aumento da gordura na área tratada.'],
+  ['Saúde.', 'Declaro que não estou grávida, que não tenho hérnia na área tratada nem doença causada pelo frio e que informei os medicamentos que uso.'],
+  ['A cada sessão.', 'Este termo vale só para a sessão de 14/12/2026. A clínica pede uma nova assinatura em cada sessão.'],
+  ['Declaração.', 'Li este termo, tive a chance de tirar minhas dúvidas e concordo com o procedimento.']
+];
+const TXT_IMG = [
+  ['Fotos do tratamento.', 'Autorizo a Clínica Modelo a fotografar a área tratada antes, durante e depois dos atendimentos, para acompanhar o tratamento.'],
+  ['Guarda.', 'As fotos ficam no sistema da clínica, e só a equipe que cuida do atendimento pode vê-las.'],
+  ['Divulgação.', 'Autorizo também o uso das fotos na divulgação da clínica, sem o nome da paciente, seguindo as regras do conselho de cada profissional.'],
+  ['Cancelamento.', 'Posso cancelar esta autorização quando quiser, falando com a clínica. O cancelamento vale a partir do pedido.'],
+  ['Declaração.', 'Li este termo, tive a chance de tirar minhas dúvidas e concordo com ele.']
+];
+const CASO_DADOS = {
+  bianca: { tipo: 'agendamento', ola: 'Olá, Bianca', quem: 'Bianca Rocha', cpf: '08733156263', cpfFmt: '087.331.562-63', nasc: '14/04/1988', termo: 'Termo de consentimento · Preenchimento com ácido hialurônico', versao: 'Versão 2, de 01/12/2026', curto: 'termo do preenchimento', motivo: 'Você assinou a versão anterior em 09/11/2026. O texto mudou em 01/12/2026, e por isso a clínica pede uma nova assinatura antes do procedimento.', texto: TXT_PRE, abre: 'Eu, Bianca Rocha, autorizo a Dra. Ana Lima, da Clínica Modelo, a fazer o preenchimento labial com ácido hialurônico.', rodape: 'Versão 2, em vigor desde 01/12/2026.', versaoReg: 'versão 2, de 01/12/2026' },
+  thais: { tipo: 'avulso', ola: 'Olá, Thaís', quem: 'Thaís Mendonça', cpf: '35620844107', cpfFmt: '356.208.441-07', nasc: '21/07/1990', termo: 'Termo de consentimento · Criolipólise', versao: 'Versão 1 · assinado a cada sessão', curto: 'termo da criolipólise', motivo: 'Para a sua sessão de criolipólise de segunda-feira, 14 de dezembro, às 14:00, com a Carla Souza. Este termo é assinado a cada sessão.', texto: TXT_CRI, abre: 'Eu, Thaís Mendonça, autorizo a Carla Souza, da Clínica Modelo, a fazer a sessão de criolipólise de 14/12/2026.', rodape: 'Versão 1.', versaoReg: 'versão 1' },
+  manuela: { tipo: 'avulso', menor: true, ola: 'Olá, Renata', quem: 'Renata Dias', paciente: 'Manuela', cpf: '22801966460', cpfFmt: '228.019.664-60', nasc: '11/12/2009', termo: 'Termo de uso de imagem', versao: 'Versão 1 · da paciente Manuela Dias', curto: 'termo de uso de imagem', motivo: 'A clínica enviou o termo de uso de imagem da Manuela Dias. Como ela é menor de idade, quem assina é você, como responsável.', texto: TXT_IMG, abre: 'Eu, Renata Dias, responsável pela paciente Manuela Dias, menor de idade, declaro o que segue.', rodape: 'Versão 1.', versaoReg: 'versão 1' },
+  helena: { tipo: 'semcpf', ola: 'Olá, Helena', quem: 'Helena Duarte', termo: 'Termo de consentimento · Preenchimento com ácido hialurônico', versao: 'Versão 2, de 01/12/2026', motivo: 'O preenchimento labial pede este termo assinado antes do atendimento.', texto: TXT_PRE }
+};
+class Component extends DCLogic {
+  state = { caso: null, etapa: null, cpf: '', nasc: '', tentativas: 0, tentou: false, naoConfere: false, rolou: false, assinou: false, pdf: false, situacao: 'ativo', painel: null, motivo: '', novoDia: null, novaHora: null, novoProf: null, remarcadoPara: null };
+
+  cores() {
+    let h = String(this.props.corClinica || '#1976D2').trim().replace('#', '');
+    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+    let rgb = [0, 2, 4].map(function (i) { return parseInt(h.slice(i, i + 2), 16); });
+    if (h.length !== 6 || rgb.some(function (v) { return isNaN(v); })) rgb = [25, 118, 210];
+    const lin = function (c) { c = c / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const lum = function (a) { return 0.2126 * lin(a[0]) + 0.7152 * lin(a[1]) + 0.0722 * lin(a[2]); };
+    const mix = function (alvo, k) { return rgb.map(function (c) { return Math.round(c + (alvo - c) * k); }); };
+    const hex = function (a) { return '#' + a.map(function (c) { return c.toString(16).padStart(2, '0'); }).join(''); };
+    let esc = rgb, k = 0;
+    while (k < 0.9 && 1.05 / (lum(esc) + 0.05) < 5.2) { k += 0.05; esc = mix(0, k); }
+    return { cor: hex(rgb), corSobre: 1.05 / (lum(rgb) + 0.05) >= 4.5 ? '#FFFFFF' : '#1A1A2E', corEscura: hex(esc), corSuave: hex(mix(255, 0.9)) };
+  }
+
+  soDigitos(v) { return String(v || '').replace(/\D/g, ''); }
+  fmtCpf(v) {
+    const d = this.soDigitos(v).slice(0, 11);
+    let o = d.slice(0, 3);
+    if (d.length > 3) o += '.' + d.slice(3, 6);
+    if (d.length > 6) o += '.' + d.slice(6, 9);
+    if (d.length > 9) o += '-' + d.slice(9, 11);
+    return o;
+  }
+  fmtData(v) {
+    const d = this.soDigitos(v).slice(0, 8);
+    let o = d.slice(0, 2);
+    if (d.length > 2) o += '/' + d.slice(2, 4);
+    if (d.length > 4) o += '/' + d.slice(4, 8);
+    return o;
+  }
+  dataValida(v) {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v || '');
+    if (!m) return false;
+    const dt = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    return dt.getDate() === Number(m[1]) && dt.getMonth() === Number(m[2]) - 1 && dt <= new Date(2026, 11, 8);
+  }
+
+  renderVals() {
+    const c = this.cores();
+    const s = this.state;
+    const self = this;
+    const caso = s.caso || (CASOS.indexOf(this.props.caso) >= 0 ? this.props.caso : CASOS[0]);
+    const chave = { 0: 'bianca', 1: 'thais', 2: 'helena', 3: 'manuela', 4: 'bianca' }[CASOS.indexOf(caso)];
+    const K = CASO_DADOS[chave];
+    const pausado = caso === CASOS[4] || s.tentativas >= 5;
+    const etapaPadrao = ETAPAS[this.props.etapa] || (MODO === 'A' ? 'dados' : 'pagina');
+    let etapa = s.etapa || etapaPadrao;
+    if (MODO === 'A' && etapa === 'pagina') etapa = 'dados';
+    const assinaLink = K.tipo !== 'semcpf';
+    const agendamento = K.tipo !== 'avulso';
+    const avulso = K.tipo === 'avulso';
+    const fim = assinaLink && etapa === 'fim';
+
+    const pill = function (on) { return on ? 'border:1.5px solid ' + c.cor + ';background:' + c.corSuave + ';color:' + c.corEscura : 'border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E'; };
+    const limpaFluxo = { etapa: null, cpf: '', nasc: '', tentativas: 0, tentou: false, naoConfere: false, rolou: false, assinou: false, pdf: false, situacao: 'ativo', painel: null, motivo: '', novoDia: null, novaHora: null, novoProf: null, remarcadoPara: null };
+    const casos = CASOS.map(function (o, i) {
+      const on = o === caso && !(s.tentativas >= 5 && i !== 4);
+      return { rot: ROT_CASOS[i], sel: on, estilo: pill(on), pick: function () { self.setState(Object.assign({}, limpaFluxo, { caso: o })); } };
+    });
+
+    // Agendamento (Bianca, amanhã; Helena, hoje). Termo e agendamento ficam na mesma página.
+    const helena = chave === 'helena';
+    const chips = {
+      agendado: ['Agendado', 'background:#E9EDF3;color:#344054'],
+      confirmado: ['Confirmado', 'background:#DCFCE7;color:#166534'],
+      cancelado: ['Cancelado', 'background:#F2F4F7;color:#475467;text-decoration:line-through']
+    };
+    let chip = helena ? chips.confirmado : chips.agendado;
+    if (s.situacao === 'confirmado') chip = chips.confirmado;
+    if (s.situacao === 'cancelado') chip = chips.cancelado;
+    let dataTexto = helena ? 'Hoje, terça-feira, 8 de dezembro' : 'Quarta-feira, 9 de dezembro (amanhã)';
+    let hora = helena ? '10:00' : '13:30';
+    let prof = 'Dra. Ana Lima';
+    if (s.remarcadoPara) { dataTexto = s.remarcadoPara.data; hora = s.remarcadoPara.hora; prof = s.remarcadoPara.prof; }
+    const cancelado = s.situacao === 'cancelado';
+
+    // Conferência de identidade (RN-LNK-16): CPF e nascimento; no menor, o CPF do responsável e o nascimento da paciente.
+    const cpfDig = this.soDigitos(s.cpf);
+    const erroCpf = cpfDig.length !== 11;
+    const erroNasc = !this.dataValida(s.nasc);
+    const restam = 5 - s.tentativas;
+    const passo = function (n, id, titulo) {
+      const ordem = ['dados', 'ler', 'assinar', 'fim'];
+      const iAtual = ordem.indexOf(etapa), iP = ordem.indexOf(id);
+      const feito = iAtual > iP, atual = iAtual === iP;
+      return {
+        num: String(n), titulo: titulo, feito: feito, pendente: !feito, atual: atual,
+        bola: feito ? 'background:#DCFCE7;color:#166534' : atual ? 'background:' + c.cor + ';color:' + c.corSobre : 'background:#F0F2F5;color:#616161;border:1px solid #D0D5DD;box-sizing:border-box',
+        estiloTitulo: atual || feito ? 'color:#1A1A2E' : 'color:#616161'
+      };
+    };
+    const texto = [{ tit: '', txt: K.abre || '' }].concat((K.texto || []).map(function (t) { return { tit: t[0], txt: t[1] }; }));
+    const rolar = function () { if (!self.state.rolou) self.setState({ rolou: true }); };
+    const registro = K.menor
+      ? 'Assinado por Renata Dias, responsável pela Manuela Dias, hoje, 08/12/2026, às 09:24, pelo link. Termo na ' + (K.versaoReg || '') + '.'
+      : 'Assinado por ' + K.quem + ', hoje, 08/12/2026, às 09:24, pelo link. Termo na ' + (K.versaoReg || '') + '.';
+
+    // Remarcar (RN-LNK-04): preenchimento labial, com a Dra. Ana ou a Beatriz.
+    const nomes = { ana: 'Dra. Ana Lima', beatriz: 'Beatriz Melo' };
+    const agenda = [
+      { k: '10', sem: 'Qui', nome: 'Quinta-feira, 10 de dezembro', horas: { ana: ['09:00', '16:00'], beatriz: ['08:30', '15:00'] }, ocup: { ana: 6, beatriz: 4 } },
+      { k: '11', sem: 'Sex', nome: 'Sexta-feira, 11 de dezembro', horas: { ana: ['10:00', '15:30'], beatriz: ['09:00', '16:00'] }, ocup: { ana: 5, beatriz: 5 } },
+      { k: '14', sem: 'Seg', nome: 'Segunda-feira, 14 de dezembro', horas: { ana: ['10:30', '15:30'], beatriz: ['10:00', '13:00'] }, ocup: { ana: 5, beatriz: 3 } },
+      { k: '15', sem: 'Ter', nome: 'Terça-feira, 15 de dezembro', horas: { ana: ['10:00', '14:00'], beatriz: ['09:00', '15:30'] }, ocup: { ana: 6, beatriz: 4 } },
+      { k: '16', sem: 'Qua', nome: 'Quarta-feira, 16 de dezembro', horas: { ana: ['09:30', '14:30'], beatriz: ['10:00', '14:00'] }, ocup: { ana: 3, beatriz: 2 } }
+    ];
+    const novoProf = s.novoProf || 'ana';
+    const horasDoDia = function (d) {
+      const ids = novoProf === 'qualquer' ? ['ana', 'beatriz'] : [novoProf];
+      const mapa = {};
+      ids.forEach(function (pid) { d.horas[pid].forEach(function (hh) { if (!(hh in mapa) || d.ocup[pid] < d.ocup[mapa[hh]]) mapa[hh] = pid; }); });
+      return Object.keys(mapa).sort().map(function (hh) { return { h: hh, prof: mapa[hh] }; });
+    };
+    const marcado = function (on) { return on ? 'border:1px solid ' + c.cor + ';background:' + c.cor + ';color:' + c.corSobre : 'border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E'; };
+    const profsRemarcar = [['ana', 'Dra. Ana Lima'], ['beatriz', 'Beatriz Melo'], ['qualquer', 'Qualquer profissional']].map(function (p) {
+      const on = novoProf === p[0];
+      return { nome: p[1], sel: on, estilo: on ? 'border:1.5px solid ' + c.cor + ';background:' + c.corSuave + ';color:' + c.corEscura : 'border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E', pick: function () { self.setState({ novoProf: p[0], novaHora: null }); } };
+    });
+    const diasRemarcar = agenda.map(function (d) {
+      const on = s.novoDia === d.k;
+      return { sem: d.sem, num: d.k, rotulo: d.nome, sel: on, estilo: marcado(on), pick: function () { self.setState({ novoDia: d.k, novaHora: null }); } };
+    });
+    const diaSel = agenda.find(function (d) { return d.k === s.novoDia; });
+    const listaHoras = diaSel ? horasDoDia(diaSel) : [];
+    const horasRemarcar = listaHoras.map(function (x) { const on = s.novaHora === x.h; return { rot: x.h, sel: on, estilo: marcado(on), pick: function () { self.setState({ novaHora: x.h }); } }; });
+    const escolhida = listaHoras.find(function (x) { return x.h === s.novaHora; });
+    const temNovo = !!(diaSel && escolhida);
+    const desabilitado = 'background:#E1E4E8;color:#616161;cursor:default';
+    const ativo = 'background:' + c.cor + ';color:' + c.corSobre;
+
+    const chipTermo = fim ? ['Assinado', 'background:#DCFCE7;color:#166534'] : assinaLink ? ['Falta assinar', 'background:#FEF3C7;color:#92400E'] : ['Assinar na clínica', 'background:#E9EDF3;color:#344054'];
+    return {
+      cor: c.cor, corSobre: c.corSobre, corEscura: c.corEscura, corSuave: c.corSuave,
+      casos: casos,
+      pausado: pausado, normal: !pausado,
+      k: K,
+      ola: K.ola,
+      subtitulo: avulso ? (K.menor ? 'A Clínica Modelo enviou um termo da Manuela Dias para você assinar.' : 'A Clínica Modelo enviou um termo para você assinar.') : 'Este é o seu agendamento.',
+      temAgendamento: agendamento,
+      ag: { serv: 'Preenchimento labial' },
+      textoChip: chip[0], estiloChip: chip[1],
+      dataTexto: dataTexto, horaTexto: 'Às ' + hora + ', duração de 60 min', profNome: prof,
+      estiloData: cancelado ? 'text-decoration:line-through;color:#616161' : '',
+      mostraTermos: !cancelado,
+      tituloTermos: fim ? (avulso ? 'Termo' : 'Termos') : avulso ? 'Termo para assinar' : 'Termos para assinar',
+      mostraMotivo: !fim,
+      textoChipTermo: chipTermo[0], estiloChipTermo: chipTermo[1],
+      corBordaTermo: fim ? '#16A34A' : assinaLink ? '#B45309' : '#7D8696',
+      semCpf: !assinaLink,
+      podeAssinar: assinaLink && !fim,
+      fim: fim, avulso: avulso,
+      p1: passo(1, 'dados', 'Confirme seus dados'),
+      p2: passo(2, 'ler', 'Leia o termo até o fim'),
+      p3: passo(3, 'assinar', 'Assine com o dedo'),
+      resumoDados: K.menor ? 'Dados da responsável conferidos.' : 'Dados conferidos.',
+      textoDados: K.menor ? 'Como a Manuela é menor de idade, confirme o seu CPF e a data de nascimento dela.' : 'Para sua segurança, confirme seu CPF e sua data de nascimento.',
+      rotuloCpf: K.menor ? 'Seu CPF (responsável)' : 'CPF',
+      rotuloNasc: K.menor ? 'Data de nascimento da Manuela' : 'Data de nascimento',
+      cpf: s.cpf, nasc: s.nasc,
+      mudaCpf: function (e) { self.setState({ cpf: self.fmtCpf(e && e.target ? e.target.value : ''), naoConfere: false }); },
+      mudaNasc: function (e) { self.setState({ nasc: self.fmtData(e && e.target ? e.target.value : ''), naoConfere: false }); },
+      temErroCpf: s.tentou && erroCpf,
+      temErroNasc: s.tentou && erroNasc,
+      estiloCpf: s.tentou && erroCpf ? 'border:1.5px solid #B42318' : 'border:1px solid #7D8696',
+      estiloNasc: s.tentou && erroNasc ? 'border:1.5px solid #B42318' : 'border:1px solid #7D8696',
+      naoConfere: s.naoConfere,
+      textoNaoConfere: 'Os dados não conferem com o cadastro da clínica. Confira e tente de novo. ' + (restam === 1 ? 'Resta 1 tentativa.' : 'Restam ' + restam + ' tentativas.'),
+      conferir: function () {
+        if (erroCpf || erroNasc) { self.setState({ tentou: true, naoConfere: false }); return; }
+        if (cpfDig === K.cpf && s.nasc === K.nasc) { self.setState({ etapa: 'ler', tentou: false, naoConfere: false, tentativas: 0 }); return; }
+        self.setState({ tentativas: s.tentativas + 1, naoConfere: true, tentou: false });
+      },
+      preencherCerto: function () { self.setState({ cpf: K.cpfFmt || '', nasc: K.nasc || '', tentou: false, naoConfere: false }); },
+      preencherErrado: function () { self.setState({ cpf: '529.982.247-25', nasc: '01/01/1990', tentou: false, naoConfere: false }); },
+      rotuloTexto: 'Texto do ' + (K.curto || 'termo') + '. Role até o fim.',
+      texto: texto, rodapeTexto: K.rodape || '',
+      rolarTexto: function (e) {
+        const el = e && (e.currentTarget || e.target);
+        if (!el || typeof el.scrollTop !== 'number') return;
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 12) rolar();
+      },
+      simularLeitura: rolar,
+      naoRolou: !s.rolou,
+      textoRolou: s.rolou ? 'Você chegou ao fim do texto.' : 'Role o texto até o fim para continuar.',
+      estiloRolou: s.rolou ? 'color:#166534;font-weight:500' : 'color:#616161',
+      estiloIrAssinar: s.rolou ? ativo : desabilitado,
+      irAssinar: function () { if (self.state.rolou) self.setState({ etapa: 'assinar' }); },
+      rotuloQuadro: s.assinou ? 'Assinatura feita. Toque para assinar de novo.' : 'Quadro da assinatura. Toque e assine com o dedo.',
+      desenhar: function () { self.setState({ assinou: true }); },
+      assinou: s.assinou, semAssinatura: !s.assinou,
+      bordaQuadro: s.assinou ? c.cor : '#7D8696',
+      quemAssina: K.menor ? 'Renata Dias, responsável' : (K.quem || ''),
+      limpar: function () { self.setState({ assinou: false }); },
+      estiloLimpar: s.assinou ? 'color:' + c.corEscura : 'color:#616161;cursor:default',
+      estiloAssinar: s.assinou ? ativo : desabilitado,
+      assinar: function () { if (self.state.assinou) self.setState({ etapa: 'fim' }); },
+      resumoAssinado: 'Assinado hoje, às 09:24.',
+      registro: registro,
+      textoPdf: s.pdf ? 'Cópia em PDF baixada' : 'Baixar cópia em PDF',
+      baixarPdf: function () { self.setState({ pdf: true }); },
+
+      msgConfirmado: agendamento && !helena && s.situacao === 'confirmado',
+      msgRemarcado: agendamento && s.situacao === 'remarcado',
+      msgCancelado: agendamento && cancelado,
+      mostraAcoes: agendamento && !cancelado,
+      podeConfirmar: !helena && s.situacao !== 'confirmado',
+      dentroDoPrazo: !helena,
+      foraDoPrazo: helena,
+      mostraOrientacoes: agendamento && !cancelado,
+      confirmar: function () { self.setState({ situacao: 'confirmado' }); },
+      abrirCancelar: function () { self.setState({ painel: 'cancelar' }); },
+      abrirRemarcar: function () { self.setState({ painel: 'remarcar', novoDia: null, novaHora: null, novoProf: null }); },
+      fecharPainel: function () { self.setState({ painel: null }); },
+      painelCancelar: s.painel === 'cancelar' && !pausado,
+      painelRemarcar: s.painel === 'remarcar' && !pausado,
+      linhaCancelar: 'Preenchimento labial com a ' + prof + ', ' + dataTexto.charAt(0).toLowerCase() + dataTexto.slice(1) + ', às ' + hora + '.',
+      motivo: s.motivo,
+      mudaMotivo: function (e) { self.setState({ motivo: e && e.target ? e.target.value : '' }); },
+      cancelar: function () { self.setState({ situacao: 'cancelado', painel: null }); },
+      profsRemarcar: profsRemarcar, diasRemarcar: diasRemarcar, horasRemarcar: horasRemarcar,
+      temNovoDia: !!diaSel,
+      mostraQuem: novoProf === 'qualquer' && !!escolhida,
+      quemNome: escolhida ? nomes[escolhida.prof] : '',
+      semNovoHorario: !temNovo,
+      estiloRemarcar: temNovo ? ativo : desabilitado,
+      remarcar: function () {
+        if (!temNovo) return;
+        self.setState({ situacao: 'remarcado', painel: null, remarcadoPara: { data: diaSel.nome, hora: s.novaHora, prof: nomes[escolhida.prof] } });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

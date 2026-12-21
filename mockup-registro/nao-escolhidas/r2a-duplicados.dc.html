@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Juntar cadastros duplicados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+</style>
+</helmet>
+<div style="min-height:1160px;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-wrap:wrap;align-items:stretch">
+
+<nav aria-label="Menu da dona" style="flex:1 1 232px;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:8px;padding:4px 8px 18px"><div style="width:30px;height:30px;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</div><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span></div>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Início</a>
+<a href="r1a-agenda-dia.dc.html" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>Agenda</a>
+<a href="r2a-lista.dc.html" aria-current="page" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;font-weight:500;color:#1565C0;background:#E3F2FD;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2"></path></svg>Pacientes</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"></path></svg>Vendas</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg>Financeiro</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"></path></svg>Relatórios</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"></path><path d="M3 7.5 12 12l9-4.5M12 12v9"></path></svg>Estoque</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>Configurações</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"></path></svg>Administração</a>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid #E1E4E8;padding-top:10px">
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg>Ajuda e suporte</a>
+<div style="display:flex;align-items:center;gap:10px;padding:8px 10px"><span style="width:32px;height:32px;flex:none;border-radius:50%;background:#F3C6DA;color:#6B1D45;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">AL</span><span style="display:flex;flex-direction:column"><span style="font-size:13px;font-weight:500">Ana Lima</span><span style="font-size:12px;color:#616161">Dona · também atende</span></span></div>
+</div>
+</nav>
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;position:relative">
+<header style="min-height:64px;flex:none;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 24px">
+<button type="button" style="height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Clínica Modelo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+<label for="busca-topo" style="flex:1 1 200px;max-width:420px;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:#F0F2F5;color:#616161"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar</span><input id="busca-topo" type="search" placeholder="Buscar paciente por nome, CPF ou celular" style="flex:1;min-width:0;border:0;background:transparent;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;outline-offset:2px"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+<button type="button" onClick="{{ toggleSino }}" aria-expanded="{{ sino }}" aria-label="Avisos, 5 não lidos" style="position:relative;width:40px;height:40px;border-radius:50%;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">5</span></button>
+<span style="width:36px;height:36px;border-radius:50%;background:#F3C6DA;color:#6B1D45;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">AL</span>
+</div>
+</header>
+
+<sc-if value="{{ sino }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Avisos" style="position:absolute;top:58px;right:20px;width:400px;max-width:calc(100% - 40px);box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);z-index:30;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E1E4E8"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avisos</h2><button type="button" onClick="{{ toggleSino }}" style="border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer">Fechar</button></div>
+<ul style="list-style:none;margin:0;padding:4px 0;max-height:430px;overflow:auto">
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><a href="r1a-filas.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Solicitação online para aprovar</span><span style="font-size:13px;color:#3D4250">Sofia Martins pediu Avaliação facial hoje, 11:30, com a Dra. Ana Lima.</span><span style="font-size:12px;color:#616161">Há 1h22</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Paciente chegou</span><span style="font-size:13px;color:#3D4250">Juliana Prado chegou para Toxina botulínica, às 09:45, na sua agenda.</span><span style="font-size:12px;color:#616161">09:15</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Pagamento recebido</span><span style="font-size:13px;color:#3D4250">Mariana Alves pagou R$ 150,00 no PIX (Avaliação facial).</span><span style="font-size:12px;color:#616161">08:41</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Novo agendamento pelo link</span><span style="font-size:13px;color:#3D4250">Mariana Alves marcou Depilação a laser hoje, 11:15, com Beatriz Melo.</span><span style="font-size:12px;color:#616161">07:30</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:#1976D2"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Paciente confirmou presença pelo link</span><span style="font-size:13px;color:#3D4250">Rafaela Gomes confirmou o Retorno de hoje, 10:30.</span><span style="font-size:12px;color:#616161">Ontem, 18:42</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px"><span style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Paciente remarcou pelo link</span><span style="font-size:13px;color:#3D4250">Camila Reis passou a Depilação a laser de quinta, 10, para sexta, 11, às 09:00.</span><span style="font-size:12px;color:#616161">Ontem, 16:10</span></span></li>
+</ul>
+<div style="display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid #E1E4E8"><a href="#" style="font-size:13px;font-weight:500">Ver todos os avisos</a><a href="#" style="font-size:13px;font-weight:500">Preferências de avisos</a></div>
+</div>
+</sc-if>
+
+<main style="flex:1;padding:20px 24px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-width:0">
+
+<nav aria-label="Caminho" style="font-size:13px;color:#616161;display:flex;gap:6px;align-items:center"><a href="r2a-lista.dc.html" style="font-size:13px">Pacientes</a><span aria-hidden="true">›</span><span aria-current="page">Juntar duplicados</span></nav>
+
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px">
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600">Juntar cadastros duplicados</h1>
+<span style="font-size:14px;color:#616161">O sistema aponta cadastros com o mesmo celular, ou com o mesmo nome e a mesma data de nascimento. Você decide se são a mesma pessoa.</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+
+<section aria-label="Pares encontrados" style="flex:1 1 260px;max-width:320px;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px">
+<h2 style="margin:0;padding:8px 10px;font-size:13px;font-weight:500;color:#616161">Para decidir</h2>
+<div aria-current="true" style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:8px;background:#E3F2FD">
+<span style="font-size:14px;font-weight:500">Mariana Alves e Mariana Alves Souza</span>
+<span style="font-size:12px;color:#3D4250">Mesmo celular · achado em 02/12</span>
+<span style="align-self:flex-start;height:20px;padding:0 7px;display:inline-flex;align-items:center;border-radius:999px;background:{{ par.bg }};color:{{ par.fg }};font-size:12px;font-weight:500">{{ par.st }}</span>
+</div>
+<h2 style="margin:8px 0 0;padding:8px 10px;font-size:13px;font-weight:500;color:#616161">Já decididos</h2>
+<div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:8px">
+<span style="font-size:14px;font-weight:500">Paula Nunes e Paula Nunes Prado</span>
+<span style="font-size:12px;color:#3D4250">Mesmo celular · pessoas diferentes (mãe e filha), decidido em 20/11 por Ana Lima</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:8px">
+<span style="font-size:14px;font-weight:500">Larissa Costa e Larissa C.</span>
+<span style="font-size:12px;color:#3D4250">Mesmo celular · juntados em 03/11 por Ana Lima · definitivo (passou o prazo de 7 dias para desfazer)</span>
+</div>
+</section>
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px">
+
+<sc-if value="{{ feitoJunto }}" hint-placeholder-val="{{ false }}">
+<section role="status" style="background:#FFFFFF;border:1px solid #A6D8B6;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px;color:#14532D"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600;color:#14532D">Cadastros juntados</h2></div>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">{{ txtJunto }}</p>
+<span style="font-size:13px;color:#616161">Registrado na auditoria: Ana Lima juntou os cadastros, hoje às 10:30.</span>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#F8F9FB;border:1px solid #E1E4E8"><span style="flex:1 1 320px;font-size:13px;line-height:1.5;color:#3D4250"><strong style="font-weight:500;color:#1A1A2E">Dá para desfazer até 15/12/2026.</strong> Cada registro volta para o cadastro de onde veio, e o que for criado a partir de agora fica no cadastro que ficou. Depois dessa data, a junção fica definitiva.</span><button type="button" onClick="{{ desfazerJuncao }}" style="height:36px;padding:0 14px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Desfazer junção</button></div>
+<a href="r2a-lista.dc.html" style="align-self:flex-start;font-size:14px;font-weight:500">Voltar para a lista de pacientes</a>
+</section>
+</sc-if>
+
+<sc-if value="{{ feitoDesfeito }}" hint-placeholder-val="{{ false }}">
+<section role="status" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Junção desfeita</h2>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">Mariana Alves e Mariana Alves Souza voltaram a ser dois cadastros, cada um com os registros de origem. O horário de 15/12 com a Carla Souza voltou para Mariana Alves Souza.</p>
+<span style="font-size:13px;color:#616161">Registrado na auditoria: Ana Lima desfez a junção, hoje às 10:34.</span>
+<button type="button" onClick="{{ desfazer }}" style="align-self:flex-start;border:0;background:transparent;padding:0;color:#1565C0;font:500 14px 'Roboto',sans-serif;cursor:pointer">Decidir de novo</button>
+</section>
+</sc-if>
+
+<sc-if value="{{ feitoDif }}" hint-placeholder-val="{{ false }}">
+<section role="status" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Marcados como pessoas diferentes</h2>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">Os dois cadastros continuam separados, e este par não volta a ser apontado. O aviso de celular repetido continua aparecendo quando alguém cadastrar esse número de novo.</p>
+<button type="button" onClick="{{ desfazer }}" style="align-self:flex-start;border:0;background:transparent;padding:0;color:#1565C0;font:500 14px 'Roboto',sans-serif;cursor:pointer">Desfazer</button>
+</section>
+</sc-if>
+
+<sc-if value="{{ aberto }}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="t-fica" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 id="t-fica" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600">1. Qual cadastro fica</h2>
+<div role="radiogroup" aria-labelledby="t-fica" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px">
+<label style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:10px;border:2px solid {{ cardA.bd }};background:{{ cardA.bg }};cursor:pointer"><input type="radio" name="fica" checked="{{ ficaA }}" onChange="{{ setFicaA }}" style="width:18px;height:18px;margin:2px 0 0;accent-color:#1976D2"><span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:500">Mariana Alves</span><span style="font-size:13px;color:#3D4250">Desde 14/10/2026 · cadastro completo · 4 atendimentos</span><span style="align-self:flex-start;height:20px;padding:0 7px;display:inline-flex;align-items:center;border-radius:999px;background:#DCFCE7;color:#166534;font-size:12px;font-weight:500">Sugerido: mais antigo e completo</span></span></label>
+<label style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:10px;border:2px solid {{ cardB.bd }};background:{{ cardB.bg }};cursor:pointer"><input type="radio" name="fica" checked="{{ ficaB }}" onChange="{{ setFicaB }}" style="width:18px;height:18px;margin:2px 0 0;accent-color:#1976D2"><span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:500">Mariana Alves Souza</span><span style="font-size:13px;color:#3D4250">Desde 02/12/2026 · cadastro rápido por Fernanda Lopes · 1 agendamento</span></span></label>
+</div>
+</section>
+
+<section aria-labelledby="t-campos" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px"><h2 id="t-campos" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600">2. Qual valor fica em cada campo</h2><span style="font-size:13px;color:#616161">Quando só um cadastro tem o dado, ele é usado.</span></div>
+<div style="overflow-x:auto"><table style="width:100%;min-width:620px;border-collapse:collapse;font-size:14px">
+<thead><tr style="text-align:left;color:#3D4250;background:#F8F9FB;font-size:13px"><th scope="col" style="padding:8px 12px;font-weight:500;width:160px">Campo</th><th scope="col" style="padding:8px 12px;font-weight:500">Mariana Alves</th><th scope="col" style="padding:8px 12px;font-weight:500">Mariana Alves Souza</th></tr></thead>
+<tbody><sc-for list="{{ campos }}" as="c" hint-placeholder-count="8"><tr style="border-top:1px solid #F0F1F4">
+<th scope="row" style="padding:10px 12px;text-align:left;font-weight:500;font-size:13px;color:#3D4250">{{ c.nome }}</th>
+<td style="padding:6px 12px;background:{{ c.bgA }}"><sc-if value="{{ c.escolha }}" hint-placeholder-val="{{ true }}"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="radio" name="{{ c.grupo }}" checked="{{ c.onA }}" onChange="{{ c.pickA }}" style="width:16px;height:16px;accent-color:#1976D2"><span>{{ c.a }}</span></label></sc-if><sc-if value="{{ c.fixo }}" hint-placeholder-val="{{ false }}"><span style="color:{{ c.corA }}">{{ c.a }}</span></sc-if></td>
+<td style="padding:6px 12px;background:{{ c.bgB }}"><sc-if value="{{ c.escolha }}" hint-placeholder-val="{{ true }}"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="radio" name="{{ c.grupo }}" checked="{{ c.onB }}" onChange="{{ c.pickB }}" style="width:16px;height:16px;accent-color:#1976D2"><span>{{ c.b }}</span></label></sc-if><sc-if value="{{ c.fixo }}" hint-placeholder-val="{{ false }}"><span style="color:{{ c.corB }}">{{ c.b }}</span></sc-if></td>
+</tr></sc-for></tbody>
+</table></div>
+</section>
+
+<section aria-labelledby="t-junto" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 id="t-junto" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600">3. O que vai para o cadastro que fica</h2>
+<p style="margin:0;font-size:14px;color:#3D4250;line-height:1.5">{{ txtVai }}</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">
+<sc-for list="{{ vai }}" as="v" hint-placeholder-count="5"><div style="padding:10px 12px;border-radius:10px;background:#F8F9FB;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#616161">{{ v.t }}</span><span style="font-size:16px;font-weight:500">{{ v.n }}</span></div></sc-for>
+</div>
+<sc-if value="{{ temAgendamentoVai }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:#3D4250">O horário de 15/12, 09:00, de Drenagem linfática com a Carla Souza, passa para o cadastro que fica. A Carla continua vendo o paciente.</span></sc-if>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px">
+<span style="flex:1 1 280px;font-size:13px;color:#616161">Dá para desfazer em até 7 dias, até 15/12/2026. Depois disso, a junção fica definitiva. Juntar e desfazer ficam registrados na auditoria.</span>
+<button type="button" onClick="{{ marcarDiferentes }}" style="height:40px;padding:0 16px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Não são a mesma pessoa</button>
+<button type="button" onClick="{{ abrirConfirmar }}" style="height:40px;padding:0 18px;border-radius:8px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;cursor:pointer">Juntar cadastros</button>
+</div>
+</sc-if>
+</div>
+</div>
+</main>
+
+<sc-if value="{{ confirmar }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(16,24,40,0.32);z-index:24;display:flex;align-items:flex-start;justify-content:center;padding:120px 16px 16px;box-sizing:border-box">
+<div role="dialog" aria-modal="true" aria-labelledby="t-conf" style="width:480px;max-width:100%;background:#FFFFFF;border-radius:12px;box-shadow:0 20px 48px rgba(16,24,40,0.24);padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<h2 id="t-conf" style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Juntar os dois cadastros?</h2>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">{{ txtConfirmar }}</p>
+<div style="display:flex;justify-content:flex-end;gap:8px">
+<button type="button" onClick="{{ fecharConfirmar }}" style="height:40px;padding:0 16px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Voltar</button>
+<button type="button" onClick="{{ juntar }}" style="height:40px;padding:0 18px;border-radius:8px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;cursor:pointer">Juntar</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  state = { sino: false, fica: 'A', pick: { nome: 'B', email: 'A', obs: 'A' }, confirmar: false, feito: '' };
+
+  renderVals() {
+    const s = this.state;
+    const linhas = [
+      ['nome', 'Nome', 'Mariana Alves', 'Mariana Alves Souza'],
+      ['cel', 'Celular', '(11) 98765-4321', '(11) 98765-4321'],
+      ['cpf', 'CPF', '402.118.330-29', '—'],
+      ['nasc', 'Nascimento', '11/07/1997 (29 anos)', '—'],
+      ['email', 'E-mail', 'mariana.alves@exemplo.com', 'mari.souza@exemplo.com'],
+      ['origem', 'Origem', 'Google', '—'],
+      ['alerg', 'Alergias', 'Nenhuma informada', '—'],
+      ['obs', 'Observações', 'Prefere horários cedo.', 'Marcou por telefone com a recepção.'],
+    ];
+    const valor = {};
+    const campos = linhas.map(([id, nome, a, b]) => {
+      const igual = a === b;
+      const escolha = !igual && a !== '—' && b !== '—';
+      let lado;
+      if (escolha) lado = s.pick[id] || 'A';
+      else lado = b === '—' ? 'A' : (a === '—' ? 'B' : 'A');
+      valor[id] = lado === 'A' ? a : b;
+      const hi = '#F5FAFF';
+      return {
+        nome, a: igual ? a + ' · igual' : a, b: igual ? b + ' · igual' : b,
+        grupo: 'campo-' + id,
+        escolha, fixo: !escolha,
+        onA: lado === 'A', onB: lado === 'B',
+        bgA: !igual && lado === 'A' ? hi : '#FFFFFF',
+        bgB: !igual && lado === 'B' ? hi : '#FFFFFF',
+        corA: a === '—' ? '#616161' : '#1A1A2E',
+        corB: b === '—' ? '#616161' : '#1A1A2E',
+        pickA: () => this.setState({ pick: Object.assign({}, this.state.pick, { [id]: 'A' }) }),
+        pickB: () => this.setState({ pick: Object.assign({}, this.state.pick, { [id]: 'B' }) }),
+      };
+    });
+    const N = valor.nome;
+    const ficaA = s.fica === 'A';
+    const vai = ficaA
+      ? [{ t: 'Agendamentos', n: '1' }, { t: 'Atendimentos', n: '0' }, { t: 'Recebimentos', n: '0' }, { t: 'Fotos', n: '0' }, { t: 'Termos', n: '0' }]
+      : [{ t: 'Agendamentos', n: '5' }, { t: 'Atendimentos', n: '4' }, { t: 'Recebimentos', n: '4' }, { t: 'Fotos', n: '2' }, { t: 'Termos', n: '1' }];
+    const outro = ficaA ? 'Mariana Alves Souza' : 'Mariana Alves';
+    const txtVai = 'Tudo o que está em ' + outro + ' passa para o cadastro que fica, que vai se chamar ' + N + '. O outro deixa de aparecer na busca e na lista.';
+    const par = s.feito === 'junto' ? { st: 'Juntados · desfazer até 15/12', bg: '#DCFCE7', fg: '#166534' } : s.feito === 'desfeito' ? { st: 'Junção desfeita', bg: '#F2F4F7', fg: '#344054' } : s.feito === 'dif' ? { st: 'Pessoas diferentes', bg: '#F2F4F7', fg: '#344054' } : { st: 'Aguardando decisão', bg: '#FEF3C7', fg: '#92400E' };
+    const card = (on) => ({ bd: on ? '#1976D2' : '#E1E4E8', bg: on ? '#F5FAFF' : '#FFFFFF' });
+    return {
+      sino: s.sino,
+      toggleSino: () => this.setState({ sino: !s.sino }),
+      par,
+      aberto: !s.feito,
+      feitoJunto: s.feito === 'junto',
+      feitoDif: s.feito === 'dif',
+      feitoDesfeito: s.feito === 'desfeito',
+      desfazerJuncao: () => this.setState({ feito: 'desfeito' }),
+      ficaA, ficaB: !ficaA,
+      cardA: card(ficaA), cardB: card(!ficaA),
+      setFicaA: () => this.setState({ fica: 'A' }),
+      setFicaB: () => this.setState({ fica: 'B' }),
+      campos,
+      vai, txtVai,
+      temAgendamentoVai: ficaA,
+      confirmar: s.confirmar,
+      abrirConfirmar: () => this.setState({ confirmar: true, sino: false }),
+      fecharConfirmar: () => this.setState({ confirmar: false }),
+      txtConfirmar: 'Fica um cadastro só, chamado ' + N + ', com o CPF 402.118.330-29 e os valores que você escolheu. Os 4 atendimentos, a ficha e o horário de 15/12 ficam todos nele. Dá para desfazer até 15/12/2026; depois disso, a junção fica definitiva.',
+      juntar: () => this.setState({ confirmar: false, feito: 'junto' }),
+      txtJunto: 'Agora existe um cadastro só: ' + N + '. Ele tem os 4 atendimentos, a ficha, os recebimentos e o horário de 15/12 com a Carla Souza. O aviso de possível duplicado saiu da lista de pacientes.',
+      marcarDiferentes: () => this.setState({ feito: 'dif' }),
+      desfazer: () => this.setState({ feito: '' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

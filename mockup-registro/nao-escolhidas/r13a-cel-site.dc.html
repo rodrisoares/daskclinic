@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DaskClinic · Sistema para clínicas de estética</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.st-in{animation:none!important}}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+svg{flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+input:focus{outline:none;border-color:#1976D2!important;box-shadow:0 0 0 3px rgba(25,118,210,0.18)}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px;padding:0;border:0}
+.st-wrap{padding:0 20px}
+.st-band{padding:64px 0}
+.st-gray{background:#F0F2F5}
+.st-white{background:#FFFFFF}
+.st-h2{margin:0;font-family:'Sora',sans-serif;font-size:28px;line-height:1.22;font-weight:600;letter-spacing:-0.4px;color:#1A1A2E}
+.st-lead{margin:0;font-size:16.5px;line-height:1.6;color:#475467}
+.st-pri{height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 15px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.st-pri:hover{background:#1565C0;color:#FFFFFF}
+.st-sec{height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 15px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.st-sec:hover{background:#F5F7FA;color:#1A1A2E}
+.st-lg{height:52px;padding:0 24px;font-size:16px;border-radius:12px}
+.st-nav-a{display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;color:#344054;font:500 15px 'Roboto',sans-serif;text-decoration:none}
+.st-nav-a:hover{background:#F0F2F5;color:#1A1A2E}
+.st-scr{background:#FFFFFF;border:1px solid #E1E4E8;border-radius:10px;box-shadow:0 1px 2px rgba(16,24,40,0.05),0 10px 24px rgba(16,24,40,0.07);box-sizing:border-box;overflow:hidden}
+.st-chip{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:999px;font-size:9.5px;font-weight:500;white-space:nowrap;line-height:1}
+.st-feat{background:#FFFFFF;border:1px solid #E1E4E8;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.st-stage{height:200px;box-sizing:border-box;padding:14px;background:#F0F2F5;border-bottom:1px solid #E1E4E8;overflow:hidden}
+.st-feat h3{margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600;line-height:1.3;color:#1A1A2E}
+.st-feat p{margin:0;font-size:15px;line-height:1.55;color:#475467}
+.st-ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-step{width:52px;height:52px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;padding:0}
+.st-step:hover{background:#F5F7FA}
+.st-step:disabled{opacity:0.55;cursor:not-allowed}
+.st-faq-b{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 2px;border:0;background:transparent;text-align:left;font:500 16.5px/1.4 'Roboto',sans-serif;color:#1A1A2E}
+.st-faq-b:hover{color:#1565C0}
+.st-in{animation:stIn .18s ease-out}
+@keyframes stIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.st-foot-a{color:#344054;text-decoration:none;font-size:15px}
+.st-foot-a:hover{color:#1565C0;text-decoration:underline}
+.st-foot-b{border:0;background:transparent;padding:0;color:#344054;font:400 15px 'Roboto',sans-serif;text-align:left}
+.st-foot-b:hover{color:#1565C0;text-decoration:underline}
+</style>
+</helmet>
+<div id="topo" style="font-family:'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF">
+
+<header style="background:#FFFFFF;border-bottom:1px solid #E1E4E8">
+<div class="st-wrap" style="height:64px;display:flex;align-items:center;gap:10px">
+<a href="#topo" aria-label="DaskClinic, voltar ao topo" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:#1A1A2E"><span aria-hidden="true" style="width:32px;height:32px;border-radius:9px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:17px;font-weight:700">D</span><span aria-hidden="true" style="font-family:'Sora',sans-serif;font-size:19px;font-weight:600">Dask<span style="color:#1565C0">Clinic</span></span></a>
+<a href="vf-r7a-cadastro.dc.html" class="st-pri" style="margin-left:auto;height:40px;padding:0 14px;font-size:14.5px">Teste grátis</a>
+<button type="button" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.exp }}" aria-controls="st-menu" aria-label="{{ menu.rotulo }}" style="width:44px;height:44px;flex:none;border-radius:10px;border:1px solid #D0D5DD;display:flex;align-items:center;justify-content:center;padding:0;color:#1A1A2E;{{ menu.btnCss }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ menu.ic }}"></path></svg></button>
+</div>
+<sc-if value="{{ menu.aberto }}" hint-placeholder-val="{{ false }}"><nav id="st-menu" aria-label="Seções do site" class="st-in" style="border-top:1px solid #E1E4E8;padding:4px 20px 20px;display:flex;flex-direction:column">
+<sc-for list="{{ nav }}" as="l" hint-placeholder-count="5"><a href="{{ l.href }}" onClick="{{ menu.fechar }}" style="display:flex;align-items:center;justify-content:space-between;height:52px;border-bottom:1px solid #F0F2F5;color:#1A1A2E;text-decoration:none;font:500 17px 'Roboto',sans-serif">{{ l.t }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475467" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a></sc-for>
+<a href="vf-r7b-login.dc.html" class="st-sec" style="margin-top:16px;width:100%;height:48px;font-size:16px">Entrar</a>
+</nav></sc-if>
+</header>
+
+<main>
+<section aria-labelledby="st-h1" style="background:#FFFFFF;padding:40px 0 56px">
+<div class="st-wrap" style="display:flex;flex-direction:column;gap:22px">
+<h1 id="st-h1" style="margin:0;font-family:'Sora',sans-serif;font-size:34px;line-height:1.14;font-weight:600;letter-spacing:-0.9px;color:#1A1A2E">Da avaliação ao caixa, a sua clínica de estética num sistema só.</h1>
+<p style="margin:0;font-size:16.5px;line-height:1.6;color:#3D4250">Agenda, link para a paciente marcar, ficha com fotos, financeiro, pacotes e comissões. E um painel que mostra, em reais, os orçamentos, retornos e pacotes que ainda podem virar atendimento. No computador e no celular.</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<a href="vf-r7a-cadastro.dc.html" class="st-pri st-lg" style="width:100%">Testar 7 dias grátis</a>
+<a href="vf-r7b-login.dc.html" class="st-sec st-lg" style="width:100%">Entrar</a>
+</div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px">
+<sc-for list="{{ fatos }}" as="f" hint-placeholder-count="3"><li style="display:flex;align-items:center;gap:7px;font-size:14.5px;color:#344054"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#067647" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{ f }}</li></sc-for>
+</ul>
+
+<div role="img" aria-label="Miniatura da agenda do dia da Clínica Modelo, com uma coluna e uma cor para cada profissional, e do painel de dinheiro parado, com R$ 19.740,00 em 30 pacientes." style="margin-top:12px;display:flex;flex-direction:column">
+<div class="st-scr" style="border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,0.05),0 18px 40px rgba(16,24,40,0.12)">
+<div style="height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #E1E4E8">
+<span style="font-family:'Sora',sans-serif;font-size:14px;font-weight:600">Agenda</span>
+<span style="font-size:11.5px;color:#344054">Terça, 8 de dezembro</span>
+<span style="margin-left:auto;font-size:10.5px;font-weight:500;padding:3px 8px;border-radius:6px;background:#E3F2FD;color:#1565C0">Dia</span>
+</div>
+<div style="display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));column-gap:4px;row-gap:6px;padding:8px 8px 34px">
+<span></span>
+<sc-for list="{{ hero.cols }}" as="c" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:4px;min-width:0"><span style="width:18px;height:18px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7.5px;font-weight:700;background:{{ c.av }};color:{{ c.ink }}">{{ c.ini }}</span><span class="st-ell" style="font-size:10px;font-weight:600;color:#1A1A2E">{{ c.curto }}</span></div></sc-for>
+<div style="position:relative;{{ hero.altura }}">
+<sc-for list="{{ hero.horas }}" as="h" hint-placeholder-count="3"><span style="position:absolute;left:0;font-size:9.5px;color:#616161;line-height:1;{{ h.css }}">{{ h.t }}</span></sc-for>
+<span style="position:absolute;left:0;font-size:9px;font-weight:700;color:#1565C0;line-height:1;{{ hero.agoraTxt }}">09:20</span>
+</div>
+<sc-for list="{{ hero.cols }}" as="c" hint-placeholder-count="3"><div style="position:relative;border:1px solid #E1E4E8;border-radius:6px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 41px,#EEF0F3 41px,#EEF0F3 42px);{{ hero.altura }}">
+<span style="position:absolute;left:-1px;right:-1px;height:1.5px;background:#1976D2;{{ hero.agora }}"></span>
+<sc-for list="{{ c.blocos }}" as="b" hint-placeholder-count="2"><div style="position:absolute;box-sizing:border-box;border-radius:5px;padding:3px 5px;overflow:hidden;display:flex;flex-direction:column;gap:2px;{{ b.css }}"><span class="st-ell" style="font-size:10px;font-weight:600;color:#1A1A2E;line-height:12px">{{ b.nome }}</span><sc-if value="{{ b.temChip }}" hint-placeholder-val="{{ true }}"><span class="st-chip" style="align-self:flex-start;height:14px;font-size:8.5px;padding:0 5px;{{ b.chipCss }}">{{ b.chip }}</span></sc-if></div></sc-for>
+</div></sc-for>
+</div>
+</div>
+<div class="st-scr" style="position:relative;align-self:flex-end;width:300px;margin-top:-26px;margin-right:-6px;padding:14px 16px 16px;border-radius:14px;box-shadow:0 2px 4px rgba(16,24,40,0.06),0 18px 40px rgba(16,24,40,0.18);display:flex;flex-direction:column;gap:9px">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:26px;height:26px;border-radius:8px;background:#E3F2FD;color:#1565C0;display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"></path></svg></span><span style="font-family:'Sora',sans-serif;font-size:13.5px;font-weight:600">Dinheiro parado</span><span style="margin-left:auto;font-size:10.5px;color:#616161">hoje, 09:20</span></div>
+<div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:'Sora',sans-serif;font-size:24px;font-weight:600;letter-spacing:-0.5px;line-height:1.1">R$ 19.740,00</span><span style="font-size:11.5px;color:#475467">em 30 pacientes</span></div>
+<div style="display:flex;gap:2px;height:7px;border-radius:999px;overflow:hidden"><sc-for list="{{ parado }}" as="g" hint-placeholder-count="4"><span style="height:7px;{{ g.barra }}"></span></sc-for></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 12px"><sc-for list="{{ parado }}" as="g" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:5px;font-size:10.5px;color:#344054;white-space:nowrap"><span style="width:7px;height:7px;border-radius:2px;{{ g.dot }}"></span>{{ g.curto }}<strong style="margin-left:auto;font-weight:600;color:#1A1A2E">{{ g.v }}</strong></span></sc-for></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="funcionalidades" aria-labelledby="st-func-t" class="st-band st-gray">
+<div class="st-wrap" style="display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 id="st-func-t" class="st-h2">Tudo o que a clínica usa no dia, da agenda ao caixa</h2>
+<p class="st-lead">Todos os recursos estão liberados para todas as clínicas, com qualquer quantidade de vagas. As imagens são miniaturas das telas do sistema, com os dados de exemplo da Clínica Modelo.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px">
+<article class="st-feat">
+<div class="st-stage"><div class="st-scr" role="img" aria-label="Miniatura da agenda: Dra. Ana Lima com Juliana Prado em atendimento e Helena Duarte confirmada; Carla Souza com Larissa Costa, que já chegou." style="height:172px;display:flex;flex-direction:column">
+<div style="height:28px;flex:none;display:flex;align-items:center;gap:6px;padding:0 9px;border-bottom:1px solid #E1E4E8"><span style="font-size:11px;font-weight:600">Terça, 8 de dezembro</span><span style="margin-left:auto;font-size:9.5px;font-weight:500;padding:2px 7px;border-radius:6px;background:#E3F2FD;color:#1565C0">Dia</span></div>
+<div style="display:grid;grid-template-columns:26px repeat(2,minmax(0,1fr));column-gap:4px;row-gap:4px;padding:6px 8px 0">
+<span></span>
+<sc-for list="{{ mini.cols }}" as="c" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:5px;min-width:0"><span style="width:16px;height:16px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7.5px;font-weight:700;background:{{ c.av }};color:{{ c.ink }}">{{ c.ini }}</span><span class="st-ell" style="font-size:10px;font-weight:600">{{ c.nome }}</span></div></sc-for>
+<div style="position:relative;{{ mini.altura }}"><sc-for list="{{ mini.horas }}" as="h" hint-placeholder-count="2"><span style="position:absolute;left:0;font-size:9px;color:#616161;line-height:1;{{ h.css }}">{{ h.t }}</span></sc-for></div>
+<sc-for list="{{ mini.cols }}" as="c" hint-placeholder-count="2"><div style="position:relative;border:1px solid #E1E4E8;border-bottom:0;border-radius:6px 6px 0 0;{{ mini.altura }}">
+<span style="position:absolute;left:-1px;right:-1px;height:1.5px;background:#1976D2;{{ mini.agora }}"></span>
+<sc-for list="{{ c.blocos }}" as="b" hint-placeholder-count="2"><div style="position:absolute;box-sizing:border-box;border-radius:5px;padding:3px 5px;overflow:hidden;display:flex;flex-direction:column;gap:2px;{{ b.css }}"><span class="st-ell" style="font-size:10px;font-weight:600;color:#1A1A2E;line-height:12px">{{ b.nome }}</span><sc-if value="{{ b.temChip }}" hint-placeholder-val="{{ true }}"><span class="st-chip" style="align-self:flex-start;height:14px;font-size:8.5px;padding:0 5px;{{ b.chipCss }}">{{ b.chip }}</span></sc-if></div></sc-for>
+</div></sc-for>
+</div>
+</div></div>
+<div style="padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px"><h3>Agenda</h3><p>Uma coluna e uma cor por profissional, grade de 15 minutos, encaixes e bloqueios. Cada horário mostra se a paciente confirmou, chegou ou faltou.</p></div>
+</article>
+
+<article class="st-feat">
+<div class="st-stage" style="display:flex;align-items:flex-start;gap:10px;padding-bottom:0"><div role="img" aria-label="Miniatura do link público: a clínica manda o endereço daskclinic.com.br/clinica-modelo e a paciente vê os serviços para agendar no celular." style="display:flex;gap:10px;width:100%;height:186px">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding-top:22px">
+<div style="align-self:flex-start;max-width:100%;box-sizing:border-box;padding:7px 8px 5px;border-radius:9px 9px 9px 2px;background:#FFFFFF;font-size:10px;line-height:1.4;color:#1A1A2E;box-shadow:0 1px 1px rgba(0,0,0,0.08)">Agende pelo link:<br><span style="color:#1565C0;text-decoration:underline">daskclinic.com.br/<wbr>clinica-modelo</span></div>
+<div style="max-width:100%;box-sizing:border-box;padding:6px 8px;border-radius:8px;background:#FFFFFF;border:1px solid #E1E4E8;box-shadow:inset 3px 0 0 #B45309;display:flex;flex-direction:column;gap:2px"><span style="font-size:9.5px;font-weight:600;color:#1A1A2E">Solicitação online</span><span style="font-size:9px;line-height:1.35;color:#344054">Sofia Martins pediu avaliação facial hoje, 11:00</span></div>
+</div>
+<div style="flex:0 0 136px;height:186px;box-sizing:border-box;border:5px solid #1A1A2E;border-bottom:0;border-radius:20px 20px 0 0;background:#FFFFFF;overflow:hidden;display:flex;flex-direction:column">
+<div style="height:24px;flex:none;background:#E3F2FD"></div>
+<div style="padding:0 9px;display:flex;flex-direction:column;gap:3px;margin-top:-13px">
+<span style="width:26px;height:26px;border-radius:50%;border:2px solid #FFFFFF;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:9.5px;font-weight:700">CM</span>
+<span style="font-family:'Sora',sans-serif;font-size:11.5px;font-weight:600;line-height:1.2">Clínica Modelo</span>
+<span class="st-ell" style="font-size:8.5px;color:#475467">Estética facial e corporal</span>
+<span style="font-size:9.5px;font-weight:600;margin-top:4px">Agende online</span>
+<span style="display:flex;flex-direction:column;padding:4px 6px;border:1px solid #E1E4E8;border-radius:6px"><span style="font-size:9px;font-weight:600">Avaliação facial</span><span style="font-size:8.5px;color:#475467">30 min · R$ 150,00</span></span>
+<span style="display:flex;flex-direction:column;padding:4px 6px;border:1px solid #E1E4E8;border-radius:6px"><span style="font-size:9px;font-weight:600">Limpeza de pele</span><span style="font-size:8.5px;color:#475467">60 min · R$ 180,00</span></span>
+<span style="margin-top:3px;height:20px;border-radius:6px;background:#1976D2;color:#FFFFFF;font-size:9px;font-weight:600;display:flex;align-items:center;justify-content:center">Agendar horário</span>
+</div>
+</div>
+</div></div>
+<div style="padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px"><h3>Link para a paciente marcar</h3><p>A paciente escolhe o serviço, a profissional e um horário livre pelo celular. Você decide se o pedido entra direto na agenda ou espera a sua aprovação.</p></div>
+</article>
+
+<article class="st-feat">
+<div class="st-stage"><div class="st-scr" role="img" aria-label="Miniatura da ficha de Juliana Prado: alergia a lidocaína em destaque, fotos de antes e depois e o termo de uso de imagem só para o prontuário." style="height:172px;padding:9px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:7px"><span style="width:24px;height:24px;border-radius:50%;background:#E3F2FD;color:#0D47A1;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700">JP</span><span style="display:flex;flex-direction:column"><span style="font-family:'Sora',sans-serif;font-size:11px;font-weight:600;line-height:1.2">Juliana Prado</span><span style="font-size:9px;color:#475467">34 anos · paciente desde mar/2024</span></span></div>
+<div style="display:flex;align-items:center;gap:5px;padding:3px 7px;border-radius:6px;background:#FEF3F2;border:1px solid #FDA29B;font-size:9.5px;color:#912018"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9 16H3zM12 10v4M12 17v.01"></path></svg><strong style="font-weight:600">Alergia: lidocaína</strong></div>
+<div style="display:flex;gap:10px;font-size:9.5px;color:#475467;border-bottom:1px solid #E1E4E8"><span style="padding-bottom:3px">Ficha</span><span style="padding-bottom:3px;color:#1565C0;font-weight:600;box-shadow:inset 0 -2px 0 #1976D2">Fotos (6)</span><span style="padding-bottom:3px">Termos (2)</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;min-height:0">
+<sc-for list="{{ fotos }}" as="ft" hint-placeholder-count="2"><div style="position:relative;border-radius:6px;background:linear-gradient(160deg,#F2F4F7,#E4E7EC);overflow:hidden;display:flex;align-items:center;justify-content:center"><svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#667085" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M24 7c-8 0-13 6.5-13 15 0 9 5.6 18 13 18s13-9 13-18c0-8.5-5-15-13-15z"></path><path d="M18.5 21.5h3M26.5 21.5h3M24 24v5M21 33c1.8 1.2 4.2 1.2 6 0"></path></svg><span style="position:absolute;left:4px;bottom:4px;font-size:8.5px;font-weight:500;padding:1px 5px;border-radius:4px;background:#FFFFFF;color:#344054">{{ ft }}</span></div></sc-for>
+</div>
+<span style="display:flex;align-items:center;gap:4px;font-size:9px;color:#344054"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#067647" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Uso de imagem: só no prontuário</span>
+</div></div>
+<div style="padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px"><h3>Ficha e fotos</h3><p>Anamnese, avaliação, evolução de cada sessão e fotos de antes e depois. Alergias em destaque para toda a equipe e termos assinados na tela.</p></div>
+</article>
+
+<article class="st-feat">
+<div class="st-stage"><div class="st-scr" role="img" aria-label="Miniatura do caixa de hoje: R$ 1.470,00 recebidos, com um PIX de Mariana Alves, um crédito parcelado de Juliana Prado e um estorno de Renata Dias." style="height:172px;padding:9px 10px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:baseline;gap:6px"><span style="font-family:'Sora',sans-serif;font-size:11.5px;font-weight:600">Caixa de hoje</span><span style="font-size:9px;color:#475467">aberto às 08:02</span></div>
+<div style="display:flex;flex-direction:column;padding:5px 8px;border-radius:7px;background:#F9FAFB;border:1px solid #E1E4E8;box-shadow:inset 0 2px 0 #079455"><span style="font-size:9px;color:#344054">Recebido hoje</span><span style="font-family:'Sora',sans-serif;font-size:15px;font-weight:600;line-height:1.2">R$ 1.470,00</span></div>
+<sc-for list="{{ caixa }}" as="m" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid #F0F2F5"><span style="font-size:9px;color:#475467;width:24px">{{ m.h }}</span><span style="display:flex;flex-direction:column;min-width:0;flex:1"><span class="st-ell" style="font-size:9.5px;font-weight:600">{{ m.nome }}</span><span class="st-ell" style="font-size:8.5px;color:#475467">{{ m.forma }}</span></span><span style="font-size:9.5px;font-weight:600;{{ m.cor }}">{{ m.v }}</span></div></sc-for>
+</div></div>
+<div style="padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px"><h3>Financeiro</h3><p>Cobrança com uma ou mais formas de pagamento, caixa do dia com abertura e fechamento, estornos com motivo, contas a pagar e fluxo de caixa.</p></div>
+</article>
+
+<article class="st-feat">
+<div class="st-stage"><div class="st-scr" role="img" aria-label="Miniatura do pacote de Mariana Alves: drenagem linfática, 6 de 10 sessões restantes, com 4 feitas, 2 marcadas e 4 para marcar." style="height:172px;padding:9px 10px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;flex-direction:column"><span style="font-family:'Sora',sans-serif;font-size:11.5px;font-weight:600">Pacote de Mariana Alves</span><span style="font-size:9px;color:#475467">Drenagem linfática · 10 sessões</span></div>
+<div style="display:flex;align-items:baseline;gap:5px"><span style="font-family:'Sora',sans-serif;font-size:22px;font-weight:600;line-height:1">6</span><span style="font-size:9.5px;color:#344054">de 10 sessões restantes</span></div>
+<div style="display:flex;height:6px;border-radius:999px;background:#E9EDF3;overflow:hidden"><span style="width:40%;background:#15803D"></span><span style="width:20%;background:#90CAF9"></span></div>
+<span style="font-size:9px;color:#475467">4 feitas · 2 marcadas · 4 para marcar</span>
+<sc-for list="{{ sessoes }}" as="s" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:6px;background:#F9FAFB"><span style="font-size:9px;color:#475467;width:14px">{{ s.n }}</span><span class="st-chip" style="height:14px;font-size:8.5px;width:56px;justify-content:center;{{ s.css }}">{{ s.t }}</span><span class="st-ell" style="font-size:9px;color:#344054">{{ s.q }}</span></div></sc-for>
+</div></div>
+<div style="padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px"><h3>Pacotes</h3><p>Pacotes de sessões com validade, saldo de cada paciente e todas as sessões marcadas de uma vez. Cada sessão feita desconta do pacote, sem nova cobrança.</p></div>
+</article>
+
+<article class="st-feat">
+<div class="st-stage"><div class="st-scr" role="img" aria-label="Miniatura das comissões de novembro: Carla Souza, R$ 3.420,00, paga em 05/12; Beatriz Melo, R$ 2.152,50, venceu em 05/12." style="height:172px;padding:9px 10px;display:flex;flex-direction:column;gap:7px">
+<span style="font-family:'Sora',sans-serif;font-size:11.5px;font-weight:600">Comissões de novembro</span>
+<sc-for list="{{ comissoes }}" as="c" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:4px;padding:6px 8px;border:1px solid #E1E4E8;border-radius:7px"><div style="display:flex;align-items:center;gap:6px"><span style="width:20px;height:20px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7.5px;font-weight:700;{{ c.av }}">{{ c.ini }}</span><span style="display:flex;flex-direction:column;min-width:0;flex:1"><span class="st-ell" style="font-size:9.5px;font-weight:600">{{ c.nome }}</span><span class="st-ell" style="font-size:8.5px;color:#475467">{{ c.regra }}</span></span><span class="st-chip" style="height:14px;font-size:8.5px;{{ c.chipCss }}">{{ c.chip }}</span></div><div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-family:'Sora',sans-serif;font-size:13px;font-weight:600">{{ c.v }}</span><span style="font-size:8.5px;color:#475467">{{ c.sobre }}</span></div></div></sc-for>
+<span style="font-size:9px;color:#475467">Dra. Ana Lima: dona que também atende, sem comissão</span>
+</div></div>
+<div style="padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px"><h3>Comissões</h3><p>Percentual ou valor fixo por profissional e por serviço, calculado sobre o que a paciente pagou. Cada profissional vê só as próprias.</p></div>
+</article>
+
+<article class="st-feat">
+<div class="st-stage"><div class="st-scr" role="img" aria-label="Miniatura dos relatórios: faturamento de R$ 11.840,00 em dezembro até hoje, 8,0% acima do mesmo período de novembro, com 3 faltas e 16,7% de conversão das avaliações." style="height:172px;padding:9px 10px;display:flex;flex-direction:column;gap:5px">
+<span style="font-size:9.5px;color:#344054">Quanto entrou em dezembro até hoje?</span>
+<span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600;line-height:1.1">R$ 11.840,00</span>
+<span style="display:flex;align-items:center;gap:4px;font-size:9px;color:#067647"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"></path></svg>+8,0% sobre 01 a 08/11</span>
+<div style="display:flex;align-items:flex-end;gap:12px;height:50px;padding:0 6px;border-bottom:1px solid #D0D5DD;margin-top:2px">
+<sc-for list="{{ barras }}" as="b" hint-placeholder-count="4"><span style="flex:1;border-radius:3px 3px 0 0;{{ b.css }}"></span></sc-for>
+</div>
+<div style="display:flex;gap:12px;padding:0 6px"><sc-for list="{{ barras }}" as="b" hint-placeholder-count="4"><span style="flex:1;text-align:center;font-size:8.5px;color:#475467">{{ b.t }}</span></sc-for></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px"><span style="display:flex;flex-direction:column;padding:3px 7px;border-radius:6px;background:#F9FAFB"><span style="font-size:8.5px;color:#475467">Faltas</span><span style="font-size:10.5px;font-weight:600">3 · 8,8%</span></span><span style="display:flex;flex-direction:column;padding:3px 7px;border-radius:6px;background:#F9FAFB"><span style="font-size:8.5px;color:#475467">Conversão</span><span style="font-size:10.5px;font-weight:600">16,7%</span></span></div>
+</div></div>
+<div style="padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px"><h3>Relatórios</h3><p>Faturamento, faltas, conversão das avaliações, pacientes novas e recorrentes, ocupação da agenda e ticket médio, sempre comparados com o mês anterior.</p></div>
+</article>
+
+<article class="st-feat">
+<div class="st-stage" style="background:#E9E3DA"><div role="img" aria-label="Miniatura de uma mensagem de lembrete no WhatsApp para Larissa Costa, já escrita com a data, a hora, a profissional e o link para confirmar ou remarcar." style="height:172px;display:flex;flex-direction:column;gap:7px">
+<span style="align-self:center;font-size:9px;padding:2px 8px;border-radius:6px;background:#FFFFFF;color:#3D4250">Para: Larissa Costa · (11) 97788-1290</span>
+<div style="align-self:flex-end;max-width:94%;box-sizing:border-box;padding:7px 9px 5px;border-radius:9px 2px 9px 9px;background:#D9FDD3;font-size:10px;line-height:1.45;color:#1A1A2E;box-shadow:0 1px 1px rgba(0,0,0,0.08)">Oi, Larissa! Passando para lembrar do seu horário amanhã, 15/12 (terça), às 11:00, com Carla Souza. Chegue 10 minutinhos antes. Para confirmar ou remarcar: daskclinic.com.br/a/7Kq2Xp<span style="display:block;text-align:right;font-size:8.5px;color:#475467;margin-top:1px">09:20</span></div>
+</div></div>
+<div style="padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px"><h3>WhatsApp</h3><p>Confirmação, lembrete, link do agendamento e orçamento com a mensagem já escrita. Os modelos são da clínica, e quem envia confere antes de mandar.</p></div>
+</article>
+</div>
+</div>
+</section>
+
+<section id="diferencial" aria-labelledby="st-dif-t" class="st-band st-white">
+<div class="st-wrap" style="display:flex;flex-direction:column;gap:36px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 id="st-dif-t" class="st-h2">Saiba quantas avaliações viram tratamento e quanto dinheiro está parado</h2>
+<p class="st-lead">Avaliação que não vira orçamento, pacote que para no meio, paciente que não volta: a DaskClinic mostra cada caso com o valor em reais. Veja com os números da Clínica Modelo.</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-family:'Sora',sans-serif;font-size:21px;font-weight:600;line-height:1.3">O funil da avaliação ao tratamento</h3>
+<p style="margin:0;font-size:15.5px;line-height:1.6;color:#475467">Cada avaliação vira, ou não, um orçamento, e cada orçamento é aprovado, recusado ou vence. O funil conta tudo por mês e por profissional, com os motivos de perda.</p>
+</div>
+<div class="st-scr" role="img" aria-label="Exemplo do funil de novembro de 2026: 31 avaliações, 27 orçamentos e 14 aprovados. 4 avaliações ficaram sem proposta e 13 orçamentos não fecharam: 6 recusados, 3 vencidos e 4 ainda abertos. Motivos das recusas: preço 3, vou pensar 1, foi para outra clínica 1, outro 1." style="border-radius:14px;padding:18px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Funil das avaliações</span><span style="font-size:12px;color:#475467">Clínica Modelo · novembro de 2026</span></div>
+<sc-for list="{{ funil }}" as="f" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:5px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span style="font-size:13.5px;color:#344054">{{ f.t }}</span><span style="font-size:12px;color:#475467">{{ f.p }}</span></div><span style="height:30px;border-radius:7px;background:#F0F2F5;overflow:hidden;display:flex"><span style="display:flex;align-items:center;padding:0 10px;box-sizing:border-box;border-radius:7px;font-family:'Sora',sans-serif;font-size:15px;font-weight:600;color:#FFFFFF;{{ f.css }}">{{ f.n }}</span></span><sc-if value="{{ f.temNota }}" hint-placeholder-val="{{ true }}"><span style="font-size:12.5px;line-height:1.4;{{ f.notaCor }}">{{ f.nota }}</span></sc-if></div></sc-for>
+<div style="border-top:1px solid #E1E4E8;padding-top:12px;display:flex;flex-direction:column;gap:7px"><span style="font-size:12.5px;font-weight:600;color:#344054">Por que não fecharam · 6 recusas</span>
+<sc-for list="{{ motivos }}" as="m" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:128px minmax(0,1fr) 14px;align-items:center;gap:8px"><span style="font-size:12px;color:#344054">{{ m.t }}</span><span style="height:6px;border-radius:999px;background:#F0F2F5;overflow:hidden;display:flex"><span style="border-radius:999px;{{ m.css }}"></span></span><span style="font-size:12px;font-weight:600;text-align:right">{{ m.n }}</span></div></sc-for>
+</div>
+</div>
+<p style="margin:0;font-size:15px;line-height:1.6;color:#344054;padding-left:14px;border-left:3px solid #1976D2">Em novembro, 31 avaliações geraram 27 orçamentos e 14 aprovações: 45,2% das avaliações viraram tratamento. Preço foi o motivo de 3 das 6 recusas, e 4 avaliações ficaram sem proposta, à espera de um orçamento.</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-family:'Sora',sans-serif;font-size:21px;font-weight:600;line-height:1.3">O painel do dinheiro parado</h3>
+<p style="margin:0;font-size:15.5px;line-height:1.6;color:#475467">Orçamentos sem resposta, retornos vencidos, pacotes com sessões paradas e pacientes que não voltam há mais de 90 dias, com o valor estimado e o botão do WhatsApp em cada um.</p>
+</div>
+<div class="st-scr" role="img" aria-label="Exemplo do dinheiro parado da Clínica Modelo hoje: R$ 19.740,00 em 30 pacientes. Orçamentos abertos R$ 9.890,00, pacotes parados R$ 1.930,00, retornos vencidos R$ 3.020,00 e sumidos R$ 4.900,00. Em destaque, Débora Matos, com 2 sessões de limpeza de pele paradas, R$ 280,00." style="border-radius:14px;padding:18px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Dinheiro parado</span><span style="font-size:12px;color:#475467">Clínica Modelo · hoje, 09:20</span></div>
+<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-family:'Sora',sans-serif;font-size:28px;font-weight:600;letter-spacing:-0.6px;line-height:1.1">R$ 19.740,00</span><span style="font-size:13px;color:#475467">em 30 pacientes</span></div>
+<sc-for list="{{ parado }}" as="g" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:5px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:7px;font-size:13.5px;color:#1A1A2E"><span style="width:9px;height:9px;border-radius:2px;{{ g.dot }}"></span>{{ g.t }}<span style="font-size:11.5px;color:#475467">{{ g.n }}</span></span><span style="font-size:13.5px;font-weight:600;white-space:nowrap">{{ g.v }}</span></div><span style="height:7px;border-radius:999px;background:#F0F2F5;overflow:hidden;display:flex"><span style="border-radius:999px;{{ g.linha }}"></span></span></div></sc-for>
+<div style="margin-top:4px;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:#F5F3FF;border:1px solid #DDD6FE">
+<div style="display:flex;align-items:flex-start;gap:10px"><span style="width:28px;height:28px;flex:none;border-radius:50%;background:#EDE9FE;color:#4A1FB8;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700">DM</span><span style="display:flex;flex-direction:column;flex:1;min-width:0"><span style="font-size:13.5px;font-weight:600">Débora Matos: 2 sessões pagas paradas</span><span style="font-size:12px;line-height:1.4;color:#475467">Limpeza de pele · última sessão há 52 dias · vence em 03/01/2027</span></span><span style="font-size:13.5px;font-weight:600;white-space:nowrap">R$ 280,00</span></div>
+<span style="align-self:flex-start;margin-left:38px;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;border:1px solid #A6E4B8;background:#F0FBF3;color:#14532D;font-size:12.5px;font-weight:500"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>WhatsApp</span>
+</div>
+</div>
+<p style="margin:0;font-size:15px;line-height:1.6;color:#344054;padding-left:14px;border-left:3px solid #6D28D9">Hoje, a Clínica Modelo tem R$ 19.740,00 parados em 30 pacientes. A Débora Matos pagou um pacote e tem 2 sessões sem usar há 52 dias: se ele vencer, ela perde as sessões e a clínica, a cliente. Um WhatsApp resolve.</p>
+</div>
+
+<div style="padding:14px 16px;border-radius:12px;background:#F5FAFF;border:1px solid #CFE3FA"><span style="font-size:14px;line-height:1.55;color:#0D3C78"><strong style="font-weight:600">Como estimamos:</strong> o orçamento conta pelo valor dele; o pacote, pelas sessões que faltam; o retorno, pelo preço atual do serviço; e a paciente sumida, pelo ticket médio dos últimos 12 meses. A recepção recebe as listas para entrar em contato, sem ver os totais.</span></div>
+<div style="display:flex;flex-direction:column;gap:10px"><a href="vf-r7a-cadastro.dc.html" class="st-pri st-lg" style="width:100%">Testar 7 dias grátis</a><span style="font-size:14.5px;color:#475467;text-align:center">O funil e o dinheiro parado estão liberados desde o teste.</span></div>
+</div>
+</section>
+
+<section id="perfis" aria-labelledby="st-perf-t" class="st-band st-gray">
+<div class="st-wrap" style="display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 id="st-perf-t" class="st-h2">Cada pessoa da equipe vê o que precisa</h2>
+<p class="st-lead">Os papéis já vêm prontos. No preço, conta só quem tem agenda: cada pessoa que atende ocupa uma vaga.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<sc-for list="{{ perfis }}" as="p" hint-placeholder-count="3"><article style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:16px;padding:22px 20px 24px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;{{ p.icCss }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ p.ic }}"></path></svg></span><h3 style="margin:0;font-family:'Sora',sans-serif;font-size:22px;font-weight:600">{{ p.nome }}</h3></div>
+<span style="align-self:flex-start;display:inline-flex;align-items:center;min-height:28px;padding:3px 12px;box-sizing:border-box;border-radius:999px;font-size:13.5px;font-weight:600;{{ p.vagaCss }}">{{ p.vaga }}</span>
+<p style="margin:0;font-size:15.5px;line-height:1.6;color:#344054">{{ p.txt }}</p>
+<ul style="list-style:none;margin:0;padding:14px 0 0;border-top:1px solid #E1E4E8;display:flex;flex-direction:column;gap:9px">
+<sc-for list="{{ p.itens }}" as="i" hint-placeholder-count="4"><li style="display:flex;gap:10px;font-size:14.5px;line-height:1.5;color:#344054"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{ p.check }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top:2px"><path d="{{ i.ic }}"></path></svg><span>{{ i.t }}</span></li></sc-for>
+</ul>
+</article></sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:16px;background:#FFFFFF;border:1px solid #E1E4E8">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Exemplo com 2 vagas</span><span style="font-size:14px;line-height:1.55;color:#475467">Recepção, quantas a clínica quiser, nos dois casos.</span></div>
+<sc-for list="{{ exemplos }}" as="e" hint-placeholder-count="2"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:12px;border-top:1px solid #F0F2F5"><sc-for list="{{ e.pessoas }}" as="x" hint-placeholder-count="4"><span style="display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:999px;font-size:13px;box-sizing:border-box;{{ x.css }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ x.ic }}"></path></svg>{{ x.t }}</span></sc-for><span style="font-size:13px;font-weight:600;color:#0D47A1;margin-left:2px">{{ e.total }}</span></div></sc-for>
+</div>
+</div>
+</section>
+
+<section id="precos" aria-labelledby="st-prec-t" class="st-band st-white">
+<div class="st-wrap" style="display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 id="st-prec-t" class="st-h2">Preço por vaga, com todos os recursos</h2>
+<p class="st-lead">O valor base já inclui 1 vaga. Cada vaga a mais custa R$ 22,90 por mês, em qualquer ciclo, sem faixas e sem teto.</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:20px;padding:22px 18px;border-radius:18px;background:#F5FAFF;border:1px solid #BBDEFB">
+<div style="display:flex;flex-direction:column;gap:12px">
+<label for="st-vagas" style="font-family:'Sora',sans-serif;font-size:20px;font-weight:600;line-height:1.3">Quantas vagas a sua clínica precisa?</label>
+<p id="st-vagas-ajuda" style="margin:0;font-size:15px;line-height:1.55;color:#344054">Uma vaga para cada pessoa que atende: cada profissional e o dono que também atende. Comece com 1 e aumente quando quiser.</p>
+<div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+<button type="button" class="st-step" onClick="{{ sim.menos }}" disabled="{{ sim.minimo }}" aria-controls="st-vagas" aria-label="Uma vaga a menos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<input id="st-vagas" type="text" inputmode="numeric" autocomplete="off" value="{{ sim.txt }}" onInput="{{ sim.digitar }}" aria-describedby="st-vagas-ajuda st-vagas-erro" aria-invalid="{{ sim.inval }}" style="width:92px;height:52px;box-sizing:border-box;border-radius:12px;border:1px solid #7D8696;background:#FFFFFF;text-align:center;font-family:'Sora',sans-serif;font-size:24px;font-weight:600;color:#1A1A2E;border-color:{{ sim.borda }}">
+<button type="button" class="st-step" onClick="{{ sim.mais }}" aria-controls="st-vagas" aria-label="Uma vaga a mais"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<span style="font-size:16px;color:#344054">{{ sim.palavra }}</span>
+</div>
+<sc-if value="{{ sim.temErro }}" hint-placeholder-val="{{ false }}"><span id="st-vagas-erro" role="alert" style="display:flex;gap:6px;align-items:flex-start;font-size:14px;line-height:1.45;color:#B42318"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top:1px"><path d="M12 3.5l9 16H3zM12 10v4M12 17v.01"></path></svg>{{ sim.erro }}</span></sc-if>
+</div>
+<div style="background:#FFFFFF;border:1px solid #CFE3FA;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:11px">
+<span style="font-size:15px;font-weight:600;color:#1A1A2E">Quem conta no preço</span>
+<sc-for list="{{ contam }}" as="c" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:10px;font-size:14.5px;color:#344054"><span style="width:26px;height:26px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;{{ c.icCss }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ c.ic }}"></path></svg></span><span style="flex:1">{{ c.t }}</span><span style="font-size:13.5px;font-weight:600;{{ c.vCor }}">{{ c.v }}</span></div></sc-for>
+<span style="font-size:13.5px;line-height:1.5;color:#475467;padding-top:10px;border-top:1px solid #E1E4E8">A recepção e o dono que não atende não contam, sem limite de pessoas.</span>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:22px">
+<sc-for list="{{ sim.ciclos }}" as="c" hint-placeholder-count="3"><article style="position:relative;background:#FFFFFF;border-radius:18px;padding:22px 20px 20px;display:flex;flex-direction:column;gap:14px;{{ c.css }}">
+<sc-if value="{{ c.selo }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-14px;right:18px;height:28px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:#1976D2;color:#FFFFFF;font-size:13px;font-weight:600">Maior desconto</span></sc-if>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3 style="margin:0;font-family:'Sora',sans-serif;font-size:20px;font-weight:600">{{ c.nome }}</h3><span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;{{ c.descCss }}">{{ c.desc }}</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-family:'Sora',sans-serif;font-size:36px;font-weight:600;letter-spacing:-1px;line-height:1.1;overflow-wrap:anywhere">{{ c.grande }}</span><span style="font-size:15px;color:#475467">por mês</span></div><span style="font-size:14px;color:#475467">{{ c.quando }}</span></div>
+<span style="display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.45;font-weight:500;{{ c.ecoCor }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top:1px"><path d="{{ c.ecoIc }}"></path></svg>{{ c.eco }}</span>
+<dl style="margin:0;padding-top:12px;border-top:1px solid #E1E4E8;display:flex;flex-direction:column;gap:7px;font-size:13.5px">
+<sc-for list="{{ c.linhas }}" as="l" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:10px;{{ l.css }}"><dt>{{ l.t }}</dt><dd style="margin:0;white-space:nowrap">{{ l.v }}</dd></div></sc-for>
+</dl>
+</article></sc-for>
+</div>
+<span class="vh" aria-live="polite">{{ sim.resumo }}</span>
+
+<div style="display:flex;flex-direction:column;gap:18px">
+<a href="vf-r7a-cadastro.dc.html" class="st-pri st-lg" style="width:100%;height:56px;font-size:16.5px;white-space:normal;text-align:center">{{ sim.botao }}</a>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ garantias }}" as="g" hint-placeholder-count="4"><li style="display:flex;align-items:center;gap:8px;font-size:15px;color:#344054"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#067647" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{ g }}</li></sc-for>
+</ul>
+<p style="margin:0;font-size:14px;line-height:1.55;color:#475467">O desconto do semestral e do anual vale só no valor base. Você escolhe o ciclo depois do cadastro, em Meu plano, até pagar a 1ª fatura; o padrão é o mensal.</p>
+</div>
+</div>
+</section>
+
+<section id="seguranca" aria-labelledby="st-seg-t" class="st-band st-gray">
+<div class="st-wrap" style="display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 id="st-seg-t" class="st-h2">Os dados das pacientes ficam protegidos</h2>
+<p style="margin:0;font-size:16px;line-height:1.6;color:#475467">Ficha e fotos são dados de saúde, que a LGPD trata como sensíveis. A clínica é a controladora dos dados das pacientes, e a DaskClinic é a operadora: guarda e protege, e quem decide é a clínica.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:26px">
+<sc-for list="{{ seguranca }}" as="s" hint-placeholder-count="6"><div style="display:flex;gap:14px"><span style="width:42px;height:42px;flex:none;border-radius:12px;background:#FFFFFF;border:1px solid #E1E4E8;color:#1565C0;display:flex;align-items:center;justify-content:center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ s.ic }}"></path></svg></span><div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-family:'Sora',sans-serif;font-size:16.5px;font-weight:600;line-height:1.35">{{ s.t }}</h3><p style="margin:0;font-size:14.5px;line-height:1.6;color:#475467">{{ s.d }}</p></div></div></sc-for>
+</div>
+</div>
+</section>
+
+<section id="perguntas" aria-labelledby="st-faq-t" class="st-band st-white">
+<div class="st-wrap" style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<h2 id="st-faq-t" class="st-h2">Perguntas frequentes</h2>
+<p style="margin:0;font-size:16px;line-height:1.6;color:#475467">Sobre o teste, o preço, o pagamento e os seus dados.</p>
+</div>
+<div style="border-top:1px solid #E1E4E8">
+<sc-for list="{{ faq }}" as="f" hint-placeholder-count="5"><div style="border-bottom:1px solid #E1E4E8">
+<h3 style="margin:0"><button type="button" class="st-faq-b" id="{{ f.id }}" aria-expanded="{{ f.exp }}" aria-controls="{{ f.pid }}" onClick="{{ f.toggle }}"><span>{{ f.q }}</span><span style="width:32px;height:32px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;{{ f.icCss }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ f.ic }}"></path></svg></span></button></h3>
+<sc-if value="{{ f.aberta }}" hint-placeholder-val="{{ false }}"><div id="{{ f.pid }}" role="region" aria-labelledby="{{ f.id }}" class="st-in" style="padding:0 4px 20px"><p style="margin:0;font-size:15.5px;line-height:1.65;color:#344054">{{ f.a }}</p></div></sc-if>
+</div></sc-for>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="st-fim-t" style="background:#0D47A1 linear-gradient(165deg,#0B3C8C 0%,#0D47A1 45%,#1565C0 100%);color:#FFFFFF;padding:56px 0">
+<div class="st-wrap" style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 id="st-fim-t" style="margin:0;font-family:'Sora',sans-serif;font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-0.5px">Teste com a agenda da sua clínica</h2>
+<p style="margin:0;font-size:16px;line-height:1.6;color:#FFFFFF">7 dias com tudo liberado, sem cartão. Os serviços já vêm carregados para o seu tipo de clínica, e o link para as pacientes fica pronto no primeiro acesso.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<a href="vf-r7a-cadastro.dc.html" class="st-lg" style="display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:12px;background:#FFFFFF;color:#0D47A1;font:500 16px 'Roboto',sans-serif;text-decoration:none">Testar 7 dias grátis</a>
+<a href="vf-r7b-login.dc.html" class="st-lg" style="display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:12px;border:1px solid #FFFFFF;background:transparent;color:#FFFFFF;font:500 16px 'Roboto',sans-serif;text-decoration:none">Entrar</a>
+</div>
+</div>
+</section>
+</main>
+
+<footer style="background:#F0F2F5;padding:40px 0 32px">
+<div class="st-wrap" style="display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<a href="#topo" aria-label="DaskClinic, voltar ao topo" style="align-self:flex-start;display:flex;align-items:center;gap:10px;text-decoration:none;color:#1A1A2E"><span aria-hidden="true" style="width:32px;height:32px;border-radius:9px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:17px;font-weight:700">D</span><span aria-hidden="true" style="font-family:'Sora',sans-serif;font-size:19px;font-weight:600">Dask<span style="color:#1565C0">Clinic</span></span></a>
+<p style="margin:0;font-size:14.5px;line-height:1.6;color:#475467">Sistema de gestão para clínicas de estética: agenda, pacientes, atendimento, financeiro e vendas.</p>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px 20px">
+<nav aria-label="Seções do site, no rodapé" style="display:flex;flex-direction:column;gap:10px"><span style="font-size:14px;font-weight:600;color:#1A1A2E">O site</span><sc-for list="{{ navRodape }}" as="l" hint-placeholder-count="6"><a href="{{ l.href }}" class="st-foot-a">{{ l.t }}</a></sc-for></nav>
+<div style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:14px;font-weight:600;color:#1A1A2E">Sua conta</span><a href="vf-r7b-login.dc.html" class="st-foot-a">Entrar</a><a href="vf-r7a-cadastro.dc.html" class="st-foot-a">Teste grátis</a></div>
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:14px;font-weight:600;color:#1A1A2E">Documentos</span><button type="button" class="st-foot-b" onClick="{{ juridico.termos }}" aria-controls="st-aviso">Termos de uso</button><button type="button" class="st-foot-b" onClick="{{ juridico.privacidade }}" aria-controls="st-aviso">Política de privacidade</button></div>
+</div>
+</div>
+<div id="st-aviso" role="status"><sc-if value="{{ juridico.tem }}" hint-placeholder-val="{{ false }}"><div class="st-in" style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;background:#1A1A2E;color:#FFFFFF;font-size:14px;line-height:1.45"><span style="flex:1"><strong style="font-weight:600">{{ juridico.titulo }}:</strong> os textos jurídicos ficam prontos no lançamento.</span><button type="button" onClick="{{ juridico.fechar }}" style="border:0;background:transparent;color:#90CAF9;font:500 14px 'Roboto',sans-serif;padding:0 4px;min-height:24px">OK</button></div></sc-if></div>
+<div style="padding-top:20px;border-top:1px solid #D0D5DD;font-size:14px;color:#475467">© 2026 DaskClinic</div>
+</div>
+</footer>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"vagas":{"editor":"int","label":"Vagas no simulador","default":3,"min":1,"max":100},"perguntaAberta":{"editor":"enum","label":"Pergunta aberta (protótipo)","default":"Nenhuma","options":["Nenhuma","Cartão no teste","Quem conta no preço","Como pagar","Cancelamento e dados","Mudar as vagas"]},"menuAberto":{"editor":"boolean","label":"Menu aberto (protótipo)","default":false},"$preview":{"width":390,"height":13613}}'>
+const brl = (c) => { c = Math.round(c); const r = Math.floor(c / 100); return 'R$ ' + String(r).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + String(c % 100).padStart(2, '0'); };
+const milhar = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const hhmm = (m) => { const t = 480 + m; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+const IC = {
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  troca: 'M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4',
+  x: 'M7 7l10 10M17 7L7 17',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  menos: 'M5 12h14',
+  mais: 'M12 5v14M5 12h14',
+  seta: 'M6 9l6 6 6-6',
+  setaCima: 'M6 15l6-6 6 6',
+  dono: 'M3.5 8l4.5 3.5L12 5l4 6.5L20.5 8 19 18.5H5z',
+  recepcao: 'M4.5 14a7.5 7.5 0 0 1 15 0M4.5 14v3.5A1.5 1.5 0 0 0 6 19h1.5v-6h-3M19.5 14v3.5A1.5 1.5 0 0 1 18 19h-1.5v-6h3',
+  prof: 'M8.5 3.5h7v3h-7zM6.5 5H5.5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1M7.5 14h2l1.5-3 2 5 1.5-2h2',
+  pessoa: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.5 20.5c.9-3.6 3.9-5.5 7.5-5.5s6.6 1.9 7.5 5.5',
+  banco: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  celular: 'M7.5 2.5h9a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1zM9.5 12l2 2 3.5-3.5M11 18.5h2',
+  foto: 'M4 5h16v14H4zM4 15.5l4.5-4.5 4 4 2.5-2.5L20 17.5M15.5 8.5h.01',
+  olho: 'M2.5 12C4 8 7.5 5 12 5s8 3 9.5 7c-1.5 4-5 7-9.5 7s-8-3-9.5-7zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
+  baixar: 'M12 4v11M7 10.5l5 5 5-5M4 20h16',
+  apagar: 'M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5'
+};
+const NAV = [['Funcionalidades', '#funcionalidades'], ['Diferencial', '#diferencial'], ['Perfis', '#perfis'], ['Preços', '#precos'], ['Perguntas', '#perguntas']];
+const PROFS = [
+  { id: 'ana', nome: 'Dra. Ana Lima', curto: 'Dra. Ana', esp: 'Harmonização facial', ini: 'AL', bg: '#FCEFF5', bd: '#F3C6DA', av: '#F3C6DA', ink: '#6B1D45' },
+  { id: 'carla', nome: 'Carla Souza', curto: 'Carla', esp: 'Estética corporal', ini: 'CS', bg: '#EAF3FD', bd: '#C3DAF5', av: '#C3DAF5', ink: '#123E6B' },
+  { id: 'bia', nome: 'Beatriz Melo', curto: 'Beatriz', esp: 'Biomédica esteta', ini: 'BM', bg: '#E6F6F4', bd: '#B5E0DA', av: '#B5E0DA', ink: '#0E4A43' }
+];
+const CH = {
+  'Solicitado': 'background:#FEF3C7;color:#92400E',
+  'Agendado': 'background:#E9EDF3;color:#344054',
+  'Confirmado': 'background:#DCFCE7;color:#166534',
+  'Chegou': 'background:#DBEAFE;color:#1E40AF',
+  'Em atendimento': 'background:#EDE9FE;color:#5B21B6',
+  'Finalizado': 'background:#344054;color:#FFFFFF',
+  'Faltou': 'background:#FEE2E2;color:#991B1B'
+};
+const AG = [
+  { p: 'ana', pac: 'Mariana Alves', srv: 'Avaliação facial', i: 0, f: 30, s: 'Finalizado' },
+  { p: 'ana', pac: 'Juliana Prado', srv: 'Toxina botulínica', i: 60, f: 105, s: 'Em atendimento' },
+  { p: 'ana', pac: 'Helena Duarte', srv: 'Preenchimento labial', i: 120, f: 180, s: 'Confirmado' },
+  { p: 'ana', pac: 'Sofia Martins', srv: 'Avaliação facial', i: 180, f: 210, s: 'Solicitado' },
+  { p: 'carla', pac: 'Bianca Rocha', srv: 'Drenagem linfática', i: 0, f: 50, s: 'Faltou' },
+  { p: 'carla', pac: 'Larissa Costa', srv: 'Drenagem linfática', i: 90, f: 140, s: 'Chegou' },
+  { p: 'carla', pac: 'Camila Reis', srv: 'Drenagem linfática', i: 150, f: 200, s: 'Confirmado', lado: 'esq' },
+  { p: 'carla', pac: 'Rafaela Gomes', srv: 'Retorno', i: 165, f: 195, s: 'Agendado', lado: 'dir' },
+  { p: 'bia', pac: 'Renata Dias', srv: 'Limpeza de pele', i: 0, f: 60, s: 'Finalizado' },
+  { p: 'bia', pac: 'Preparo da sala', i: 60, f: 75, faixa: true },
+  { p: 'bia', pac: 'Paula Nunes', srv: 'Depilação a laser (axilas)', i: 75, f: 105, s: 'Confirmado' }
+];
+const AGORA = 80;
+function agenda(ids, ini, fim, px, mini) {
+  const cols = PROFS.filter((p) => ids.indexOf(p.id) >= 0).map((p) => {
+    const blocos = AG.filter((a) => a.p === p.id && a.f > ini && a.i < fim && !(mini && a.faixa)).map((a) => {
+      const i = Math.max(a.i, ini), f = Math.min(a.f, fim), dur = f - i;
+      const pos = a.lado === 'esq' ? 'left:3px;right:calc(50% + 1px)' : a.lado === 'dir' ? 'left:calc(50% + 1px);right:3px' : 'left:3px;right:3px';
+      const sol = a.s === 'Solicitado';
+      const fundo = a.faixa ? 'background-image:repeating-linear-gradient(135deg,#F2F4F7 0,#F2F4F7 6px,#FFFFFF 6px,#FFFFFF 12px);border:1px solid #E4E7EC' : 'background:' + (sol ? '#FFFDF5' : p.bg) + ';border:1px ' + (sol ? 'dashed #B45309' : 'solid ' + p.bd);
+      return {
+        nome: a.pac,
+        tCss: a.faixa ? 'font-size:10.5px;color:#475467;line-height:13px' : 'font-size:12px;font-weight:600;color:#1A1A2E;line-height:15px',
+        srv: a.faixa ? '' : a.srv + ' · ' + hhmm(a.i) + '–' + hhmm(a.f),
+        temSrv: !mini && !a.faixa && !a.lado && dur >= 45,
+        chip: a.s || '', chipCss: CH[a.s] || '', temChip: !a.faixa,
+        css: 'top:' + (Math.round((i - ini) * px) + 1) + 'px;height:' + (Math.round(dur * px) - 2) + 'px;' + pos + ';' + fundo + (a.faixa ? ';padding:2px 7px' : '')
+      };
+    });
+    return { nome: p.nome, curto: p.curto, esp: p.esp, ini: p.ini, av: p.av, ink: p.ink, blocos: blocos };
+  });
+  const horas = [];
+  for (let m = Math.ceil(ini / 60) * 60; m < fim; m += 60) horas.push({ t: hhmm(m), css: 'top:' + (Math.round((m - ini) * px) + (m === ini ? 1 : -5)) + 'px' });
+  return { cols: cols, horas: horas, altura: 'height:' + Math.round((fim - ini) * px) + 'px', agora: 'top:' + Math.round((AGORA - ini) * px) + 'px', agoraTxt: 'top:' + (Math.round((AGORA - ini) * px) - 4) + 'px' };
+}
+const PARADO = [
+  ['Orçamentos abertos', 'Orçamentos', 989000, '5 pacientes', '#1976D2'],
+  ['Pacotes parados', 'Pacotes', 193000, '3 pacientes', '#6D28D9'],
+  ['Retornos vencidos', 'Retornos', 302000, '8 pacientes', '#B45309'],
+  ['Sumidos', 'Sumidos', 490000, '14 pacientes', '#475467']
+];
+const TOTAL_PARADO = PARADO.reduce((s, g) => s + g[2], 0);
+const FUNIL = [
+  { t: 'Avaliações', n: '31', w: 100, cor: '#0D47A1', p: 'base do funil', nota: '4 avaliações ficaram sem proposta', notaCor: 'color:#6B21A8' },
+  { t: 'Orçamentos', n: '27', w: 87.1, cor: '#1976D2', p: '87,1% das avaliações', nota: '13 não fecharam: 6 recusados, 3 vencidos e 4 ainda abertos', notaCor: 'color:#B42318' },
+  { t: 'Aprovados', n: '14', w: 45.2, cor: '#15803D', p: '45,2% das avaliações', nota: '', notaCor: '' }
+];
+const MOTIVOS = [['Preço', 3, '#D92D20'], ['Vou pensar', 1, '#B54708'], ['Foi para outra clínica', 1, '#7A5AF8'], ['Outro', 1, '#667085']];
+const PERFIS = [
+  { nome: 'Dono', ic: IC.dono, icCss: 'background:#E3F2FD;color:#1565C0', vaga: 'Ocupa vaga só se atender', vagaCss: 'background:#FFFAEB;color:#7A2E0E;border:1px solid #FEDF89', check: '#1565C0',
+    txt: 'Cuida de tudo na clínica. Pode atender ou não: com “Eu também atendo”, ganha agenda e passa a ocupar uma vaga.',
+    itens: ['Agenda de todos, pacientes, ficha e fotos', 'Financeiro, comissões e todos os relatórios', 'Configurações, equipe e o plano da clínica', 'Pode haver mais de um dono, e um deles é o titular da assinatura'] },
+  { nome: 'Recepção', ic: IC.recepcao, icCss: 'background:#ECFDF3;color:#067647', vaga: 'Não ocupa vaga e não tem limite', vagaCss: 'background:#ECFDF3;color:#14532D;border:1px solid #A6E4B8', check: '#067647',
+    txt: 'Cuida da operação do dia: a agenda de todos, as pacientes, o caixa e os recebimentos.',
+    itens: ['Agenda de todas as profissionais, com encaixes e confirmações', 'Cadastro das pacientes, sem acesso à ficha', 'Cobranças, caixa do dia e venda de pacotes', 'Desconto até o limite que o dono definir'] },
+  { nome: 'Profissional', ic: IC.prof, icCss: 'background:#EDE9FE;color:#5B21B6', vaga: 'Ocupa 1 vaga', vagaCss: 'background:#E3F2FD;color:#0D47A1;border:1px solid #BBDEFB', check: '#5B21B6',
+    txt: 'Atende e registra: a própria agenda, as fichas das pacientes que atende e os números dos próprios atendimentos.',
+    itens: ['A própria agenda e quem já chegou', 'Ficha, evolução e fotos das próprias pacientes', 'Orçamentos a partir da avaliação', 'Os próprios números e comissões'] }
+];
+const VAGA_CSS = 'background:#1976D2;color:#FFFFFF;font-weight:500';
+const LIVRE_CSS = 'background:#FFFFFF;color:#344054;border:1px dashed #7D8696';
+const EXEMPLOS = [
+  [['Dona que atende', 1], ['Profissional', 1], ['Recepção', 0]],
+  [['Dona que não atende', 0], ['Profissional', 1], ['Profissional', 1], ['Recepção', 0], ['Recepção', 0]]
+];
+const CONTAM = [
+  ['Profissional', '1 vaga', true, IC.prof],
+  ['Dono que atende', '1 vaga', true, IC.dono],
+  ['Dono que não atende', 'não conta', false, IC.dono],
+  ['Recepção', 'não conta', false, IC.recepcao]
+];
+const SEGURANCA = [
+  [IC.banco, 'Dados separados por clínica', 'Cada clínica só enxerga os próprios dados. A separação é feita no próprio banco de dados, e não só nas telas.'],
+  [IC.celular, 'Verificação em duas etapas (2FA)', 'Além da senha, um código do aplicativo autenticador, com códigos de recuperação. Cada pessoa vê os aparelhos conectados e encerra sessões quando quiser.'],
+  [IC.foto, 'Fotos protegidas', 'As fotos das pacientes nunca ficam públicas: só abrem com login e permissão. As tiradas pelo sistema no celular não vão para a galeria do aparelho.'],
+  [IC.olho, 'Cada pessoa vê só o necessário', 'A recepção nunca vê a ficha, e a profissional vê só a das próprias pacientes. Os acessos às fichas ficam na auditoria, e nem o suporte da DaskClinic abre fichas e fotos.'],
+  [IC.baixar, 'Exportação dos dados', 'O dono exporta os dados de uma paciente, com PDF, planilhas e fotos, para entregar a ela. O titular também exporta os dados da clínica inteira.'],
+  [IC.apagar, 'Exclusão dos dados', 'Quando a paciente pede a exclusão, o dono anonimiza o cadastro: nome, documentos, contatos e fotos saem de vez. Se a clínica cancelar, os dados são eliminados depois de 90 dias.']
+];
+const FAQ = [
+  ['Cartão no teste', 'Preciso de cartão para testar?', 'Não. O teste dura 7 dias, com todos os recursos liberados, e não pede cartão. Durante o teste, você muda a quantidade de vagas à vontade, sem custo. A 1ª fatura aparece em Meu plano desde o primeiro dia e vence no último dia do teste; pagar antes não encurta o teste.'],
+  ['Quem conta no preço', 'Quem conta no preço?', 'Conta quem tem agenda: cada profissional e o dono que também atende, e cada um ocupa uma vaga. A recepção e o dono que não atende não ocupam vaga e não têm limite. Um convite para profissional ainda não aceito também ocupa vaga, até ser aceito, vencer ou ser cancelado.'],
+  ['Como pagar', 'Como eu pago?', 'Por PIX. A fatura aparece em Meu plano e chega por e-mail. Depois de pagar, o botão “Já paguei” manda o comprovante, e a clínica continua funcionando normalmente enquanto o suporte confere, por até 2 dias úteis.'],
+  ['Cancelamento e dados', 'Como cancelo? O que acontece com os meus dados?', 'Não há fidelidade. O titular pede o cancelamento em Meu plano, e ele vale no fim do período já pago; até lá, dá para desistir. Depois, a clínica fica 90 dias só para consulta: dá para ver e exportar tudo, como pacientes, fichas, fotos, agenda e financeiro. Passados os 90 dias, os dados são eliminados.'],
+  ['Mudar as vagas', 'Posso mudar a quantidade de vagas depois?', 'Sim. O titular aumenta ou diminui em Meu plano, no botão “Mudar quantidade”, e vê antes quanto a fatura muda. A vaga nova é cobrada pelo mês cheio. A redução vale a partir do ciclo seguinte, sem devolução, e a quantidade não pode ficar abaixo das vagas em uso.']
+];
+const BASE = 7990, VAGA = 2290;
+const BASE_SEM = BASE * 6 * 90 / 100;
+const BASE_ANU = BASE * 12 * 75 / 100;
+function ciclos(n) {
+  const k = n - 1;
+  const men = BASE + VAGA * k, sem = BASE_SEM + VAGA * 6 * k, anu = BASE_ANU + VAGA * 12 * k;
+  const extra = (v) => ({ t: (k === 1 ? '1 vaga a mais' : milhar(k) + ' vagas a mais') + ' × ' + brl(v), v: brl(v * k), css: 'color:#344054' });
+  const linhas = (b, v, totTxt, tot) => [{ t: 'Valor base, com 1 vaga', v: brl(b), css: 'color:#344054' }].concat(k > 0 ? [extra(v)] : []).concat([{ t: totTxt, v: brl(tot), css: 'color:#1A1A2E;font-weight:600' }]);
+  return [
+    { nome: 'Mensal', selo: false, desc: 'Sem desconto', descCss: 'background:#F2F4F7;color:#344054', grande: brl(men), quando: 'Cobrado todo mês', eco: 'Troque de ciclo quando quiser, em Meu plano', ecoCor: 'color:#475467', ecoIc: IC.troca, linhas: linhas(BASE, VAGA, 'Total por mês', men), css: 'border:1px solid #D0D5DD' },
+    { nome: 'Semestral', selo: false, desc: '10% no valor base', descCss: 'background:#E3F2FD;color:#0D47A1', grande: brl(Math.round(sem / 6)), quando: 'Cobrado a cada 6 meses: ' + brl(sem), eco: 'Você economiza ' + brl(BASE * 6 - BASE_SEM) + ' por semestre', ecoCor: 'color:#067647', ecoIc: IC.check, linhas: linhas(BASE_SEM, VAGA * 6, 'Total por semestre', sem), css: 'border:1px solid #D0D5DD' },
+    { nome: 'Anual', selo: true, desc: '25% no valor base', descCss: 'background:#E3F2FD;color:#0D47A1', grande: brl(Math.round(anu / 12)), quando: 'Cobrado uma vez por ano: ' + brl(anu), eco: 'Você economiza ' + brl(BASE * 12 - BASE_ANU) + ' por ano', ecoCor: 'color:#067647', ecoIc: IC.check, linhas: linhas(BASE_ANU, VAGA * 12, 'Total por ano', anu), css: 'border:2px solid #1976D2;padding:27px 27px 25px;box-shadow:0 12px 32px rgba(25,118,210,0.14)' }
+  ];
+}
+class Component extends DCLogic {
+  state = { n: null, txt: null, faq: null, juridico: '', menu: null };
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const pv = parseInt(this.props.vagas, 10);
+    const n = st.n || (pv >= 1 ? pv : 3);
+    const txt = typeof st.txt === 'string' ? st.txt : String(n);
+    const invalido = typeof st.txt === 'string' && !(parseInt(st.txt, 10) >= 1);
+    const sim = {
+      txt: txt, palavra: n === 1 ? 'vaga' : 'vagas', minimo: n <= 1, inval: invalido ? 'true' : 'false', borda: invalido ? '#B42318' : '#7D8696',
+      temErro: invalido, erro: 'Digite um número a partir de 1. Os valores abaixo seguem com ' + (n === 1 ? '1 vaga' : milhar(n) + ' vagas') + '.',
+      menos: () => set({ n: Math.max(1, n - 1), txt: null }),
+      mais: () => set({ n: n + 1, txt: null }),
+      digitar: (e) => { const v = String(e && e.target ? e.target.value : '').replace(/\D/g, ''); const k = parseInt(v, 10); set(k >= 1 ? { n: k, txt: v } : { txt: v }); },
+      ciclos: ciclos(n),
+      botao: 'Testar 7 dias grátis com ' + (n === 1 ? '1 vaga' : milhar(n) + ' vagas'),
+      resumo: (n === 1 ? '1 vaga' : milhar(n) + ' vagas') + ': mensal ' + brl(BASE + VAGA * (n - 1)) + ' por mês, semestral ' + brl(BASE_SEM + VAGA * 6 * (n - 1)) + ' a cada 6 meses, anual ' + brl(BASE_ANU + VAGA * 12 * (n - 1)) + ' por ano.'
+    };
+    const abertaProp = FAQ.findIndex((f) => f[0] === this.props.perguntaAberta);
+    const aberta = typeof st.faq === 'number' ? st.faq : abertaProp;
+    const faq = FAQ.map((f, i) => { const on = i === aberta; return { id: 'st-faq-' + i, pid: 'st-faq-' + i + '-r', q: f[1], a: f[2], aberta: on, exp: on ? 'true' : 'false', ic: on ? IC.setaCima : IC.seta, icCss: on ? 'background:#E3F2FD;color:#1565C0' : 'background:#F0F2F5;color:#344054', toggle: () => set({ faq: on ? -1 : i }) }; });
+    const hero = agenda(['ana', 'carla', 'bia'], 0, 150, 1.4, true);
+    const menuOn = typeof st.menu === 'boolean' ? st.menu : !!this.props.menuAberto;
+    const menu = { aberto: menuOn, exp: menuOn ? 'true' : 'false', rotulo: menuOn ? 'Fechar o menu' : 'Abrir o menu', ic: menuOn ? IC.x : IC.menu, btnCss: menuOn ? 'background:#E3F2FD;border-color:#90CAF9' : 'background:#FFFFFF', alternar: () => set({ menu: !menuOn }), fechar: () => set({ menu: false }) };
+    const mini = agenda(['ana', 'carla'], 60, 150, 1.2, true);
+    return {
+      nav: NAV.map((x) => ({ t: x[0], href: x[1] })),
+      navRodape: NAV.slice(0, 4).concat([['Segurança e LGPD', '#seguranca'], ['Perguntas', '#perguntas']]).map((x) => ({ t: x[0], href: x[1] })),
+      fatos: ['7 dias com tudo liberado', 'Sem cartão', 'Sem fidelidade'],
+      hero: hero, mini: mini, menu: menu,
+      parado: PARADO.map((g) => ({ t: g[0], curto: g[1], v: brl(g[2]), n: g[3], dot: 'background:' + g[4], barra: 'background:' + g[4] + ';width:' + (g[2] / TOTAL_PARADO * 100).toFixed(1) + '%', linha: 'background:' + g[4] + ';width:' + (g[2] / PARADO[0][2] * 100).toFixed(1) + '%' })),
+      fotos: ['Antes', 'Depois'],
+      caixa: [{ h: '08:47', nome: 'Mariana Alves', forma: 'Avaliação facial · PIX', v: '+R$ 150,00', cor: 'color:#067647' }, { h: '09:19', nome: 'Estorno · Renata Dias', forma: 'Cobrança em dobro · débito', v: '−R$ 180,00', cor: 'color:#B42318' }, { h: '09:20', nome: 'Juliana Prado', forma: 'Toxina · crédito em 3x', v: '+R$ 1.050,00', cor: 'color:#067647' }],
+      sessoes: [{ n: '4ª', t: 'Feita', q: 'seg 07/12 · Carla Souza', css: 'background:#DCFCE7;color:#166534' }, { n: '5ª', t: 'Marcada', q: 'qui 10/12, 10:00', css: 'background:#DBEAFE;color:#1E40AF' }, { n: '7ª', t: 'Para marcar', q: 'Ainda sem data', css: 'background:#F2F4F7;color:#344054' }],
+      comissoes: [{ ini: 'CS', av: 'background:#C3DAF5;color:#123E6B', nome: 'Carla Souza', regra: 'Todos os serviços 40%', chip: 'Paga em 05/12', chipCss: 'background:#DCFCE7;color:#166534', v: 'R$ 3.420,00', sobre: 'sobre R$ 8.550,00 pagos' }, { ini: 'BM', av: 'background:#B5E0DA;color:#0E4A43', nome: 'Beatriz Melo', regra: '35% · preenchimento R$ 120,00', chip: 'Venceu em 05/12', chipCss: 'background:#FEE2E2;color:#991B1B', v: 'R$ 2.152,50', sobre: 'sobre R$ 6.900,00 pagos' }],
+      barras: [{ t: 'Set', css: 'height:78%;background:#4F95E6' }, { t: 'Out', css: 'height:86%;background:#4F95E6' }, { t: 'Nov', css: 'height:100%;background:#1976D2' }, { t: 'Dez', css: 'height:26%;background-image:repeating-linear-gradient(135deg,#1976D2 0,#1976D2 3px,#BBDEFB 3px,#BBDEFB 6px)' }],
+      funil: FUNIL.map((f) => ({ t: f.t, n: f.n, p: f.p, nota: f.nota, temNota: !!f.nota, notaCor: f.notaCor, css: 'width:' + f.w + '%;background:' + f.cor })),
+      motivos: MOTIVOS.map((m) => ({ t: m[0], n: String(m[1]), css: 'width:' + (m[1] / 3 * 100).toFixed(1) + '%;background:' + m[2] })),
+      perfis: PERFIS.map((p) => Object.assign({}, p, { itens: p.itens.map((t) => ({ t: t, ic: IC.check })) })),
+      exemplos: EXEMPLOS.map((e) => ({ total: '= 2 vagas', pessoas: e.map((x) => ({ t: x[0], css: x[1] ? VAGA_CSS : LIVRE_CSS, ic: x[1] ? IC.check : IC.pessoa })) })),
+      contam: CONTAM.map((c) => ({ t: c[0], v: c[1], ic: c[3], icCss: c[2] ? 'background:#E3F2FD;color:#1565C0' : 'background:#F2F4F7;color:#475467', vCor: c[2] ? 'color:#0D47A1' : 'color:#475467' })),
+      sim: sim,
+      garantias: ['Todos os recursos para todas as clínicas', 'Teste de 7 dias sem cartão', 'Pagamento por PIX', 'Sem fidelidade'],
+      seguranca: SEGURANCA.map((s) => ({ ic: s[0], t: s[1], d: s[2] })),
+      faq: faq,
+      juridico: { tem: !!st.juridico, titulo: st.juridico, termos: () => set({ juridico: 'Termos de uso' }), privacidade: () => set({ juridico: 'Política de privacidade' }), fechar: () => set({ juridico: '' }) }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Versões não escolhidas da tela nova "Permissões personalizadas" (escolha do usuário em 18/12/2026).
+Foram 3 telas, as opções A: Usuários com o botão "Permissões", a etiqueta "Ajustado" e o aviso dos ajustes ao mudar o papel; a página das permissões da Fernanda; e o "O que eu posso fazer" no Meu perfil da Fernanda. A escolhida foi a B nas três, com 1 ajuste: a B do Meu perfil ganhou o filtro "Todas / Só as diferentes / Só as fixas" e a busca "Buscar uma ação" da A.
+Saíram do canvas "Mockups da DaskClinic" na publicação da versão final das permissões. Antes de saírem, foram copiadas para cá e conferidas pelo sha256.
+As escolhidas continuam no canvas: na página "Telas novas 5 · Permissões" e nas telas da página "Versão final".
+canvas-antes-da-versao-final-permissoes.json é o índice do canvas antes da mudança (versão 1797602010-ee21).

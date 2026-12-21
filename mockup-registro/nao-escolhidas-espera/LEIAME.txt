@@ -1,0 +1,5 @@
+Versões não escolhidas da tela nova "Lista de espera" (escolha do usuário em 17/12/2026).
+Foram 5 telas, as opções A: a seção "Lista de espera" nas Filas da recepção, o "2 na espera" na agenda, o bloco na ficha da paciente, a entrada pelo link público no celular e o Início da profissional. A escolhida foi a B nas cinco, sem ajustes.
+Saíram do canvas "Mockups da DaskClinic" na publicação da versão final da lista de espera. Antes de saírem, foram copiadas para cá e conferidas pelo sha256.
+As escolhidas continuam no canvas: na página "Telas novas 3 · Lista de espera" e nas telas da página "Versão final".
+canvas-antes-da-versao-final-espera.json é o índice do canvas antes da mudança (versão 1797547986-7cfb).

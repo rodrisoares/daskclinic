@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Modo paciente · Clínica Modelo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid #1565C0;outline-offset:2px}
+::placeholder{color:#667085;opacity:1}
+</style>
+</helmet>
+<div style="position:relative;width:820px;height:1180px;box-sizing:border-box;display:flex;flex-direction:column;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;overflow:hidden">
+
+<header style="flex:none;background:#FFFFFF;border-bottom:1px solid #E1E4E8;padding:14px 32px;min-height:76px;box-sizing:border-box;display:flex;align-items:center;gap:12px">
+<span aria-hidden="true" style="width:44px;height:44px;flex:none;border-radius:50%;background:{{cor}};color:{{corSobre}};display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:15px;font-weight:700">CM</span>
+<span style="flex:1;font-size:18px;font-weight:500">Clínica Modelo</span>
+<sc-if value="{{temSair}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{sair}}" aria-label="Sair do modo paciente. Pede a senha de quem entregou o aparelho." title="Sair do modo paciente" style="width:48px;height:48px;flex:none;border-radius:12px;border:1px solid #E1E4E8;background:#FFFFFF;color:#475467;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></button></sc-if>
+</header>
+
+<sc-if value="{{vTermo}}" hint-placeholder-val="{{ true }}">
+<main style="flex:1;min-height:0;overflow-y:auto;padding:22px 32px 24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:4px">
+<span style="font-size:16px;font-weight:500;color:#475467">Helena Duarte</span>
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:26px;font-weight:600">Termo de consentimento</h1>
+<span style="font-size:16px;color:#475467">Preenchimento com ácido hialurônico · versão 2, de 01/12/2026</span>
+</div>
+
+<section aria-labelledby="t-texto" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;display:flex;flex-direction:column;overflow:hidden">
+<div style="padding:14px 22px;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px">
+<h2 id="t-texto" style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Leia o termo até o fim</h2>
+<span style="margin-left:auto;font-size:15px;color:#475467">Preenchimento labial · hoje, 08/12, às 10:00 · Dra. Ana Lima</span>
+</div>
+<div tabindex="0" role="region" aria-label="Texto do termo" style="height:400px;overflow-y:auto;display:flex;flex-direction:{{caixaDir}};padding:0 26px">
+<div style="display:flex;flex-direction:column;gap:14px;padding:20px 0">
+<p style="margin:0;font-size:18px;line-height:1.6">Eu, Helena Duarte, autorizo a Dra. Ana Lima, da Clínica Modelo, a fazer o preenchimento labial com ácido hialurônico.</p>
+<sc-for list="{{secoes}}" as="x" hint-placeholder-count="7"><p style="margin:0;font-size:18px;line-height:1.6"><strong style="font-weight:700">{{x.t}}</strong> {{x.p}}</p></sc-for>
+<p style="margin:0;font-size:18px;line-height:1.6">São Paulo, 8 de dezembro de 2026.</p>
+</div>
+</div>
+<sc-if value="{{lido}}" hint-placeholder-val="{{ true }}"><div role="status" style="display:flex;align-items:center;gap:10px;padding:14px 22px;border-top:1px solid #E1E4E8;background:#ECFDF3;color:#14532D;font-size:16px;font-weight:500"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Você leu até o fim. Já pode assinar.</div></sc-if>
+<sc-if value="{{lendo}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:14px;padding:14px 22px;border-top:1px solid #E1E4E8;font-size:16px;color:#344054"><div role="progressbar" aria-label="Quanto do termo você já leu" aria-valuenow="35" aria-valuemin="0" aria-valuemax="100" style="width:160px;height:8px;flex:none;border-radius:4px;background:#E1E4E8;overflow:hidden"><div style="width:35%;height:100%;background:{{cor}}"></div></div><span>Role o texto até o fim para assinar.</span></div></sc-if>
+</section>
+
+<section aria-labelledby="t-assin" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:18px 22px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px"><h2 id="t-assin" style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Assine com o dedo</h2><span style="margin-left:auto;font-size:15px;color:#475467">Dentro do quadro, com o dedo ou uma caneta de tablet</span></div>
+<sc-if value="{{podeAssinar}}" hint-placeholder-val="{{ true }}">
+<div style="position:relative;height:190px;box-sizing:border-box;border:1.5px dashed #7D8696;border-radius:12px;background:#FFFFFF">
+<sc-if value="{{assinado}}" hint-placeholder-val="{{ true }}"><svg role="img" aria-label="Assinatura de Helena Duarte" width="400" height="120" viewBox="0 0 400 120" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:48px;top:22px"><path d="M10 80 C 22 40, 40 30, 44 62 C 47 86, 30 100, 26 84 C 22 66, 50 50, 66 60 C 80 70, 70 92, 84 88 C 98 84, 100 54, 112 56 C 124 58, 114 90, 128 88 C 142 86, 146 60, 160 62 C 172 64, 164 86, 178 84 C 194 82, 200 46, 214 40 C 226 36, 222 70, 216 90 C 212 104, 230 96, 240 80 C 252 62, 262 70, 266 82 C 270 94, 284 92, 296 78 C 310 62, 330 66, 350 72 C 366 76, 380 70, 392 60"></path><path d="M118 36 l6 -3"></path></svg></sc-if>
+<sc-if value="{{semAssin}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{desenhar}}" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px;background:transparent;color:#475467;font:400 17px 'Roboto',sans-serif;cursor:crosshair">Assine aqui com o dedo</button></sc-if>
+<span aria-hidden="true" style="position:absolute;left:28px;right:28px;bottom:46px;border-top:1px solid #1A1A2E"></span>
+<span style="position:absolute;left:28px;bottom:16px;font-size:15px;color:#475467">Helena Duarte · 08/12/2026</span>
+</div>
+</sc-if>
+<sc-if value="{{bloqueado}}" hint-placeholder-val="{{ false }}">
+<div style="height:190px;box-sizing:border-box;border-radius:12px;background:#F0F2F5;border:1px solid #E1E4E8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#344054"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span style="font-size:17px;font-weight:500">Role o texto até o fim para assinar.</span></div>
+</sc-if>
+<div style="display:flex;gap:12px">
+<button type="button" onClick="{{limpar}}" aria-disabled="{{limparDis}}" style="width:170px;height:52px;flex:none;border-radius:12px;font:500 17px 'Roboto',sans-serif;{{limparEst}};cursor:pointer">Limpar</button>
+<button type="button" onClick="{{assinar}}" aria-disabled="{{assinarDis}}" style="flex:1;height:52px;border:0;border-radius:12px;font:500 17px 'Roboto',sans-serif;{{assinarEst}};cursor:pointer">Assinar o termo</button>
+</div>
+<span style="font-size:15px;line-height:1.5;color:#475467">Ao assinar, você confirma que leu e concorda com o termo. A assinatura fica registrada com a data, a hora e a versão do texto.</span>
+</section>
+
+<div style="border:1.5px dashed #868E96;border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span style="font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#616161">Protótipo</span>
+<sc-if value="{{lendo}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{rolarFim}}" style="min-height:36px;padding:0 12px;border:1px solid #D0D5DD;border-radius:999px;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Rolar o texto até o fim</button></sc-if>
+<button type="button" onClick="{{parar}}" style="min-height:36px;padding:0 12px;border:1px solid #D0D5DD;border-radius:999px;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer">Ficar 5 minutos parada</button>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{vFicha}}" hint-placeholder-val="{{ false }}">
+<main style="flex:1;min-height:0;overflow-y:auto;padding:22px 32px 24px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:4px">
+<span style="font-size:16px;font-weight:500;color:#475467">Sofia Martins</span>
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:26px;font-weight:600">Ficha de saúde</h1>
+<span style="font-size:16px;color:#475467">Avaliação facial · hoje, 08/12, às 11:00 · Dra. Ana Lima</span>
+</div>
+<div style="display:flex;gap:10px;align-items:flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475467" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#475467">As respostas ficam guardadas na clínica, e só quem cuida do seu atendimento pode ver. Quando terminar, toque em Enviar e devolva o aparelho.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+
+<section aria-labelledby="t-q1" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;color:#475467">1 de 6</span><h2 id="t-q1" style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">O que você quer melhorar?</h2></div>
+<div role="group" aria-label="Áreas de interesse" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{areas}}" as="a" hint-placeholder-count="7"><button type="button" onClick="{{a.pick}}" aria-pressed="{{a.sel}}" style="min-height:48px;padding:0 14px;border-radius:999px;box-sizing:border-box;font:500 15px 'Roboto',sans-serif;cursor:pointer;{{a.estilo}}">{{a.rot}}</button></sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="f-queixa" style="font-size:15px;font-weight:500">Conte com suas palavras (opcional)</label>
+<textarea id="f-queixa" rows="2" value="{{queixa}}" onChange="{{mudaQueixa}}" style="box-sizing:border-box;padding:10px 12px;border:1px solid #7D8696;border-radius:10px;font:400 17px/1.45 'Roboto',sans-serif;color:#1A1A2E;resize:vertical"></textarea>
+</div>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px">
+<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:10px">
+<legend style="padding:0;margin-bottom:10px;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;color:#475467">2 de 6</span><span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Você tem alguma alergia?</span><span style="font-size:15px;color:#475467">A remédios, anestésicos, cosméticos, látex ou alimentos.</span></legend>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<sc-for list="{{opAlergia}}" as="o" hint-placeholder-count="2"><label style="min-height:52px;box-sizing:border-box;padding:0 12px;border-radius:10px;display:flex;align-items:center;gap:10px;font-size:16px;cursor:pointer;{{o.estilo}}"><input type="radio" name="alergia" checked="{{o.sel}}" onChange="{{o.pick}}" style="width:22px;height:22px;margin:0;accent-color:{{cor}}">{{o.rot}}</label></sc-for>
+</div>
+<sc-if value="{{alergiaSim}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px"><label for="f-alergia" style="font-size:15px;font-weight:500">A quê?</label><input id="f-alergia" type="text" placeholder="Ex.: dipirona, látex" value="{{alergiaQuais}}" onChange="{{mudaAlergiaQuais}}" style="height:52px;box-sizing:border-box;padding:0 12px;border-radius:10px;font:400 17px 'Roboto',sans-serif;color:#1A1A2E;{{estiloAlergiaQuais}}"><sc-if value="{{erroAlergiaQuais}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#B42318">Conte a que você tem alergia.</span></sc-if></div></sc-if>
+<sc-if value="{{erroAlergia}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#B42318">Responda se tem alguma alergia.</span></sc-if>
+</fieldset>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px">
+<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:10px">
+<legend style="padding:0;margin-bottom:10px;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;color:#475467">3 de 6</span><span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Usa algum remédio todos os dias?</span><span style="font-size:15px;color:#475467">Inclua anticoncepcional, vitaminas e remédios para a pele.</span></legend>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<sc-for list="{{opMeds}}" as="o" hint-placeholder-count="2"><label style="min-height:52px;box-sizing:border-box;padding:0 12px;border-radius:10px;display:flex;align-items:center;gap:10px;font-size:16px;cursor:pointer;{{o.estilo}}"><input type="radio" name="meds" checked="{{o.sel}}" onChange="{{o.pick}}" style="width:22px;height:22px;margin:0;accent-color:{{cor}}">{{o.rot}}</label></sc-for>
+</div>
+<sc-if value="{{medsSim}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:6px"><label for="f-meds" style="font-size:15px;font-weight:500">Quais?</label><input id="f-meds" type="text" value="{{medsQuais}}" onChange="{{mudaMedsQuais}}" style="height:52px;box-sizing:border-box;padding:0 12px;border:1px solid #7D8696;border-radius:10px;font:400 17px 'Roboto',sans-serif;color:#1A1A2E"></div></sc-if>
+<sc-if value="{{erroMeds}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#B42318">Responda se usa algum remédio.</span></sc-if>
+</fieldset>
+</section>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+<section style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px">
+<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px">
+<legend style="padding:0;margin-bottom:10px;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;color:#475467">4 de 6</span><span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Gestação e amamentação</span></legend>
+<sc-for list="{{opGestacao}}" as="o" hint-placeholder-count="4"><label style="min-height:52px;box-sizing:border-box;padding:0 12px;border-radius:10px;display:flex;align-items:center;gap:10px;font-size:16px;cursor:pointer;{{o.estilo}}"><input type="radio" name="gestacao" checked="{{o.sel}}" onChange="{{o.pick}}" style="width:22px;height:22px;margin:0;flex:none;accent-color:{{cor}}">{{o.rot}}</label></sc-for>
+<sc-if value="{{erroGestacao}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#B42318">Escolha uma opção.</span></sc-if>
+</fieldset>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px">
+<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:10px">
+<legend style="padding:0;margin-bottom:10px;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;color:#475467">5 de 6</span><span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Já fez procedimentos estéticos?</span></legend>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<sc-for list="{{opProcs}}" as="o" hint-placeholder-count="2"><label style="min-height:52px;box-sizing:border-box;padding:0 12px;border-radius:10px;display:flex;align-items:center;gap:10px;font-size:16px;cursor:pointer;{{o.estilo}}"><input type="radio" name="procs" checked="{{o.sel}}" onChange="{{o.pick}}" style="width:22px;height:22px;margin:0;accent-color:{{cor}}">{{o.rot}}</label></sc-for>
+</div>
+<sc-if value="{{procsSim}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px"><label for="f-procs" style="font-size:15px;font-weight:500">Quais e quando, mais ou menos?</label><input id="f-procs" type="text" placeholder="Ex.: toxina na testa, em março" value="{{procsQuais}}" onChange="{{mudaProcsQuais}}" style="height:52px;box-sizing:border-box;padding:0 12px;border:1px solid #7D8696;border-radius:10px;font:400 17px 'Roboto',sans-serif;color:#1A1A2E"></div></sc-if>
+</fieldset>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px">
+<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px">
+<legend style="padding:0;margin-bottom:10px;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;color:#475467">6 de 6</span><span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">Tem ou já teve alguma destas?</span><span style="font-size:15px;color:#475467">Marque todas que valem para você.</span></legend>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<sc-for list="{{doencas}}" as="d" hint-placeholder-count="7"><label style="min-height:52px;box-sizing:border-box;padding:6px 10px;border-radius:10px;display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.3;cursor:pointer;{{d.estilo}}"><input type="checkbox" checked="{{d.sel}}" onChange="{{d.pick}}" style="width:22px;height:22px;margin:0;flex:none;accent-color:{{cor}}">{{d.rot}}</label></sc-for>
+</div>
+</fieldset>
+</section>
+</div>
+</div>
+
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:flex-start;gap:12px">
+<input id="f-declaro" type="checkbox" checked="{{declaro}}" onChange="{{mudaDeclaro}}" style="width:24px;height:24px;margin:12px 0 0;flex:none;accent-color:{{cor}}">
+<label for="f-declaro" style="min-height:48px;display:flex;align-items:center;font-size:16px;line-height:1.45">As informações são verdadeiras, e vou avisar a clínica se algo mudar até a consulta.</label>
+</div>
+<sc-if value="{{erroDeclaro}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#B42318;padding-left:36px">Marque para enviar.</span></sc-if>
+</div>
+</main>
+<footer style="flex:none;background:#FFFFFF;border-top:1px solid #E1E4E8;padding:14px 32px 18px;display:flex;align-items:center;gap:16px">
+<sc-if value="{{temErros}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;flex:1;font-size:15px;color:#B42318">{{textoFaltam}}</p></sc-if>
+<sc-if value="{{semErros}}" hint-placeholder-val="{{ true }}"><p style="margin:0;flex:1;font-size:15px;color:#475467">{{textoResp}}</p></sc-if>
+<button type="button" onClick="{{enviar}}" style="width:320px;height:52px;flex:none;border:0;border-radius:12px;background:{{cor}};color:{{corSobre}};font:500 17px 'Roboto',sans-serif;cursor:pointer">Enviar ficha de saúde</button>
+</footer>
+</sc-if>
+
+<sc-if value="{{vDev}}" hint-placeholder-val="{{ false }}">
+<main style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 72px;text-align:center">
+<span aria-hidden="true" style="width:104px;height:104px;border-radius:50%;background:{{corSuave}};color:{{corEscura}};display:flex;align-items:center;justify-content:center"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<h1 role="status" style="margin:0;font-family:'Sora',sans-serif;font-size:36px;font-weight:600">{{devTit}}</h1>
+<p style="margin:0;font-family:'Sora',sans-serif;font-size:26px;font-weight:500;color:#1A1A2E">Devolva o aparelho à clínica.</p>
+<p style="margin:0;max-width:520px;font-size:18px;line-height:1.55;color:#475467">{{devTxt}}</p>
+</main>
+<footer style="flex:none;padding:18px 32px 28px;display:flex;justify-content:center">
+<span style="font-size:15px;color:#475467">Equipe da clínica: toque no cadeado, no alto da tela, e digite a senha para sair.</span>
+</footer>
+</sc-if>
+
+<sc-if value="{{vSenha}}" hint-placeholder-val="{{ false }}">
+<main style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:40px 32px">
+<section aria-labelledby="t-senha" style="width:100%;max-width:540px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<span aria-hidden="true" style="width:56px;height:56px;border-radius:50%;background:#F0F2F5;color:#344054;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 id="t-senha" style="margin:0;font-family:'Sora',sans-serif;font-size:26px;font-weight:600">Sair do modo paciente</h1>
+<p style="margin:0;font-size:17px;line-height:1.5;color:#344054">Para sair, a clínica digita a senha de Fernanda Lopes, que entregou o aparelho.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="mp-senha" style="font-size:15px;font-weight:500">Senha de Fernanda Lopes</label>
+<div style="display:flex;gap:8px">
+<input id="mp-senha" type="{{tipoSenha}}" value="{{senha}}" onChange="{{mudaSenha}}" autocomplete="current-password" aria-invalid="{{erroAria}}" aria-describedby="e-senha" style="flex:1;min-width:0;height:52px;box-sizing:border-box;padding:0 14px;border-radius:10px;font:400 18px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF;{{senhaBorda}}">
+<button type="button" onClick="{{verSenha}}" aria-pressed="{{verAria}}" aria-label="{{verRot}}" style="width:104px;height:52px;flex:none;border:1px solid #D0D5DD;border-radius:10px;background:#FFFFFF;color:#1A1A2E;font:500 15px 'Roboto',sans-serif;cursor:pointer">{{verTxt}}</button>
+</div>
+<sc-if value="{{erro}}" hint-placeholder-val="{{ false }}"><span id="e-senha" role="alert" style="font-size:15px;color:#B42318">Senha incorreta. Tente de novo.</span></sc-if>
+</div>
+<sc-if value="{{senhaOk}}" hint-placeholder-val="{{ false }}"><a href="vf-r6b-inicio-recepcao.dc.html" style="height:52px;border-radius:12px;background:{{cor}};color:{{corSobre}};display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;text-decoration:none">Sair do modo paciente</a></sc-if>
+<sc-if value="{{senhaNao}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{tentar}}" style="height:52px;border:0;border-radius:12px;background:{{cor}};color:{{corSobre}};font:500 17px 'Roboto',sans-serif;cursor:pointer">Sair do modo paciente</button></sc-if>
+<button type="button" onClick="{{cancelar}}" style="height:52px;border:1px solid #D0D5DD;border-radius:12px;background:#FFFFFF;color:#1A1A2E;font:500 17px 'Roboto',sans-serif;cursor:pointer">Voltar para a tela da paciente</button>
+<div style="border:1.5px dashed #868E96;border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#616161">Protótipo</span><span style="font-size:13px;color:#616161">Qualquer senha com 6 ou mais caracteres serve.</span></div>
+</section>
+</main>
+</sc-if>
+
+<sc-if value="{{vTrav}}" hint-placeholder-val="{{ false }}">
+<main style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:40px 32px;background:#E1E4E8">
+<section aria-labelledby="t-trav" style="width:100%;max-width:560px;box-sizing:border-box;background:#FFFFFF;border-radius:16px;padding:30px;display:flex;flex-direction:column;gap:16px">
+<span aria-hidden="true" style="width:64px;height:64px;border-radius:50%;background:{{corSuave}};color:{{corEscura}};display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font-size:16px;font-weight:500;color:#475467">{{travQuem}}</span>
+<h1 id="t-trav" style="margin:0;font-family:'Sora',sans-serif;font-size:26px;font-weight:600;line-height:1.3">A tela travou depois de 5 minutos parada.</h1>
+<p style="margin:0;font-size:17px;line-height:1.5;color:#344054">Para continuar, chame alguém da clínica. Fernanda Lopes, que entregou o aparelho, digita a senha.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="mp-senha2" style="font-size:15px;font-weight:500">Senha de Fernanda Lopes</label>
+<div style="display:flex;gap:8px">
+<input id="mp-senha2" type="{{tipoSenha}}" value="{{senha}}" onChange="{{mudaSenha}}" autocomplete="current-password" aria-invalid="{{erroAria}}" aria-describedby="e-senha2" style="flex:1;min-width:0;height:52px;box-sizing:border-box;padding:0 14px;border-radius:10px;font:400 18px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF;{{senhaBorda}}">
+<button type="button" onClick="{{verSenha}}" aria-pressed="{{verAria}}" aria-label="{{verRot}}" style="width:104px;height:52px;flex:none;border:1px solid #D0D5DD;border-radius:10px;background:#FFFFFF;color:#1A1A2E;font:500 15px 'Roboto',sans-serif;cursor:pointer">{{verTxt}}</button>
+</div>
+<sc-if value="{{erro}}" hint-placeholder-val="{{ false }}"><span id="e-senha2" role="alert" style="font-size:15px;color:#B42318">Senha incorreta. Tente de novo.</span></sc-if>
+</div>
+<button type="button" onClick="{{continuar}}" style="height:52px;border:0;border-radius:12px;background:{{cor}};color:{{corSobre}};font:500 17px 'Roboto',sans-serif;cursor:pointer">Continuar</button>
+<span style="font-size:15px;line-height:1.5;color:#475467">{{travVolta}}</span>
+<div style="border:1.5px dashed #868E96;border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#616161">Protótipo</span><span style="font-size:13px;color:#616161">Qualquer senha com 6 ou mais caracteres serve.</span></div>
+</section>
+</main>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tela":{"editor":"enum","label":"Tela (protótipo)","options":["Termo · Helena Duarte","Termo · ainda lendo","Ficha de saúde · Sofia Martins","Devolva o aparelho","Senha para sair","Travado por 5 minutos"],"default":"Termo · Helena Duarte"},"corClinica":{"editor":"color","default":"#1976D2","options":["#1976D2","#7A2E5C","#0F766E","#B45309"]},"$preview":{"width":820,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      senha: '', erro: false, ver: false,
+      areas: ['Manchas', 'Olheiras'], queixa: 'Manchas que apareceram depois do verão.', alergia: 'nao', alergiaQuais: '', meds: 'sim', medsQuais: 'Anticoncepcional', gestacao: '',
+      procs: '', procsQuais: '', doencas: [], declaro: false, tentou: false
+    };
+  }
+
+  cores() {
+    let h = String(this.props.corClinica || '#1976D2').trim().replace('#', '');
+    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+    let rgb = [0, 2, 4].map(function (i) { return parseInt(h.slice(i, i + 2), 16); });
+    if (h.length !== 6 || rgb.some(function (v) { return isNaN(v); })) rgb = [25, 118, 210];
+    const lin = function (c) { c = c / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const lum = function (a) { return 0.2126 * lin(a[0]) + 0.7152 * lin(a[1]) + 0.0722 * lin(a[2]); };
+    const mix = function (alvo, k) { return rgb.map(function (c) { return Math.round(c + (alvo - c) * k); }); };
+    const hex = function (a) { return '#' + a.map(function (c) { return c.toString(16).padStart(2, '0'); }).join(''); };
+    let esc = rgb, k = 0;
+    while (k < 0.9 && 1.05 / (lum(esc) + 0.05) < 5.2) { k += 0.05; esc = mix(0, k); }
+    return { cor: hex(rgb), corSobre: 1.05 / (lum(rgb) + 0.05) >= 4.5 ? '#FFFFFF' : '#1A1A2E', corEscura: hex(esc), corSuave: hex(mix(255, 0.9)) };
+  }
+
+  // A prop "tela" escolhe o ponto de partida; o que a pessoa clica fica no state e vale por cima dela.
+  base() {
+    const P = {
+      'Termo · Helena Duarte': { tela: 'termo', lido: true, assin: true, pac: 'helena', de: 'termo' },
+      'Termo · ainda lendo': { tela: 'termo', lido: false, assin: false, pac: 'helena', de: 'termo' },
+      'Ficha de saúde · Sofia Martins': { tela: 'ficha', lido: true, assin: true, pac: 'sofia', de: 'ficha' },
+      'Devolva o aparelho': { tela: 'devolver', lido: true, assin: true, pac: 'helena', de: 'devolver' },
+      'Senha para sair': { tela: 'senha', lido: true, assin: true, pac: 'helena', de: 'devolver' },
+      'Travado por 5 minutos': { tela: 'travado', lido: true, assin: false, pac: 'helena', de: 'termo' }
+    };
+    const p = P[this.props.tela] || P['Termo · Helena Duarte'];
+    const s = this.state;
+    const g = function (k) { return s[k] !== undefined ? s[k] : p[k]; };
+    return { tela: g('tela'), lido: g('lido'), assin: g('assin'), pac: g('pac'), de: g('de') };
+  }
+
+  faltas() {
+    const s = this.state, f = {};
+    if (!s.alergia) f.alergia = true;
+    if (s.alergia === 'sim' && !String(s.alergiaQuais).trim()) f.alergiaQuais = true;
+    if (!s.meds) f.meds = true;
+    if (!s.gestacao) f.gestacao = true;
+    if (!s.declaro) f.declaro = true;
+    return f;
+  }
+
+  renderVals() {
+    const c = this.cores();
+    const s = this.state;
+    const self = this;
+    const set = function (o) { self.setState(o); };
+    const b = this.base();
+    const tela = b.tela;
+    const helena = b.pac !== 'sofia';
+    const SECOES = [
+      ['O procedimento.', 'O ácido hialurônico é aplicado nos lábios com agulha fina ou cânula, depois de um anestésico tópico. A sessão leva cerca de 60 minutos.'],
+      ['Efeitos esperados.', 'Inchaço, vermelhidão, sensibilidade e pequenos roxos nos primeiros dias, que costumam passar em até 7 dias.'],
+      ['Riscos.', 'Raramente podem ocorrer nódulos, assimetria, infecção, reação alérgica ou obstrução de um vaso. Diante de dor forte, mancha branca ou arroxeada, procure a clínica na hora.'],
+      ['Resultado.', 'O resultado varia de pessoa para pessoa e dura, em média, de 6 a 12 meses. Não há garantia de um resultado específico.'],
+      ['Cuidados depois.', 'Evitar calor intenso, exercícios e bebida alcoólica por 24 horas e seguir as orientações que a clínica entregar.'],
+      ['Saúde.', 'Declaro que informei à clínica as minhas alergias, os medicamentos que uso e as doenças que tenho, e que vou avisar se algo mudar.'],
+      ['Declaração.', 'Li este termo, tive a chance de tirar minhas dúvidas e concordo com o procedimento.']
+    ];
+    const assinado = b.lido && b.assin;
+    const okSenha = String(s.senha || '').length >= 6;
+    const caixa = function (on) { return on ? 'border:2px solid ' + c.cor + ';background:' + c.corSuave + ';padding:0 11px' : 'border:1px solid #7D8696;background:#FFFFFF'; };
+    const caixaChk = function (on) { return on ? 'border:2px solid ' + c.cor + ';background:' + c.corSuave + ';padding:5px 9px' : 'border:1px solid #7D8696;background:#FFFFFF'; };
+    const radios = function (campo, lista) {
+      return lista.map(function (o) {
+        const on = s[campo] === o[0];
+        return { rot: o[1], sel: on, estilo: caixa(on), pick: function () { const p = {}; p[campo] = o[0]; self.setState(p); } };
+      });
+    };
+    const areas = ['Manchas', 'Rugas e linhas', 'Flacidez', 'Acne', 'Olheiras', 'Lábios', 'Outra coisa'].map(function (a) {
+      const on = s.areas.indexOf(a) >= 0;
+      return { rot: a, sel: on, estilo: on ? 'border:1.5px solid ' + c.cor + ';background:' + c.corSuave + ';color:' + c.corEscura : 'border:1px solid #7D8696;background:#FFFFFF;color:#1A1A2E',
+        pick: function () { self.setState({ areas: on ? s.areas.filter(function (x) { return x !== a; }) : s.areas.concat([a]) }); } };
+    });
+    const doencas = ['Diabetes', 'Pressão alta', 'Problema de cicatrização ou queloide', 'Doença autoimune', 'Herpes que volta com frequência', 'Epilepsia', 'Nenhuma destas'].map(function (d) {
+      const on = s.doencas.indexOf(d) >= 0;
+      return { rot: d, sel: on, estilo: caixaChk(on), pick: function () {
+        let nova;
+        if (on) nova = s.doencas.filter(function (x) { return x !== d; });
+        else if (d === 'Nenhuma destas') nova = ['Nenhuma destas'];
+        else nova = s.doencas.filter(function (x) { return x !== 'Nenhuma destas'; }).concat([d]);
+        self.setState({ doencas: nova });
+      } };
+    });
+    const f = this.faltas();
+    const n = Object.keys(f).length;
+    const resp = [s.areas.length > 0, !!s.alergia, !!s.meds, !!s.gestacao, !!s.procs, s.doencas.length > 0].filter(Boolean).length;
+    const valor = function (campo) { return function (e) { const p = {}; p[campo] = e && e.target ? String(e.target.value) : ''; self.setState(p); }; };
+    const travDoc = b.de === 'ficha' ? 'Ficha de saúde' : 'Termo de consentimento';
+    const travNome = b.de === 'ficha' ? 'Sofia Martins' : 'Helena Duarte';
+    return {
+      cor: c.cor, corSobre: c.corSobre, corEscura: c.corEscura, corSuave: c.corSuave,
+      temSair: tela === 'termo' || tela === 'ficha' || tela === 'devolver',
+      sair: function () { set({ tela: 'senha', de: tela, senha: '', erro: false, ver: false }); },
+      vTermo: tela === 'termo', vFicha: tela === 'ficha', vDev: tela === 'devolver', vSenha: tela === 'senha', vTrav: tela === 'travado',
+      secoes: SECOES.map(function (x) { return { t: x[0], p: x[1] }; }),
+      lido: b.lido, lendo: !b.lido, caixaDir: b.lido ? 'column-reverse' : 'column',
+      podeAssinar: b.lido, bloqueado: !b.lido, assinado: assinado, semAssin: b.lido && !b.assin,
+      desenhar: function () { set({ assin: true }); },
+      limpar: function () { if (assinado) set({ assin: false }); },
+      limparDis: assinado ? 'false' : 'true', limparEst: assinado ? 'border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E' : 'border:1px solid #E1E4E8;background:#F9FAFB;color:#475467',
+      assinarDis: assinado ? 'false' : 'true', assinarEst: assinado ? 'background:' + c.cor + ';color:' + c.corSobre : 'background:#E1E4E8;color:#475467',
+      assinar: function () { if (assinado) set({ tela: 'devolver', pac: 'helena', de: 'devolver' }); },
+      rolarFim: function () { set({ lido: true }); },
+      parar: function () { set({ tela: 'travado', de: tela, senha: '', erro: false, ver: false }); },
+      devTit: helena ? 'Pronto, Helena.' : 'Pronto, Sofia.',
+      devTxt: helena ? 'Seu termo foi assinado e já está com a clínica. Obrigada!' : 'Sua ficha de saúde foi enviada para a Dra. Ana Lima. Obrigada!',
+      senha: s.senha || '', mudaSenha: function (e) { set({ senha: e && e.target ? String(e.target.value) : '', erro: false }); },
+      tipoSenha: s.ver ? 'text' : 'password', verAria: s.ver ? 'true' : 'false', verTxt: s.ver ? 'Ocultar' : 'Mostrar', verRot: s.ver ? 'Ocultar a senha' : 'Mostrar a senha',
+      verSenha: function () { set({ ver: !s.ver }); },
+      erro: !!s.erro, erroAria: s.erro ? 'true' : 'false', senhaBorda: s.erro ? 'border:1.5px solid #B42318' : 'border:1px solid #7D8696',
+      senhaOk: okSenha, senhaNao: !okSenha,
+      tentar: function () { set({ erro: true }); },
+      cancelar: function () { set({ tela: b.de, senha: '', erro: false, ver: false }); },
+      continuar: function () { if (okSenha) set({ tela: b.de, senha: '', erro: false, ver: false }); else set({ erro: true }); },
+      travQuem: travNome + ' · ' + travDoc,
+      travVolta: b.de === 'ficha' ? 'Ao continuar, a ficha volta do ponto em que parou, com as respostas guardadas.' : 'Ao continuar, o termo volta do ponto em que parou.',
+      areas: areas, queixa: s.queixa, mudaQueixa: valor('queixa'),
+      opAlergia: radios('alergia', [['sim', 'Sim'], ['nao', 'Não']]), alergiaSim: s.alergia === 'sim',
+      alergiaQuais: s.alergiaQuais, mudaAlergiaQuais: valor('alergiaQuais'),
+      erroAlergia: s.tentou && !!f.alergia, erroAlergiaQuais: s.tentou && !!f.alergiaQuais,
+      estiloAlergiaQuais: s.tentou && f.alergiaQuais ? 'border:1.5px solid #B42318' : 'border:1px solid #7D8696',
+      opMeds: radios('meds', [['sim', 'Sim'], ['nao', 'Não']]), medsSim: s.meds === 'sim',
+      medsQuais: s.medsQuais, mudaMedsQuais: valor('medsQuais'), erroMeds: s.tentou && !!f.meds,
+      opGestacao: radios('gestacao', [['nao', 'Não estou grávida nem amamentando'], ['gravida', 'Estou grávida'], ['amamentando', 'Estou amamentando'], ['talvez', 'Posso estar grávida']]),
+      erroGestacao: s.tentou && !!f.gestacao,
+      opProcs: radios('procs', [['sim', 'Sim'], ['nao', 'Não']]), procsSim: s.procs === 'sim',
+      procsQuais: s.procsQuais, mudaProcsQuais: valor('procsQuais'),
+      doencas: doencas,
+      declaro: s.declaro, mudaDeclaro: function (e) { set({ declaro: !!(e && e.target && e.target.checked) }); },
+      erroDeclaro: s.tentou && !!f.declaro,
+      temErros: s.tentou && n > 0, semErros: !(s.tentou && n > 0),
+      textoFaltam: n === 1 ? 'Falta 1 resposta obrigatória.' : 'Faltam ' + n + ' respostas obrigatórias.',
+      textoResp: resp + ' de 6 perguntas respondidas.',
+      enviar: function () { if (n > 0) set({ tentou: true }); else set({ tentou: false, tela: 'devolver', pac: 'sofia', de: 'devolver' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

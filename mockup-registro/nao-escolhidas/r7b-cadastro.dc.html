@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cadastro · DaskClinic</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+svg{flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1565C0;outline-offset:2px}
+.dk-it:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-ic{position:relative}
+.dk-ic:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;font:500 12px/1.3 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:40;pointer-events:none}
+.dk-ic:hover .dk-tip,.dk-ic:focus-visible .dk-tip{display:block}
+.dk-it:focus-visible,.dk-ic:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.dv-m{position:relative;outline:none}
+.dv-m:focus-visible{outline:2px solid #1565C0;outline-offset:2px;border-radius:4px}
+.dv-tip{display:none;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:6px 10px;border-radius:8px;background:#1A1A2E;color:#FFFFFF;font:400 12px/1.4 'Roboto',sans-serif;box-shadow:0 6px 16px rgba(16,24,40,0.22);z-index:20;pointer-events:none}
+.dv-m:hover .dv-tip,.dv-m:focus-visible .dv-tip{display:block}
+.dv-m:hover .dv-bar,.dv-m:focus-visible .dv-bar{filter:brightness(0.88)}
+.dk-card-a:hover{border-color:#90CAF9!important;box-shadow:0 4px 14px rgba(16,24,40,0.08)}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px;padding:0;border:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:#1976D2!important;box-shadow:0 0 0 3px rgba(25,118,210,0.18);outline:none}
+.dk-op:hover{border-color:#90CAF9!important;background:#F5FAFF!important}
+.dk-lk:hover{background:#F5FAFF!important}
+button[aria-disabled="true"]{cursor:not-allowed}
+</style>
+</helmet>
+<div style="position:relative;min-height:100vh;box-sizing:border-box;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-direction:column;align-items:center;padding:20px 24px 28px">
+<div style="border:1.5px dashed #98A2B3;border-radius:10px;padding:6px 10px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#475467;background:#FFFFFF"><span style="font-weight:600;color:#344054">Protótipo</span><span>Estado:</span><div role="group" aria-label="Estado" style="display:flex;flex-wrap:wrap;gap:4px">
+<sc-for list="{{ estados }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height:30px;padding:0 10px;border-radius:7px;border:1px solid;font:500 12px 'Roboto',sans-serif;cursor:pointer;{{ o.css }}">{{ o.t }}</button></sc-for>
+</div></div>
+<div style="margin:20px 0 24px"><a href="#" aria-label="DaskClinic" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#1A1A2E"><span aria-hidden="true" style="width:36px;height:36px;border-radius:10px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:19px;font-weight:700">D</span><span aria-hidden="true" style="font-family:'Sora',sans-serif;font-size:21px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span></a></div>
+
+<main style="width:100%;max-width:480px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,0.04),0 12px 32px rgba(16,24,40,0.06);padding:32px 36px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+<span style="font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:#DCFCE7;color:#166534"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>7 dias grátis, sem cartão</span>
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600;line-height:1.3;text-align:center">Crie a conta da sua clínica</h1>
+<p style="margin:0;font-size:15px;color:#475467;line-height:1.55;text-align:center">Tudo liberado durante o teste. Leva 1 minuto.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="cad-nome" style="font-size:14px;font-weight:500;color:#344054">Seu nome</label>
+<input id="cad-nome" type="text" value="{{ f.nome }}" onInput="{{ upd.nome }}" autocomplete="name" aria-invalid="{{ e.nome.inv }}" aria-describedby="cad-nome-erro" style="height:44px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #D0D5DD;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;border-color:{{ e.nome.borda }};">
+
+<sc-if value="{{ e.nome.tem }}" hint-placeholder-val="{{ false }}"><span id="cad-nome-erro" style="display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.45;color:#B42318"><span style="display:flex;margin-top:1px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9 16H3zM12 10v4M12 17v.01"></path></svg></span><span>{{ e.nome.txt }}</span></span></sc-if>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="cad-email" style="font-size:14px;font-weight:500;color:#344054">E-mail</label>
+<input id="cad-email" type="email" value="{{ f.email }}" onInput="{{ upd.email }}" autocomplete="email" aria-invalid="{{ e.email.inv }}" aria-describedby="cad-email-ajuda cad-email-erro" style="height:44px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #D0D5DD;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;border-color:{{ e.email.borda }};">
+<span id="cad-email-ajuda" style="font-size:13px;color:#616161;line-height:1.45">Ele será o seu login. Enviamos um código para confirmar.</span>
+<sc-if value="{{ e.email.tem }}" hint-placeholder-val="{{ false }}"><span id="cad-email-erro" style="display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.45;color:#B42318"><span style="display:flex;margin-top:1px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9 16H3zM12 10v4M12 17v.01"></path></svg></span><span>{{ e.email.txt }}</span></span></sc-if>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="cad-senha" style="font-size:14px;font-weight:500;color:#344054">Crie uma senha</label>
+<div style="position:relative">
+<input id="cad-senha" type="{{ sv.tipo }}" value="{{ f.senha }}" onInput="{{ upd.senha }}" autocomplete="new-password" aria-invalid="{{ e.senha.inv }}" aria-describedby="cad-senha-regras cad-senha-erro" style="height:44px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #D0D5DD;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;padding-right:104px;border-color:{{ e.senha.borda }}">
+<button type="button" onClick="{{ sv.alterna }}" aria-pressed="{{ sv.verOn }}" aria-controls="cad-senha" style="position:absolute;right:5px;top:5px;height:34px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ sv.olho }}"></path></svg>Mostrar<span class="vh"> a senha</span></button>
+</div>
+
+<ul id="cad-senha-regras" aria-label="Regras da senha" style="list-style:none;margin:2px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px">
+<sc-for list="{{ sv.regras }}" as="r" hint-placeholder-count="5"><li style="display:flex;align-items:center;gap:8px;font-size:13px;color:{{ r.cor }}"><span aria-hidden="true" style="width:18px;height:18px;flex:none;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;{{ r.bola }}"><sc-if value="{{ r.ok }}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span><span>{{ r.t }}<span class="vh">: {{ r.sr }}</span></span></li></sc-for>
+</ul>
+<sc-if value="{{ e.senha.tem }}" hint-placeholder-val="{{ false }}"><span id="cad-senha-erro" style="display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.45;color:#B42318"><span style="display:flex;margin-top:1px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9 16H3zM12 10v4M12 17v.01"></path></svg></span><span>{{ e.senha.txt }}</span></span></sc-if>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="cad-clinica" style="font-size:14px;font-weight:500;color:#344054">Nome da clínica</label>
+<input id="cad-clinica" type="text" value="{{ f.clinica }}" onInput="{{ upd.clinica }}" autocomplete="organization" aria-invalid="{{ e.clinica.inv }}" aria-describedby="cad-clinica-ajuda cad-clinica-erro" style="height:44px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #D0D5DD;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;border-color:{{ e.clinica.borda }};">
+<span id="cad-clinica-ajuda" style="font-size:13px;color:#616161;line-height:1.45">Aparece no seu link de agendamento. Dá para mudar depois.</span>
+<sc-if value="{{ e.clinica.tem }}" hint-placeholder-val="{{ false }}"><span id="cad-clinica-erro" style="display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.45;color:#B42318"><span style="display:flex;margin-top:1px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9 16H3zM12 10v4M12 17v.01"></path></svg></span><span>{{ e.clinica.txt }}</span></span></sc-if>
+</div>
+<sc-if value="{{ ts.mostra }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;line-height:1.45;color:#344054">Vários cadastros saíram desta rede na última hora. Por segurança, confirme que você é uma pessoa.</span><div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:12px;height:64px;padding:0 14px;box-sizing:border-box;border:1px solid #D0D5DD;border-radius:8px;background:#FAFAFA;max-width:360px">
+<sc-if value="{{ ts.ok }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:26px;height:26px;border-radius:50%;background:#16A34A;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span role="status" style="font-size:14px;font-weight:500">Verificado</span></sc-if>
+<sc-if value="{{ ts.pend }}" hint-placeholder-val="{{ true }}"><label style="display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap;cursor:pointer"><input type="checkbox" onChange="{{ ts.confirmar }}" aria-describedby="ts-erro" style="width:22px;height:22px;margin:0;accent-color:#16A34A">Confirme que você é humano</label></sc-if>
+<span style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;font-size:10px;line-height:1.3;color:#616161;white-space:nowrap"><span style="font-weight:700">Turnstile</span><span>Privacidade · Termos</span></span>
+</div>
+<sc-if value="{{ ts.e.tem }}" hint-placeholder-val="{{ false }}"><span id="ts-erro" style="display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.45;color:#B42318"><span style="display:flex;margin-top:1px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9 16H3zM12 10v4M12 17v.01"></path></svg></span><span>{{ ts.e.txt }}</span></span></sc-if>
+</div></div></sc-if>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.45;color:#344054;cursor:pointer"><input id="cad-termos" type="checkbox" checked="{{ f.termos }}" onChange="{{ marcaTermos }}" aria-invalid="{{ e.termos.inv }}" aria-describedby="cad-termos-erro" style="width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#1976D2"><span>Li e aceito os <a href="#">Termos de uso</a> e a <a href="#">Política de privacidade</a>.</span></label>
+<sc-if value="{{ e.termos.tem }}" hint-placeholder-val="{{ false }}"><span id="cad-termos-erro" style="display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.45;color:#B42318"><span style="display:flex;margin-top:1px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9 16H3zM12 10v4M12 17v.01"></path></svg></span><span>{{ e.termos.txt }}</span></span></sc-if>
+</div>
+</div>
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><a href="r7b-confirmar-email.dc.html" style="height:46px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 15px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Criar conta e começar o teste<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></sc-if>
+<sc-if value="{{ naoPronto }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ enviar }}" style="height:46px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 15px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Criar conta e começar o teste<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></sc-if>
+<sc-if value="{{ temResumo }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:-8px 0 0;font-size:13px;color:#B42318;text-align:center">{{ resumo }}</p></sc-if>
+<p style="margin:0;text-align:center;font-size:14px;color:#475467">Já tem conta? <a href="r7b-login.dc.html" style="font-weight:500">Entrar</a></p>
+</main>
+<ul style="list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;font-size:13px;color:#344054">
+<li style="display:flex;align-items:center;gap:6px"><span style="color:#16A34A;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Tudo liberado por 7 dias</li>
+<li style="display:flex;align-items:center;gap:6px"><span style="color:#16A34A;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Sem cartão de crédito</li>
+<li style="display:flex;align-items:center;gap:6px"><span style="color:#16A34A;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>No fim do teste, nada é apagado</li>
+</ul><sc-if value="{{ jaTem }}" hint-placeholder-val="{{ false }}"><section aria-labelledby="cad-em-tit" style="width:100%;max-width:560px;margin-top:24px;box-sizing:border-box;border:1.5px dashed #98A2B3;border-radius:10px;padding:6px 10px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#475467;background:#FFFFFF;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:14px 16px;background:#FAFBFC">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-weight:600;color:#344054">Protótipo · o que chega no e-mail</span><span style="font-size:13px;line-height:1.45;color:#475467">A tela segue igual para "Confirmar e-mail", com ou sem conta. Quem já tem conta recebe este e-mail no lugar do código, e o cadastro nunca mostra quais e-mails têm conta.</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;overflow:hidden;font-size:14px;color:#1A1A2E">
+<dl style="margin:0;padding:10px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;border-bottom:1px solid #E1E4E8;background:#F7F8FA"><dt style="color:#475467">De</dt><dd style="margin:0">DaskClinic</dd><dt style="color:#475467">Para</dt><dd style="margin:0">ana.lima@exemplo.com</dd><dt style="color:#475467">Assunto</dt><dd id="cad-em-tit" style="margin:0;font-weight:600">Você já tem uma conta na DaskClinic</dd></dl>
+<div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<span style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:26px;height:26px;border-radius:7px;background:#1976D2;color:#FFFFFF;font:700 14px 'Sora',sans-serif;display:flex;align-items:center;justify-content:center">D</span><span style="font:600 15px 'Sora',sans-serif">Dask<span style="color:#1565C0">Clinic</span></span></span>
+<p style="margin:0;line-height:1.6">Olá. Alguém tentou criar uma conta nova com este e-mail, mas você já tem uma conta na DaskClinic. Nenhuma conta nova foi criada.</p>
+<p style="margin:0;line-height:1.6">Se foi você, entre com a sua senha. Se não lembra dela, crie uma nova.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><a href="r7b-login.dc.html" style="height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:8px;border:0;background:#1976D2;color:#FFFFFF;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Entrar</a><a href="r7b-esqueci-senha.dc.html" style="height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Redefinir a senha</a></div>
+<p style="margin:0;padding-top:12px;border-top:1px solid #E1E4E8;font-size:12px;line-height:1.5;color:#616161">Não foi você? Pode ignorar este e-mail: a sua conta continua como estava.</p>
+</div>
+</div>
+</section></sc-if>
+<footer style="margin-top:auto;padding-top:28px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;font-size:13px;color:#616161"><a href="#">Termos de uso</a><a href="#">Política de privacidade</a><a href="#">Ajuda</a><span>© 2026 DaskClinic</span></footer>
+
+<sc-if value="{{ temToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;max-width:calc(100% - 32px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:#1A1A2E;color:#FFFFFF;font-size:14px;box-shadow:0 12px 32px rgba(16,24,40,0.3)"><span>{{ toast }}</span><button type="button" onClick="{{ fecharToast }}" style="border:0;background:transparent;color:#90CAF9;font:500 14px 'Roboto',sans-serif;min-height:32px">OK</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","default":"Preenchido","options":["Em branco","Preenchido","Com verificação","E-mail que já tem conta"]},"$preview":{"width":1440,"height":1180}}'>
+const val = (e) => (e && e.target ? e.target.value : '');
+const chk = (e) => !!(e && e.target && e.target.checked);
+const OLHO = 'M2.5 12C4 8 7.5 5 12 5s8 3 9.5 7c-1.5 4-5 7-9.5 7s-8-3-9.5-7zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z';
+const OLHO_X = 'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a13 13 0 0 1-2.6 3.6M6.2 6.2C4.3 7.5 3 9.6 2.5 12c1 2.5 4.5 7 9.5 7a9.6 9.6 0 0 0 4.3-1';
+const REGRAS = [['8 caracteres ou mais', (s) => s.length >= 8], ['Uma letra maiúscula', (s) => /[A-ZÀ-Ý]/.test(s)], ['Uma letra minúscula', (s) => /[a-zß-ÿ]/.test(s)], ['Um número', (s) => /[0-9]/.test(s)], ['Um símbolo, como ! @ # $', (s) => /[^A-Za-z0-9À-ÿ\s]/.test(s)]];
+function senhaVals(s, ver, alterna) {
+  s = s || '';
+  const regras = REGRAS.map((r) => { const ok = r[1](s); return { t: r[0], ok: ok, cor: ok ? '#166534' : '#475467', bola: ok ? 'background:#16A34A;color:#FFFFFF' : 'background:#FFFFFF;border:1.5px solid #98A2B3', sr: ok ? 'cumprida' : 'falta' }; });
+  const n = regras.filter((r) => r.ok).length;
+  return { regras: regras, ok: n === 5, faltam: 5 - n, tipo: ver ? 'text' : 'password', verOn: ver ? 'true' : 'false', olho: ver ? OLHO_X : OLHO, alterna: alterna };
+}
+const errV = (txt) => ({ tem: !!txt, txt: txt || '', inv: txt ? 'true' : 'false', borda: txt ? '#D92D20' : '#D0D5DD' });
+const okEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim());
+function segVals(opcoes, atual, pick) {
+  return opcoes.map((o) => { const on = o === atual; return { t: o, on: on ? 'true' : 'false', css: on ? 'background:#E3F2FD;color:#0D47A1;border-color:#1976D2;font-weight:600' : 'background:#FFFFFF;color:#344054;border-color:#D0D5DD', pick: () => pick(o) }; });
+}
+const VIS_IC = { cartoes: 'M4 5h16v6H4zM4 13h16v6H4z', tabela: 'M3 5h18v14H3zM3 10h18M3 15h18M9 5v14' };
+const visoesDe = (atual, pick) => [['cartoes', 'Cartões'], ['tabela', 'Tabela']].map((v, i) => { const on = atual === v[0]; return { t: v[1], ic: VIS_IC[v[0]], on: on ? 'true' : 'false', css: (on ? 'background:#E3F2FD;color:#1565C0' : 'background:#FFFFFF;color:#344054') + (i ? ';border-left:1px solid #D0D5DD' : ''), pick: () => pick(v[0]) }; });
+function tsVals(st, set, chave, mostrar, erro) {
+  const ok = !!st[chave];
+  return { mostra: !!mostrar, ok: ok, pend: !ok, confirmar: (e) => set({ [chave]: chk(e) }), e: errV(erro) };
+}
+function sinoVals(st, set, AVISOS, NOVOS) {
+  const lidos = st.lidos;
+  const lista = AVISOS.map((a, i) => { const novo = !lidos && i < NOVOS; return { titulo: a[0], texto: a[1], quando: a[2], href: a[3], bg: novo ? '#F5FAFF' : '#FFFFFF', dot: novo ? '#1976D2' : 'transparent' }; });
+  const n = lidos ? 0 : NOVOS;
+  return { avisos: lista, sino: !!st.sino, sinoBg: st.sino ? '#E3F2FD' : '#FFFFFF', temNovos: n > 0, nNovos: String(n), sinoAria: n ? 'Avisos, ' + n + ' não lidos' : 'Avisos, nenhum novo',
+    toggleSino: () => set({ sino: !st.sino, clinAberto: false }), lerTodos: () => set({ lidos: true }),
+    temToast: !!st.toast, toast: st.toast || '', fecharToast: () => set({ toast: '' }) };
+}
+const MI = {
+  inicio: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  agenda: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18',
+  pacientes: 'M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2',
+  vendas: 'M3 4h18l-7 8.5V19l-4 2v-8.5z',
+  carteira: 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2',
+  grafico: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
+  estoque: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9',
+  config: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 15a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
+  admin: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z'
+};
+const ITENS_MENU = {
+  dono: [['Início', 'inicio', 'r6b-inicio-dono.dc.html'], ['Agenda', 'agenda', 'r1b-agenda-dia.dc.html'], ['Pacientes', 'pacientes', 'r2a-lista.dc.html'], ['Vendas', 'vendas', 'r5b-orcamentos.dc.html'], ['Financeiro', 'carteira', 'r4b-fluxo.dc.html'], ['Relatórios', 'grafico', 'r6b-relatorios.dc.html'], ['Estoque', 'estoque', 'r4b-estoque.dc.html'], ['Configurações', 'config', '#'], ['Administração', 'admin', '#']],
+  recepcao: [['Início', 'inicio', 'r6b-inicio-recepcao.dc.html'], ['Agenda', 'agenda', 'r1b-agenda-dia.dc.html'], ['Pacientes', 'pacientes', 'r2a-lista.dc.html'], ['Caixa e cobranças', 'carteira', 'r4b-cobrar.dc.html'], ['Vendas', 'vendas', 'r5b-orcamentos-recepcao.dc.html']],
+  profissional: [['Início', 'inicio', 'r6b-inicio-profissional.dc.html'], ['Minha agenda', 'agenda', 'r1a-agenda-profissional.dc.html'], ['Pacientes', 'pacientes', 'r2a-paciente-profissional.dc.html'], ['Orçamentos', 'vendas', 'r5b-orcamentos-profissional.dc.html'], ['Meus números', 'grafico', 'r6b-meus-numeros.dc.html']]
+};
+const PESSOAS = {
+  ana: { papel: 'dono', nome: 'Ana Lima', papelTxt: 'Dona · também atende', ini: 'AL', cor: '#F3C6DA', ink: '#6B1D45', perfil: 'r7b-meu-perfil.dc.html' },
+  lucas: { papel: 'recepcao', nome: 'Lucas Pereira', papelTxt: 'Recepção', ini: 'LP', cor: '#D5F0E0', ink: '#14532D', perfil: 'r7b-meu-perfil.dc.html' },
+  marina: { papel: 'profissional', nome: 'Marina Castro', papelTxt: 'Profissional', ini: 'MC', cor: '#E8DDF7', ink: '#4A2A7A', perfil: 'r7b-meu-perfil-profissional.dc.html' },
+  carla: { papel: 'profissional', nome: 'Carla Souza', papelTxt: 'Profissional', ini: 'CS', cor: '#C3DAF5', ink: '#123E6B', perfil: 'r7b-meu-perfil-profissional.dc.html' }
+};
+function menuVals(self, pessoa, ativo) {
+  const p = PESSOAS[pessoa];
+  const st = self.state || {};
+  const pr = self.props && self.props.menuRecolhido;
+  const rec = typeof st.menuRec === 'boolean' ? st.menuRec : typeof pr === 'boolean' ? pr : false;
+  const itens = ITENS_MENU[p.papel].map((x) => { const on = x[0] === ativo; return { nome: x[0], href: x[2], icone: MI[x[1]], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#3D4250', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400' }; });
+  const noPerfil = ativo === 'Meu perfil';
+  return { aberto: !rec, recolhido: rec, expandido: !rec, itens: itens, nome: p.nome, papel: p.papelTxt, ini: p.ini, cor: p.cor, ink: p.ink, perfil: p.perfil, perfilCur: noPerfil ? 'page' : 'false', perfilBg: noPerfil ? '#E3F2FD' : 'transparent', alternar: () => self.setState({ menuRec: !rec }) };
+}
+const CLINICAS = {
+  ana: [['Clínica Modelo', 'Dona · titular', 5, 'r6b-inicio-dono.dc.html', 'CM', '#E3F2FD', '#0D47A1'], ['Clínica Modelo Jardins', 'Dona · em teste, faltam 3 dias', 2, 'r6b-inicio-dono.dc.html', 'MJ', '#DCFCE7', '#14532D'], ['Instituto Aurora', 'Profissional', 0, 'r6b-inicio-profissional.dc.html', 'IA', '#F3E8FF', '#5B21B6']],
+  anaNova: [['Clínica Modelo', 'Dona · titular · em teste', 0, 'r6b-inicio-dono.dc.html', 'CM', '#E3F2FD', '#0D47A1']],
+  lucas: [['Clínica Modelo', 'Recepção', 4, 'r6b-inicio-recepcao.dc.html', 'CM', '#E3F2FD', '#0D47A1']],
+  marina: [['Clínica Modelo', 'Profissional', 1, 'r6b-inicio-profissional.dc.html', 'CM', '#E3F2FD', '#0D47A1']],
+  carla: [['Clínica Modelo', 'Profissional', 3, 'r6b-inicio-profissional.dc.html', 'CM', '#E3F2FD', '#0D47A1']]
+};
+function clinVals(self, pessoa, forcaAberto) {
+  const st = self.state || {};
+  const lista = CLINICAS[pessoa];
+  const aberto = typeof st.clinAberto === 'boolean' ? st.clinAberto : !!forcaAberto;
+  const itens = lista.map((c, i) => ({ nome: c[0], papel: c[1], avisos: String(c[2]), temAvisos: c[2] > 0, avisosTxt: c[2] === 1 ? '1 aviso não lido' : c[2] + ' avisos não lidos', href: c[3], ini: c[4], cor: c[5], ink: c[6], cur: i === 0 ? 'page' : 'false', atualSim: i === 0, bg: i === 0 ? '#F5FAFF' : 'transparent' }));
+  return { atual: lista[0][0], aberto: aberto, bg: aberto ? '#E3F2FD' : '#FFFFFF', temOutrosAvisos: lista.slice(1).some((c) => c[2] > 0), toggle: () => self.setState({ clinAberto: !aberto, sino: false }), itens: itens };
+}
+const AV_ANA = [["Solicitação online para aprovar","Sofia Martins pediu Avaliação facial hoje, 11:00.","09:10","r1b-filas.dc.html"],["Atendimento pronto para cobrar","Renata Dias, Limpeza de pele, Beatriz Melo: R$ 180,00.","09:00","r4b-cobrar.dc.html"],["Paciente chegou","Larissa Costa chegou para as 09:30, com a Carla.","09:12","r1b-agenda-dia.dc.html"],["Pagamento recebido","Mariana Alves pagou R$ 150,00 no PIX.","08:47","r4b-caixa.dc.html"],["Orçamento aberto há 7 dias","Rafaela Gomes · Pacote Criolipólise, R$ 2.400,00 (Carla).","08:00","r5b-orcamentos.dc.html"],["Fatura da DaskClinic","A fatura de dezembro, de R$ 237,00, vence em 10/12.","07:00","#"],["Conta a pagar vencida","Água, R$ 180,00, venceu em 05/12. O aluguel vence em 10/12.","Ontem","r4b-contas.dc.html"],["Segurança","Novo acesso pelo Chrome no Windows, hoje 07:02. Não foi você? Encerre a sessão em Meu perfil.","07:02","r7b-meu-perfil.dc.html"]];
+const AV_CARLA = [["Paciente chegou","Larissa Costa chegou para as 09:30.","09:12","r1a-agenda-profissional.dc.html"],["Paciente próximo do horário","Larissa Costa às 09:30, daqui a 10 min.","09:20","r1a-agenda-profissional.dc.html"],["Mudança na sua agenda","Fernanda Lopes encaixou Rafaela Gomes às 10:45 (retorno).","08:10","r1a-agenda-profissional.dc.html"],["Paciente confirmou presença","Larissa Costa confirmou hoje, 09:30.","07:40","r1a-agenda-profissional.dc.html"],["Comissão paga","Sua comissão de novembro, R$ 3.420,00, foi paga no PIX.","05/12","r6b-meus-numeros.dc.html"]];
+const AV_MARINA = [["Segurança","Novo acesso pelo Chrome no Windows, hoje 09:18. Não foi você? Encerre a sessão em Meu perfil.","09:18","r7b-meu-perfil-profissional.dc.html"]];
+
+const ESTADOS = ['Em branco', 'Preenchido', 'Com verificação', 'E-mail que já tem conta'];
+const CHEIO = { nome: 'Ana Lima', email: 'ana.lima@exemplo.com', senha: 'Modelo#2026', clinica: 'Clínica Modelo', termos: true };
+const BASE = { 'Em branco': { nome: '', email: '', senha: '', clinica: '', termos: false }, 'Preenchido': CHEIO, 'Com verificação': CHEIO, 'E-mail que já tem conta': CHEIO };
+class Component extends DCLogic {
+  state = { f: {}, tentou: false, ver: false, ts: false, toast: '' };
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const E = st.estado || this.props.estado || 'Preenchido';
+    const f = Object.assign({}, BASE[E], st.f);
+    const pedeTs = E === 'Com verificação';
+    const tentou = st.tentou;
+    const sv = senhaVals(f.senha, st.ver, () => set({ ver: !st.ver }));
+    const erros = {
+      nome: f.nome.trim() ? '' : 'Digite o seu nome.',
+      email: !f.email.trim() ? 'Digite o seu e-mail.' : !okEmail(f.email) ? 'Confira o e-mail: falta o @ ou o domínio, como em nome@exemplo.com.' : '',
+      senha: !f.senha ? 'Crie uma senha.' : sv.ok ? '' : 'A senha ainda não cumpre ' + (sv.faltam === 1 ? '1 regra' : sv.faltam + ' regras') + ' da lista acima.',
+      clinica: f.clinica.trim() ? '' : 'Digite o nome da clínica.',
+      termos: f.termos ? '' : 'Para criar a conta, aceite os Termos de uso e a Política de privacidade.',
+    };
+    const tsErro = pedeTs && !st.ts ? 'Marque a verificação para continuar.' : '';
+    const qtd = Object.keys(erros).filter((k) => erros[k]).length + (tsErro ? 1 : 0);
+    const pronto = qtd === 0;
+    const e = {}; Object.keys(erros).forEach((k) => { e[k] = errV(tentou ? erros[k] : ''); });
+    const upd = {}; ['nome', 'email', 'senha', 'clinica'].forEach((k) => { upd[k] = (ev) => set({ f: Object.assign({}, st.f, { [k]: val(ev) }) }); });
+    return Object.assign({
+      estados: segVals(ESTADOS, E, (o) => set({ estado: o, f: {}, tentou: false, ts: false, ver: false })),
+      f: f, e: e, upd: upd, sv: sv, jaTem: E === 'E-mail que já tem conta',
+      ts: tsVals(st, set, 'ts', pedeTs, tentou ? tsErro : ''),
+      marcaTermos: (ev) => set({ f: Object.assign({}, st.f, { termos: chk(ev) }) }),
+      pronto: pronto, naoPronto: !pronto,
+      temResumo: tentou && !pronto, resumo: qtd === 1 ? 'Falta corrigir 1 campo.' : 'Faltam corrigir ' + qtd + ' campos.',
+      enviar: () => set({ tentou: true }),
+    }, sinoVals(st, set, [], 0));
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Clínica Modelo · Ficha de saúde</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+textarea{font:400 16px 'Roboto',sans-serif;color:#1A1A2E}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#FFFFFF;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-direction:column">
+
+<header style="flex:none;padding:8px 16px 12px;border-bottom:1px solid #E1E4E8;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:6px">
+<a href="r3b-meu-agendamento.dc.html" aria-label="Sair da ficha e voltar ao agendamento" style="width:44px;height:44px;margin-left:-12px;border-radius:12px;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+<div style="flex:1;display:flex;flex-direction:column;gap:1px">
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Ficha de saúde</h1>
+<span style="font-size:12px;color:#616161">Avaliação facial · quinta, 10/12, 14:30</span>
+</div>
+<span aria-hidden="true" style="width:32px;height:32px;border-radius:9px;background:{{c.cor}};color:{{c.corTexto}};display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:12px;font-weight:700">CM</span>
+</div>
+<sc-if value="{{mostraProgresso}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div role="progressbar" aria-label="Progresso da ficha" aria-valuemin="1" aria-valuemax="6" aria-valuenow="{{numero}}" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px">
+<sc-for list="{{barras}}" as="b" hint-placeholder-count="6"><span style="height:5px;border-radius:3px;background:{{b.cor}}"></span></sc-for>
+</div>
+<span style="font-size:12px;font-weight:500;color:#616161">{{progressoTexto}}</span>
+</div>
+</sc-if>
+</header>
+
+<div style="flex:1;min-height:0;overflow-y:auto;padding:22px 16px 20px;display:flex;flex-direction:column;gap:16px">
+
+<sc-if value="{{emPergunta}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{primeira}}" hint-placeholder-val="{{ true }}"><p style="margin:0;border-radius:12px;background:#F0F2F5;padding:10px 12px;font-size:13px;line-height:1.45;color:#3D4250">A ficha é opcional: se preferir, a profissional faz as perguntas na consulta. Se o paciente for menor de idade, quem preenche é o responsável.</p></sc-if>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h2 id="t-perg" style="margin:0;font-family:'Sora',sans-serif;font-size:21px;font-weight:600;line-height:1.3">{{p.titulo}}</h2>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">{{p.ajuda}}</p>
+</div>
+
+<sc-if value="{{p.ehTexto}}" hint-placeholder-val="{{ true }}">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Sua resposta
+<textarea rows="5" value="{{p.texto}}" onChange="{{p.onTexto}}" aria-invalid="{{p.invalido}}" style="box-sizing:border-box;border-radius:12px;border:{{p.borda}};padding:12px 14px;resize:none;line-height:1.5"></textarea></label>
+</sc-if>
+
+<sc-if value="{{p.ehOpcoes}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-labelledby="t-perg" style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{p.opcoes}}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{o.go}}" aria-pressed="{{o.on}}" style="min-height:56px;padding:0 16px;border-radius:14px;display:flex;align-items:center;gap:12px;text-align:left;font:500 16px 'Roboto',sans-serif;{{o.css}}"><span aria-hidden="true" style="width:22px;height:22px;flex:none;box-sizing:border-box;border-radius:{{o.raio}};display:flex;align-items:center;justify-content:center;{{o.marcaCss}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;{{o.checkCss}}"><path d="M5 12l5 5 9-10"></path></svg></span>{{o.txt}}</button></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{p.temDetalhe}}" hint-placeholder-val="{{ false }}">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">{{p.detalheRotulo}}
+<textarea rows="3" value="{{p.detalhe}}" onChange="{{p.onDetalhe}}" aria-invalid="{{p.detalheInvalido}}" style="box-sizing:border-box;border-radius:12px;border:{{p.detalheBorda}};padding:12px 14px;resize:none;line-height:1.5"></textarea></label>
+</sc-if>
+
+<sc-if value="{{p.temErro}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:14px;color:#B42318">{{p.erro}}</span></sc-if>
+</sc-if>
+
+<sc-if value="{{emRevisao}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:21px;font-weight:600">Confira antes de enviar</h2>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">A Dra. Ana Lima vai ler a ficha antes da consulta.</p>
+</div>
+<div style="display:flex;flex-direction:column;border:1px solid #E1E4E8;border-radius:14px;overflow:hidden">
+<sc-for list="{{revisao}}" as="r" hint-placeholder-count="6">
+<div style="display:flex;gap:10px;align-items:flex-start;padding:12px 8px 12px 14px;border-bottom:1px solid #E1E4E8">
+<div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:12px;font-weight:500;color:#616161">{{r.pergunta}}</span><span style="font-size:14px;line-height:1.45">{{r.resposta}}</span></div>
+<button type="button" onClick="{{r.go}}" aria-label="{{r.aria}}" style="flex:none;min-height:44px;padding:0 10px;border:0;background:transparent;color:{{c.corForte}};font:500 13px 'Roboto',sans-serif">Alterar</button>
+</div>
+</sc-for>
+</div>
+<label style="display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:1.45;padding:4px 0">
+<input type="checkbox" checked="{{declaro}}" onChange="{{alternarDeclaro}}" style="width:22px;height:22px;flex:none;margin:0;accent-color:{{c.cor}}">
+<span>As informações são verdadeiras. Se algo mudar até a consulta, conto para a profissional.</span>
+</label>
+<sc-if value="{{erroDeclaro}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:14px;color:#B42318">Marque a confirmação para enviar.</span></sc-if>
+</sc-if>
+
+<sc-if value="{{enviado}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:0 12px">
+<span aria-hidden="true" style="width:64px;height:64px;border-radius:50%;background:{{c.corSuave}};color:{{c.corForte}};display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></span>
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:22px;font-weight:600">Ficha enviada</h2>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#3D4250">A Dra. Ana Lima vai ler antes da consulta. Se algo mudar, você pode corrigir as respostas por este link até o atendimento começar.</p>
+<button type="button" onClick="{{corrigir}}" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid {{c.cor}};background:#FFFFFF;color:{{c.corForte}};font:500 15px 'Roboto',sans-serif">Corrigir respostas</button>
+</div>
+</sc-if>
+
+</div>
+
+<div style="flex:none;border-top:1px solid #E1E4E8;padding:12px 16px 14px;display:flex;gap:10px">
+<sc-if value="{{temVoltar}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{voltar}}" style="flex:none;height:52px;padding:0 18px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 15px 'Roboto',sans-serif">Voltar</button></sc-if>
+<sc-if value="{{temAvancar}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{avancar}}" style="flex:1;height:52px;border-radius:12px;border:0;background:{{c.cor}};color:{{c.corTexto}};font:500 16px 'Roboto',sans-serif">{{textoAvancar}}</button></sc-if>
+<sc-if value="{{enviado}}" hint-placeholder-val="{{ false }}"><a href="r3b-meu-agendamento.dc.html" style="flex:1;height:52px;border-radius:12px;background:{{c.cor}};color:{{c.corTexto}};display:flex;align-items:center;justify-content:center;font:500 16px 'Roboto',sans-serif;text-decoration:none">Voltar ao meu agendamento</a></sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"corClinica":{"editor":"color","default":"#1976D2","options":["#1976D2","#B4436C","#0F766E","#7A2E5C"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { passo: 0, r: { queixa: '', alergia: '', alergiaQuais: '', remedio: '', remedioQuais: '', gestacao: '', proc: [], procQuando: '', doencas: [], doencaOutra: '' }, tentou: {}, declaro: false, tentouEnviar: false };
+}
+paleta(cor) {
+const hx = (h) => { h = String(h || '').replace('#', ''); if (h.length === 3) h = h.split('').map((x) => x + x).join(''); const n = parseInt(h, 16); if (h.length !== 6 || isNaN(n)) return [25, 118, 210]; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const th = (r) => '#' + r.map((v) => { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join('').toUpperCase();
+const lum = (r) => { const a = r.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; };
+const ctr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const base = hx(cor), W = [255, 255, 255], K = [0, 0, 0];
+const suave = mix(base, W, 0.9), borda = mix(base, W, 0.6);
+let forte = base, i = 0;
+while (ctr(forte, suave) < 4.5 && i < 14) { forte = mix(forte, K, 0.12); i++; }
+return { cor: th(base), corTexto: ctr(base, W) >= 4.5 ? '#FFFFFF' : '#1A1A2E', corForte: th(forte), corSuave: th(suave), corBorda: th(borda) };
+}
+renderVals() {
+const st = this.state;
+const set = (o) => this.setState(o);
+const c = this.paleta(this.props.corClinica ?? '#1976D2');
+const r = st.r;
+const muda = (campo, valor) => { const n = Object.assign({}, st.r); n[campo] = valor; set({ r: n }); };
+const alterna = (campo, valor, exclusivo) => {
+let lista = (st.r[campo] || []).slice();
+if (valor === exclusivo) lista = lista.indexOf(valor) >= 0 ? [] : [valor];
+else { lista = lista.filter((x) => x !== exclusivo); lista = lista.indexOf(valor) >= 0 ? lista.filter((x) => x !== valor) : lista.concat([valor]); }
+muda(campo, lista);
+};
+const ev = (e) => (e && e.target ? e.target.value : '');
+const P = [
+{ id: 'queixa', titulo: 'O que você gostaria de tratar ou melhorar?', ajuda: 'Conte com suas palavras. Por exemplo: manchas, linhas de expressão, flacidez.', tipo: 'texto' },
+{ id: 'alergia', titulo: 'Você tem alergia a algum remédio, anestésico, cosmético ou alimento?', ajuda: 'Isso ajuda a profissional a escolher produtos seguros para você.', tipo: 'simnao', detalhe: 'alergiaQuais', detalheRotulo: 'Quais? E o que aconteceu?' },
+{ id: 'remedio', titulo: 'Você usa algum remédio hoje?', ajuda: 'Inclua anticoncepcional, vitaminas e remédios de uso contínuo.', tipo: 'simnao', detalhe: 'remedioQuais', detalheRotulo: 'Quais remédios?' },
+{ id: 'gestacao', titulo: 'Você está grávida ou amamentando?', ajuda: 'Alguns procedimentos não são indicados nessas fases.', tipo: 'uma', opcoes: ['Não', 'Sim, estou grávida', 'Sim, estou amamentando'] },
+{ id: 'proc', titulo: 'Já fez algum procedimento estético?', ajuda: 'Pode marcar mais de um.', tipo: 'varias', opcoes: ['Toxina botulínica', 'Preenchimento', 'Peeling', 'Laser', 'Microagulhamento', 'Nenhum'], exclusivo: 'Nenhum', detalhe: 'procQuando', detalheRotulo: 'Quando foi o último? (opcional)', detalheOpcional: true },
+{ id: 'doencas', titulo: 'Tem ou já teve alguma destas condições?', ajuda: 'Pode marcar mais de uma.', tipo: 'varias', opcoes: ['Diabetes', 'Pressão alta', 'Herpes', 'Queloide ou cicatriz alta', 'Doença autoimune', 'Problema de coagulação', 'Nenhuma'], exclusivo: 'Nenhuma', detalhe: 'doencaOutra', detalheRotulo: 'Outra condição ou observação (opcional)', detalheOpcional: true }
+];
+const resposta = (q) => {
+if (q.tipo === 'texto') return r[q.id].trim();
+if (q.tipo === 'simnao') return r[q.id] === 'Sim' ? 'Sim: ' + (r[q.detalhe].trim() || '(sem detalhe)') : r[q.id];
+if (q.tipo === 'uma') return r[q.id];
+const l = r[q.id] || [];
+return l.length ? l.join(', ') + (q.detalhe && r[q.detalhe].trim() ? '. ' + r[q.detalhe].trim() : '') : '';
+};
+const erroDe = (q) => {
+if (q.tipo === 'texto') return r[q.id].trim().length >= 3 ? '' : 'Escreva sua resposta para seguir.';
+if (q.tipo === 'simnao') { if (!r[q.id]) return 'Escolha sim ou não para seguir.'; if (r[q.id] === 'Sim' && !r[q.detalhe].trim()) return 'Conte quais para seguir.'; return ''; }
+if (q.tipo === 'uma') return r[q.id] ? '' : 'Escolha uma opção para seguir.';
+return (r[q.id] || []).length ? '' : 'Marque ao menos uma opção.';
+};
+const passo = st.passo;
+const emPergunta = passo < 6;
+let p = { titulo: '', ajuda: '', ehTexto: false, ehOpcoes: false, opcoes: [], temDetalhe: false, temErro: false, erro: '', texto: '', onTexto: () => {}, detalhe: '', onDetalhe: () => {}, detalheRotulo: '', invalido: false, borda: '1px solid #D0D5DD', detalheInvalido: false, detalheBorda: '1px solid #D0D5DD' };
+if (emPergunta) {
+const q = P[passo];
+const erro = erroDe(q);
+const mostra = !!st.tentou[passo] && !!erro;
+const marcadas = q.tipo === 'varias' ? (r[q.id] || []) : [r[q.id]];
+const lista = q.tipo === 'simnao' ? ['Sim', 'Não'] : (q.opcoes || []);
+const multi = q.tipo === 'varias';
+p = {
+titulo: q.titulo, ajuda: q.ajuda,
+ehTexto: q.tipo === 'texto',
+ehOpcoes: q.tipo !== 'texto',
+texto: q.tipo === 'texto' ? r[q.id] : '',
+onTexto: q.tipo === 'texto' ? (e) => muda(q.id, ev(e)) : () => {},
+invalido: mostra && q.tipo === 'texto',
+borda: mostra && q.tipo === 'texto' ? '1.5px solid #B42318' : '1px solid #D0D5DD',
+opcoes: lista.map((t) => {
+const on = marcadas.indexOf(t) >= 0;
+return {
+txt: t, on: on,
+go: () => (multi ? alterna(q.id, t, q.exclusivo) : muda(q.id, t)),
+css: on ? 'background:' + c.corSuave + ';color:#1A1A2E;border:1.5px solid ' + c.cor : 'background:#FFFFFF;color:#1A1A2E;border:1px solid #D0D5DD',
+raio: multi ? '6px' : '50%',
+marcaCss: on ? 'background:' + c.cor + ';color:' + c.corTexto + ';border:0' : 'background:#FFFFFF;color:#FFFFFF;border:2px solid #9AA1AC',
+checkCss: on ? 'display:block' : 'display:none'
+};
+}),
+temDetalhe: !!q.detalhe && (q.tipo === 'simnao' ? r[q.id] === 'Sim' : (q.id === 'doencas' || (r[q.id] || []).filter((x) => x !== q.exclusivo).length > 0)),
+detalhe: q.detalhe ? r[q.detalhe] : '',
+onDetalhe: q.detalhe ? (e) => muda(q.detalhe, ev(e)) : () => {},
+detalheRotulo: q.detalheRotulo || '',
+detalheInvalido: mostra && q.tipo === 'simnao' && r[q.id] === 'Sim',
+detalheBorda: mostra && q.tipo === 'simnao' && r[q.id] === 'Sim' ? '1.5px solid #B42318' : '1px solid #D0D5DD',
+temErro: mostra, erro: erro
+};
+}
+const avancar = () => {
+if (passo < 6) {
+const q = P[passo];
+if (erroDe(q)) { const t = Object.assign({}, st.tentou); t[passo] = true; set({ tentou: t }); return; }
+set({ passo: st.voltarRevisao ? 6 : passo + 1, voltarRevisao: false });
+return;
+}
+if (passo === 6) { if (!st.declaro) { set({ tentouEnviar: true }); return; } set({ passo: 7 }); }
+};
+const numero = Math.min(passo + 1, 6);
+return {
+c: c, p: p,
+emPergunta: emPergunta,
+emRevisao: passo === 6,
+enviado: passo === 7,
+primeira: passo === 0,
+corrigir: () => set({ passo: 6, voltarRevisao: false, tentouEnviar: false }),
+mostraProgresso: passo < 7,
+numero: numero,
+barras: [0, 1, 2, 3, 4, 5].map((i) => ({ cor: i < passo || passo >= 6 ? c.cor : (i === passo ? c.corBorda : '#E1E4E8') })),
+progressoTexto: passo < 6 ? 'Pergunta ' + (passo + 1) + ' de 6' : 'Revisão',
+revisao: P.map((q, i) => ({ pergunta: q.titulo, resposta: resposta(q) || '(sem resposta)', aria: 'Alterar a resposta: ' + q.titulo, go: () => set({ passo: i, voltarRevisao: true }) })),
+declaro: !!st.declaro,
+alternarDeclaro: () => set({ declaro: !st.declaro, tentouEnviar: false }),
+erroDeclaro: passo === 6 && st.tentouEnviar && !st.declaro,
+temVoltar: passo > 0 && passo < 7,
+voltar: () => set({ passo: Math.max(0, passo - 1), voltarRevisao: false }),
+temAvancar: passo < 7,
+avancar: avancar,
+textoAvancar: passo < 5 ? (st.voltarRevisao ? 'Salvar e revisar' : 'Próxima') : (passo === 5 ? (st.voltarRevisao ? 'Salvar e revisar' : 'Revisar') : 'Enviar ficha')
+};
+}
+}
+</script>
+</body>
+</html>

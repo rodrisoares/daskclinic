@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Plataforma · Auditoria</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+svg{flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1565C0;outline-offset:2px}
+.dk-it:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-ic{position:relative}
+.dk-ic:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;font:500 12px/1.3 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:40;pointer-events:none}
+.dk-ic:hover .dk-tip,.dk-ic:focus-visible .dk-tip{display:block}
+.dk-it:focus-visible,.dk-ic:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.dv-m{position:relative;outline:none}
+.dv-m:focus-visible{outline:2px solid #1565C0;outline-offset:2px;border-radius:4px}
+.dv-tip{display:none;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:6px 10px;border-radius:8px;background:#1A1A2E;color:#FFFFFF;font:400 12px/1.4 'Roboto',sans-serif;box-shadow:0 6px 16px rgba(16,24,40,0.22);z-index:20;pointer-events:none}
+.dv-m:hover .dv-tip,.dv-m:focus-visible .dv-tip{display:block}
+.dv-m:hover .dv-bar,.dv-m:focus-visible .dv-bar{filter:brightness(0.88)}
+.dk-card-a:hover{border-color:#90CAF9!important;box-shadow:0 4px 14px rgba(16,24,40,0.08)}
+.dk-conta-it:hover{background:#F0F2F5}.dk-conta-it:focus-visible{outline:2px solid #1976D2;outline-offset:-2px}.dk-conta-av:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+
+.k-in:focus{outline:2px solid #1565C0;outline-offset:1px;border-color:#1565C0!important}
+.k-grp:focus-within{outline:2px solid #1565C0;outline-offset:1px;border-color:#1565C0!important}
+.k-grp .k-in:focus{outline:none}
+.k-in:disabled{background:#F2F4F7!important;color:#475467!important;cursor:not-allowed}
+.k-pill:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.k-row:hover td,.k-row:hover th{background:#F9FAFB!important}
+.k-row[data-sel="1"]:hover td,.k-row[data-sel="1"]:hover th{background:#EAF4FE!important}
+.k-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button:disabled{cursor:not-allowed;opacity:0.55}
+.t-srv{table-layout:fixed;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #E1E4E8;border-radius:12px;background:#FFFFFF}
+.t-srv tbody tr:last-child th,.t-srv tbody tr:last-child td{border-bottom:0}
+.t-fix thead th{position:sticky;top:0;z-index:2}
+.k-ord{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
+.k-ord:hover{color:#1565C0}
+.k-tab:hover{color:#1565C0!important}
+.k-ind:hover{filter:brightness(0.97);text-decoration:none}
+/* DK-MENU-PLATAFORMA: INICIO DO CSS */
+.dk-sub:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-sub:focus-visible{outline:2px solid #1976D2;outline-offset:-2px}
+.dk-it[data-on="1"]:hover,.dk-ic[data-on="1"]:hover{background:#E3F2FD!important}
+.dk-ic[aria-expanded="true"]:hover{background:#E3F2FD!important}
+.dk-ic[aria-expanded="true"] .dk-tip{display:none!important}
+/* DK-MENU-PLATAFORMA: FIM DO CSS */
+</style>
+</helmet>
+<div style="position:relative;min-height:100vh;box-sizing:border-box;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-wrap:wrap;align-items:stretch">
+
+<!-- DK-MENU-PLATAFORMA: INICIO DA MARCACAO (menu lateral aberto e recolhido) -->
+<sc-if value="{{ menu.aberto }}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Menu principal" style="flex:1 1 232px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:8px;padding:4px 8px 18px"><div aria-hidden="true" style="width:30px;height:30px;flex:none;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</div><span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span><span style="font-size:11px;font-weight:500;color:#475467;letter-spacing:.04em;text-transform:uppercase">Plataforma</span></span></div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px"><sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="6"><li style="display:flex;flex-direction:column;gap:2px"><sc-if value="{{ m.link }}" hint-placeholder-val="{{ true }}"><a href="{{ m.href }}" class="dk-it" aria-current="{{ m.cur }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;text-decoration:none;font-weight:{{ m.peso }};color:{{ m.cor }};background:{{ m.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg>{{ m.nome }}</a></sc-if><sc-if value="{{ m.grupo }}" hint-placeholder-val="{{ false }}"><button type="button" class="dk-it" data-on="{{ m.on }}" onClick="{{ m.alternar }}" aria-expanded="{{ m.exp }}" aria-controls="{{ m.lid }}" style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;font-family:'Roboto',sans-serif;font-size:14px;font-weight:{{ m.peso }};text-align:left;cursor:pointer;color:{{ m.cor }};background:{{ m.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span style="flex:1;min-width:0">{{ m.nome }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{ m.giro }});transition:transform 0.15s"><path d="m6 9 6 6 6-6"></path></svg></button><ul id="{{ m.lid }}" aria-label="Áreas de {{ m.nome }}" style="display:{{ m.disp }};flex-direction:column;gap:1px;list-style:none;margin:0 0 6px;padding:0"><sc-for list="{{ m.filhos }}" as="f" hint-placeholder-count="4"><li style="display:flex;flex-direction:column"><a href="{{ f.href }}" class="dk-sub" aria-current="{{ f.cur }}" style="display:block;padding:7px 10px 7px 38px;border-radius:8px;font-size:13px;line-height:1.35;text-decoration:none;font-weight:{{ f.peso }};color:{{ f.cor }};background:{{ f.bg }};box-shadow:{{ f.barra }}">{{ f.nome }}</a></li></sc-for></ul></sc-if></li></sc-for></ul>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid #E1E4E8;padding-top:10px"><a href="{{ menu.perfil }}" class="dk-it" aria-current="{{ menu.perfilCur }}" title="Meu perfil" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E;background:{{ menu.perfilBg }}"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ini }}</span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:13px;font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.papel }}</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">, abrir Meu perfil</span></span></a><button type="button" class="dk-it" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#3D4250;font:400 14px 'Roboto',sans-serif;text-align:left;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"></path></svg>Recolher menu</button></div>
+</nav>
+</sc-if>
+<sc-if value="{{ menu.recolhido }}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Menu principal" style="flex:0 0 64px;width:64px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:12px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px">
+<sc-if value="{{ menu.flyAberto }}" hint-placeholder-val="{{ false }}"><div onClick="{{ menu.flyFechar }}" aria-hidden="true" style="position:fixed;inset:0;z-index:0;background:transparent"></div></sc-if>
+<div aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:10px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:18px;font-weight:700;margin-bottom:12px">D</div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px"><sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="6"><li style="display:flex"><sc-if value="{{ m.link }}" hint-placeholder-val="{{ true }}"><a href="{{ m.href }}" class="dk-ic" aria-label="{{ m.nome }}" aria-current="{{ m.cur }}" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:{{ m.cor }};background:{{ m.bg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span class="dk-tip" aria-hidden="true">{{ m.nome }}</span></a></sc-if><sc-if value="{{ m.grupo }}" hint-placeholder-val="{{ false }}"><div data-dk-fly="1" onKeyDown="{{ m.flyTecla }}" style="position:relative;display:flex;flex:none"><button type="button" id="{{ m.fid }}" class="dk-ic" data-on="{{ m.icOn }}" onClick="{{ m.flyAlternar }}" aria-expanded="{{ m.flyExp }}" aria-controls="{{ m.flid }}" aria-label="{{ m.flyRot }}" style="width:44px;height:44px;flex:none;border:0;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:{{ m.icCor }};background:{{ m.icBg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span class="dk-tip" aria-hidden="true">{{ m.nome }}</span></button><div id="{{ m.flid }}" style="display:{{ m.flyDisp }};position:absolute;left:54px;top:0;width:248px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);padding:6px;z-index:45;text-align:left"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:#1A1A2E">{{ m.nome }}</p><ul aria-label="Áreas de {{ m.nome }}" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px"><sc-for list="{{ m.filhos }}" as="f" hint-placeholder-count="4"><li style="display:flex;flex-direction:column"><a href="{{ f.href }}" class="dk-sub" aria-current="{{ f.cur }}" style="display:block;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35;text-decoration:none;font-weight:{{ f.peso }};color:{{ f.cor }};background:{{ f.bg }};box-shadow:{{ f.barra }}">{{ f.nome }}</a></li></sc-for></ul></div></div></sc-if></li></sc-for></ul>
+<div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;border-top:1px solid #E1E4E8;padding-top:8px"><a href="{{ menu.perfil }}" class="dk-ic" aria-label="Meu perfil, {{ menu.nome }}" aria-current="{{ menu.perfilCur }}" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;background:{{ menu.perfilBg }}"><span aria-hidden="true" style="width:30px;height:30px;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ini }}</span><span class="dk-tip" aria-hidden="true">Meu perfil</span></a><button type="button" class="dk-ic" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" aria-label="Abrir menu" style="width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:#3D4250;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"></path></svg><span class="dk-tip" aria-hidden="true">Abrir menu</span></button></div>
+</nav>
+</sc-if>
+<!-- DK-MENU-PLATAFORMA: FIM DA MARCACAO -->
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;position:relative">
+<header style="min-height:64px;flex:none;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 24px">
+<span style="height:38px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:#E3F2FD;color:#0D3C78;font:600 14px 'Sora',sans-serif;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"></path></svg>DaskClinic · Plataforma</span>
+<label for="busca-topo" style="flex:1 1 200px;max-width:420px;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:#F0F2F5;color:#616161"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar</span><input id="busca-topo" type="search" placeholder="{{ buscaPh }}" style="flex:1;min-width:0;border:0;background:transparent;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;outline-offset:2px"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+<button type="button" onClick="{{ toggleSino }}" aria-expanded="{{ sino }}" aria-label="{{ sinoAria }}" style="position:relative;width:40px;height:40px;border-radius:50%;border:1px solid #E1E4E8;background:{{ sinoBg }};color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><sc-if value="{{ temNovos }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ nNovos }}</span></sc-if></button>
+<div data-dk-conta="1" onKeyDown="{{ menu.conta.tecla }}" style="position:relative;display:flex;flex:none"><button type="button" id="dk-conta-btn" class="dk-conta-av" onClick="{{ menu.conta.alternar }}" aria-expanded="{{ menu.conta.expandida }}" aria-controls="dk-conta" aria-label="Sua conta, {{ menu.nome }}" style="width:36px;height:36px;padding:0;border:0;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-family:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer">{{ menu.ini }}</button>
+<div id="dk-conta" style="display:{{ menu.conta.disp }};position:absolute;right:0;top:46px;width:250px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.14);padding:6px;font-size:14px;line-height:1.35;color:#1A1A2E;text-align:left;z-index:40"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.conta.cab }}</span></p>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column"><li><a href="{{ menu.perfil }}" class="dk-conta-it" aria-current="{{ menu.perfilCur }}" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E">Meu perfil</a></li><li><a href="{{ menu.perfil }}" class="dk-conta-it" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E">Preferências de avisos</a></li><li><a href="r7b-login.dc.html" class="dk-conta-it" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#B42318">Sair</a></li></ul></div></div>
+</div>
+</header>
+
+<sc-if value="{{ ind.mostra }}" hint-placeholder-val="{{ true }}">
+<div role="region" aria-label="Situação da plataforma agora" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 24px;background:#FFFFFF;border-bottom:1px solid #E1E4E8;position:relative;z-index:25">
+<span style="font-size:12px;font-weight:600;color:#475467;text-transform:uppercase;letter-spacing:.05em;margin-right:2px">Agora</span>
+<a href="r9a-manutencao.dc.html" class="k-ind" aria-current="{{ ind.curMan }}" style="height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:999px;background:#FFFAEB;border:1px solid #FEDF89;color:#7A2E0E;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"></path></svg>Manutenção agendada · dom 13/12, 23:00</a>
+<a href="r9a-avisos.dc.html" class="k-ind" aria-current="{{ ind.curAv }}" style="height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:999px;background:#F5FAFF;border:1px solid #B2DDFF;color:#0D3C78;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l6 4V6L7 10zM16.5 8.5a5 5 0 0 1 0 7"></path></svg>1 aviso no ar</a>
+<div style="position:relative;display:flex"><button type="button" class="k-ind" onClick="{{ ind.alternar }}" aria-expanded="{{ ind.exp }}" aria-controls="ind-sup" style="height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:999px;background:#F4F3FF;border:1px solid #D9D6FE;color:#3E1C96;font:500 13px 'Roboto',sans-serif;white-space:nowrap;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg>1 acesso de suporte em andamento<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+<div id="ind-sup" style="position:absolute;left:0;top:38px;width:380px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);padding:14px 16px;z-index:45;display:{{ ind.disp }};flex-direction:column;gap:8px;font-size:13px;line-height:1.45"><strong style="font-family:'Sora',sans-serif;font-size:14px;font-weight:600">Acesso de suporte em andamento</strong><dl style="margin:0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 10px"><dt style="color:#475467">Quem</dt><dd style="margin:0">Júlia Ramos, atendente</dd><dt style="color:#475467">Clínica</dt><dd style="margin:0">Clínica Renova</dd><dt style="color:#475467">Vendo como</dt><dd style="margin:0">Patrícia Gomes (Recepção)</dd><dt style="color:#475467">Motivo</dt><dd style="margin:0">Chamado #1050</dd><dt style="color:#475467">Tempo</dt><dd style="margin:0">9 min restantes · só leitura</dd></dl><a href="r9a-auditoria.dc.html" style="font-weight:500">Ver na auditoria da plataforma</a></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ sino }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Avisos" style="position:absolute;top:58px;right:20px;width:400px;max-width:calc(100% - 40px);box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);z-index:35;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E1E4E8"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avisos</h2><span style="display:flex;gap:14px"><button type="button" onClick="{{ lerTodos }}" style="border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer;min-height:32px">Marcar como lidos</button><button type="button" onClick="{{ toggleSino }}" style="border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer;min-height:32px">Fechar</button></span></div>
+<ul style="list-style:none;margin:0;padding:4px 0;max-height:430px;overflow:auto">
+<sc-for list="{{ avisos }}" as="v" hint-placeholder-count="6"><li style="display:flex;gap:10px;padding:10px 16px;background:{{ v.bg }}"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:{{ v.dot }}"></span><a href="{{ v.href }}" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">{{ v.titulo }}</span><span style="font-size:13px;color:#3D4250">{{ v.texto }}</span><span style="font-size:12px;color:#616161">{{ v.quando }}</span></a></li></sc-for>
+</ul>
+<div style="display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid #E1E4E8"><a href="#" style="font-size:13px;font-weight:500">Ver todos os avisos</a><a href="{{ menu.perfil }}" style="font-size:13px;font-weight:500">Preferências de avisos</a></div>
+</div>
+</sc-if>
+
+<main style="flex:1;padding:20px 24px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px"><div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 520px"><nav aria-label="Você está em" style="font-size:13px;color:#475467"><span>Plataforma</span> › <span aria-current="page">Auditoria</span></nav><h1 tabindex="-1" style="outline:none;margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600;line-height:1.25">Auditoria da plataforma</h1><p style="margin:0;font-size:14px;color:#3D4250;line-height:1.45;max-width:860px">O que a equipe da plataforma fez: pagamentos, bloqueios, testes, preços, cupons, avisos, manutenção, acessos de suporte e equipe. Cada registro guarda quem, quando, o quê e de qual IP.</p></div></div><section aria-labelledby="ft-t" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0;gap:10px;padding:14px 16px"><h2 id="ft-t" class="k-sr">Filtros</h2><div style="display:grid;grid-template-columns:200px 220px 220px auto minmax(0,1fr);gap:12px;align-items:end"><div style="display:flex;flex-direction:column;gap:6px;min-width:0"><label for="au-p" style="font-size:13px;font-weight:500;color:#344054">Pessoa</label><select id="au-p" class="k-in" value="{{ fP.v }}" onChange="{{ fP.on }}" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF;border:1px solid #D0D5DD;appearance:auto;padding-right:8px;height:38px;font-size:14px"><option value="">Todas as pessoas</option><option value="bruno">Bruno Teixeira</option><option value="julia">Júlia Ramos</option></select></div><div style="display:flex;flex-direction:column;gap:6px;min-width:0"><label for="au-a" style="font-size:13px;font-weight:500;color:#344054">Ação</label><select id="au-a" class="k-in" value="{{ fA.v }}" onChange="{{ fA.on }}" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF;border:1px solid #D0D5DD;appearance:auto;padding-right:8px;height:38px;font-size:14px"><option value="">Todas as ações</option><option value="pag">Pagamentos</option><option value="canc">Cancelamentos de fatura</option><option value="bloq">Bloqueios</option><option value="teste">Testes estendidos</option><option value="preco">Preços</option><option value="cupom">Descontos e cupons</option><option value="aviso">Avisos</option><option value="manut">Manutenção</option><option value="sup">Acessos de suporte</option><option value="equipe">Equipe</option><option value="ent">Entradas no painel</option></select></div><div style="display:flex;flex-direction:column;gap:6px;min-width:0"><label for="au-c" style="font-size:13px;font-weight:500;color:#344054">Clínica</label><select id="au-c" class="k-in" value="{{ fC.v }}" onChange="{{ fC.on }}" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:#FFFFFF;border:1px solid #D0D5DD;appearance:auto;padding-right:8px;height:38px;font-size:14px"><option value="">Todas as clínicas</option><option value="essenza">Clínica Essenza</option><option value="renova">Clínica Renova</option><option value="derma">Derma Prime Campinas</option><option value="moema">Pele & Laser Moema</option></select></div><div style="display:flex;flex-direction:column;gap:6px"><span id="per-l" style="font-size:13px;font-weight:500;color:#344054">Período</span><div role="group" aria-labelledby="per-l" style="display:inline-flex;flex-wrap:wrap;border:1px solid #D0D5DD;border-radius:10px;overflow:hidden;align-self:flex-start"><sc-for list="{{ perOpc }}" as="o" hint-placeholder-count="4"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height:32px;padding:0 12px;border:0;font:13px 'Roboto',sans-serif;cursor:pointer;;height:36px;{{ o.css }}">{{ o.t }}</button></sc-for></div></div><div style="display:flex;justify-content:flex-end;gap:8px;align-items:center"><sc-if value="{{ temFiltro }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ limpar }}" style="height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:9px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Limpar</button></sc-if><button type="button" onClick="{{ csv }}" style="height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:9px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg>Exportar CSV</button></div></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><p role="status" style="margin:0;font-size:13px;color:#475467;flex:1">{{ contagem }}</p><span style="font-size:13px;color:#344054">Ver em</span><div role="group" aria-label="Ver os registros em" style="display:inline-flex;flex-wrap:wrap;border:1px solid #D0D5DD;border-radius:10px;overflow:hidden;align-self:flex-start"><sc-for list="{{ vistaOpc }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height:32px;padding:0 12px;border:0;font:13px 'Roboto',sans-serif;cursor:pointer;{{ o.css }}">{{ o.t }}</button></sc-for></div></div></section><sc-if value="{{ emTabela }}" hint-placeholder-val="{{ true }}"><section aria-labelledby="tb-t" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0;gap:10px"><h2 id="tb-t" class="k-sr">Registros</h2><div style="position:relative;overflow-x:auto"><table class="t-srv t-fix" style="width:100%"><caption class="k-sr">Registros da auditoria da plataforma</caption><thead><tr><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB;width:110px">Quando</th><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB;width:150px">Quem</th><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB;width:170px">Ação</th><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB">O quê</th><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB;width:120px">IP</th><th scope="col" style="height:40px;padding:0 12px;font-size:13px;font-weight:600;color:#344054;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap;background:#F9FAFB;width:96px"><span class="k-sr">Detalhe</span></th></tr></thead><tbody><sc-for list="{{ linhas }}" as="e" hint-placeholder-count="8"><tr class="k-row" style="background:{{ e.bg }}"><td style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle;font-variant-numeric:tabular-nums">{{ e.quando }}</td><td style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle"><span style="display:block;font-weight:500">{{ e.quem }}</span><span style="display:block;font-size:12px;color:#475467">{{ e.papel }}</span></td><td style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle"><span style="{{ e.catCss }}">{{ e.cat }}</span></td><th scope="row" style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:left;font-weight:400"><strong style="font-weight:600">{{ e.acao }}</strong><sc-if value="{{ e.temCli }}" hint-placeholder-val="{{ true }}"> · {{ e.cli }}</sc-if><span style="display:block;font-size:13px;color:#3D4250">{{ e.txt }}</span></th><td style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle;font-size:13px;font-variant-numeric:tabular-nums;color:#475467">{{ e.ip }}</td><td style="padding:9px 12px;font-size:14px;color:#1A1A2E;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right"><button type="button" onClick="{{ e.abrirT }}" aria-expanded="{{ e.sel }}" style="height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:9px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;height:30px">{{ e.btn }}<span class="k-sr"> o detalhe: {{ e.acao }}</span></button></td></tr><sc-if value="{{ e.aberto }}" hint-placeholder-val="{{ false }}"><tr><td colspan="6" style="padding:12px 14px 14px;background:#F9FAFB;border-bottom:1px solid #E1E4E8"><div style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start"><div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:600">{{ det.titulo }}</span><dl style="margin:0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px 12px;font-size:13px"><sc-for list="{{ det.meta }}" as="m" hint-placeholder-count="3"><dt style="color:#475467">{{ m.t }}</dt><dd style="margin:0">{{ m.v }}</dd></sc-for></dl></div><div style="display:flex;flex-direction:column;gap:10px"><sc-if value="{{ det.temMud }}" hint-placeholder-val="{{ true }}"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:10px;overflow:hidden"><caption class="k-sr">Antes e depois</caption><thead><tr><th scope="col" style="text-align:left;padding:7px 10px;background:#F9FAFB;font-weight:600;color:#344054">Campo</th><th scope="col" style="text-align:left;padding:7px 10px;background:#F9FAFB;font-weight:600;color:#344054">Antes</th><th scope="col" style="text-align:left;padding:7px 10px;background:#F9FAFB;font-weight:600;color:#344054">Depois</th></tr></thead><tbody><sc-for list="{{ det.mud }}" as="m" hint-placeholder-count="2"><tr><th scope="row" style="text-align:left;padding:7px 10px;border-top:1px solid #F0F1F4;font-weight:500">{{ m.c }}</th><td style="padding:7px 10px;border-top:1px solid #F0F1F4;color:#475467">{{ m.de }}</td><td style="padding:7px 10px;border-top:1px solid #F0F1F4;color:#05603A;font-weight:500">{{ m.para }}</td></tr></sc-for></tbody></table></sc-if><sc-if value="{{ det.temInfo }}" hint-placeholder-val="{{ false }}"><dl style="margin:0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;font-size:13px"><sc-for list="{{ det.info }}" as="m" hint-placeholder-count="2"><dt style="color:#475467">{{ m.t }}</dt><dd style="margin:0">{{ m.v }}</dd></sc-for></dl></sc-if><sc-if value="{{ det.temAviso }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:#F4F3FF;color:#3E1C96;font-size:13px"><span style="display:flex;margin-top:1px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></span><span>{{ det.aviso }}</span></div></sc-if><sc-if value="{{ det.temObs }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#475467;line-height:1.45">{{ det.obs }}</p></sc-if><sc-if value="{{ det.temLink }}" hint-placeholder-val="{{ false }}"><a href="{{ det.href }}" style="font-size:13px;font-weight:500;color:#1565C0">{{ det.link }}</a></sc-if></div></div></td></tr></sc-if></sc-for></tbody></table></div><sc-if value="{{ vazio }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;padding:14px;border-radius:12px;background:#F9FAFB"><p style="margin:0;font-size:14px;flex:1">Nenhum registro com esses filtros.</p><button type="button" onClick="{{ limpar }}" style="height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:9px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 13px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Limpar filtros</button></div></sc-if><p style="margin:0;font-size:13px;color:#475467;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Os registros não podem ser alterados nem apagados. O que acontece dentro de uma clínica fica também na auditoria dela.</p></section></sc-if><sc-if value="{{ emCartoes }}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start"><section aria-labelledby="ls-t" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0;gap:14px"><h2 id="ls-t" class="k-sr">Registros</h2><sc-for list="{{ dias }}" as="d" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:6px"><h3 style="margin:0;font-size:13px;font-weight:600;color:#475467;text-transform:uppercase;letter-spacing:.04em">{{ d.t }}</h3><ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px"><sc-for list="{{ d.itens }}" as="e" hint-placeholder-count="3"><li><button type="button" onClick="{{ e.abrirC }}" aria-pressed="{{ e.sel }}" style="width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid {{ e.borda }};background:{{ e.bg }};text-align:left;font:14px 'Roboto',sans-serif;color:#1A1A2E;cursor:pointer"><span style="width:44px;font-variant-numeric:tabular-nums;color:#475467;font-size:13px">{{ e.hora }}</span><span aria-hidden="true" style="width:30px;height:30px;flex:none;border-radius:50%;background:{{ e.avBg }};color:{{ e.avCor }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600">{{ e.ini }}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span><strong style="font-weight:600">{{ e.quem }}</strong> {{ e.frase }}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><span style="{{ e.catCss }}">{{ e.cat }}</span></span></span><span aria-hidden="true" style="color:#98A2B3;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></li></sc-for></ul></div></sc-for><sc-if value="{{ vazio }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px">Nenhum registro com esses filtros.</p></sc-if></section><aside aria-labelledby="dt-t" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0;gap:12px;position:sticky;top:12px"><sc-if value="{{ temSel }}" hint-placeholder-val="{{ true }}"><span style="{{ det.catCss }};align-self:flex-start">{{ det.cat }}</span><h2 id="dt-t" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600;line-height:1.3;font-size:17px">{{ det.titulo }}</h2><dl style="margin:0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px 12px;font-size:13px"><sc-for list="{{ det.meta }}" as="m" hint-placeholder-count="3"><dt style="color:#475467">{{ m.t }}</dt><dd style="margin:0">{{ m.v }}</dd></sc-for></dl><sc-if value="{{ det.temMud }}" hint-placeholder-val="{{ true }}"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:10px;overflow:hidden"><caption class="k-sr">Antes e depois</caption><thead><tr><th scope="col" style="text-align:left;padding:7px 10px;background:#F9FAFB;font-weight:600;color:#344054">Campo</th><th scope="col" style="text-align:left;padding:7px 10px;background:#F9FAFB;font-weight:600;color:#344054">Antes</th><th scope="col" style="text-align:left;padding:7px 10px;background:#F9FAFB;font-weight:600;color:#344054">Depois</th></tr></thead><tbody><sc-for list="{{ det.mud }}" as="m" hint-placeholder-count="2"><tr><th scope="row" style="text-align:left;padding:7px 10px;border-top:1px solid #F0F1F4;font-weight:500">{{ m.c }}</th><td style="padding:7px 10px;border-top:1px solid #F0F1F4;color:#475467">{{ m.de }}</td><td style="padding:7px 10px;border-top:1px solid #F0F1F4;color:#05603A;font-weight:500">{{ m.para }}</td></tr></sc-for></tbody></table></sc-if><sc-if value="{{ det.temInfo }}" hint-placeholder-val="{{ false }}"><dl style="margin:0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;font-size:13px"><sc-for list="{{ det.info }}" as="m" hint-placeholder-count="2"><dt style="color:#475467">{{ m.t }}</dt><dd style="margin:0">{{ m.v }}</dd></sc-for></dl></sc-if><sc-if value="{{ det.temAviso }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:#F4F3FF;color:#3E1C96;font-size:13px"><span style="display:flex;margin-top:1px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></span><span>{{ det.aviso }}</span></div></sc-if><sc-if value="{{ det.temObs }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#475467;line-height:1.45">{{ det.obs }}</p></sc-if><sc-if value="{{ det.temLink }}" hint-placeholder-val="{{ false }}"><a href="{{ det.href }}" style="font-size:13px;font-weight:500;color:#1565C0">{{ det.link }}</a></sc-if></sc-if><sc-if value="{{ semSel }}" hint-placeholder-val="{{ false }}"><h2 id="dt-t" style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600;line-height:1.3;font-size:17px">Detalhe</h2><p style="margin:0;font-size:14px;color:#3D4250">Escolha um registro para ver quem, quando, de onde e o antes e o depois.</p></sc-if><p style="margin:0;font-size:12px;color:#475467;display:flex;align-items:center;gap:6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Os registros não podem ser alterados nem apagados.</p></aside></div></sc-if>
+<div style="align-self:flex-start"><div style="border:1.5px dashed #98A2B3;border-radius:10px;padding:6px 10px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#475467;background:#FFFFFF"><span style="font-weight:600;color:#344054">Protótipo</span><span style="font-size:13px;color:#344054">Ver em</span><div role="group" aria-label="Ver em (protótipo)" style="display:inline-flex;flex-wrap:wrap;border:1px solid #D0D5DD;border-radius:9px;overflow:hidden"><sc-for list="{{ protoVista }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height:34px;padding:0 12px;border:0;font:13px 'Roboto',sans-serif;cursor:pointer;{{ o.css }}">{{ o.t }}</button></sc-for></div></div></div></main>
+
+
+</div>
+
+<sc-if value="{{ temToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;max-width:calc(100% - 32px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:#1A1A2E;color:#FFFFFF;font-size:14px;box-shadow:0 12px 32px rgba(16,24,40,0.3)"><span>{{ toast }}</span><button type="button" onClick="{{ fecharToast }}" style="border:0;background:transparent;color:#90CAF9;font:500 14px 'Roboto',sans-serif;min-height:32px">OK</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"vista": {"editor": "enum", "label": "Ver em (protótipo)", "options": ["Tabela", "Cartões"], "default": "Tabela"}, "menuRecolhido": {"editor": "boolean", "default": false}, "$preview": {"width": 1440, "height": 1233}}'>
+function dkConta(self, chave) {
+  // Lista do avatar da barra do topo: Meu perfil, Preferências de avisos e Sair (a equipe da plataforma é o próprio suporte).
+  const st = self.state || {};
+  const aberta = !!st.menuConta;
+  const CAB = { superadmin: 'Super admin · equipe da DaskClinic', atendente: 'Atendente · equipe da DaskClinic' };
+  const voltar = (w) => { const ir = () => { const b = w && w.querySelector ? w.querySelector('#dk-conta-btn') : null; if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  return {
+    aberta: aberta, expandida: aberta ? 'true' : 'false', disp: aberta ? 'block' : 'none', cab: CAB[chave] || CAB.superadmin,
+    alternar: () => self.setState(aberta ? { menuConta: false } : { menuConta: true, sino: false, indSup: false, menuFly: null }),
+    fechar: () => self.setState({ menuConta: false }),
+    tecla: (e) => {
+      if (!aberta || !e || e.key !== 'Escape') return;
+      const w = e.currentTarget && e.currentTarget.querySelector ? e.currentTarget : (e.target && e.target.closest ? e.target.closest('[data-dk-conta]') : null);
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      self.setState({ menuConta: false });
+      voltar(w);
+    }
+  };
+}
+const brl = (v) => { const n = Math.round((Number(v) || 0) * 100) / 100; const s = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '−' : '') + 'R$ ' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + s[1]; };
+const milhar = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const pctf = (v, d) => (Math.round(v * Math.pow(10, d == null ? 1 : d)) / Math.pow(10, d == null ? 1 : d)).toFixed(d == null ? 1 : d).replace('.', ',') + '%';
+const val = (e) => (e && e.target ? e.target.value : '');
+const chk = (e) => !!(e && e.target && e.target.checked);
+const numBR = (s) => { const n = parseFloat(String(s == null ? '' : s).replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.')); return isNaN(n) ? 0 : n; };
+function sinoVals(st, set, AVISOS, NOVOS) {
+  const lidos = st.lidos;
+  const lista = AVISOS.map((a, i) => { const novo = !lidos && i < NOVOS; return { titulo: a[0], texto: a[1], quando: a[2], href: a[3], bg: novo ? '#F5FAFF' : '#FFFFFF', dot: novo ? '#1976D2' : 'transparent' }; });
+  const n = lidos ? 0 : NOVOS;
+  return { avisos: lista, sino: !!st.sino, sinoBg: st.sino ? '#E3F2FD' : '#FFFFFF', temNovos: n > 0, nNovos: String(n), sinoAria: n ? 'Avisos, ' + n + ' não lidos' : 'Avisos, nenhum novo',
+    toggleSino: () => set({ menuConta: false, menuFly: null, indSup: false, sino: !st.sino }), lerTodos: () => set({ lidos: true }),
+    temToast: !!st.toast, toast: st.toast || '', fecharToast: () => set({ toast: '' }) };
+}
+// Avisos do sino: super admin (6 não lidos) e atendente (só os de chamados, 3 não lidos).
+const AVISOS_SA = [["Alerta de saúde", "E-mails com falha: 3 em 30 min.", "Hoje, 08:47", "r9a-saude.dc.html"], ["Prazo de chamado perto de vencer", "#1050 · Clínica Renova · vence em 40 min.", "Hoje, 08:35", "#"], ["Chamado novo", "#1056 · Clínica Modelo · A agenda da semana não mostra a Beatriz.", "Hoje, 08:20", "#"], ["Chamado novo (financeiro)", "#1052 · Clínica Modelo · comprovante da fatura de dezembro, R$ 237,00.", "Hoje, 08:05", "r9a-faturas.dc.html"], ["Nova clínica cadastrada", "Espaço Corpo & Arte · em teste até 15/12.", "Hoje, 07:48", "r9a-clinicas.dc.html"], ["Fatura de clínica vencida", "Instituto Belle Vie · R$ 345,00 · venceu em 06/12.", "Hoje, 07:00", "r9a-faturas.dc.html"], ["Alerta resolvido", "Tarefa Lembretes voltou ao normal.", "Ontem, 18:25", "r9a-saude.dc.html"], ["Pedido de cancelamento", "Clínica Essenza · o preço não cabe agora · vale em 31/12.", "Ontem, 18:20", "r9a-clinicas.dc.html"]];
+const AVISOS_AT = [["Prazo de chamado perto de vencer", "#1050 · Clínica Renova · vence em 40 min.", "Hoje, 08:35", "#"], ["Chamado novo", "#1056 · Clínica Modelo · A agenda da semana não mostra a Beatriz.", "Hoje, 08:20", "#"], ["Chamado novo (financeiro)", "#1052 · Clínica Modelo · comprovante da fatura de dezembro.", "Hoje, 08:05", "#"], ["Resposta do usuário", "#1049 · Estética Vida Plena respondeu ao chamado.", "Ontem", "#"]];
+function indVals(st, set, mostra, atual) {
+  const ab = !!st.indSup;
+  return { mostra: !!mostra, exp: ab ? 'true' : 'false', disp: ab ? 'flex' : 'none', curMan: atual === 'man' ? 'page' : 'false', curAv: atual === 'av' ? 'page' : 'false',
+    alternar: () => set({ indSup: !ab, sino: false, menuConta: false, menuFly: null }) };
+}
+const sw = (on, alt) => ({ on: !!on, aria: on ? 'true' : 'false', trilho: on ? '#1976D2' : '#98A2B3', bola: on ? 'left:20px' : 'left:2px', alt: alt, txt: on ? 'Sim' : 'Não' });
+const opcoes = (atual, OPC, pick) => OPC.map((o, i) => { const on = String(o[0]) === String(atual); return { t: o[1], k: o[0], on: on ? 'true' : 'false', css: (on ? 'background:#E3F2FD;color:#1565C0;font-weight:600' : 'background:#FFFFFF;color:#344054;font-weight:500') + (i ? ';border-left:1px solid #D0D5DD' : ''), pick: () => pick(o[0]) }; });
+const CH = (bg, tx) => 'font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:' + bg + ';color:' + tx;
+const CHIPS = { ativa: CH('#DCFCE7', '#14532D'), teste: CH('#E3F2FD', '#0D3C78'), atrasada: CH('#FEF3C7', '#92400E'), leitura: CH('#F4F3FF', '#4A1FB8'), bloqueada: CH('#FEE4E2', '#912018'), cancelada: CH('#F2F4F7', '#344054'), roxo: CH('#F4F3FF', '#3E1C96'), cinza: CH('#F2F4F7', '#344054'), verde: CH('#DCFCE7', '#14532D'), azul: CH('#E3F2FD', '#0D3C78'), ambar: CH('#FEF3C7', '#92400E'), vermelho: CH('#FEE4E2', '#912018') };
+// Formulário com "antes e depois": BASE = valores salvos; st.f = valores na tela; st.base = último salvo.
+function formVals(self, BASE, ROT, FMT, ro, PRE) {
+  const st = self.state || {}; const set = (o) => self.setState(o);
+  const base = st.base || BASE; const f = st.f || PRE || base;
+  const put = (k, v) => set({ f: Object.assign({}, f, { [k]: v }) });
+  const F = {};
+  Object.keys(BASE).forEach((k) => {
+    const v = f[k];
+    if (typeof BASE[k] === 'boolean') F[k] = sw(v, () => { if (!ro) put(k, !v); });
+    else F[k] = { v: v == null ? '' : v, on: (e) => put(k, val(e)), mudou: String(v) !== String(base[k]) };
+  });
+  const fmt = (k, v) => (FMT && FMT[k] ? FMT[k](v) : typeof v === 'boolean' ? (v ? 'Sim' : 'Não') : (v === '' || v == null ? '(vazio)' : String(v)));
+  const mud = Object.keys(BASE).filter((k) => ROT[k] && String(f[k]) !== String(base[k])).map((k) => ({ t: ROT[k], de: fmt(k, base[k]), para: fmt(k, f[k]), k: k }));
+  return { F: F, f: f, base: base, put: put, mud: mud, n: mud.length, mudou: (k) => String(f[k]) !== String(base[k]) };
+}
+function salvarVals(self, fv, efeitos, msg, ro, op) {
+  const st = self.state || {}; const set = (o) => self.setState(o); op = op || {};
+  const n = ro ? 0 : fv.n;
+  const ciente = !!st.ciente;
+  return {
+    sujo: n > 0, nMud: n === 1 ? '1 alteração não salva' : n + ' alterações não salvas', mud: fv.mud, botao: op.botao || 'Salvar',
+    efeitos: (efeitos || []).map((t) => ({ t: t })), temEfeitos: !!(efeitos && efeitos.length),
+    temBloq: !!op.bloq, bloq: op.bloq || '',
+    pedeCiente: !!op.ciente, cienteTxt: op.ciente || '', ciente: ciente, marcaCiente: (e) => set({ ciente: chk(e) }),
+    travaSalvar: !!op.ciente && !ciente,
+    oqm: (st.dlg === undefined ? op.dlg0 : st.dlg) === 'oqm' && n > 0, abrirOqm: () => { if (!op.bloq) set({ dlg: 'oqm', volta: 'btn-salvar', ciente: false }); }, fecharDlg: () => set({ dlg: null }),
+    confirmarSalvar: () => { if (op.ciente && !ciente) return; set(Object.assign({ dlg: null, ciente: false, base: fv.f, f: fv.f, toast: msg || 'Alterações salvas. Elas ficam na auditoria da plataforma, com o antes e o depois.' }, op.aoSalvar || {})); },
+    descartar: () => set(Object.assign({ f: fv.base, toast: 'Alterações descartadas.' }, op.aoDescartar || {})),
+    teclaDlg: (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); set({ dlg: null }); } },
+  };
+}
+// Foco: ao abrir um diálogo, vai para a caixa; ao fechar, volta para quem abriu (st.volta) ou para o título.
+function focoDlg(self, ps) {
+  if (typeof document === 'undefined' || !ps) return;
+  const a = self.state.dlg, b = ps.dlg;
+  if (a && a !== b) { const ir = () => { const el = document.getElementById('dlg-caixa'); if (el && el.focus) el.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); }
+  if (!a && b) { const ir = () => { const el = document.getElementById(self.state.volta || 'btn-salvar') || document.querySelector('main h1'); if (el && el.focus) el.focus(); }; if (typeof setTimeout === 'function') setTimeout(ir, 0); }
+}
+// Moldura do painel: menu, sino, indicadores do topo e a busca.
+function molduraVals(self, papel, ativo, atual) {
+  const st = self.state || {}; const set = (o) => self.setState(o); const sa = papel !== 'atendente';
+  return Object.assign({ menu: self.menuVals(papel, ativo) }, sinoVals(st, set, sa ? AVISOS_SA : AVISOS_AT, sa ? 6 : 3), {
+    ind: indVals(st, set, sa, atual), buscaPh: sa ? 'Buscar clínica por nome, CNPJ ou e-mail do titular' : 'Buscar clínica por nome ou e-mail do titular' });
+}
+// Prototipo: escolha por data-prop, que pode ser trocada pela caixa tracejada.
+const protoOpc = (atual, LISTA, pick) => opcoes(atual, LISTA.map((x) => (Array.isArray(x) ? x : [x, x])), pick);
+// Ordenação das tabelas: st.ord = { k, dir }.
+function ordVals(st, set, COLS, def) {
+  const o = st.ord || def; const r = { cur: o };
+  COLS.forEach((k) => { const on = o.k === k; r[k] = { aria: on ? (o.dir > 0 ? 'ascending' : 'descending') : 'none', seta: on ? (o.dir > 0 ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6') : 'M8 9l4-4 4 4M8 15l4 4 4-4', cor: on ? '#1565C0' : '#667085', pick: () => set({ ord: { k: k, dir: on ? -o.dir : 1 } }) }; });
+  return r;
+}
+const ordenar = (lista, o, KEY) => lista.slice().sort((a, b) => { const x = KEY[o.k](a), y = KEY[o.k](b); return (x < y ? -1 : x > y ? 1 : 0) * o.dir; });
+const D = (t, v, s) => ({ t: t, v: v, s: s || '', temS: !!s });
+// Gaveta de detalhe: st.sel (escolha na tela) ou a escolha do protótipo.
+function gvVals(self, padrao, vazio) {
+  const st = self.state || {}; const set = (o) => self.setState(o);
+  const sel = st.sel === undefined ? (padrao === vazio ? null : padrao) : st.sel;
+  const voltar = () => { if (typeof document === 'undefined') return; const ir = () => { const el = document.getElementById(st.gvVolta || '') || document.querySelector('main h1'); if (el && el.focus) el.focus(); }; if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  const irGaveta = () => { if (typeof document === 'undefined') return; const ir = () => { const el = document.getElementById('gaveta'); if (el && el.focus) el.focus(); }; if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  return { sel: sel, aberta: sel != null, abrir: (k, de) => { set({ sel: k, gvVolta: de || '' }); irGaveta(); }, fechar: () => { set({ sel: null }); voltar(); },
+    tecla: (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); set({ sel: null }); voltar(); } } };
+}
+const tecla = (set, o) => (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); set(o || { dlg: null }); } };
+
+const CAT = { pag: ['Pagamentos', CHIPS.verde], canc: ['Cancelamentos de fatura', CHIPS.cinza], bloq: ['Bloqueios', CHIPS.vermelho], teste: ['Testes estendidos', CHIPS.azul], preco: ['Preços', CHIPS.ambar], cupom: ['Descontos e cupons', CHIPS.ambar], aviso: ['Avisos', CHIPS.azul], manut: ['Manutenção', CHIPS.ambar], sup: ['Acessos de suporte', CHIPS.roxo], equipe: ['Equipe', CHIPS.cinza], ent: ['Entradas no painel', CHIPS.cinza] };
+const PESSOA = { bruno: ['Bruno Teixeira', 'BT', 'Super admin', '#D6E4FF', '#1D3A7A'], julia: ['Júlia Ramos', 'JR', 'Atendente', '#D5F0EC', '#0E4A43'] };
+const M = (c, de, para) => ({ c: c, de: de, para: para });
+const I = (t, v) => ({ t: t, v: v });
+const REG = [
+  { k: 'e1', dias: 0, dia: 'Hoje', hora: '09:02', p: 'bruno', cat: 'pag', acao: 'Registrou pagamento', cli: 'Clínica Essenza', ck: 'essenza', txt: 'Fatura 2026-0398, R$ 183,00, PIX.', frase: 'registrou o pagamento da fatura 2026-0398 da Clínica Essenza.', ip: '203.0.113.24',
+    mud: [M('Situação da fatura', 'Aberta', 'Paga'), M('Valor pago', 'R$ 0,00', 'R$ 183,00'), M('Forma', '—', 'PIX')], info: [I('Fatura', '2026-0398 · dezembro · venceria em 09/12')], link: ['Ver a fatura', 'r9a-faturas.dc.html'] },
+  { k: 'e2', dias: 0, dia: 'Hoje', hora: '08:40', p: 'julia', cat: 'sup', acao: 'Iniciou acesso de suporte', cli: 'Clínica Renova', ck: 'renova', txt: 'Vendo como Patrícia Gomes (Recepção), chamado #1050.', frase: 'iniciou um acesso de suporte na Clínica Renova, vendo como Patrícia Gomes.', ip: '198.51.100.7',
+    info: [I('Vendo como', 'Patrícia Gomes (Recepção)'), I('Motivo', 'Chamado #1050'), I('Modo', 'Só leitura · 15 minutos'), I('Avisados', 'Os donos da Clínica Renova e Patrícia Gomes, no sino')], aviso: 'Em andamento: restam 9 minutos.', obs: 'As ações dentro da clínica ficam também na auditoria dela, como "Suporte DaskClinic, vendo como Patrícia Gomes".' },
+  { k: 'e3', dias: 0, dia: 'Hoje', hora: '08:12', p: 'julia', cat: 'ent', acao: 'Entrou no painel', cli: '', ck: '', txt: 'Com senha e código do 2FA.', frase: 'entrou no painel.', ip: '198.51.100.7', info: [I('Como', 'Senha e código do 2FA'), I('Aparelho', 'Chrome no Windows')] },
+  { k: 'e4', dias: 1, dia: 'Ontem', hora: '17:30', p: 'bruno', cat: 'teste', acao: 'Estendeu o teste', cli: 'Derma Prime Campinas', ck: 'derma', txt: '+3 dias. Motivo: "aguardando a sócia voltar de viagem".', frase: 'estendeu o teste da Derma Prime Campinas em 3 dias.', ip: '203.0.113.24',
+    mud: [M('Fim do teste', '08/12/2026', '11/12/2026')], info: [I('Motivo', 'Aguardando a sócia voltar de viagem'), I('Avisado', 'Gustavo Almeida, titular, por e-mail e no sino')], link: ['Ver a clínica', 'r9a-clinicas.dc.html'] },
+  { k: 'e5', dias: 1, dia: 'Ontem', hora: '16:05', p: 'bruno', cat: 'equipe', acao: 'Convidou para a equipe', cli: '', ck: '', txt: 'Diego Martins, como atendente.', frase: 'convidou Diego Martins para a equipe, como atendente.', ip: '203.0.113.24',
+    mud: [M('Diego Martins', '—', 'Convite de atendente')], info: [I('Convite', 'Vale até 14/12, 16:05 (7 dias)')], link: ['Ver a equipe', 'r9a-equipe.dc.html'] },
+  { k: 'e6', dias: 3, dia: '05/12', hora: '11:20', p: 'bruno', cat: 'cupom', acao: 'Criou cupom', cli: '', ck: '', txt: 'BEMVINDA30: 30% por 3 meses, até 100 usos.', frase: 'criou o cupom BEMVINDA30.', ip: '203.0.113.24',
+    mud: [M('Código', '—', 'BEMVINDA30'), M('Desconto', '—', '30% por 3 meses'), M('Limite de usos', '—', '100'), M('Vale até', '—', '31/12/2026')], link: ['Ver os cupons', 'r9a-cupons.dc.html'] },
+  { k: 'e7', dias: 10, dia: '28/11', hora: '10:14', p: 'bruno', cat: 'bloq', acao: 'Bloqueou a clínica', cli: 'Pele & Laser Moema', ck: 'moema', txt: 'Motivo: abuso.', frase: 'bloqueou a Pele & Laser Moema, por abuso.', ip: '203.0.113.24',
+    mud: [M('Situação', 'Ativa', 'Bloqueada')], info: [I('Motivo', 'Abuso: uso indevido do link público para envio em massa'), I('Avisado', 'Ricardo Sato, titular, por e-mail')], link: ['Ver a clínica', 'r9a-clinicas.dc.html'] },
+  { k: 'e8', dias: 16, dia: '22/11', hora: '22:55', p: 'bruno', cat: 'manut', acao: 'Agendou manutenção', cli: '', ck: '', txt: 'Domingo, 22/11, a partir das 23:00.', frase: 'agendou uma manutenção para as 23:00.', ip: '203.0.113.24',
+    info: [I('Janela', '22/11/2026, das 23:00 às 23:40'), I('Faixa', 'Apareceu na hora, porque faltavam menos de 24 horas')], link: ['Ver a manutenção', 'r9a-manutencao.dc.html'] },
+];
+const PER = [['hoje', 'Hoje', 0], ['7', '7 dias', 6], ['30', '30 dias', 29], ['90', '90 dias', 89]];
+const VISTA_P = { 'Tabela': 'tabela', 'Cartões': 'cartoes' };
+
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const vista = st.vista || VISTA_P[this.props.vista] || 'tabela';
+    const fP = st.fP || '', fA = st.fA || '', fC = st.fC || '', per = st.per || '30';
+    const lim = PER.filter((p) => p[0] === per)[0][2];
+    const vis = REG.filter((r) => (!fP || r.p === fP) && (!fA || r.cat === fA) && (!fC || r.ck === fC) && r.dias <= lim);
+    const selT = st.selT === undefined ? 'e1' : st.selT;
+    const selC = st.selC === undefined ? 'e1' : st.selC;
+    const sel = vista === 'tabela' ? selT : selC;
+    const R = REG.filter((r) => r.k === sel)[0] || null;
+    const P = (r) => PESSOA[r.p];
+    const det = R ? { titulo: R.acao + (R.cli ? ' · ' + R.cli : ''), cat: CAT[R.cat][0], catCss: CAT[R.cat][1],
+      meta: [I('Quando', R.dia + (R.dia === 'Hoje' || R.dia === 'Ontem' ? '' : '/2026') + ', ' + R.hora), I('Quem', P(R)[0] + ' · ' + P(R)[2]), I('IP', R.ip)],
+      temMud: !!R.mud, mud: R.mud || [], temInfo: !!R.info, info: R.info || [], temAviso: !!R.aviso, aviso: R.aviso || '', temObs: !!R.obs, obs: R.obs || '', temLink: !!R.link, link: R.link ? R.link[0] : '', href: R.link ? R.link[1] : '#' } : { titulo: '', cat: '', catCss: '', meta: [], temMud: false, mud: [], temInfo: false, info: [], temAviso: false, aviso: '', temObs: false, obs: '', temLink: false, link: '', href: '#' };
+    const linha = (r) => { const on = r.k === sel; return { quando: r.dia + ', ' + r.hora, hora: r.hora, quem: P(r)[0], papel: P(r)[2], ini: P(r)[1], avBg: P(r)[3], avCor: P(r)[4], cat: CAT[r.cat][0], catCss: CAT[r.cat][1], acao: r.acao, temCli: !!r.cli, cli: r.cli, txt: r.txt, frase: r.frase, ip: r.ip,
+      sel: on ? 'true' : 'false', aberto: on && vista === 'tabela', btn: on ? 'Fechar' : 'Ver', bg: on ? '#F5F8FF' : '#FFFFFF', borda: on ? '#1976D2' : '#E1E4E8',
+      abrirT: () => set({ selT: on ? null : r.k }), abrirC: () => set({ selC: r.k }) }; };
+    const dias = [];
+    vis.forEach((r) => { let g = dias.filter((d) => d.k === r.dia)[0]; if (!g) { g = { k: r.dia, t: r.dia === 'Hoje' ? 'Hoje, 08/12' : r.dia === 'Ontem' ? 'Ontem, 07/12' : r.dia, itens: [] }; dias.push(g); } g.itens.push(linha(r)); });
+    const sObj = (atual, OPC, key) => ({ v: atual, on: (e) => set({ [key]: val(e) }) });
+    const temFiltro = !!(fP || fA || fC || per !== '30');
+    return Object.assign(molduraVals(this, 'superadmin', 'Auditoria'), {
+      fP: sObj(fP, ['', 'bruno', 'julia'], 'fP'), fA: sObj(fA, ['', 'pag', 'canc', 'bloq', 'teste', 'preco', 'cupom', 'aviso', 'manut', 'sup', 'equipe', 'ent'], 'fA'), fC: sObj(fC, ['', 'essenza', 'renova', 'derma', 'moema'], 'fC'),
+      perOpc: opcoes(per, PER.map((p) => [p[0], p[1]]), (k) => set({ per: k })),
+      temFiltro: temFiltro, limpar: () => set({ fP: '', fA: '', fC: '', per: '30' }),
+      csv: () => set({ toast: 'No protótipo, o CSV não é gerado. Ele sai com os filtros da tela.' }),
+      contagem: vis.length + (vis.length === 1 ? ' registro' : ' registros') + (per === 'hoje' ? ' hoje' : ' nos últimos ' + per + ' dias') + (temFiltro && (fP || fA || fC) ? ', com filtros' : ''),
+      vistaOpc: opcoes(vista, [['tabela', 'Tabela'], ['cartoes', 'Cartões']], (k) => set({ vista: k })),
+      emTabela: vista === 'tabela', emCartoes: vista === 'cartoes',
+      linhas: vis.map(linha), dias: dias, vazio: vis.length === 0,
+      det: det, temSel: !!R && vis.some((r) => r.k === sel), semSel: !(R && vis.some((r) => r.k === sel)),
+      protoVista: protoOpc(vista === 'tabela' ? 'Tabela' : 'Cartões', ['Tabela', 'Cartões'], (k) => set({ vista: VISTA_P[k] })),
+    });
+  }
+
+
+// DK-MENU-PLATAFORMA: INICIO DA LOGICA (menuVals)
+menuVals(papel, ativo, padrao) {
+const I = {
+visao: 'M4 4h6v9H4zM14 4h6v5h-6zM14 13h6v7h-6zM4 17h6v3H4z',
+clinicas: 'M4 21V7l8-4 8 4v14M9 21v-5h6v5M8 10h.01M12 10h.01M16 10h.01M8 13.5h.01M16 13.5h.01',
+carteira: 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2',
+suporte: 'M4 20l1.3-3.9A8 8 0 1 1 8 19.3z',
+plataforma: 'M4 5h16v5H4zM4 14h16v5H4zM8 7.5h.01M8 16.5h.01',
+demo: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 14h9',
+chamados: 'M4 5h16v11H9l-5 4zM8 9h8M8 12.5h5',
+ajuda: 'M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6',
+modelos: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5'
+};
+const FIN = [['Faturas', 'r9a-faturas.dc.html'], ['Planos e preços', 'r9a-planos.dc.html'], ['Cupons', 'r9a-cupons.dc.html']];
+const SUP = [['Chamados', '#'], ['Central de ajuda', '#'], ['Modelos de resposta', '#']];
+const PLT = [['Avisos', 'r9a-avisos.dc.html'], ['Manutenção', 'r9a-manutencao.dc.html'], ['Saúde do sistema', 'r9a-saude.dc.html'], ['Auditoria', 'r9a-auditoria.dc.html'], ['Equipe', 'r9a-equipe.dc.html']];
+const P = {
+superadmin: { nome: 'Bruno Teixeira', papel: 'Super admin', ini: 'BT', cor: '#D6E4FF', ink: '#1D3A7A', itens: [['Visão geral', 'visao', 'r9a-visao-geral.dc.html'], ['Clínicas', 'clinicas', 'r9a-clinicas.dc.html'], ['Financeiro', 'carteira', FIN, 'fin'], ['Suporte', 'suporte', SUP, 'sup'], ['Plataforma', 'plataforma', PLT, 'plt'], ['Clínica de demonstração', 'demo', 'r9a-demo.dc.html']], perfil: 'r7a-meu-perfil.dc.html' },
+atendente: { nome: 'Júlia Ramos', papel: 'Atendente', ini: 'JR', cor: '#D5F0EC', ink: '#0E4A43', itens: [['Chamados', 'chamados', '#'], ['Clínicas', 'clinicas', 'r9a-clinica-atendente.dc.html'], ['Central de ajuda', 'ajuda', '#'], ['Modelos de resposta', 'modelos', '#']], perfil: 'r7a-meu-perfil.dc.html' }
+};
+const p = P[papel] || P.superadmin;
+const st = this.state || {};
+const set = (o) => this.setState(o);
+const pr = this.props && this.props.menuRecolhido;
+const rec = typeof st.menuRec === 'boolean' ? st.menuRec : typeof pr === 'boolean' ? pr : !!padrao;
+const fly = rec ? (st.menuFly || null) : null;
+const grp = st.menuGrp || {};
+const focar = (id) => { if (typeof document === 'undefined') return; const ir = () => { const b = document.getElementById(id); if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+const itens = p.itens.map((x) => {
+if (!Array.isArray(x[2])) {
+const on = x[0] === ativo;
+return { link: true, grupo: false, nome: x[0], href: x[2], icone: I[x[1]], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#3D4250', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400' };
+}
+const k = x[3];
+const atual = x[2].filter((f) => f[0] === ativo).length > 0;
+const temAtual = atual || x[0] === ativo;
+const aberto = typeof grp[k] === 'boolean' ? grp[k] : temAtual;
+const flyOn = fly === k;
+const filhos = x[2].map((f) => { const on = f[0] === ativo; return { nome: f[0], href: f[1], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#3D4250', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400', barra: on ? 'inset 3px 0 0 #1976D2' : 'none' }; });
+return { link: false, grupo: true, nome: x[0], icone: I[x[1]], filhos: filhos, on: temAtual && !aberto ? '1' : '0',
+lid: 'dk-grp-' + k, exp: aberto ? 'true' : 'false', disp: aberto ? 'flex' : 'none', giro: aberto ? '180deg' : '0deg',
+cor: temAtual ? '#1565C0' : '#3D4250', bg: temAtual && !aberto ? '#E3F2FD' : 'transparent', peso: temAtual ? '500' : '400',
+alternar: () => set({ menuGrp: Object.assign({}, grp, { [k]: !aberto }) }),
+fid: 'dk-fly-' + k, flid: 'dk-fly-' + k + '-lista', flyExp: flyOn ? 'true' : 'false', flyDisp: flyOn ? 'block' : 'none',
+icCor: temAtual || flyOn ? '#1565C0' : '#3D4250', icBg: temAtual || flyOn ? '#E3F2FD' : 'transparent', icOn: temAtual || flyOn ? '1' : '0',
+flyRot: atual ? x[0] + ', você está em ' + ativo : x[0],
+flyAlternar: () => set(flyOn ? { menuFly: null } : { menuFly: k, menuConta: false, sino: false, indSup: false }),
+flyTecla: (e) => { if (!flyOn || !e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); set({ menuFly: null }); focar('dk-fly-' + k); }
+};
+});
+const noPerfil = ativo === 'Meu perfil';
+return { aberto: !rec, recolhido: rec, expandido: !rec ? 'true' : 'false', itens: itens, nome: p.nome, papel: p.papel, ini: p.ini, cor: p.cor, ink: p.ink, perfil: p.perfil, perfilCur: noPerfil ? 'page' : 'false', perfilBg: noPerfil ? '#E3F2FD' : 'transparent', conta: dkConta(this, papel),
+flyAberto: !!fly, flyFechar: () => set({ menuFly: null }),
+alternar: () => set({ menuRec: !rec, menuFly: null }) };
+}
+// DK-MENU-PLATAFORMA: FIM DA LOGICA
+}
+</script>
+</body>
+</html>

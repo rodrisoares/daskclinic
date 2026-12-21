@@ -1,0 +1,5 @@
+Versões não escolhidas da tela nova "Salas e equipamentos" (escolha do usuário em 17/12/2026).
+Foram 5 telas, as opções A: Configurações › Salas e equipamentos, o campo "Usa" no serviço, a sala preferida no perfil profissional, a agenda e o pedido "Sem sala livre" nas Filas. A escolhida foi a B nas cinco, sem ajustes.
+Saíram do canvas "Mockups da DaskClinic" na publicação da versão final das salas. Antes de saírem, foram copiadas para cá e conferidas pelo sha256.
+As escolhidas continuam no canvas: na página "Telas novas 2 · Salas" e nas telas da página "Versão final".
+canvas-antes-da-versao-final-salas.json é o índice do canvas antes da mudança (versão 1797538002-b724).

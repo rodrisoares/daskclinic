@@ -1,0 +1,4 @@
+Versões não escolhidas da rodada de melhorias (escolha do usuário em 16/12/2026).
+Foram 28 telas: as 27 opções A e a opção B do pós-atendimento no celular, porque nesse caso a escolhida foi a A.
+Saíram do canvas "Mockups da DaskClinic" na publicação da versão final das melhorias. Antes de saírem, foram copiadas para cá e conferidas pelo sha256.
+As escolhidas continuam no canvas: nas páginas "Melhorias 1" a "Melhorias 9", como foram desenhadas na rodada, e na página "Versão final", com os ajustes pedidos.

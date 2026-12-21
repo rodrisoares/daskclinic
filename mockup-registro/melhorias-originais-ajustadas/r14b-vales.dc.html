@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Vales-presente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+svg{flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1565C0;outline-offset:2px}
+.dk-it:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-ic{position:relative}
+.dk-ic:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;font:500 12px/1.3 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:40;pointer-events:none}
+.dk-ic:hover .dk-tip,.dk-ic:focus-visible .dk-tip{display:block}
+.dk-it:focus-visible,.dk-ic:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.lin:hover{background:#F8FAFF}
+.lin-on{background:#EEF6FF}
+.th-ord{padding:0;border:0;background:transparent;font:inherit;color:inherit;display:inline-flex;align-items:center;min-height:32px;cursor:pointer;white-space:nowrap}.th-ord:hover{color:#1565C0}.th-ord:focus-visible{outline:2px solid #1976D2;outline-offset:2px;border-radius:4px}
+.lin{cursor:pointer}
+.dk-conta-it:hover{background:#F0F2F5}.dk-conta-it:focus-visible{outline:2px solid #1976D2;outline-offset:-2px}.dk-conta-av:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+
+/* DK-MENU-DONA: INICIO DO CSS */
+.dk-sub:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-sub:focus-visible{outline:2px solid #1976D2;outline-offset:-2px}
+.dk-it[data-on="1"]:hover,.dk-ic[data-on="1"]:hover{background:#E3F2FD!important}
+.dk-ic[aria-expanded="true"]:hover{background:#E3F2FD!important}
+.dk-ic[aria-expanded="true"] .dk-tip{display:none!important}
+/* DK-MENU-DONA: FIM DO CSS */
+.k-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dk-tema-nota{display:none;position:absolute;top:calc(100% + 8px);right:0;width:230px;padding:8px 10px;border-radius:8px;background:#1A1A2E;color:#FFFFFF;font:400 12px/1.4 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:60;text-align:left;white-space:normal}.dk-tema:hover .dk-tema-nota,.dk-tema:focus-within .dk-tema-nota{display:block}
+::placeholder{color:#667085;opacity:1}
+</style>
+</helmet>
+<div style="position:relative;min-height:100vh;box-sizing:border-box;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-wrap:wrap">
+
+<!-- DK-MENU-DONA: INICIO DA MARCACAO (menu lateral aberto e recolhido) -->
+<sc-if value="{{ menu.aberto }}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Menu principal" style="flex:1 1 232px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<sc-if value="{{ menu.ajuda.aberto }}" hint-placeholder-val="{{ false }}"><div onClick="{{ menu.ajuda.fechar }}" aria-hidden="true" style="position:fixed;inset:0;z-index:0;background:transparent"></div></sc-if>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 8px 18px"><div aria-hidden="true" style="width:30px;height:30px;flex:none;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</div><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span></div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px"><sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="5"><li style="display:flex;flex-direction:column;gap:2px"><sc-if value="{{ m.link }}" hint-placeholder-val="{{ true }}"><a href="{{ m.href }}" class="dk-it" aria-current="{{ m.cur }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;text-decoration:none;font-weight:{{ m.peso }};color:{{ m.cor }};background:{{ m.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg>{{ m.nome }}</a></sc-if><sc-if value="{{ m.grupo }}" hint-placeholder-val="{{ false }}"><button type="button" class="dk-it" data-on="{{ m.on }}" onClick="{{ m.alternar }}" aria-expanded="{{ m.exp }}" aria-controls="{{ m.lid }}" style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;font-family:'Roboto',sans-serif;font-size:14px;font-weight:{{ m.peso }};text-align:left;cursor:pointer;color:{{ m.cor }};background:{{ m.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span style="flex:1;min-width:0">{{ m.nome }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{ m.giro }});transition:transform 0.15s"><path d="m6 9 6 6 6-6"></path></svg></button><ul id="{{ m.lid }}" aria-label="Áreas de {{ m.nome }}" style="display:{{ m.disp }};flex-direction:column;gap:1px;list-style:none;margin:0 0 6px;padding:0"><sc-for list="{{ m.filhos }}" as="f" hint-placeholder-count="4"><li style="display:flex;flex-direction:column"><a href="{{ f.href }}" class="dk-sub" aria-current="{{ f.cur }}" style="display:block;padding:7px 10px 7px 38px;border-radius:8px;font-size:13px;line-height:1.35;text-decoration:none;font-weight:{{ f.peso }};color:{{ f.cor }};background:{{ f.bg }};box-shadow:{{ f.barra }}">{{ f.nome }}</a></li></sc-for></ul></sc-if></li></sc-for></ul>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid #E1E4E8;padding-top:10px"><div data-dk-ajuda="1" onKeyDown="{{ menu.ajuda.tecla }}" style="position:relative;display:flex;flex-direction:column"><button type="button" id="dk-ajuda-btn" class="dk-it" data-on="{{ menu.ajuda.on }}" onClick="{{ menu.ajuda.alternar }}" aria-expanded="{{ menu.ajuda.exp }}" aria-controls="dk-ajuda" style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;font-family:'Roboto',sans-serif;font-size:14px;font-weight:{{ menu.ajuda.peso }};text-align:left;cursor:pointer;color:{{ menu.ajuda.cor }};background:{{ menu.ajuda.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg><span style="flex:1;min-width:0">Ajuda e suporte</span><sc-if value="{{ menu.ajuda.temBadge }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">{{ menu.ajuda.badge }}</span></sc-if><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span class="k-sr">{{ menu.ajuda.srTxt }}</span></button><div id="dk-ajuda" style="display:{{ menu.ajuda.disp }};position:absolute;left:calc(100% + 14px);bottom:0;width:280px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);padding:6px;z-index:45;text-align:left"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;display:flex;flex-direction:column;gap:2px"><span style="font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:#1A1A2E">Ajuda e suporte</span><span style="font-size:12px;color:#475467">{{ menu.ajuda.sub }}</span></p><ul aria-label="Ajuda e suporte" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px"><sc-for list="{{ menu.ajuda.itens }}" as="h" hint-placeholder-count="5"><li style="display:flex;flex-direction:column"><a href="{{ h.href }}" class="dk-sub" aria-current="{{ h.cur }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35;text-decoration:none;font-weight:{{ h.peso }};color:{{ h.cor }};background:{{ h.bg }};box-shadow:{{ h.barra }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ h.icone }}"></path></svg><span style="flex:1;min-width:0">{{ h.nome }}</span><sc-if value="{{ h.temBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FEE4E2;color:#912018;white-space:nowrap">{{ h.badge }}</span></sc-if></a></li></sc-for></ul></div></div><a href="{{ menu.perfil }}" class="dk-it" aria-current="{{ menu.perfilCur }}" title="Meu perfil" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E;background:{{ menu.perfilBg }}"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ini }}</span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:13px;font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.papel }}</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">, abrir Meu perfil</span></span></a><button type="button" class="dk-it" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#3D4250;font:400 14px 'Roboto',sans-serif;text-align:left;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"></path></svg>Recolher menu</button></div>
+</nav>
+</sc-if>
+<sc-if value="{{ menu.recolhido }}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Menu principal" style="flex:0 0 64px;width:64px;position:relative;z-index:30;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:12px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px">
+<sc-if value="{{ menu.ajuda.aberto }}" hint-placeholder-val="{{ false }}"><div onClick="{{ menu.ajuda.fechar }}" aria-hidden="true" style="position:fixed;inset:0;z-index:0;background:transparent"></div></sc-if>
+<sc-if value="{{ menu.flyAberto }}" hint-placeholder-val="{{ false }}"><div onClick="{{ menu.flyFechar }}" aria-hidden="true" style="position:fixed;inset:0;z-index:0;background:transparent"></div></sc-if>
+<div aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:10px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:18px;font-weight:700;margin-bottom:12px">D</div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px"><sc-for list="{{ menu.itens }}" as="m" hint-placeholder-count="5"><li style="display:flex"><sc-if value="{{ m.link }}" hint-placeholder-val="{{ true }}"><a href="{{ m.href }}" class="dk-ic" aria-label="{{ m.nome }}" aria-current="{{ m.cur }}" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:{{ m.cor }};background:{{ m.bg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span class="dk-tip" aria-hidden="true">{{ m.nome }}</span></a></sc-if><sc-if value="{{ m.grupo }}" hint-placeholder-val="{{ false }}"><div data-dk-fly="1" onKeyDown="{{ m.flyTecla }}" style="position:relative;display:flex;flex:none"><button type="button" id="{{ m.fid }}" class="dk-ic" data-on="{{ m.icOn }}" onClick="{{ m.flyAlternar }}" aria-expanded="{{ m.flyExp }}" aria-controls="{{ m.flid }}" aria-label="{{ m.flyRot }}" style="width:44px;height:44px;flex:none;border:0;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:{{ m.icCor }};background:{{ m.icBg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icone }}"></path></svg><span class="dk-tip" aria-hidden="true">{{ m.nome }}</span></button><div id="{{ m.flid }}" style="display:{{ m.flyDisp }};position:absolute;left:54px;top:0;width:248px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);padding:6px;z-index:45;text-align:left"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:#1A1A2E">{{ m.nome }}</p><ul aria-label="Áreas de {{ m.nome }}" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px"><sc-for list="{{ m.filhos }}" as="f" hint-placeholder-count="4"><li style="display:flex;flex-direction:column"><a href="{{ f.href }}" class="dk-sub" aria-current="{{ f.cur }}" style="display:block;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35;text-decoration:none;font-weight:{{ f.peso }};color:{{ f.cor }};background:{{ f.bg }};box-shadow:{{ f.barra }}">{{ f.nome }}</a></li></sc-for></ul></div></div></sc-if></li></sc-for></ul>
+<div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;border-top:1px solid #E1E4E8;padding-top:8px"><div data-dk-ajuda="1" onKeyDown="{{ menu.ajuda.tecla }}" style="position:relative;display:flex;flex:none"><button type="button" id="dk-ajuda-ic" class="dk-ic" data-on="{{ menu.ajuda.on }}" onClick="{{ menu.ajuda.alternar }}" aria-expanded="{{ menu.ajuda.exp }}" aria-controls="dk-ajuda-fly" aria-label="{{ menu.ajuda.rot }}" style="width:44px;height:44px;flex:none;border:0;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:{{ menu.ajuda.icCor }};background:{{ menu.ajuda.icBg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg><sc-if value="{{ menu.ajuda.temBadge }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#B42318;color:#FFFFFF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ajuda.badge }}</span></sc-if><span class="dk-tip" aria-hidden="true">Ajuda e suporte</span></button><div id="dk-ajuda-fly" style="display:{{ menu.ajuda.disp }};position:absolute;left:54px;bottom:0;width:280px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);padding:6px;z-index:45;text-align:left"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;display:flex;flex-direction:column;gap:2px"><span style="font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:#1A1A2E">Ajuda e suporte</span><span style="font-size:12px;color:#475467">{{ menu.ajuda.sub }}</span></p><ul aria-label="Ajuda e suporte" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px"><sc-for list="{{ menu.ajuda.itens }}" as="h" hint-placeholder-count="5"><li style="display:flex;flex-direction:column"><a href="{{ h.href }}" class="dk-sub" aria-current="{{ h.cur }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35;text-decoration:none;font-weight:{{ h.peso }};color:{{ h.cor }};background:{{ h.bg }};box-shadow:{{ h.barra }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ h.icone }}"></path></svg><span style="flex:1;min-width:0">{{ h.nome }}</span><sc-if value="{{ h.temBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FEE4E2;color:#912018;white-space:nowrap">{{ h.badge }}</span></sc-if></a></li></sc-for></ul></div></div><a href="{{ menu.perfil }}" class="dk-ic" aria-label="Meu perfil, {{ menu.nome }}" aria-current="{{ menu.perfilCur }}" style="width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;background:{{ menu.perfilBg }}"><span aria-hidden="true" style="width:30px;height:30px;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ menu.ini }}</span><span class="dk-tip" aria-hidden="true">Meu perfil</span></a><button type="button" class="dk-ic" onClick="{{ menu.alternar }}" aria-expanded="{{ menu.expandido }}" aria-label="Abrir menu" style="width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:#3D4250;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"></path></svg><span class="dk-tip" aria-hidden="true">Abrir menu</span></button></div>
+</nav>
+</sc-if>
+<!-- DK-MENU-DONA: FIM DA MARCACAO -->
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<header style="min-height:60px;flex:none;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 20px;box-sizing:border-box">
+<button type="button" style="height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid #E1E4E8;border-radius:10px;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Clínica Modelo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<label style="flex:1 1 180px;min-width:0;max-width:420px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;background:#F0F2F5;color:#616161;box-shadow:inset 0 0 0 1px #7D8696"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"></path></svg><input type="search" aria-label="Buscar paciente ou orçamento" placeholder="Buscar paciente ou orçamento" style="flex:1;min-width:0;border:0;background:transparent;outline:none;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+<span class="dk-tema" style="position:relative;display:flex;flex:none"><button type="button" aria-label="Mudar para o tema escuro" aria-describedby="dk-tema-nota" style="width:40px;height:40px;border-radius:10px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg></button><span id="dk-tema-nota" role="tooltip" class="dk-tema-nota">Tema escuro. No protótipo, a versão escura está nas telas da seção Tema escuro desta página.</span></span>
+<button type="button" onClick="{{toggleSino}}" aria-label="{{sinoAria}}" aria-expanded="{{sino}}" style="position:relative;width:40px;height:40px;border-radius:10px;border:1px solid #E1E4E8;background:{{sinoBg}};color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"></path></svg><sc-if value="{{temNovos}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font:700 11px 'Roboto',sans-serif;display:flex;align-items:center;justify-content:center">{{nNovos}}</span></sc-if></button>
+<div style="display:flex;align-items:center;gap:8px"><div data-dk-conta="1" onKeyDown="{{ menu.conta.tecla }}" style="position:relative;display:flex;flex:none"><button type="button" id="dk-conta-btn" class="dk-conta-av" onClick="{{ menu.conta.alternar }}" aria-expanded="{{ menu.conta.expandida }}" aria-controls="dk-conta" aria-label="Sua conta, {{ menu.nome }}" style="width:36px;height:36px;padding:0;border:0;border-radius:50%;background:{{ menu.cor }};color:{{ menu.ink }};font-family:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer">{{ menu.ini }}</button>
+<div id="dk-conta" style="display:{{ menu.conta.disp }};position:absolute;right:0;top:46px;width:250px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.14);padding:6px;font-size:14px;line-height:1.35;color:#1A1A2E;text-align:left;z-index:40"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #F0F1F4;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.conta.cab }}</span></p>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column"><li><a href="{{ menu.perfil }}" class="dk-conta-it" aria-current="{{ menu.perfilCur }}" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E">Meu perfil</a></li><li><a href="{{ menu.perfil }}" class="dk-conta-it" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#1A1A2E">Preferências de avisos</a></li><li><button type="button" class="dk-conta-it" onClick="{{ menu.ajuda.contaAlt }}" aria-expanded="{{ menu.ajuda.contaExp }}" aria-controls="dk-conta-ajuda" style="width:100%;display:flex;align-items:center;gap:8px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#1A1A2E;font:400 14px 'Roboto',sans-serif;text-align:left;cursor:pointer"><span style="flex:1;min-width:0">Ajuda e suporte</span><sc-if value="{{ menu.ajuda.temBadge }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">{{ menu.ajuda.badge }}</span></sc-if><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{ menu.ajuda.contaGiro }})"><path d="m6 9 6 6 6-6"></path></svg></button><ul id="dk-conta-ajuda" aria-label="Ajuda e suporte" style="display:{{ menu.ajuda.contaDisp }};flex-direction:column;list-style:none;margin:0 0 4px;padding:0"><sc-for list="{{ menu.ajuda.itens }}" as="h" hint-placeholder-count="5"><li><a href="{{ h.href }}" class="dk-conta-it" aria-current="{{ h.cur }}" style="display:flex;align-items:center;gap:8px;padding:8px 10px 8px 22px;border-radius:8px;font-size:13px;text-decoration:none;color:#1A1A2E;font-weight:{{ h.peso }}"><span style="flex:1;min-width:0">{{ h.nome }}</span><sc-if value="{{ h.temBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FEE4E2;color:#912018;white-space:nowrap">{{ h.badge }}</span></sc-if></a></li></sc-for></ul></li><li><a href="vf-r7b-login.dc.html" class="dk-conta-it" style="display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:#B42318">Sair</a></li></ul></div></div><span style="display:flex;flex-direction:column;line-height:1.2"><span style="font-size:13px;font-weight:500">{{ menu.nome }}</span><span style="font-size:12px;color:#616161">{{ menu.papel }}</span></span></div>
+</div>
+</header>
+
+<main style="flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;min-width:0">
+
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+<div style="display:flex;align-items:center;gap:12px;min-width:0"><span aria-hidden="true" style="width:48px;height:48px;flex:none;border-radius:50%;background:#E3F2FD;color:#1565C0;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3.5-5-1s3 1 5 1zM12 7c1.5-3 5-3.5 5-1s-3 1-5 1z"></path></svg></span><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><h1 style="margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600;line-height:1.25">Vales-presente</h1><span style="font-size:13px;color:#616161">{{resumo}}</span></div></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px"><span style="font-size:14px;color:#344054">Ver em</span><div role="group" aria-label="Modo de visão" style="display:inline-flex;flex:none;border:1px solid #D0D5DD;border-radius:10px;overflow:hidden;background:#FFFFFF">
+<sc-for list="{{visoes}}" as="v" hint-placeholder-count="2"><button type="button" onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="height:36px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;border:0;font:500 14px 'Roboto',sans-serif;{{v.css}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{v.ic}}"></path></svg>{{v.t}}</button></sc-for>
+</div><button type="button" onClick="{{abrirVenda}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3.5-5-1s3 1 5 1zM12 7c1.5-3 5-3.5 5-1s-3 1-5 1z"></path></svg>Vender vale-presente</button></div>
+</div>
+<nav aria-label="Seções de Vendas" style="display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #E1E4E8"><sc-for list="{{secoes}}" as="s" hint-placeholder-count="5"><a href="{{s.href}}" aria-current="{{s.cur}}" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;font-size:14px;text-decoration:none;margin-bottom:-1px;color:{{s.cor}};font-weight:{{s.peso}};border-bottom:2px solid {{s.borda}}">{{s.t}}</a></sc-for></nav>
+
+<section aria-label="Resumo dos vales" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px">
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;border-top:4px solid #079455"><span style="font-size:13px;font-weight:500;color:#344054">Vales ativos</span><span style="font-family:'Sora',sans-serif;font-size:30px;font-weight:600;line-height:1.1;letter-spacing:-0.5px">{{num.ativos}}</span><span style="font-size:13px;color:#616161">{{num.ativosSub}}</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;border-top:4px solid #1976D2"><span style="font-size:13px;font-weight:500;color:#344054">Saldo em aberto</span><span style="font-family:'Sora',sans-serif;font-size:30px;font-weight:600;line-height:1.1;letter-spacing:-0.5px">{{num.saldo}}</span><span style="font-size:13px;color:#616161;line-height:1.45">{{num.saldoSub}}</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;border-top:4px solid #DC6803"><span style="font-size:13px;font-weight:500;color:#344054">Vencidos</span><span style="font-family:'Sora',sans-serif;font-size:30px;font-weight:600;line-height:1.1;letter-spacing:-0.5px">{{num.venc}}</span><span style="font-size:13px;color:#616161;line-height:1.45">{{num.vencSub}}</span></div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+<div role="group" aria-label="Situação" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{filtros}}" as="f" hint-placeholder-count="4"><button type="button" aria-pressed="{{f.on}}" onClick="{{f.pick}}" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid {{f.borda}};background:{{f.bg}};color:{{f.fg}};font:500 14px 'Roboto',sans-serif;cursor:pointer;white-space:nowrap"><span>{{f.t}}</span><span style="font-weight:400;margin-left:6px">{{f.n}}</span></button></sc-for></div>
+<label style="margin-left:auto;flex:0 1 260px;height:40px;display:flex;align-items:center;gap:8px;padding:0 12px;box-sizing:border-box;border-radius:10px;border:1px solid #7D8696;background:#FFFFFF;color:#616161"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"></path></svg><span class="k-sr">Buscar vale</span><input type="search" value="{{busca}}" onChange="{{setBusca}}" placeholder="Código, para ou de quem" style="flex:1;min-width:0;border:0;background:transparent;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;outline:none"></label>
+</div>
+
+<sc-if value="{{modoCartoes}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Vales vendidos" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">
+<sc-for list="{{linhas}}" as="r" hint-placeholder-count="6">
+<article style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;overflow:hidden;display:flex;flex-direction:column">
+<div aria-hidden="true" style="height:4px;background:{{r.topo}}"></div>
+<div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;flex:1">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:#1565C0;letter-spacing:0.5px">{{r.cod}}</h2><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:{{r.chipBg}};color:{{r.chipFg}}">{{r.sit}}</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#616161">{{r.valorRot}}</span><span style="font-family:'Sora',sans-serif;font-size:22px;font-weight:600;line-height:1.2">{{r.valorGrande}}</span></div>
+<div style="display:flex;flex-direction:column;gap:2px;font-size:13px"><span style="font-weight:500">{{r.dePara}}</span><span style="color:#475467">{{r.deDe}}</span></div>
+<div style="margin-top:auto;padding-top:10px;border-top:1px solid #F0F1F4;display:flex;align-items:flex-end;justify-content:space-between;gap:8px"><div style="display:flex;flex-direction:column;gap:2px;font-size:12px;min-width:0"><span style="font-weight:600;font-size:13px;color:{{r.saldoCor}}">{{r.saldoLinha}}</span><span style="color:{{r.ateCor}};font-weight:{{r.atePeso}}">{{r.ateLinha}}</span><span style="color:#616161">{{r.saldoSub}}</span></div><button type="button" onClick="{{r.abrir}}" aria-label="{{r.aria}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;height:36px;flex:none">Abrir</button></div>
+</div>
+</article>
+</sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{modoTabela}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Vales vendidos" style="min-width:0;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;overflow:hidden">
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:14px">
+<thead><tr style="background:#F7F8FA;color:#3D4250">
+<th scope="col" aria-sort="{{ oV.cod.aria }}" style="height:40px;padding:0 12px 0 16px;font-size:13px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8"><button type="button" class="th-ord" onClick="{{ oV.cod.go }}"><span>Código</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oV.cod.cor }}">{{ oV.cod.seta }}</span></button></th>
+<th scope="col" aria-sort="{{ oV.para.aria }}" style="height:40px;padding:0 12px;font-size:13px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8"><button type="button" class="th-ord" onClick="{{ oV.para.go }}"><span>Para e de quem</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oV.para.cor }}">{{ oV.para.seta }}</span></button></th>
+<th scope="col" aria-sort="{{ oV.valor.aria }}" style="height:40px;padding:0 12px;font-size:13px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8"><button type="button" class="th-ord" onClick="{{ oV.valor.go }}"><span>Valor ou serviço</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oV.valor.cor }}">{{ oV.valor.seta }}</span></button></th>
+<th scope="col" aria-sort="{{ oV.venda.aria }}" style="height:40px;padding:0 12px;font-size:13px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8"><button type="button" class="th-ord" onClick="{{ oV.venda.go }}"><span>Venda</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oV.venda.cor }}">{{ oV.venda.seta }}</span></button></th>
+<th scope="col" aria-sort="{{ oV.ate.aria }}" style="height:40px;padding:0 12px;font-size:13px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8"><button type="button" class="th-ord" onClick="{{ oV.ate.go }}"><span>Vale até</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oV.ate.cor }}">{{ oV.ate.seta }}</span></button></th>
+<th scope="col" aria-sort="{{ oV.saldo.aria }}" style="height:40px;padding:0 12px;font-size:13px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8"><button type="button" class="th-ord" onClick="{{ oV.saldo.go }}"><span>Saldo</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oV.saldo.cor }}">{{ oV.saldo.seta }}</span></button></th>
+<th scope="col" aria-sort="{{ oV.sit.aria }}" style="height:40px;padding:0 12px;font-size:13px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8"><button type="button" class="th-ord" onClick="{{ oV.sit.go }}"><span>Situação</span><span aria-hidden="true" style="margin-left:4px;font-size:12px;line-height:1;color:{{ oV.sit.cor }}">{{ oV.sit.seta }}</span></button></th>
+<th scope="col" style="height:40px;padding:0 16px 0 12px;font-size:13px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Ações</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{linhas}}" as="r" hint-placeholder-count="6"><tr>
+<td style="padding:10px 12px 10px 16px;border-bottom:1px solid #F0F1F4;white-space:nowrap;font-weight:600;color:#1565C0">{{r.cod}}</td>
+<td style="padding:10px 12px;border-bottom:1px solid #F0F1F4"><span style="display:block;font-weight:500">{{r.para}}</span><span style="display:block;font-size:13px;color:#616161">{{r.de}}</span></td>
+<td style="padding:10px 12px;border-bottom:1px solid #F0F1F4"><span style="display:block">{{r.valor}}</span><span style="display:block;font-size:13px;color:#616161">{{r.valorSub}}</span></td>
+<td style="padding:10px 12px;border-bottom:1px solid #F0F1F4;white-space:nowrap"><span style="display:block">{{r.venda}}</span><span style="display:block;font-size:13px;color:#616161">{{r.vendaSub}}</span></td>
+<td style="padding:10px 12px;border-bottom:1px solid #F0F1F4;white-space:nowrap"><span style="display:block">{{r.ate}}</span><span style="display:block;font-size:13px;color:{{r.ateCor}};font-weight:{{r.atePeso}}">{{r.ateSub}}</span></td>
+<td style="padding:10px 12px;border-bottom:1px solid #F0F1F4;text-align:right;font-variant-numeric:tabular-nums"><span style="display:block;font-weight:600;color:{{r.saldoCor}}">{{r.saldo}}</span><span style="display:block;font-size:13px;color:#616161">{{r.saldoSub}}</span></td>
+<td style="padding:10px 12px;border-bottom:1px solid #F0F1F4"><span style="height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:{{r.chipBg}};color:{{r.chipFg}}">{{r.sit}}</span></td>
+<td style="padding:10px 16px 10px 12px;border-bottom:1px solid #F0F1F4;text-align:right;white-space:nowrap"><button type="button" onClick="{{r.abrir}}" aria-label="{{r.aria}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;height:34px">Abrir</button></td>
+</tr></sc-for>
+</tbody>
+</table>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}"><div style="background:#FFFFFF;border:1px dashed #D0D5DD;border-radius:14px;padding:28px 16px;text-align:center;font-size:14px;color:#3D4250">Nenhum vale com esse filtro ou essa busca.</div></sc-if>
+<div style="display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#FFFFFF;border:1px solid #E1E4E8;font-size:13px;color:#344054;line-height:1.45"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg><span>O vale em R$ pode ser usado em partes, sem troco. O vale de serviço garante o serviço, mesmo que o preço suba. Na cobrança, "Vale-presente" é uma forma de pagamento que pede o código. Ninguém compra vale pelo link público.</span></div>
+
+</main>
+
+</div>
+
+<sc-if value="{{vendaOn}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{fechar}}" aria-hidden="true" style="position:fixed;inset:0;z-index:40;background:rgba(16,24,40,0.45)"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="t-venda" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:41;width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);box-sizing:border-box;background:#FFFFFF;border-radius:16px;display:flex;flex-direction:column;box-shadow:0 24px 48px rgba(16,24,40,0.25)">
+<div style="display:flex;align-items:flex-start;gap:12px;padding:18px 20px 12px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><h2 id="t-venda" style="margin:0;font-family:'Sora',sans-serif;font-size:19px;font-weight:600">Vender vale-presente</h2><span style="font-size:13px;color:#616161">O código é gerado na venda. A venda entra no caixa de hoje e na auditoria.</span></div><button type="button" onClick="{{fechar}}" aria-label="Fechar" style="width:40px;height:40px;flex:none;border-radius:10px;border:0;background:#F0F2F5;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<ol aria-label="Etapas da venda" style="list-style:none;margin:0;padding:10px 20px;display:flex;gap:8px;border-top:1px solid #E1E4E8;border-bottom:1px solid #E1E4E8"><sc-for list="{{vPassos}}" as="p" hint-placeholder-count="4"><li aria-current="{{p.cur}}" style="flex:1;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;{{p.css}}"><span aria-hidden="true" style="width:24px;height:24px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;{{p.bola}}">{{p.n}}</span><span>{{p.t}}</span></li></sc-for></ol>
+<div style="flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+
+<sc-if value="{{vp1}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;border:1px solid #E1E4E8">
+<h3 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Para quem é o presente</h3>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#344054;flex:1 1 220px">Nome<input type="text" value="{{vd.para}}" onChange="{{vd.setPara}}" placeholder="Buscar paciente ou escrever o nome" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label><sc-if value="{{vd.paraNaoPac}}" hint-placeholder-val="{{ true }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#344054;flex:1 1 180px">WhatsApp<input type="tel" value="{{vd.paraTel}}" onChange="{{vd.setParaTel}}" placeholder="(11) 90000-0000" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label></sc-if></div>
+<span style="font-size:12px;color:#475467">{{vd.paraNota}}</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;border:1px solid #E1E4E8">
+<h3 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Quem dá o presente</h3>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#344054">Nome de quem paga<input type="text" value="{{vd.de}}" onChange="{{vd.setDe}}" placeholder="Buscar paciente ou escrever o nome" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<span style="font-size:12px;color:#475467">{{vd.deNota}}</span>
+</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#344054">Mensagem no vale (opcional)<textarea rows="2" onChange="{{vd.setMsg}}" value="{{vd.msg}}" maxlength="140" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #7D8696;padding:10px 12px;font:400 15px/1.45 'Roboto',sans-serif;color:#1A1A2E;resize:vertical">{{vd.msg}}</textarea></label>
+<span style="font-size:12px;color:#616161;align-self:flex-end">{{vd.msgConta}}</span>
+</sc-if>
+
+<sc-if value="{{vp2}}" hint-placeholder-val="{{ false }}">
+<div role="radiogroup" aria-label="Tipo de vale" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><sc-for list="{{vd.tipos}}" as="t" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="display:flex;align-items:flex-start;gap:10px;padding:14px;border-radius:14px;text-align:left;font:400 13px 'Roboto',sans-serif;color:#1A1A2E;{{t.css}}"><span aria-hidden="true" style="width:18px;height:18px;flex:none;margin-top:1px;border-radius:50%;box-sizing:border-box;{{t.bola}}"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-family:'Sora',sans-serif;font-weight:600;font-size:15px">{{t.t}}</span><span style="font-size:13px;color:#475467">{{t.sub}}</span></span></button></sc-for></div>
+<sc-if value="{{vd.ehValor}}" hint-placeholder-val="{{ true }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#344054">Valor do vale (R$)<input type="text" inputmode="decimal" value="{{vd.valor}}" onChange="{{vd.setValor}}" placeholder="0,00" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;height:48px;font-size:20px"></label></sc-if>
+<sc-if value="{{vd.ehServ}}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#344054">Serviço<select value="{{vd.serv}}" onChange="{{vd.setServ}}" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"><sc-for list="{{vd.servs}}" as="o" hint-placeholder-count="8"><option value="{{o.v}}">{{o.t}}</option></sc-for></select></label><div style="display:flex;gap:8px;padding:10px 12px;border-radius:12px;background:#F5FAFF;border:1px solid #C3DAF5;color:#0D3C78;font-size:13px;line-height:1.45"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg><span>{{vd.servNota}}</span></div></sc-if>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#344054">Vale até<input type="text" inputmode="numeric" value="{{vd.ate}}" onChange="{{vd.setAte}}" placeholder="dd/mm/aaaa" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<span style="font-size:12px;color:#475467">{{vd.ateNota}}</span>
+</sc-if>
+
+<sc-if value="{{vp3}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:#F7F8FA;font-size:14px"><sc-for list="{{vd.resumo}}" as="r" hint-placeholder-count="5"><div style="display:flex;justify-content:space-between;gap:16px"><span style="color:#475467">{{r.k}}</span><span style="text-align:right;font-weight:500">{{r.v}}</span></div></sc-for><div style="display:flex;justify-content:space-between;gap:16px;padding-top:8px;border-top:1px solid #E1E4E8"><span style="font-weight:600">Total</span><span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">{{vd.total}}</span></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:500;color:#344054">Forma de pagamento</span>
+<div role="radiogroup" aria-label="Forma de pagamento" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px"><sc-for list="{{vd.formas}}" as="m" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{m.on}}" onClick="{{m.pick}}" style="min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;border-radius:12px;font:500 13px 'Roboto',sans-serif;{{m.css}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.d}}"></path></svg><span>{{m.t}}</span></button></sc-for></div></div>
+<span style="font-size:13px;color:#344054">{{vd.formaInfo}}</span>
+</sc-if>
+
+<sc-if value="{{vp4}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center"><span aria-hidden="true" style="width:48px;height:48px;border-radius:50%;background:#DCFCE7;color:#166534;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span><span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">{{ok.titulo}}</span><span style="font-size:13px;color:#475467">{{ok.sub}}</span></div>
+<div role="group" aria-label="Prévia do vale" style="position:relative;overflow:hidden;border-radius:16px;background:#1976D2;color:#FFFFFF;padding:18px 130px 18px 22px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box"><span aria-hidden="true" style="position:absolute;top:0;bottom:0;right:62px;width:26px;background:#1565C0"></span><svg aria-hidden="true" width="74" height="46" viewBox="0 0 74 46" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;top:10px;right:38px"><path d="M37 24c-6-12-24-18-26-8s16 10 26 8zM37 24c6-12 24-18 26-8s-16 10-26 8zM37 24l-9 18M37 24l9 18"></path></svg><div style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:26px;height:26px;flex:none;border-radius:50%;background:#FFFFFF;color:#1565C0;font:700 10px 'Sora',sans-serif;display:flex;align-items:center;justify-content:center">CM</span><span style="font:600 13px 'Sora',sans-serif">Clínica Modelo</span></div><span style="font:700 11px 'Sora',sans-serif;letter-spacing:2px;margin-top:4px">VALE-PRESENTE</span><span style="font:700 30px 'Sora',sans-serif;line-height:1.1;letter-spacing:-0.5px">{{ok.valor}}</span><span style="font-size:14px">Para <strong style="font-weight:600">{{ok.para}}</strong> · de {{ok.de}}</span><sc-if value="{{ok.temMsg}}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;font-style:italic">{{ok.msg}}</span></sc-if><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px"><span style="font:700 13px 'Sora',sans-serif;letter-spacing:1px;padding:4px 10px;border-radius:8px;background:#FFFFFF;color:#1565C0">{{ok.cod}}</span><span style="font-size:12px">Vale até {{ok.ate}}</span></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" onClick="{{ok.baixarImg}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01"></path></svg>Baixar imagem</button><button type="button" onClick="{{ok.baixarPdf}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 13h6M9 17h6"></path></svg>Baixar PDF</button></div>
+<a href="{{ok.arte}}" style="font-size:13px;font-weight:500;align-self:center">Ver a imagem e o PDF em tamanho real</a>
+<section aria-labelledby="t-wpp" style="display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;background:#F7F8FA">
+<h3 id="t-wpp" style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Enviar pelo WhatsApp</h3>
+<div role="group" aria-label="Mandar para" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ok.envios}}" as="x" hint-placeholder-count="2"><button type="button" onClick="{{x.pick}}" aria-pressed="{{x.on}}" style="min-height:36px;padding:4px 12px;border-radius:999px;font:500 13px 'Roboto',sans-serif;text-align:left;{{x.css}}"><span>{{x.t}}</span><span style="font-weight:400;margin-left:6px">{{x.sub}}</span></button></sc-for></div>
+<div style="padding:12px 14px;border-radius:12px 12px 12px 4px;background:#DCF8C6;color:#1A1A2E;font-size:14px;line-height:1.5;border:1px solid #B7E4A0">{{ok.texto}}</div>
+<span style="font-size:12px;color:#475467">{{ok.nota}}</span>
+</section>
+</sc-if>
+
+<sc-if value="{{vd.erro}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;gap:8px;padding:10px 12px;border-radius:10px;background:#FEF3F2;border:1px solid #FECDCA;color:#912018;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19zM12 10v4.5M12 17.5h.01"></path></svg><span>{{vd.erroTxt}}</span></div></sc-if>
+</div>
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:14px 20px;border-top:1px solid #E1E4E8">
+<sc-if value="{{vForm}}" hint-placeholder-val="{{ true }}"><sc-if value="{{vVoltar}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{vAnterior}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Voltar</button></sc-if><sc-if value="{{vp1}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{fechar}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Cancelar</button></sc-if><button type="button" onClick="{{vAvancar}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;margin-left:auto"><span>{{vAvancarTxt}}</span></button></sc-if>
+<sc-if value="{{vp4}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ok.outro}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Vender outro vale</button><div style="display:flex;gap:8px"><button type="button" onClick="{{ok.verNaLista}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Ver o vale</button><button type="button" onClick="{{ok.enviar}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;background:#166534"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19zM9 9.5c0 3 2.5 5.5 5.5 5.5"></path></svg>Enviar pelo WhatsApp</button></div></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{detOn}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{fechar}}" aria-hidden="true" style="position:fixed;inset:0;z-index:40;background:rgba(16,24,40,0.45)"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="t-det" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:41;width:min(620px,calc(100% - 24px));max-height:calc(100% - 24px);box-sizing:border-box;background:#FFFFFF;border-radius:16px;display:flex;flex-direction:column;box-shadow:0 24px 48px rgba(16,24,40,0.25)">
+<div style="display:flex;align-items:flex-start;gap:12px;padding:18px 20px 12px;border-bottom:1px solid #E1E4E8"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 id="t-det" style="margin:0;font-family:'Sora',sans-serif;font-size:19px;font-weight:600">{{d.cod}}</h2><span style="height:24px;padding:0 10px;display:inline-flex;align-items:center;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:{{d.chipBg}};color:{{d.chipFg}}">{{d.sit}}</span></div><span style="font-size:13px;color:#616161">{{d.titulo}}</span></div><button type="button" onClick="{{fechar}}" aria-label="Fechar" style="width:40px;height:40px;flex:none;border-radius:10px;border:0;background:#F0F2F5;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px">
+<div role="group" aria-label="Prévia do vale" style="position:relative;overflow:hidden;border-radius:16px;background:#1976D2;color:#FFFFFF;padding:18px 130px 18px 22px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box"><span aria-hidden="true" style="position:absolute;top:0;bottom:0;right:62px;width:26px;background:#1565C0"></span><svg aria-hidden="true" width="74" height="46" viewBox="0 0 74 46" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;top:10px;right:38px"><path d="M37 24c-6-12-24-18-26-8s16 10 26 8zM37 24c6-12 24-18 26-8s-16 10-26 8zM37 24l-9 18M37 24l9 18"></path></svg><div style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:26px;height:26px;flex:none;border-radius:50%;background:#FFFFFF;color:#1565C0;font:700 10px 'Sora',sans-serif;display:flex;align-items:center;justify-content:center">CM</span><span style="font:600 13px 'Sora',sans-serif">Clínica Modelo</span></div><span style="font:700 11px 'Sora',sans-serif;letter-spacing:2px;margin-top:4px">VALE-PRESENTE</span><span style="font:700 30px 'Sora',sans-serif;line-height:1.1;letter-spacing:-0.5px">{{d.valor}}</span><span style="font-size:14px">Para <strong style="font-weight:600">{{d.para}}</strong> · de {{d.de}}</span><sc-if value="{{d.temMsg}}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;font-style:italic">{{d.msg}}</span></sc-if><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px"><span style="font:700 13px 'Sora',sans-serif;letter-spacing:1px;padding:4px 10px;border-radius:8px;background:#FFFFFF;color:#1565C0">{{d.cod}}</span><span style="font-size:12px">Vale até {{d.ate}}</span></div></div>
+<sc-if value="{{d.vencido}}" hint-placeholder-val="{{ false }}"><div role="status" style="display:flex;gap:8px;padding:12px 14px;border-radius:12px;background:#FFFBEB;border:1px solid #FCD34D;color:#7A3E00;font-size:14px;line-height:1.45"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19zM12 10v4.5M12 17.5h.01"></path></svg><span>{{d.vencTxt}}</span></div></sc-if>
+<sc-if value="{{d.estornado}}" hint-placeholder-val="{{ false }}"><div role="status" style="display:flex;gap:8px;padding:12px 14px;border-radius:12px;background:#FEF3F2;border:1px solid #FECDCA;color:#912018;font-size:14px;line-height:1.45"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg><span>{{d.estTxt}}</span></div></sc-if>
+<sc-if value="{{d.temPro}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;padding:12px 14px;border-radius:12px;background:#F5FAFF;border:1px solid #C3DAF5;color:#0D3C78;font-size:14px;line-height:1.45"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18"></path></svg><span>{{d.proTxt}}</span></div></sc-if>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<div style="padding:10px 12px;border-radius:12px;background:#F7F8FA;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#616161">Saldo</span><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">{{d.saldo}}</span><span style="font-size:12px;color:#616161">{{d.saldoSub}}</span></div>
+<div style="padding:10px 12px;border-radius:12px;background:#F7F8FA;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#616161">Vale até</span><span style="font-size:15px;font-weight:600">{{d.ate}}</span><span style="font-size:12px;color:{{d.ateCor}}">{{d.ateSub}}</span></div>
+<div style="padding:10px 12px;border-radius:12px;background:#F7F8FA;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#616161">Venda</span><span style="font-size:15px;font-weight:600">{{d.venda}}</span><span style="font-size:12px;color:#616161">{{d.vendaSub}}</span></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#616161">Para</span><span style="font-weight:500">{{d.para}}</span><span style="font-size:12px;color:#616161">{{d.paraSub}}</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#616161">De</span><span style="font-weight:500">{{d.de}}</span><span style="font-size:12px;color:#616161">{{d.deSub}}</span></div>
+</div>
+<span style="font-size:13px;color:#475467">{{d.valorSub}}</span>
+<sc-if value="{{d.temDica}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#0D3C78;line-height:1.45"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18"></path></svg><span>{{d.dica}}</span></div></sc-if>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-family:'Sora',sans-serif;font-size:15px;font-weight:600">Usos</h3>
+<sc-if value="{{d.semUsos}}" hint-placeholder-val="{{ true }}"><span style="font-size:14px;color:#616161">Ainda não foi usado.</span></sc-if>
+<sc-if value="{{d.temUsos}}" hint-placeholder-val="{{ false }}"><ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><sc-for list="{{d.usos}}" as="u" hint-placeholder-count="2"><li style="display:flex;gap:12px;padding:12px 14px;border:1px solid #E1E4E8;border-radius:12px"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:50%;background:#E3F2FD;color:#1565C0;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px"><div style="display:flex;justify-content:space-between;gap:8px"><span><strong style="font-weight:600">{{u.data}}</strong> · {{u.serv}}</span><span style="font-weight:600;white-space:nowrap">{{u.usado}}</span></div><span style="font-size:13px;color:#475467;line-height:1.4">{{u.det}}</span><sc-if value="{{ehDono}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:#616161;line-height:1.4">{{u.com}}</span></sc-if></div></li></sc-for></ol></sc-if>
+</div>
+<sc-if value="{{d.proRec}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#F7F8FA;font-size:13px;color:#344054;line-height:1.45"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg><span>{{d.proRecTxt}}</span></div></sc-if>
+<sc-if value="{{d.naoEst}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#616161;line-height:1.45">{{d.estNota}}</span></sc-if>
+<sc-if value="{{ehDono}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:4px;padding-top:10px;border-top:1px solid #E1E4E8;font-size:12px;color:#616161;line-height:1.45"><span>{{d.fatTxt}}</span><span>Venda, uso, prorrogação e estorno ficam na <a href="vf-r8b-adm-auditoria.dc.html">auditoria</a>.</span></div></sc-if>
+</div>
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:14px 20px;border-top:1px solid #E1E4E8">
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-if value="{{d.temArte}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{d.baixarImg}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;padding:0 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01"></path></svg>Baixar imagem</button><button type="button" onClick="{{d.baixarPdf}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;padding:0 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 13h6M9 17h6"></path></svg>Baixar PDF</button><button type="button" onClick="{{d.enviar}}" aria-label="Enviar pelo WhatsApp" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;padding:0 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19zM9 9.5c0 3 2.5 5.5 5.5 5.5"></path></svg>WhatsApp</button></sc-if></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-if value="{{d.podeEst}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{d.abrirEst}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;color:#B42318;border-color:#FDA29B"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>Estornar</button></sc-if><sc-if value="{{d.podePro}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{d.abrirPro}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5"></path></svg>Prorrogar</button></sc-if><sc-if value="{{d.semAcoes}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{fechar}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Fechar</button></sc-if></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{proOn}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{fechar}}" aria-hidden="true" style="position:fixed;inset:0;z-index:40;background:rgba(16,24,40,0.45)"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="t-pro" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:41;width:min(500px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;box-sizing:border-box;background:#FFFFFF;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 48px rgba(16,24,40,0.25)">
+<div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;display:flex;flex-direction:column;gap:3px"><h2 id="t-pro" style="margin:0;font-family:'Sora',sans-serif;font-size:19px;font-weight:600">Prorrogar a validade</h2><span style="font-size:13px;color:#616161">{{pro.cod}} · para {{d.para}} · saldo de {{pro.saldo}}</span></div><button type="button" onClick="{{fechar}}" aria-label="Fechar" style="width:40px;height:40px;flex:none;border-radius:10px;border:0;background:#F0F2F5;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="padding:10px 12px;border-radius:12px;background:#F7F8FA;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#616161">Vale até hoje</span><span style="font-size:16px;font-weight:600">{{pro.atual}}</span><span style="font-size:12px;color:#616161">{{pro.atualSub}}</span></div><div style="padding:10px 12px;border-radius:12px;background:#ECFDF3;color:#14532D;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px">Nova validade</span><span style="font-size:16px;font-weight:600">{{pro.nova}}</span></div></div>
+<div role="group" aria-label="Prorrogar por" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{pro.prazos}}" as="x" hint-placeholder-count="4"><button type="button" onClick="{{x.pick}}" aria-pressed="{{x.on}}" style="height:36px;padding:0 14px;border-radius:999px;font:500 14px 'Roboto',sans-serif;{{x.css}}">{{x.t}}</button></sc-for></div>
+<sc-if value="{{pro.livre}}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#344054">Nova data<input type="text" inputmode="numeric" value="{{pro.data}}" onChange="{{pro.setData}}" placeholder="dd/mm/aaaa" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label></sc-if>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#344054">Motivo (obrigatório)<input type="text" value="{{pro.motivo}}" onChange="{{pro.setMotivo}}" placeholder="Ex.: a paciente pediu mais prazo" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label>
+<sc-if value="{{pro.erro}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:13px;color:#B42318">{{pro.erroTxt}}</span></sc-if>
+<span style="font-size:13px;color:#616161;line-height:1.45">O saldo não muda. A prorrogação fica na auditoria, com o seu nome e o motivo. Só a dona ou o dono prorroga, inclusive vale vencido.</span>
+<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px"><button type="button" onClick="{{d.verDet}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Voltar</button><button type="button" onClick="{{pro.confirmar}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Prorrogar</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{estOn}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{fechar}}" aria-hidden="true" style="position:fixed;inset:0;z-index:40;background:rgba(16,24,40,0.45)"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="t-est" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:41;width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);box-sizing:border-box;background:#FFFFFF;border-radius:16px;display:flex;flex-direction:column;box-shadow:0 24px 48px rgba(16,24,40,0.25)">
+<div style="display:flex;align-items:flex-start;gap:12px;padding:18px 20px 12px"><div style="flex:1;display:flex;flex-direction:column;gap:3px"><h2 id="t-est" style="margin:0;font-family:'Sora',sans-serif;font-size:19px;font-weight:600">Estornar o vale {{est.cod}}</h2><span style="font-size:13px;color:#616161">{{est.valor}} · para {{est.para}} · ainda não usado</span></div><button type="button" onClick="{{fechar}}" aria-label="Fechar" style="width:40px;height:40px;flex:none;border-radius:10px;border:0;background:#F0F2F5;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<ol aria-label="Etapas do estorno" style="list-style:none;margin:0;padding:10px 20px;display:flex;gap:8px;border-top:1px solid #E1E4E8;border-bottom:1px solid #E1E4E8"><sc-for list="{{est.passos}}" as="p" hint-placeholder-count="2"><li aria-current="{{p.cur}}" style="flex:1;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;{{p.css}}"><span aria-hidden="true" style="width:24px;height:24px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;{{p.bola}}">{{p.n}}</span><span>{{p.t}}</span></li></sc-for></ol>
+<div style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{est.passo1}}" hint-placeholder-val="{{ true }}">
+<span style="font-size:14px;font-weight:500">Por que estornar?</span>
+<div role="radiogroup" aria-label="Motivo do estorno" style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{est.motivos}}" as="c" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:12px;text-align:left;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;{{c.css}}"><span aria-hidden="true" style="width:18px;height:18px;flex:none;margin-top:1px;border-radius:50%;box-sizing:border-box;{{c.bola}}"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">{{c.t}}</span><span style="font-size:13px;color:#616161">{{c.sub}}</span></span></button></sc-for></div>
+<sc-if value="{{est.outro}}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#344054">Qual o motivo?<input type="text" value="{{est.txt}}" onChange="{{est.setTxt}}" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #7D8696;padding:0 12px;background:#FFFFFF;font:400 15px 'Roboto',sans-serif;color:#1A1A2E"></label></sc-if>
+</sc-if>
+<sc-if value="{{est.passo2}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px;border-radius:12px;border:1px solid #FECDCA;background:#FEF3F2;color:#912018"><span style="font-size:14px;font-weight:500">Devolver</span><span style="font-family:'Sora',sans-serif;font-size:22px;font-weight:600">{{est.valor}}</span></div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45"><li style="display:flex;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg><span>{{est.devolve}}</span></li><li style="display:flex;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v10H3zM12 14.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM6.5 10v4M17.5 10v4"></path></svg><span>{{est.caixa}}</span></li><li style="display:flex;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg><span>Motivo: {{est.motivoFim}}</span></li></ul>
+</sc-if>
+<sc-if value="{{est.erro}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:13px;color:#B42318">{{est.erroTxt}}</span></sc-if>
+</div>
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:14px 20px;border-top:1px solid #E1E4E8">
+<sc-if value="{{est.passo1}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{d.verDet}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Voltar ao vale</button><button type="button" onClick="{{est.avancar}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Continuar</button></sc-if>
+<sc-if value="{{est.passo2}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{est.voltar}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer">Voltar</button><button type="button" onClick="{{est.confirmar}}" style="height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;background:#B42318"><span>Estornar {{est.valor}}</span></button></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{sino}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Avisos" style="position:absolute;top:64px;right:16px;width:390px;max-width:calc(100% - 32px);z-index:60;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;box-shadow:0 16px 40px rgba(16,24,40,0.18);display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E1E4E8"><span style="font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avisos</span><button type="button" onClick="{{lerTodos}}" style="border:0;background:transparent;color:#1565C0;font:500 13px 'Roboto',sans-serif;min-height:32px">Marcar todos como lidos</button></div>
+<sc-for list="{{avisos}}" as="v" hint-placeholder-count="5">
+<div style="display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid #F0F1F4;background:{{v.bg}}"><span aria-hidden="true" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:{{v.dot}}"></span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><a href="{{v.href}}" style="font-size:13px;font-weight:500;color:#1A1A2E;text-decoration:none">{{v.titulo}}</a><span style="font-size:13px;color:#4B5563;line-height:1.4">{{v.texto}}</span><span style="font-size:12px;color:#616161">{{v.quando}}</span></div></div>
+</sc-for>
+<a href="{{ menu.avisos }}" style="padding:12px 16px;font-size:13px;font-weight:500;text-align:center">Ver todos os avisos</a>
+</div>
+</sc-if>
+<sc-if value="{{temToast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;max-width:calc(100% - 32px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:#1A1A2E;color:#FFFFFF;font-size:14px;box-shadow:0 12px 32px rgba(16,24,40,0.3)"><span>{{toast}}</span><button type="button" onClick="{{fecharToast}}" style="border:0;background:transparent;color:#90CAF9;font:500 14px 'Roboto',sans-serif;min-height:32px">OK</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"visao":{"editor":"enum","default":"Cartões","options":["Cartões","Tabela"]},"menuRecolhido":{"editor":"boolean","default":false},"estado":{"editor":"enum","default":"Lista","options":["Lista","Vender: para quem","Vender: valor","Vender: pagamento","Vale vendido","Detalhe: usado em partes","Detalhe: vencido","Prorrogar","Estornar","Recepção"]},"$preview":{"width":1440,"height":959}}'>
+function dkConta(self, chave) {
+  // Lista do avatar da barra do topo (rodada 1): Meu perfil, Preferências de avisos, Ajuda e suporte e Sair.
+  const st = self.state || {};
+  const aberta = !!st.menuConta;
+  const CAB = { dono: 'Dona titular · atende como Dra. Ana Lima', recepcao: 'Recepção · Clínica Modelo', lucas: 'Recepção · Clínica Modelo', profissional: 'Profissional · Clínica Modelo', marina: 'Profissional · Clínica Modelo' };
+  const voltar = (w) => { const ir = () => { const b = w && w.querySelector ? w.querySelector('#dk-conta-btn') : null; if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  return {
+    aberta: aberta, expandida: aberta ? 'true' : 'false', disp: aberta ? 'block' : 'none', cab: CAB[chave] || CAB.dono,
+    alternar: () => self.setState(aberta ? { menuConta: false } : { menuConta: true, sino: false, menuFly: null }),
+    fechar: () => self.setState({ menuConta: false }),
+    tecla: (e) => {
+      if (!aberta || !e || e.key !== 'Escape') return;
+      const w = e.currentTarget && e.currentTarget.querySelector ? e.currentTarget : (e.target && e.target.closest ? e.target.closest('[data-dk-conta]') : null);
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      self.setState({ menuConta: false });
+      voltar(w);
+    }
+  };
+}
+const brl = (v) => { const n = Math.round((Number(v) || 0) * 100) / 100; const s = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '−' : '') + 'R$ ' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + s[1]; };
+const num = (s) => { const t = String(s == null ? '' : s).replace(/[^\d,.-]/g, ''); const u = t.indexOf(',') >= 0 ? t.replace(/\./g, '').replace(',', '.') : t; const n = parseFloat(u); return isNaN(n) ? 0 : Math.round(n * 100) / 100; };
+const vstr = (n) => brl(n).replace('R$ ', '').replace('−', '-');
+const val = (e) => (e && e.target ? e.target.value : '');
+const chk = (e) => !!(e && e.target && e.target.checked);
+const pct = (a, b) => (b ? (Math.round(a / b * 1000) / 10).toFixed(1).replace('.', ',') + '%' : '—');
+function sinoVals(st, set, AVISOS, NOVOS) {
+  const lidos = st.lidos;
+  const lista = AVISOS.map((a, i) => { const novo = !lidos && i < NOVOS; return { titulo: a[0], texto: a[1], quando: a[2], href: a[3], bg: novo ? '#F5FAFF' : '#FFFFFF', dot: novo ? '#1976D2' : '#D0D5DD' }; });
+  const n = lidos ? 0 : NOVOS;
+  return { avisos: lista, sino: !!st.sino, sinoBg: st.sino ? '#E3F2FD' : '#FFFFFF', temNovos: n > 0, nNovos: String(n), sinoAria: n ? 'Avisos, ' + n + ' não lidos' : 'Avisos, nenhum novo',
+    toggleSino: () => set({ menuConta: false, menuFly: null, sino: !st.sino }), lerTodos: () => set({ lidos: true }),
+    temToast: !!st.toast, toast: st.toast || '', fecharToast: () => set({ toast: '' }) };
+}
+const VIS_IC = { cartoes: 'M4 5h16v6H4zM4 13h16v6H4z', tabela: 'M3 5h18v14H3zM3 10h18M3 15h18M9 5v14' };
+const visoesDe = (atual, set) => [['cartoes', 'Cartões'], ['tabela', 'Tabela']].map((v, i) => { const on = atual === v[0]; return { t: v[1], ic: VIS_IC[v[0]], on: on ? 'true' : 'false', css: (on ? 'background:#E3F2FD;color:#1565C0' : 'background:#FFFFFF;color:#344054') + (i ? ';border-left:1px solid #D0D5DD' : ''), pick: () => set({ visao: v[0] }) }; });
+const pill = (on) => (on ? 'border:1.5px solid #1976D2;background:#E3F2FD;color:#1565C0' : 'border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E');
+const AVISOS = [
+  ['Estoque baixo', 'Toxina botulínica 100U: 2 frascos, abaixo do mínimo de 3.', 'há 2 min', 'vf-r4b-estoque.dc.html'],
+  ['Solicitação online para aprovar', 'Sofia Martins pediu Avaliação facial hoje, 11:00, com você.', 'há 10 min', 'vf-r1b-filas.dc.html'],
+  ['Pedido de desconto acima do limite', 'Fernanda pediu 15% para Renata Dias na limpeza de pele (R$ 180,00 → R$ 153,00). Aprove ou recuse.', 'há 14 min', 'vf-r4b-cobrar.dc.html'],
+  ['Orçamento aceito pela paciente', 'Camila Rocha aceitou pela página só a toxina (R$ 760,00). Confirme para cobrar e marcar.', 'há 33 min', 'vf-r5b-orcamentos.dc.html'],
+  ['Pagamento recebido', 'Mariana Alves pagou R$ 150,00 no PIX.', 'há 33 min', 'vf-r4b-caixa.dc.html'],
+  ['Orçamento aceito pela paciente', 'Juliana Prado aceitou pela página a toxina e o pacote de bioestimulador (R$ 3.555,00). Confirme para cobrar e marcar.', 'há 15 min', 'vf-r5b-orcamentos.dc.html']
+];
+const NOVOS = 5;
+// Ordenação de tabelas (padrão DaskClinic)
+const ORD_VAZIO = (v) => v == null || v === '' || v === '—';
+const ordenar = (lista, acesso, dir) => lista.map((x, i) => [x, i]).sort((p, q) => {
+  const a = acesso(p[0]), b = acesso(q[0]);
+  const va = ORD_VAZIO(a), vb = ORD_VAZIO(b);
+  if (va !== vb) return va ? 1 : -1;
+  let c = 0;
+  if (!va) c = (typeof a === 'number' && typeof b === 'number') ? a - b : String(a).localeCompare(String(b), 'pt-BR', { numeric: true, sensitivity: 'base' });
+  return (c * dir) || (p[1] - q[1]);
+}).map((p) => p[0]);
+// cabOrd(): o que o <th> precisa para uma coluna
+const cabOrd = (ord, tab, col, mudar) => {
+  const o = ord[tab] || {}; const on = o.col === col;
+  return {
+    aria: on ? (o.dir > 0 ? 'ascending' : 'descending') : 'none',
+    seta: on ? (o.dir > 0 ? '↑' : '↓') : '↕',
+    cor: on ? '#3D4250' : '#7D8698',
+    go: () => mudar(tab, col, on ? -o.dir : 1),
+  };
+};
+// data "dd/mm/aaaa" (e hora "hh:mm") em chave comparável
+const ORD_DATA = (s, h) => { const m = String(s || '').match(/(\d{2})\/(\d{2})\/(\d{4})/); if (!m) return null; const t = String(h || '').match(/(\d{1,2}):(\d{2})/); return +(m[3] + m[2] + m[1]) * 10000 + (t ? +t[1] * 100 + +t[2] : 0); };
+// ===== Vales-presente (RF-FIN-12, RN-FIN-10, RF-CFG-19, RN-COM-06, RF-AUD-01) =====
+const VERSAO = 'B';
+const ARTE = VERSAO === 'A' ? 'vf-r14b-vale-arte.dc.html' : 'r14b-vale-arte.dc.html';
+const AVISOS_REC = [
+  ['Solicitação online para aprovar', 'Sofia Martins pediu Avaliação facial hoje, 11:00, com a Dra. Ana.', 'há 10 min', 'vf-r1b-filas.dc.html'],
+  ['Paciente próximo do horário', 'Paula Nunes às 09:15, com a Beatriz.', 'há 20 min', 'vf-r1b-agenda-dia.dc.html'],
+  ['Orçamento aceito pela paciente', 'Camila Rocha aceitou pela página só a toxina (R$ 760,00). Confirme com ela e marque.', 'há 33 min', 'vf-r5b-orcamentos-recepcao.dc.html'],
+  ['Orçamento aberto há 7 dias', 'Rafaela Gomes · Pacote Criolipólise, R$ 2.400,00 (Carla). Ela vem hoje às 10:45.', 'hoje, 08:00', 'vf-r5b-orcamentos-recepcao.dc.html'],
+  ['Orçamento aceito pela paciente', 'Juliana Prado aceitou pela página a toxina e o pacote de bioestimulador (R$ 3.555,00). Confirme com ela e marque.', 'há 15 min', 'vf-r5b-orcamentos-recepcao.dc.html'],
+  ['Atendimento pronto para cobrar', 'Renata Dias, Limpeza de pele, Beatriz Melo: R$ 180,00.', 'há 20 min', 'vf-r4b-cobrar.dc.html']
+];
+const pad = (n) => (n < 10 ? '0' : '') + n;
+const dt = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
+const fmt = (d) => pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear();
+const HOJE = dt(2026, 12, 8);
+const diasAte = (a) => Math.round((a.getTime() - HOJE.getTime()) / 86400000);
+const lerData = (s) => { const m = String(s || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return null; const d = dt(+m[3], +m[2], +m[1]); return d.getUTCDate() === +m[1] && d.getUTCMonth() === +m[2] - 1 ? d : null; };
+const maisMeses = (d, n) => { const r = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1)); const ult = new Date(Date.UTC(r.getUTCFullYear(), r.getUTCMonth() + 1, 0)).getUTCDate(); return new Date(Date.UTC(r.getUTCFullYear(), r.getUTCMonth(), Math.min(d.getUTCDate(), ult))); };
+const prim = (n) => String(n || '').trim().split(' ')[0];
+// pacientes da clínica que aparecem aqui (o resto não é paciente)
+const PACIENTES = ['Juliana Prado', 'Camila Reis', 'Mariana Alves', 'Larissa Costa', 'Paula Nunes', 'Cristina Moura', 'Helena Duarte', 'Bianca Rocha', 'Renata Dias'];
+const ehPac = (n) => PACIENTES.indexOf(String(n || '').trim()) >= 0;
+// serviços que podem virar vale (preço de hoje)
+const SERV = [['lim', 'Limpeza de pele', 180], ['dre', 'Drenagem linfática', 150], ['mas', 'Massagem modeladora', 200], ['dep', 'Depilação a laser (axilas)', 120], ['rad', 'Radiofrequência corporal', 300], ['mic', 'Microagulhamento', 500], ['cri', 'Criolipólise', 600], ['skb', 'Skinbooster', 650]];
+const servDe = (id) => SERV.filter((s) => s[0] === id)[0] || SERV[0];
+const FORMAS = [['din', 'Dinheiro', 'M3 7h18v10H3zM12 14.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM6.5 10v4M17.5 10v4'], ['pix', 'PIX', 'M12 3 21 12 12 21 3 12zM8 12h8'], ['deb', 'Débito', 'M3 6h18v12H3zM3 10h18M7 15h3'], ['cav', 'Crédito à vista', 'M3 6h18v12H3zM3 10h18M7 15h3'], ['parc', 'Crédito parcelado', 'M3 8h15v10H3zM6 5h15v10M3 12h15']];
+const FORMA_TXT = { din: 'dinheiro', pix: 'PIX', deb: 'cartão de débito', cav: 'cartão de crédito', parc: 'cartão de crédito parcelado' };
+const FORMA_INFO = { din: 'Entra na gaveta do caixa de hoje.', pix: 'Confira o PIX na conta da clínica antes de confirmar.', deb: 'Taxa de 1,5% da maquininha.', cav: 'Taxa de 3,2% da maquininha.', parc: 'Taxa de 4,6% a 8,4%, conforme as parcelas.' };
+// usos: d = data, serv, prof, v = parte paga com o vale, preco = valor do atendimento, resto = o que foi pago de outro jeito, pct = comissão
+const VALES = [
+  { cod: 'VP-0001', valor: 250, para: 'Joana Matias', de: 'Renato Matias', venda: dt(2025, 11, 20), vendeu: 'Fernanda', forma: 'PIX', ate: dt(2026, 11, 20), msg: 'Feliz aniversário, mãe! Aproveite.', usos: [] },
+  { cod: 'VP-0002', valor: 150, para: 'Cristina Moura', de: 'Lívia Santos', venda: dt(2026, 9, 1), vendeu: 'Fernanda', forma: 'dinheiro', ate: dt(2027, 9, 1), msg: 'Obrigada por tudo, amiga!', usos: [{ d: '21/10/2026', serv: 'Peeling químico', prof: 'Beatriz Melo', v: 150, preco: 250, resto: 'R$ 100,00 no PIX', pct: 35 }] },
+  { cod: 'VP-0003', valor: 350, para: 'Aline Castro', de: 'Cristiano Castro', venda: dt(2026, 9, 5), vendeu: 'Dra. Ana', forma: 'cartão', ate: dt(2027, 9, 5), msg: 'Feliz aniversário de casamento!', usos: [{ d: '09/10/2026', serv: 'Limpeza de pele', prof: 'Beatriz Melo', v: 180, preco: 180, resto: '', pct: 35 }, { d: '23/10/2026', serv: 'Peeling químico', prof: 'Beatriz Melo', v: 170, preco: 250, resto: 'R$ 80,00 no PIX', pct: 35 }] },
+  { cod: 'VP-0004', serv: 'Limpeza de pele', valor: 180, para: 'Mariana Alves', de: 'Juliana Prado', venda: dt(2026, 10, 12), vendeu: 'Fernanda', forma: 'PIX', ate: dt(2027, 10, 12), msg: 'Um mimo para a melhor amiga!', usos: [], dica: 'Mariana tem limpeza de pele marcada na qua 30/12, com a Beatriz.' },
+  { cod: 'VP-0005', valor: 300, para: 'Larissa Costa', de: 'Paula Nunes', venda: dt(2026, 10, 18), vendeu: 'Fernanda', forma: 'PIX', ate: dt(2027, 10, 18), msg: 'Parabéns pelo novo emprego!', usos: [] },
+  { cod: 'VP-0006', valor: 200, para: 'Camila Reis', de: 'Rafael Reis', deTel: '(11) 91234-0087', deNota: 'marido, não é paciente', venda: dt(2026, 10, 27), vendeu: 'Fernanda', forma: 'cartão', ate: dt(2027, 10, 27), msg: 'Para você relaxar. Te amo!', usos: [], dica: 'Camila tem drenagem hoje às 10:30, com a Carla.' }
+];
+const CHIP = { Ativo: ['#DCFAE6', '#085D3A'], Usado: ['#F0F2F5', '#3D4250'], Vencido: ['#FEF0C7', '#7A2E0E'], Estornado: ['#FEE4E2', '#912018'] };
+const FILTROS = [['todos', 'Todos'], ['Ativo', 'Ativos'], ['Usado', 'Usados'], ['Vencido', 'Vencidos']];
+const MOT_EST = [['desistiu', 'Quem comprou desistiu', 'O vale não foi entregue ou não vai ser usado.'], ['engano', 'Venda feita por engano', 'Valor, serviço ou pessoa errados.'], ['outro', 'Outro motivo', 'Descreva abaixo.']];
+const PZ = [[3, '+3 meses'], [6, '+6 meses'], [12, '+12 meses'], [0, 'Outra data']];
+const VENDA0 = { para: 'Luísa Prado', paraTel: '(11) 99320-7781', de: 'Juliana Prado', tipo: 'valor', valor: '400,00', serv: 'lim', msg: 'Feliz Natal, Lu! Um dia só seu.', ate: '08/12/2027', forma: 'pix', envio: 'para' };
+const ESTADOS = {
+  'Lista': {},
+  'Vender': { painel: 'venda', vp: 1 },
+  'Vender: para quem': { painel: 'venda', vp: 1 },
+  'Vender: valor': { painel: 'venda', vp: 2 },
+  'Vender: pagamento': { painel: 'venda', vp: 3 },
+  'Vale vendido': { painel: 'venda', vp: 4, vendeu: true },
+  'Detalhe: usado em partes': { sel: 'VP-0003', painel: 'det' },
+  'Detalhe: vencido': { sel: 'VP-0001', painel: 'det' },
+  'Prorrogar': { sel: 'VP-0001', painel: 'pro', pz: 6, proMotivo: 'Joana estava fora do país e pediu mais prazo pelo WhatsApp.' },
+  'Estornar': { sel: 'VP-0005', painel: 'est', estMot: 'desistiu' },
+  'Recepção': { papel: 'recepcao', sel: 'VP-0005', painel: 'det' }
+};
+const novoEstado = (nome) => {
+  const e = ESTADOS[nome] || {};
+  const s = { papel: e.papel || 'dono', sel: e.sel || (VERSAO === 'A' ? 'VP-0006' : null), painel: e.painel || null, vp: e.vp || 1,
+    vd: Object.assign({}, VENDA0), vendidos: [], mud: {}, filtro: 'todos', busca: '', ord: { vales: { col: 'venda', dir: -1 } }, visao: null,
+    pz: e.pz || 6, proData: '', proMotivo: e.proMotivo || '', proErro: '', estMot: e.estMot || '', estTxt: '', estPasso: 1, estErro: '', vErro: '',
+    sino: false, lidos: false, toast: '' };
+  if (VERSAO === 'A' && s.painel === 'det') s.painel = null;
+  if (e.vendeu) { s.vendidos = [vale7(s)]; }
+  return s;
+};
+// o vale vendido agora (VP-0007 no exemplo)
+function vale7(s) {
+  const v = s.vd, sv = servDe(v.serv), tipoServ = v.tipo === 'servico';
+  return { cod: 'VP-' + pad4(VALES.length + 1 + (s.vendidos ? s.vendidos.length : 0)), serv: tipoServ ? sv[1] : null, valor: tipoServ ? sv[2] : num(v.valor), para: v.para.trim(), paraTel: v.paraTel, de: v.de.trim(),
+    venda: HOJE, vendeu: s.papel === 'recepcao' ? 'Fernanda' : 'Dra. Ana', forma: FORMA_TXT[v.forma] || 'PIX', ate: lerData(v.ate) || maisMeses(HOJE, 12), msg: v.msg.trim(), usos: [], novo: true };
+}
+function pad4(n) { return ('000' + n).slice(-4); }
+// situação e saldo de um vale, já com prorrogação e estorno feitos no protótipo
+function calc(v, mud) {
+  const m = mud[v.cod] || {};
+  const ate = m.ate || v.ate;
+  const usado = v.usos.reduce((a, u) => a + u.v, 0);
+  const saldo = m.est ? 0 : Math.max(0, v.valor - usado);
+  const sit = m.est ? 'Estornado' : saldo <= 0 ? 'Usado' : diasAte(ate) < 0 ? 'Vencido' : 'Ativo';
+  return { v: v, m: m, ate: ate, saldo: saldo, sit: sit };
+}
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = Object.assign(novoEstado('Lista'), { key: '' }); }
+// DK-MENU-DONA: INICIO DA LOGICA (menuVals)
+menuVals(papel, ativo, padrao, ajudaAtual) {
+const I = {
+inicio: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+agenda: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18',
+pacientes: 'M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2',
+vendas: 'M3 4h18l-7 8.5V19l-4 2v-8.5z',
+carteira: 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2',
+grafico: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
+estoque: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9',
+config: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 15a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
+admin: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z'
+};
+const CFG = [['Dados da clínica', 'vf-r8a-config-clinica.dc.html'], ['Horários e feriados', 'vf-r8b-config-horarios.dc.html'], ['Serviços', 'vf-r8b-config-servicos.dc.html'], ['Profissionais', 'vf-r8b-config-profissionais.dc.html'], ['Modelos de ficha e termos', 'vf-r8b-config-modelos.dc.html'], ['Link público', 'vf-r8b-config-link.dc.html'], ['Pagamentos e taxas', 'vf-r8b-config-pagamentos.dc.html'], ['Comissões', 'vf-r8b-config-comissoes.dc.html'], ['Mensagens de WhatsApp', 'vf-r8b-config-mensagens.dc.html'], ['Parâmetros e avisos', 'vf-r8b-config-parametros.dc.html']];
+const ADM = [['Usuários', 'vf-r8b-adm-usuarios.dc.html'], ['Auditoria', 'vf-r8b-adm-auditoria.dc.html'], ['Meu plano', 'vf-r8b-adm-plano.dc.html'], ['Transferir a titularidade', 'vf-r8b-adm-titularidade.dc.html'], ['Chamados da equipe', 'vf-r10b-chamados-equipe.dc.html']];
+const P = {
+dono: { avisos: 'vf-r12-avisos-dono.dc.html', nome: 'Ana Lima', papel: 'Dona · também atende', ini: 'AL', cor: '#F3C6DA', ink: '#6B1D45', itens: [['Início', 'inicio', 'vf-r6b-inicio-dono.dc.html'], ['Agenda', 'agenda', 'vf-r1b-agenda-dia.dc.html'], ['Pacientes', 'pacientes', 'vf-r2a-lista.dc.html'], ['Vendas', 'vendas', 'vf-r5b-orcamentos.dc.html'], ['Financeiro', 'carteira', 'vf-r4b-fluxo.dc.html'], ['Relatórios', 'grafico', 'vf-r6b-relatorios.dc.html'], ['Estoque', 'estoque', 'vf-r4b-estoque.dc.html'], ['Configurações', 'config', CFG, 'config'], ['Administração', 'admin', ADM, 'admin']], perfil: 'vf-r7a-meu-perfil.dc.html' },
+recepcao: { avisos: 'vf-r12-avisos-recepcao.dc.html', nome: 'Fernanda Lopes', papel: 'Recepção', ini: 'FL', cor: '#FDE7C8', ink: '#7A3E00', itens: [['Início', 'inicio', 'vf-r6b-inicio-recepcao.dc.html'], ['Agenda', 'agenda', 'vf-r1b-agenda-dia.dc.html'], ['Pacientes', 'pacientes', 'vf-r2a-lista.dc.html'], ['Caixa e cobranças', 'carteira', 'vf-r4b-cobrar.dc.html'], ['Vendas', 'vendas', 'vf-r5b-orcamentos-recepcao.dc.html']], perfil: 'vf-r7a-meu-perfil-recepcao.dc.html' },
+profissional: { avisos: 'vf-r12-avisos-profissional.dc.html', nome: 'Carla Souza', papel: 'Profissional', ini: 'CS', cor: '#C3DAF5', ink: '#123E6B', itens: [['Início', 'inicio', 'vf-r6b-inicio-profissional.dc.html'], ['Minha agenda', 'agenda', 'vf-r1a-agenda-profissional.dc.html'], ['Pacientes', 'pacientes', 'vf-r2a-paciente-profissional.dc.html'], ['Orçamentos', 'vendas', 'vf-r5b-orcamentos-profissional.dc.html'], ['Meus números', 'grafico', 'vf-r6b-meus-numeros.dc.html']], perfil: 'vf-r7a-meu-perfil-profissional.dc.html' }
+};
+P.lucas = Object.assign({}, P.recepcao, { nome: 'Lucas Pereira', ini: 'LP', cor: '#D5F0E3', ink: '#0B5A36' });
+P.marina = Object.assign({}, P.profissional, { nome: 'Marina Castro', ini: 'MC', cor: '#E4DCF7', ink: '#43307A' });
+const p = P[papel] || P.dono;
+const st = this.state || {};
+const set = (o) => this.setState(o);
+const pr = this.props && this.props.menuRecolhido;
+const rec = typeof st.menuRec === 'boolean' ? st.menuRec : typeof pr === 'boolean' ? pr : !!padrao;
+const fly = rec ? (st.menuFly || null) : null;
+const grp = st.menuGrp || {};
+const focar = (id) => { if (typeof document === 'undefined') return; const ir = () => { const b = document.getElementById(id); if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+const itens = p.itens.map((x) => {
+if (!Array.isArray(x[2])) {
+const on = x[0] === ativo;
+return { link: true, grupo: false, nome: x[0], href: x[2], icone: I[x[1]], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#3D4250', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400' };
+}
+const k = x[3];
+const atual = x[2].filter((f) => f[0] === ativo).length > 0;
+const temAtual = atual || x[0] === ativo;
+const aberto = typeof grp[k] === 'boolean' ? grp[k] : temAtual;
+const flyOn = fly === k;
+const filhos = x[2].map((f) => { const on = f[0] === ativo; return { nome: f[0], href: f[1], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#3D4250', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400', barra: on ? 'inset 3px 0 0 #1976D2' : 'none' }; });
+return { link: false, grupo: true, nome: x[0], icone: I[x[1]], filhos: filhos, on: temAtual && !aberto ? '1' : '0',
+lid: 'dk-grp-' + k, exp: aberto ? 'true' : 'false', disp: aberto ? 'flex' : 'none', giro: aberto ? '180deg' : '0deg',
+cor: temAtual ? '#1565C0' : '#3D4250', bg: temAtual && !aberto ? '#E3F2FD' : 'transparent', peso: temAtual ? '500' : '400',
+alternar: () => set({ menuGrp: Object.assign({}, grp, { [k]: !aberto }) }),
+fid: 'dk-fly-' + k, flid: 'dk-fly-' + k + '-lista', flyExp: flyOn ? 'true' : 'false', flyDisp: flyOn ? 'block' : 'none',
+icCor: temAtual || flyOn ? '#1565C0' : '#3D4250', icBg: temAtual || flyOn ? '#E3F2FD' : 'transparent', icOn: temAtual || flyOn ? '1' : '0',
+flyRot: atual ? x[0] + ', você está em ' + ativo : x[0],
+flyAlternar: () => set(flyOn ? { menuFly: null } : { menuFly: k, menuConta: false, sino: false, maisAberto: false, mais: false, cli: false, menuAjuda: false }),
+flyTecla: (e) => { if (!flyOn || !e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); set({ menuFly: null }); focar('dk-fly-' + k); }
+};
+});
+// Menu "Ajuda e suporte" (RF-SUP-13): abre ao lado do item, no pé do menu, e dentro da lista do avatar.
+const AJ_IC = { central: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11', chamados: 'M4 5h16v11H8l-4 4z', novo: 'M12 5v14M5 12h14', tour: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z', passos: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2' };
+const AJ_TOUR = { dono: 'vf-r7b-tour-dono.dc.html', recepcao: 'vf-r7b-tour-recepcao.dc.html', profissional: 'vf-r7b-tour-profissional.dc.html' };
+const AJ_INI = { dono: 'vf-r6b-inicio-dono.dc.html', recepcao: 'vf-r6b-inicio-recepcao.dc.html', profissional: 'vf-r6b-inicio-profissional.dc.html' };
+// Chamados que esperam a pessoa: resposta pedida pelo suporte ou avaliação de um resolvido.
+const AJ_ESPERA = { dono: 2, recepcao: 1, profissional: 0 };
+const ajBase = { lucas: 'recepcao', marina: 'profissional' }[papel] || papel;
+const nEsp = AJ_ESPERA[papel] || 0;
+const ajAberto = !!st.menuAjuda;
+const ajAtual = !!ajudaAtual;
+const AJ = [['central', 'Central de ajuda', 'vf-r10b-central.dc.html'], ['chamados', 'Meus chamados', 'vf-r10b-chamados.dc.html'], ['novo', 'Abrir chamado', 'vf-r10b-chamado-novo.dc.html'], ['tour', 'Rever o tour', AJ_TOUR[ajBase] || AJ_TOUR.dono], ['passos', 'Primeiros passos', AJ_INI[ajBase] || AJ_INI.dono]];
+const ajuda = {
+aberto: ajAberto, exp: ajAberto ? 'true' : 'false', disp: ajAberto ? 'block' : 'none',
+on: ajAtual ? '1' : '0', cor: ajAtual || ajAberto ? '#1565C0' : '#3D4250', bg: ajAtual || ajAberto ? '#E3F2FD' : 'transparent', peso: ajAtual ? '500' : '400',
+icCor: ajAtual || ajAberto ? '#1565C0' : '#3D4250', icBg: ajAtual || ajAberto ? '#E3F2FD' : 'transparent',
+temBadge: nEsp > 0, badge: String(nEsp),
+srTxt: nEsp ? ', ' + (nEsp === 1 ? '1 chamado espera você' : nEsp + ' chamados esperam você') : '',
+rot: 'Ajuda e suporte' + (nEsp ? ', ' + (nEsp === 1 ? '1 chamado espera você' : nEsp + ' chamados esperam você') : ''),
+sub: nEsp ? (nEsp === 1 ? '1 chamado espera você em Meus chamados.' : nEsp + ' chamados esperam você em Meus chamados.') : 'Artigos, chamados e o tour do sistema.',
+itens: AJ.map((a) => { const on = a[0] === ajudaAtual; const b = a[0] === 'chamados' && nEsp > 0; return { nome: a[1], href: a[2], icone: AJ_IC[a[0]], cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#1A1A2E', bg: on ? '#E3F2FD' : 'transparent', peso: on ? '500' : '400', barra: on ? 'inset 3px 0 0 #1976D2' : 'none', temBadge: b, badge: b ? (nEsp === 1 ? '1 espera você' : nEsp + ' esperam você') : '' }; }),
+alternar: () => set(ajAberto ? { menuAjuda: false } : { menuAjuda: true, menuFly: null, menuConta: false, sino: false }),
+fechar: () => set({ menuAjuda: false }),
+tecla: (e) => { if (!ajAberto || !e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); set({ menuAjuda: false }); focar(rec ? 'dk-ajuda-ic' : 'dk-ajuda-btn'); },
+contaExp: st.contaAjuda ? 'true' : 'false', contaDisp: st.contaAjuda ? 'flex' : 'none', contaGiro: st.contaAjuda ? '180deg' : '0deg',
+contaAlt: () => set({ contaAjuda: !st.contaAjuda })
+};
+const noPerfil = ativo === 'Meu perfil';
+return { aberto: !rec, recolhido: rec, expandido: !rec ? 'true' : 'false', itens: itens, nome: p.nome, papel: p.papel, ini: p.ini, cor: p.cor, ink: p.ink, avisos: p.avisos, perfil: p.perfil, perfilCur: noPerfil ? 'page' : 'false', perfilBg: noPerfil ? '#E3F2FD' : 'transparent', conta: typeof dkConta === 'function' ? dkConta(this, papel) : null, ajuda: ajuda,
+flyAberto: !!fly, flyFechar: () => set({ menuFly: null }),
+alternar: () => set({ menuRec: !rec, menuFly: null }) };
+}
+// DK-MENU-DONA: FIM DA LOGICA
+  renderVals() {
+    const set = (o) => this.setState(o);
+    const estNome = ESTADOS[this.props.estado] ? this.props.estado : 'Lista';
+    const pk = estNome + '|' + (this.props.visao || '');
+    if (this.state.key !== pk) { this.state = Object.assign(novoEstado(estNome), { key: pk }); }
+    const st = this.state;
+    const dono = st.papel !== 'recepcao';
+    const quem = dono ? 'Dra. Ana' : 'Fernanda';
+    const out = Object.assign({ menu: this.menuVals(dono ? 'dono' : 'recepcao', 'Vendas', false) }, sinoVals(st, set, dono ? AVISOS : AVISOS_REC, dono ? NOVOS : 4));
+    out.ehDono = dono; out.ehRec = !dono;
+    const visao = st.visao || (this.props.visao === 'Tabela' ? 'tabela' : 'cartoes');
+    out.visoes = visoesDe(visao, set); out.modoCartoes = visao === 'cartoes'; out.modoTabela = visao === 'tabela';
+    // abas de Vendas: o item novo "Vales-presente" vem depois de Pacotes (dona) ou de Vender pacote (recepção)
+    const SEC = dono ? [['Orçamentos', 'vf-r5b-orcamentos.dc.html'], ['Funil', 'vf-r5b-funil.dc.html'], ['Pacotes', 'vf-r5b-pacotes-modelos.dc.html'], ['Vales-presente', null], ['Dinheiro parado', 'vf-r5b-dinheiro-parado.dc.html']]
+      : [['Orçamentos', 'vf-r5b-orcamentos-recepcao.dc.html'], ['Vender pacote', 'vf-r5b-pacote-venda.dc.html'], ['Vales-presente', null], ['Listas de contato', 'vf-r5b-dinheiro-parado-recepcao.dc.html']];
+    out.secoes = SEC.map((s) => { const on = !s[1]; return { t: s[0], href: s[1] || (VERSAO === 'A' ? 'vf-r14b-vales.dc.html' : 'r14b-vales.dc.html'), cur: on ? 'page' : 'false', cor: on ? '#1565C0' : '#344054', peso: on ? '600' : '400', borda: on ? '#1976D2' : 'transparent' }; });
+    // lista de vales
+    const todos = VALES.concat(st.vendidos).map((v) => calc(v, st.mud));
+    const ativos = todos.filter((c) => c.sit === 'Ativo'), vencidos = todos.filter((c) => c.sit === 'Vencido'), usados = todos.filter((c) => c.sit === 'Usado');
+    const emReais = ativos.filter((c) => !c.v.serv).reduce((a, c) => a + c.saldo, 0);
+    const servs = ativos.filter((c) => c.v.serv);
+    const servTxt = servs.map((c) => '1 ' + c.v.serv.toLowerCase() + ', vendida por ' + brl(c.v.valor)).join(' e ');
+    out.num = {
+      ativos: String(ativos.length), ativosSub: (ativos.length - servs.length) + (ativos.length - servs.length === 1 ? ' em valor' : ' em valor') + (servs.length ? ' e ' + servs.length + (servs.length === 1 ? ' de serviço' : ' de serviço') : ''),
+      saldo: brl(ativos.reduce((a, c) => a + c.saldo, 0)), saldoSub: brl(emReais) + ' em valor' + (servs.length ? ' e ' + servTxt : ''),
+      venc: String(vencidos.length), vencSub: vencidos.length ? brl(vencidos.reduce((a, c) => a + c.saldo, 0)) + ' de saldo, com destino ainda a definir' : 'Nenhum vale vencido com saldo',
+      usados: String(usados.length), usadosSub: 'Saldo zerado'
+    };
+    out.resumo = ativos.length + (ativos.length === 1 ? ' vale ativo' : ' vales ativos') + ' · ' + out.num.saldo + ' em aberto · validade padrão de 12 meses';
+    out.filtros = FILTROS.map((f) => { const on = st.filtro === f[0]; return { t: f[1], n: String(todos.filter((c) => f[0] === 'todos' || c.sit === f[0]).length), on: on ? 'true' : 'false', borda: on ? '#1976D2' : '#D0D5DD', bg: on ? '#E3F2FD' : '#FFFFFF', fg: on ? '#1565C0' : '#344054', pick: () => set({ filtro: f[0] }) }; });
+    out.busca = st.busca; out.setBusca = (e) => set({ busca: val(e) });
+    const q = String(st.busca || '').trim().toLowerCase();
+    const abrir = (cod) => set({ sel: cod, painel: VERSAO === 'A' ? null : 'det', proErro: '', estErro: '', sino: false });
+    let lista = todos.filter((c) => st.filtro === 'todos' || c.sit === st.filtro).filter((c) => !q || (c.v.cod + ' ' + c.v.para + ' ' + c.v.de).toLowerCase().indexOf(q) >= 0);
+    const ACESSO = { cod: (c) => c.v.cod, para: (c) => c.v.para, valor: (c) => c.v.valor, venda: (c) => c.v.venda.getTime(), ate: (c) => c.ate.getTime(), saldo: (c) => (c.v.serv && c.saldo ? c.v.valor : c.saldo), sit: (c) => c.sit };
+    const mudarOrd = (tb, col, dir) => set({ ord: Object.assign({}, st.ord, { [tb]: { col: col, dir: dir } }) });
+    out.oV = {}; Object.keys(ACESSO).forEach((c) => { out.oV[c] = cabOrd(st.ord, 'vales', c, mudarOrd); });
+    const oVa = st.ord.vales || {};
+    if (ACESSO[oVa.col]) lista = ordenar(lista, ACESSO[oVa.col], oVa.dir);
+    const saldoTxt = (c) => (c.v.serv ? (c.saldo ? '1 ' + c.v.serv.toLowerCase() : 'Usado') : brl(c.saldo));
+    out.linhas = lista.map((c) => {
+      const v = c.v, ch = CHIP[c.sit], d = diasAte(c.ate), cur = st.sel === v.cod;
+      return { cod: v.cod, para: v.para, de: 'de ' + v.de, valor: v.serv ? v.serv : brl(v.valor), valorSub: v.serv ? 'serviço · ' + brl(v.valor) : 'em R$',
+        venda: fmt(v.venda), vendaSub: v.vendeu + ' · ' + v.forma, ate: fmt(c.ate), ateSub: c.sit === 'Vencido' ? 'venceu há ' + (-d) + (-d === 1 ? ' dia' : ' dias') : c.m.ate ? 'prorrogado' : '',
+        ateCor: c.sit === 'Vencido' ? '#93370D' : '#616161', atePeso: c.sit === 'Vencido' ? '600' : '400',
+        saldo: saldoTxt(c), saldoSub: c.sit === 'Vencido' ? 'destino a definir' : v.serv && c.saldo ? 'preço garantido' : c.saldo && c.saldo < v.valor ? 'de ' + brl(v.valor) : '',
+        saldoCor: c.saldo ? '#1A1A2E' : '#616161',
+        sit: c.sit, chipBg: ch[0], chipFg: ch[1], cls: cur && VERSAO === 'A' ? 'lin-on' : '', marca: cur && VERSAO === 'A' ? '3px' : '0', aria: 'Abrir o vale ' + v.cod + ', para ' + v.para,
+        novo: !!v.novo, topo: c.sit === 'Ativo' ? '#079455' : c.sit === 'Vencido' ? '#DC6803' : c.sit === 'Estornado' ? '#B42318' : '#98A2B3',
+        dePara: 'Para ' + v.para, deDe: 'De ' + v.de, valorGrande: v.serv ? v.serv : brl(v.valor), valorRot: v.serv ? 'Vale de serviço' : 'Vale em R$',
+        saldoLinha: c.sit === 'Estornado' ? 'Estornado' : 'Saldo: ' + saldoTxt(c), ateLinha: c.sit === 'Vencido' ? 'Venceu em ' + fmt(c.ate) : 'Vale até ' + fmt(c.ate),
+        abrir: () => abrir(v.cod) };
+    });
+    out.vazio = !out.linhas.length;
+    out.semVazio = !out.vazio;
+    // ---------- detalhe ----------
+    const sc = todos.filter((c) => c.v.cod === st.sel)[0] || null;
+    out.temSel = !!sc; out.semSel = !sc;
+    out.detOn = VERSAO === 'B' ? st.painel === 'det' && !!sc : !!sc;
+    out.fechar = () => set({ painel: null, proErro: '', estErro: '', vErro: '' });
+    if (sc) {
+      const v = sc.v, ch = CHIP[sc.sit], dd = diasAte(sc.ate);
+      const podeEst = sc.sit === 'Ativo' && !v.usos.length;
+      const podePro = dono && (sc.sit === 'Ativo' || sc.sit === 'Vencido');
+      out.d = { cod: v.cod, sit: sc.sit, chipBg: ch[0], chipFg: ch[1],
+        titulo: v.serv ? 'Vale de ' + v.serv : 'Vale de ' + brl(v.valor),
+        valor: v.serv ? v.serv : brl(v.valor), valorSub: sc.sit === 'Estornado' || sc.sit === 'Usado' ? '' : v.serv ? 'Serviço garantido, mesmo que o preço suba. Vendido por ' + brl(v.valor) + '.' : 'Pode ser usado em partes, sem troco.',
+        para: v.para, paraSub: v.paraTel ? v.paraTel + ' · não é paciente' : ehPac(v.para) ? 'Paciente' : '',
+        de: v.de, deSub: v.deTel ? v.deTel + ' · ' + v.deNota : ehPac(v.de) ? 'Paciente' : '',
+        venda: fmt(v.venda), vendaSub: 'Por ' + v.vendeu + ', no ' + v.forma,
+        ate: fmt(sc.ate), ateSub: sc.sit === 'Vencido' ? 'Venceu há ' + (-dd) + (-dd === 1 ? ' dia' : ' dias') : sc.sit === 'Ativo' ? (dd <= 60 ? 'Faltam ' + dd + ' dias' : '12 meses desde a venda') : '',
+        ateCor: sc.sit === 'Vencido' ? '#93370D' : '#616161',
+        saldo: saldoTxt(sc), saldoSub: sc.sit === 'Estornado' ? 'Estornado' : v.serv ? (sc.saldo ? 'Ainda não usado' : 'Já usado') : 'de ' + brl(v.valor),
+        msg: v.msg ? '“' + v.msg + '”' : '', temMsg: !!v.msg,
+        dica: v.dica || '', temDica: !!v.dica && sc.sit === 'Ativo',
+        vencido: sc.sit === 'Vencido', vencTxt: 'Venceu em ' + fmt(sc.ate) + ', com ' + saldoTxt(sc) + ' de saldo. O que acontece com o saldo de um vale vencido ainda vai ser definido. Enquanto isso, o saldo fica guardado aqui.',
+        estornado: sc.sit === 'Estornado', estTxt: sc.m.est ? 'Estornado hoje por ' + sc.m.est.por + ': ' + brl(v.valor) + ' devolvidos no ' + v.forma + '. Motivo: ' + sc.m.est.motivo + '. O código deixou de valer.' : '',
+        temPro: !!sc.m.pro, proTxt: sc.m.pro ? 'Prorrogado hoje por ' + sc.m.pro.por + ', de ' + sc.m.pro.de + ' para ' + sc.m.pro.para + '. Motivo: ' + sc.m.pro.motivo : '',
+        usos: v.usos.map((u, i) => { const antes = v.valor - v.usos.slice(0, i).reduce((a, x) => a + x.v, 0); return { data: u.d, serv: u.serv + ' · ' + prim(u.prof === 'Beatriz Melo' ? 'Beatriz' : u.prof), usado: '−' + brl(u.v),
+          det: 'Atendimento de ' + brl(u.preco) + (u.resto ? '; ' + u.resto : '') + '. Saldo: ' + brl(antes) + ' → ' + brl(antes - u.v) + '.',
+          com: 'Comissão de ' + brl(Math.round(u.v * u.pct) / 100) + ' para a ' + prim(u.prof) + ', sobre a parte do vale (' + u.pct + '%).' }; }),
+        temUsos: v.usos.length > 0, semUsos: !v.usos.length, semAcoes: sc.sit !== 'Ativo' && !podePro, nUsos: v.usos.length === 1 ? '1 uso' : v.usos.length + ' usos',
+        podeEst: podeEst, naoEst: !podeEst && sc.sit !== 'Estornado', estNota: sc.sit === 'Vencido' ? 'Estorno: o vale vencido espera a definição do destino do saldo.' : v.usos.length ? 'Estorno: só o vale que não foi usado pode ser estornado.' : '',
+        podePro: podePro, proRec: !dono && (sc.sit === 'Ativo' || sc.sit === 'Vencido'), proRecTxt: 'Prorrogar a validade é só com a dona ou o dono da clínica.',
+        fatTxt: 'Entrou no faturamento de ' + ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][v.venda.getUTCMonth()] + '/' + v.venda.getUTCFullYear() + ', na venda. O uso não soma de novo; a comissão sai no uso, para quem atende.',
+        temArte: sc.sit === 'Ativo', arte: ARTE,
+        abrirPro: () => (podePro ? set({ painel: 'pro', pz: 6, proData: '', proMotivo: '', proErro: '' }) : null),
+        abrirEst: () => (podeEst ? set({ painel: 'est', estMot: '', estTxt: '', estPasso: 1, estErro: '' }) : null),
+        verDet: () => set({ painel: VERSAO === 'A' ? null : 'det', proErro: '', estErro: '' }),
+        baixarImg: () => set({ toast: 'No sistema, baixa a imagem do ' + v.cod + ' (1080 × 1080, PNG).' }),
+        baixarPdf: () => set({ toast: 'No sistema, baixa o PDF do ' + v.cod + ' em A4, para imprimir.' }),
+        enviar: () => set({ toast: 'No sistema, abre o WhatsApp de ' + prim(v.para) + ' com o texto do vale ' + v.cod + '.' }) };
+      // prorrogar (só o dono, com motivo; vale também para vencido)
+      const base = sc.ate;
+      const nova = st.pz ? maisMeses(base, st.pz) : lerData(st.proData);
+      out.pro = { cod: v.cod, atual: fmt(base), atualSub: sc.sit === 'Vencido' ? 'vencido há ' + (-dd) + (-dd === 1 ? ' dia' : ' dias') : 'faltam ' + dd + ' dias',
+        prazos: PZ.map((p) => { const on = st.pz === p[0]; return { t: p[1], on: on ? 'true' : 'false', css: pill(on), pick: () => set({ pz: p[0], proErro: '' }) }; }),
+        livre: st.pz === 0, data: st.proData, setData: (e) => set({ proData: val(e), proErro: '' }),
+        nova: nova ? fmt(nova) : 'Escreva a data', motivo: st.proMotivo, setMotivo: (e) => set({ proMotivo: val(e), proErro: '' }),
+        erro: !!st.proErro, erroTxt: st.proErro, saldo: saldoTxt(sc),
+        confirmar: () => {
+          if (!nova) return set({ proErro: 'Escreva a nova data no formato dd/mm/aaaa.' });
+          if (nova.getTime() <= HOJE.getTime() || nova.getTime() <= base.getTime()) return set({ proErro: 'A nova data precisa ser depois de ' + fmt(base.getTime() > HOJE.getTime() ? base : HOJE) + '.' });
+          if (!String(st.proMotivo).trim()) return set({ proErro: 'Escreva o motivo. Ele fica na auditoria.' });
+          const mud = Object.assign({}, st.mud); mud[v.cod] = Object.assign({}, mud[v.cod], { ate: nova, pro: { por: 'Ana Lima', de: fmt(base), para: fmt(nova), motivo: String(st.proMotivo).trim() } });
+          set({ mud: mud, painel: VERSAO === 'A' ? null : 'det', proErro: '', toast: 'Validade do ' + v.cod + ' prorrogada para ' + fmt(nova) + ' e registrada na auditoria.' });
+        } };
+      // estornar (só o vale que não foi usado; motivo obrigatório)
+      const motOutro = st.estMot === 'outro';
+      const motTxt = motOutro ? String(st.estTxt).trim() : st.estMot ? MOT_EST.filter((m) => m[0] === st.estMot)[0][1] : '';
+      const rad = (on) => ({ css: on ? 'border:1.5px solid #1976D2;background:#F5FAFF' : 'border:1px solid #E1E4E8;background:#FFFFFF', bola: on ? 'border:5px solid #1976D2;background:#FFFFFF' : 'border:2px solid #7D8696;background:#FFFFFF' });
+      out.est = { cod: v.cod, valor: brl(v.valor), de: v.de, forma: v.forma, para: v.para,
+        motivos: MOT_EST.map((m) => { const on = st.estMot === m[0]; return Object.assign({ t: m[1], sub: m[2], on: on ? 'true' : 'false', pick: () => set({ estMot: m[0], estErro: '' }) }, rad(on)); }),
+        outro: motOutro, txt: st.estTxt, setTxt: (e) => set({ estTxt: val(e), estErro: '' }),
+        devolve: 'Devolver ' + brl(v.valor) + ' no ' + v.forma + ' para ' + v.de + ', que comprou.',
+        caixa: 'Sai do caixa de hoje como estorno. O código ' + v.cod + ' deixa de valer e a venda fica na auditoria, com o motivo.',
+        motivoFim: motTxt || '—',
+        passo1: st.estPasso === 1, passo2: st.estPasso === 2,
+        passos: [['Motivo', 1], ['Confirmar', 2]].map((p) => { const at = st.estPasso === p[1], feito = st.estPasso > p[1]; return { n: feito ? '✓' : String(p[1]), t: p[0], cur: at ? 'step' : 'false', css: at ? 'color:#1565C0' : feito ? 'color:#166534' : 'color:#616161', bola: at ? 'background:#1976D2;color:#FFFFFF' : feito ? 'background:#DCFCE7;color:#166534' : 'background:#F2F4F7;color:#475467' }; }),
+        erro: !!st.estErro, erroTxt: st.estErro,
+        avancar: () => {
+          if (!st.estMot) return set({ estErro: 'Escolha o motivo do estorno.' });
+          if (motOutro && !String(st.estTxt).trim()) return set({ estErro: 'Escreva o motivo.' });
+          set({ estPasso: 2, estErro: '' });
+        },
+        voltar: () => set({ estPasso: 1, estErro: '' }),
+        confirmar: () => {
+          if (!st.estMot) return set({ estErro: 'Escolha o motivo do estorno.' });
+          if (motOutro && !String(st.estTxt).trim()) return set({ estErro: 'Escreva o motivo.' });
+          const mud = Object.assign({}, st.mud); mud[v.cod] = Object.assign({}, mud[v.cod], { est: { por: dono ? 'Ana Lima' : 'Fernanda Lopes', motivo: motTxt } });
+          set({ mud: mud, painel: VERSAO === 'A' ? null : 'det', estErro: '', toast: 'Vale ' + v.cod + ' estornado: ' + brl(v.valor) + ' devolvidos no ' + v.forma + '. O código deixou de valer.' });
+        } };
+    } else { out.d = { usos: [] }; out.pro = { prazos: [] }; out.est = { motivos: [], passos: [] }; }
+    out.proOn = st.painel === 'pro' && !!sc && out.d.podePro;
+    out.estOn = st.painel === 'est' && !!sc && out.d.podeEst;
+    out.acoesOn = !out.proOn && !out.estOn;
+    // ---------- venda ----------
+    const vd = st.vd, sv = servDe(vd.serv), ehServ = vd.tipo === 'servico';
+    const valorN = ehServ ? sv[2] : num(vd.valor);
+    const ateD = lerData(vd.ate);
+    const setVd = (o) => set({ vd: Object.assign({}, st.vd, o), vErro: '' });
+    const prox = 'VP-' + pad4(VALES.length + 1 + st.vendidos.length);
+    const ultimo = st.vendidos.length ? calc(st.vendidos[st.vendidos.length - 1], st.mud).v : null;
+    out.vendaOn = st.painel === 'venda';
+    out.abrirVenda = () => set({ painel: 'venda', vp: 1, vd: Object.assign({}, VENDA0), vErro: '', sino: false });
+    const paraPac = ehPac(vd.para), dePac = ehPac(vd.de);
+    const valorTxt = ehServ ? sv[1] : brl(valorN);
+    const msgTxt = String(vd.msg || '');
+    out.vd = { para: vd.para, paraTel: vd.paraTel, de: vd.de, valor: vd.valor, msg: vd.msg, ate: vd.ate,
+      setPara: (e) => setVd({ para: val(e) }), setParaTel: (e) => setVd({ paraTel: val(e) }), setDe: (e) => setVd({ de: val(e) }), setValor: (e) => setVd({ valor: val(e) }),
+      setMsg: (e) => setVd({ msg: String(val(e)).slice(0, 140) }), setAte: (e) => setVd({ ate: val(e) }), setServ: (e) => setVd({ serv: val(e) }),
+      paraNota: paraPac ? 'Paciente da clínica: o WhatsApp vem da ficha.' : 'Não é paciente. O WhatsApp serve para mandar o vale.',
+      paraPac: paraPac, paraNaoPac: !paraPac,
+      deNota: dePac ? 'Paciente da clínica.' : 'Não é paciente. Fica registrado só no vale.',
+      tipos: [['valor', 'Valor em R$', 'Pode ser usado em partes, sem troco.'], ['servico', 'Um serviço', 'Garante o serviço, mesmo que o preço suba.']].map((t) => { const on = vd.tipo === t[0]; return { t: t[1], sub: t[2], on: on ? 'true' : 'false', css: on ? 'border:1.5px solid #1976D2;background:#F5FAFF' : 'border:1px solid #D0D5DD;background:#FFFFFF', bola: on ? 'border:5px solid #1976D2;background:#FFFFFF' : 'border:2px solid #7D8696;background:#FFFFFF', pick: () => setVd({ tipo: t[0] }) }; }),
+      ehValor: !ehServ, ehServ: ehServ, serv: vd.serv, servs: SERV.map((s) => ({ v: s[0], t: s[1] + ' · ' + brl(s[2]) })),
+      servNota: 'Preço de hoje: ' + brl(sv[2]) + '. O vale garante 1 ' + sv[1].toLowerCase() + ', mesmo que o preço suba.',
+      ateNota: ateD ? '12 meses é o padrão da clínica.' : 'Use o formato dd/mm/aaaa.',
+      msgConta: msgTxt.length + ' de 140',
+      formas: FORMAS.map((f) => { const on = vd.forma === f[0]; return { t: f[1], d: f[2], on: on ? 'true' : 'false', css: on ? 'border:1.5px solid #1976D2;background:#E3F2FD;color:#1565C0' : 'border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E', pick: () => setVd({ forma: f[0] }) }; }),
+      formaInfo: FORMA_INFO[vd.forma] || '', formaTxt: FORMA_TXT[vd.forma] || '',
+      total: brl(valorN), valorTxt: valorTxt, codigo: prox,
+      // prévia do vale
+      pvValor: ehServ ? sv[1] : brl(valorN), pvRot: ehServ ? 'Vale-presente de serviço' : 'Vale-presente',
+      pvPara: vd.para.trim() || 'Nome de quem ganha', pvDe: vd.de.trim() || 'Nome de quem dá', pvMsg: msgTxt.trim() ? '“' + msgTxt.trim() + '”' : '', pvTemMsg: !!msgTxt.trim(),
+      pvAte: ateD ? fmt(ateD) : '—',
+      resumo: [['Para', vd.para.trim() + (vd.paraTel ? ' · ' + vd.paraTel : '')], ['De', vd.de.trim()], ['Vale', ehServ ? sv[1] + ' (' + brl(sv[2]) + ' hoje)' : brl(valorN)], ['Mensagem', msgTxt.trim() ? '“' + msgTxt.trim() + '”' : 'Sem mensagem'], ['Vale até', ateD ? fmt(ateD) : '—']].map((r) => ({ k: r[0], v: r[1] })),
+      erro: !!st.vErro, erroTxt: st.vErro };
+    const validar = (ate) => {
+      if (!vd.para.trim()) return 'Escreva o nome de quem ganha o vale.';
+      if (!ehPac(vd.para) && String(vd.paraTel).replace(/\D/g, '').length < 10) return 'Escreva o WhatsApp de quem ganha, com DDD.';
+      if (!vd.de.trim()) return 'Escreva o nome de quem dá o vale.';
+      if (ate === 1) return '';
+      if (!ehServ && !(valorN > 0)) return 'Escreva o valor do vale.';
+      if (!ateD) return 'Escreva a validade no formato dd/mm/aaaa.';
+      if (ateD.getTime() <= HOJE.getTime()) return 'A validade precisa ser depois de hoje.';
+      if (ate === 2) return '';
+      if (!vd.forma) return 'Escolha a forma de pagamento.';
+      return '';
+    };
+    const vender = () => { const e = validar(3); if (e) return set({ vErro: e }); const novo = vale7(st); set({ vendidos: st.vendidos.concat([novo]), vp: 4, vErro: '', vd: Object.assign({}, st.vd, { envio: 'para' }) }); };
+    out.vender = vender;
+    out.vp1 = st.vp === 1; out.vp2 = st.vp === 2; out.vp3 = st.vp === 3; out.vp4 = st.vp === 4; out.vForm = st.vp < 4;
+    out.vPassos = [['Para quem', 1], ['Vale', 2], ['Pagamento', 3], ['Pronto', 4]].map((p) => { const at = st.vp === p[1], feito = st.vp > p[1] || st.vp === 4; return { n: feito ? '✓' : String(p[1]), t: p[0], cur: at ? 'step' : 'false', css: at && st.vp < 4 ? 'color:#1565C0' : feito ? 'color:#166534' : 'color:#616161', bola: at && st.vp < 4 ? 'background:#1976D2;color:#FFFFFF' : feito ? 'background:#DCFCE7;color:#166534' : 'background:#F2F4F7;color:#475467' }; });
+    out.vVoltar = st.vp === 2 || st.vp === 3;
+    out.vAnterior = () => set({ vp: Math.max(1, st.vp - 1), vErro: '' });
+    out.vAvancarTxt = st.vp === 3 ? 'Confirmar ' + brl(valorN) + ' e gerar o vale' : 'Continuar';
+    out.vAvancar = () => { if (st.vp === 3) return vender(); const e = validar(st.vp); if (e) return set({ vErro: e }); set({ vp: st.vp + 1, vErro: '' }); };
+    // vale vendido
+    if (ultimo) {
+      const u = ultimo, envPara = st.vd.envio !== 'de';
+      const valTxt = u.serv ? 'um vale-presente de ' + u.serv.toLowerCase() : 'um vale-presente de ' + brl(u.valor);
+      const txt = envPara
+        ? 'Oi, ' + prim(u.para) + '! ' + u.de + ' te deu ' + valTxt + ' na Clínica Modelo.' + (u.msg ? ' Mensagem: “' + u.msg + '”' : '') + ' Código: ' + u.cod + ', vale até ' + fmt(u.ate) + '. Para agendar, responda esta mensagem ou ligue para (11) 91234-5678. Na hora de pagar, é só informar o código.'
+        : 'Oi, ' + prim(u.de) + '! Aqui está o vale-presente que você comprou para ' + u.para + ': ' + (u.serv ? u.serv.toLowerCase() : brl(u.valor)) + ' na Clínica Modelo. Código: ' + u.cod + ', vale até ' + fmt(u.ate) + '. A imagem do vale vai junto nesta conversa.';
+      out.ok = { cod: u.cod, titulo: 'Vale ' + u.cod + ' vendido', sub: (u.serv ? u.serv : brl(u.valor)) + ' no ' + u.forma + ' · entrou no caixa de hoje · registrado na auditoria',
+        valor: u.serv ? u.serv : brl(u.valor), rot: u.serv ? 'Vale-presente de serviço' : 'Vale-presente', para: u.para, de: u.de, msg: u.msg ? '“' + u.msg + '”' : '', temMsg: !!u.msg, ate: fmt(u.ate), arte: ARTE,
+        envios: [['para', 'Para ' + u.para, u.paraTel || 'WhatsApp da ficha'], ['de', 'Para ' + u.de, ehPac(u.de) ? 'WhatsApp da ficha' : '']].map((x) => { const on = (x[0] === 'para') === envPara; return { t: x[1], sub: x[2], on: on ? 'true' : 'false', css: pill(on), pick: () => set({ vd: Object.assign({}, st.vd, { envio: x[0] }) }) }; }),
+        texto: txt, nota: 'O WhatsApp abre com este texto. Anexe a imagem baixada antes de enviar.',
+        baixarImg: () => set({ toast: 'No sistema, baixa a imagem do ' + u.cod + ' (1080 × 1080, PNG).' }),
+        baixarPdf: () => set({ toast: 'No sistema, baixa o PDF do ' + u.cod + ' em A4, para imprimir.' }),
+        enviar: () => set({ toast: 'No sistema, abre o WhatsApp de ' + prim(envPara ? u.para : u.de) + ' com o texto do vale.' }),
+        verNaLista: () => set({ painel: VERSAO === 'A' ? null : 'det', sel: u.cod, filtro: 'todos', busca: '' }),
+        outro: () => set({ painel: 'venda', vp: 1, vd: Object.assign({}, VENDA0, { para: '', paraTel: '', de: '', msg: '', valor: '' }), vErro: '' }) };
+    } else out.ok = { envios: [] };
+    return out;
+  }
+}
+
+</script>
+</body>
+</html>

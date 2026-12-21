@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Clínica Modelo · Confirmar presença</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+button:disabled{cursor:default}
+input{font:400 16px 'Roboto',sans-serif;color:#1A1A2E}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-direction:column">
+
+<header style="flex:none;height:60px;background:#FFFFFF;border-bottom:1px solid #E1E4E8;padding:0 16px 0 4px;display:flex;align-items:center;gap:6px">
+<a href="r3b-clinica.dc.html" aria-label="Voltar para a página da clínica" style="width:44px;height:44px;border-radius:12px;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+<span aria-hidden="true" style="width:34px;height:34px;border-radius:10px;background:{{c.cor}};color:{{c.corTexto}};display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:12px;font-weight:700">CM</span>
+<span style="font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Clínica Modelo</span>
+</header>
+
+<div style="flex:1;min-height:0;overflow-y:auto;padding:20px 16px 24px;display:flex;flex-direction:column;gap:16px">
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:22px;font-weight:600">Confirmar presença</h1>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#3D4250">Informe seu CPF e sua data de nascimento para encontrar os seus próximos horários.</p>
+</div>
+
+<sc-if value="{{mostraForm}}" hint-placeholder-val="{{ true }}">
+<div style="background:#FFFFFF;border-radius:16px;border:1px solid #E1E4E8;padding:16px;display:flex;flex-direction:column;gap:12px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">CPF
+<input type="text" inputmode="numeric" value="{{cpf}}" onChange="{{onCpf}}" aria-invalid="{{invCpf}}" placeholder="000.000.000-00" style="height:48px;box-sizing:border-box;border-radius:12px;border:{{bdCpf}};padding:0 14px;background:#FFFFFF"></label>
+<sc-if value="{{invCpf}}" hint-placeholder-val="{{ false }}"><span role="alert" style="margin-top:-6px;font-size:13px;color:#B42318">CPF inválido. Confira os números.</span></sc-if>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Data de nascimento
+<input type="text" inputmode="numeric" value="{{nasc}}" onChange="{{onNasc}}" aria-invalid="{{invNasc}}" placeholder="dd/mm/aaaa" style="height:48px;box-sizing:border-box;border-radius:12px;border:{{bdNasc}};padding:0 14px;background:#FFFFFF"></label>
+<sc-if value="{{invNasc}}" hint-placeholder-val="{{ false }}"><span role="alert" style="margin-top:-6px;font-size:13px;color:#B42318">Data inválida. Use dia/mês/ano.</span></sc-if>
+
+<sc-if value="{{desafio}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius:12px;border:1.5px dashed #9AA1AC;background:#F7F8FA;padding:12px;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:13px;line-height:1.45;color:#3D4250">Houve várias tentativas. Antes de buscar de novo, faça a verificação de segurança.</span>
+<label style="display:flex;align-items:center;gap:12px;min-height:48px;background:#FFFFFF;border:1px solid #D0D5DD;border-radius:10px;padding:0 12px;font-size:14px">
+<input type="checkbox" checked="{{verificado}}" onChange="{{alternarVerificado}}" style="width:22px;height:22px;flex:none;margin:0;accent-color:{{c.cor}}">
+<span style="flex:1">Confirme que você é uma pessoa</span>
+<span style="font-size:11px;color:#616161">Turnstile</span>
+</label>
+</div>
+</sc-if>
+
+<sc-if value="{{bloqueado}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="border-radius:12px;background:#FEE2E2;padding:12px;font-size:14px;line-height:1.45;color:#8A1C1C">Muitas tentativas. Tente de novo em 15 minutos ou fale com a clínica pelo WhatsApp.</div>
+</sc-if>
+
+<button type="button" onClick="{{buscar}}" disabled="{{buscaTravada}}" style="height:52px;border-radius:12px;border:0;font:500 16px 'Roboto',sans-serif;{{botaoCss}}">Buscar meu horário</button>
+<sc-if value="{{temTentativas}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#616161;text-align:center">{{tentativasTexto}}</span></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{naoAchou}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background:#FFFFFF;border-radius:16px;border:1px solid #E1E4E8;padding:16px;display:flex;flex-direction:column;gap:10px">
+<span aria-hidden="true" style="width:44px;height:44px;border-radius:50%;background:#F0F2F5;color:#3D4250;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></span>
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Nenhum horário para confirmar com esses dados</h2>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">Confira o CPF e a data de nascimento. Se você marcou pelo WhatsApp ou na recepção, fale com a clínica.</p>
+<button type="button" onClick="{{tentarDeNovo}}" style="height:48px;border-radius:12px;border:1px solid {{c.cor}};background:#FFFFFF;color:{{c.corForte}};font:500 15px 'Roboto',sans-serif">Tentar de novo</button>
+<button type="button" onClick="{{whats}}" style="height:48px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 15px 'Roboto',sans-serif">Falar com a clínica no WhatsApp</button>
+</div>
+</sc-if>
+
+<sc-if value="{{achou}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Horários encontrados" style="background:#FFFFFF;border-radius:18px;border:1px solid #E1E4E8;overflow:hidden">
+<div style="background:{{c.corSuave}};padding:16px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:13px;color:#3D4250">Paciente: <span style="font-weight:500;color:#1A1A2E">Juliana P.</span></span>
+<span style="font-size:13px;color:#3D4250">CPF <span style="font-weight:500;color:#1A1A2E;letter-spacing:0.02em">***.456.789-**</span></span>
+<span style="font-size:15px;font-weight:500;margin-top:6px">2 horários marcados. Confirme cada um.</span>
+</div>
+<sc-for list="{{horarios}}" as="h" hint-placeholder-count="2">
+<div style="padding:16px;border-top:1px solid #E1E4E8;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<span style="font-size:15px;font-weight:500">{{h.servico}}</span>
+<span style="font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;{{h.chipCss}}">{{h.chip}}</span>
+</div>
+<span style="font-family:'Sora',sans-serif;font-size:20px;font-weight:600;line-height:1.2">{{h.quando}}</span>
+<span style="font-size:14px;color:#3D4250">{{h.prof}}</span>
+<sc-if value="{{h.podeConfirmar}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{h.confirmar}}" aria-label="{{h.aria}}" style="margin-top:4px;height:52px;border-radius:12px;border:0;background:{{c.cor}};color:{{c.corTexto}};display:flex;align-items:center;justify-content:center;gap:8px;font:500 16px 'Roboto',sans-serif"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Confirmar presença</button>
+</sc-if>
+<sc-if value="{{h.confirmado}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="margin-top:4px;min-height:52px;box-sizing:border-box;border-radius:12px;background:#DCFCE7;color:#166534;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>{{h.textoConfirmado}}</div>
+</sc-if>
+</div>
+</sc-for>
+<div style="padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{algumConfirmado}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3D4250">Para remarcar ou cancelar, use o link do agendamento que a clínica mandou no WhatsApp ou fale com a clínica.</p>
+<button type="button" onClick="{{whats}}" style="height:48px;border-radius:12px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 15px 'Roboto',sans-serif">Falar com a clínica no WhatsApp</button>
+</sc-if>
+<sc-if value="{{nenhumConfirmado}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{naoSouEu}}" style="height:44px;border:0;background:transparent;color:{{c.corForte}};font:500 14px 'Roboto',sans-serif">Não sou eu</button>
+</sc-if>
+</div>
+</section>
+</sc-if>
+
+<p style="margin:0;font-size:13px;line-height:1.5;color:#3D4250;display:flex;gap:8px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#616161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v.5M12 11v5"></path></svg><span>Não tem CPF no cadastro da clínica? Confirme pelo link do agendamento que você recebeu no WhatsApp.</span></p>
+
+</div>
+
+<sc-if value="{{temToast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:12px;right:12px;bottom:16px;background:#1A1A2E;color:#FFFFFF;border-radius:12px;padding:10px 8px 10px 12px;font-size:13px;line-height:1.4;display:flex;gap:10px;align-items:center">
+<span style="flex:none;font-size:11px;font-weight:700;border:1px dashed #FFFFFF;border-radius:6px;padding:2px 6px">Protótipo</span>
+<span style="flex:1">{{toast}}</span>
+<button type="button" onClick="{{fecharToast}}" aria-label="Fechar aviso" style="flex:none;width:44px;height:44px;border:0;background:transparent;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"corClinica":{"editor":"color","default":"#1976D2","options":["#1976D2","#B4436C","#0F766E","#7A2E5C"]},"situacao":{"editor":"enum","default":"Digitar dados","options":["Digitar dados","Horário encontrado","Nada encontrado","Muitas tentativas"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { de: null, etapa: 'form', cpf: '123.456.789-09', nasc: '14/03/1990', falhas: 0, verificado: false, confirmado: false, tentou: false, toast: '' };
+}
+paleta(cor) {
+const hx = (h) => { h = String(h || '').replace('#', ''); if (h.length === 3) h = h.split('').map((x) => x + x).join(''); const n = parseInt(h, 16); if (h.length !== 6 || isNaN(n)) return [25, 118, 210]; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const th = (r) => '#' + r.map((v) => { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join('').toUpperCase();
+const lum = (r) => { const a = r.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; };
+const ctr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const base = hx(cor), W = [255, 255, 255], K = [0, 0, 0];
+const suave = mix(base, W, 0.9), borda = mix(base, W, 0.6);
+let forte = base, i = 0;
+while (ctr(forte, suave) < 4.5 && i < 14) { forte = mix(forte, K, 0.12); i++; }
+return { cor: th(base), corTexto: ctr(base, W) >= 4.5 ? '#FFFFFF' : '#1A1A2E', corForte: th(forte), corSuave: th(suave), corBorda: th(borda) };
+}
+cpfOk(v) {
+const d = String(v || '').replace(/\D/g, '');
+if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+const n = d.split('').map(Number);
+let s = 0; for (let i = 0; i < 9; i++) s += n[i] * (10 - i);
+let r = (s * 10) % 11; if (r === 10) r = 0; if (r !== n[9]) return false;
+s = 0; for (let i = 0; i < 10; i++) s += n[i] * (11 - i);
+r = (s * 10) % 11; if (r === 10) r = 0; return r === n[10];
+}
+renderVals() {
+const sit = this.props.situacao || 'Digitar dados';
+const base = {
+'Digitar dados': { etapa: 'form', falhas: 0, cpf: '123.456.789-09', nasc: '14/03/1990' },
+'Horário encontrado': { etapa: 'achou', falhas: 0, cpf: '123.456.789-09', nasc: '14/03/1990' },
+'Nada encontrado': { etapa: 'naoAchou', falhas: 1, cpf: '987.654.321-00', nasc: '02/09/1988' },
+'Muitas tentativas': { etapa: 'form', falhas: 3, cpf: '987.654.321-00', nasc: '02/09/1988' }
+}[sit] || { etapa: 'form', falhas: 0 };
+const st = this.state.de === sit ? this.state : Object.assign({}, this.state, base, { de: sit, verificado: false, confirmado: false, tentou: false });
+const set = (o) => this.setState(Object.assign({}, st, o, { de: sit }));
+const c = this.paleta(this.props.corClinica ?? '#1976D2');
+const digits = (v, n) => String(v || '').replace(/\D/g, '').slice(0, n);
+const mCpf = (v) => { const d = digits(v, 11); let o = d.slice(0, 3); if (d.length > 3) o += '.' + d.slice(3, 6); if (d.length > 6) o += '.' + d.slice(6, 9); if (d.length > 9) o += '-' + d.slice(9); return o; };
+const mData = (v) => { const d = digits(v, 8); let o = d.slice(0, 2); if (d.length > 2) o += '/' + d.slice(2, 4); if (d.length > 4) o += '/' + d.slice(4); return o; };
+const cpfValido = this.cpfOk(st.cpf);
+const dm = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(st.nasc);
+let dataValida = false;
+if (dm) { const dt = new Date(+dm[3], +dm[2] - 1, +dm[1]); dataValida = dt.getDate() === +dm[1] && dt.getMonth() === +dm[2] - 1 && +dm[3] > 1900 && +dm[3] <= 2026; }
+const invCpf = (st.tentou || digits(st.cpf, 11).length === 11) && !cpfValido;
+const invNasc = (st.tentou || st.nasc.length === 10) && !dataValida;
+const desafio = st.falhas >= 3 && st.falhas < 5;
+const bloqueado = st.falhas >= 5;
+const buscaTravada = bloqueado || (desafio && !st.verificado);
+const buscar = () => {
+if (buscaTravada) return;
+if (!cpfValido || !dataValida) { set({ tentou: true }); return; }
+const certo = digits(st.cpf, 11) === '12345678909' && st.nasc === '14/03/1990';
+if (certo) set({ etapa: 'achou', tentou: false, verificado: false });
+else set({ etapa: 'naoAchou', falhas: st.falhas + 1, tentou: false, verificado: false });
+};
+const restantes = 5 - st.falhas;
+const conf = st.confirmado && typeof st.confirmado === 'object' ? st.confirmado : {};
+const horarios = [
+{ id: 'tox', servico: 'Toxina botulínica', quando: 'Qua, 9 de dez · 10:00', prof: 'Dra. Ana Lima', curto: 'quarta, 9 de dezembro', ate: 'Até quarta!' },
+{ id: 'lim', servico: 'Limpeza de pele', quando: 'Sex, 18 de dez · 15:00', prof: 'Beatriz Melo', curto: 'sexta, 18 de dezembro', ate: 'Até sexta, dia 18!' }
+].map((h) => {
+const on = !!conf[h.id];
+return { servico: h.servico, quando: h.quando, prof: h.prof, podeConfirmar: !on, confirmado: on, textoConfirmado: 'Presença confirmada. ' + h.ate,
+chip: on ? 'Confirmado' : 'Agendado', chipCss: on ? 'background:#DCFCE7;color:#166534' : 'background:#F0F2F5;color:#344054',
+aria: 'Confirmar presença: ' + h.servico + ', ' + h.curto,
+confirmar: () => { const n = Object.assign({}, conf); n[h.id] = true; set({ confirmado: n }); } };
+});
+return {
+c: c,
+cpf: st.cpf, nasc: st.nasc,
+onCpf: (e) => set({ cpf: mCpf(e && e.target ? e.target.value : '') }),
+onNasc: (e) => set({ nasc: mData(e && e.target ? e.target.value : '') }),
+invCpf: invCpf, invNasc: invNasc,
+bdCpf: invCpf ? '1.5px solid #B42318' : '1px solid #D0D5DD',
+bdNasc: invNasc ? '1.5px solid #B42318' : '1px solid #D0D5DD',
+mostraForm: st.etapa === 'form',
+naoAchou: st.etapa === 'naoAchou',
+achou: st.etapa === 'achou',
+desafio: desafio, bloqueado: bloqueado,
+verificado: !!st.verificado,
+alternarVerificado: () => set({ verificado: !st.verificado }),
+buscaTravada: buscaTravada,
+botaoCss: buscaTravada ? 'background:#E1E4E8;color:#616161' : 'background:' + c.cor + ';color:' + c.corTexto,
+buscar: buscar,
+temTentativas: st.falhas > 0 && !bloqueado,
+tentativasTexto: restantes === 1 ? 'Resta 1 tentativa antes de uma pausa de 15 minutos.' : 'Restam ' + restantes + ' tentativas antes de uma pausa de 15 minutos.',
+tentarDeNovo: () => set({ etapa: 'form' }),
+// Com mais de um horário futuro, todos aparecem para confirmar um a um (RN-LNK-07).
+horarios: horarios,
+algumConfirmado: horarios.some((h) => h.confirmado),
+nenhumConfirmado: !horarios.some((h) => h.confirmado),
+naoSouEu: () => set({ etapa: 'form', cpf: '', nasc: '', confirmado: false }),
+whats: () => set({ toast: 'No celular, abre a conversa com a clínica no WhatsApp: (11) 91234-5678.' }),
+temToast: !!st.toast, toast: st.toast,
+fecharToast: () => set({ toast: '' })
+};
+}
+}
+</script>
+</body>
+</html>

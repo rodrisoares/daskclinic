@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Agenda no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#17191C}
+input::placeholder,textarea::placeholder{color:#9DA1A8;opacity:1}
+
+a{color:#00C8FF}
+button{cursor:pointer}
+.dk-conta-it:hover{background:#22252B}.dk-conta-it:focus-visible{outline:2px solid #00C8FF;outline-offset:-2px}.dk-conta-av:focus-visible{outline:2px solid #00C8FF;outline-offset:2px}
+.k-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#17191C;font-family:'Roboto',sans-serif;color:#FFFFFF;display:flex;flex-direction:column">
+
+<header style="height:56px;flex:none;background:#25272C;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #3A3D44">
+<span aria-hidden="true" style="width:30px;height:30px;border-radius:8px;background:#00C8FF;color:#0B0D10;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</span>
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:19px;font-weight:600">Agenda</h1>
+<a href="r1b-cel-agenda.dc.html" aria-label="Mudar para o tema claro" title="Tema claro" style="margin-left:auto;flex:none;box-sizing:border-box;text-decoration:none;width:40px;height:40px;border-radius:10px;border:0;background:transparent;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"></path></svg></a>
+<button type="button" onClick="{{toggleSino}}" aria-label="Avisos, 5 não lidos" style="position:relative;width:40px;height:40px;border-radius:10px;border:0;background:transparent;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#FF5252;color:#0B0D10;font:700 10px 'Roboto',sans-serif;display:flex;align-items:center;justify-content:center">5</span></button>
+<div data-dk-conta="1" onKeyDown="{{ contaMenu.tecla }}" style="position:relative;display:flex;flex:none;margin:-4px"><button type="button" id="dk-conta-btn" class="dk-conta-av" onClick="{{ contaMenu.alternar }}" aria-expanded="{{ contaMenu.expandida }}" aria-controls="dk-conta" aria-label="Sua conta, Ana Lima" style="width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer"><span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#4A2338;color:#F5B5D3;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">AL</span></button>
+<div id="dk-conta" style="display:{{ contaMenu.disp }};position:absolute;right:4px;top:48px;width:260px;box-sizing:border-box;background:#25272C;border:1px solid #3A3D44;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,0.45);padding:6px;font-size:15px;line-height:1.35;color:#FFFFFF;text-align:left;z-index:12"><p style="margin:0 0 4px;padding:8px 10px;border-bottom:1px solid #3A3D44;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">Ana Lima</span><span style="font-size:12px;color:#AAAAAA">{{ contaMenu.cab }}</span></p>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column"><li><a href="r11a-meu-perfil.dc.html" class="dk-conta-it" style="display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:#FFFFFF">Meu perfil</a></li><li><a href="r11a-meu-perfil.dc.html" class="dk-conta-it" style="display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:#FFFFFF">Preferências de avisos</a></li><li><button type="button" class="dk-conta-it" onClick="{{ aj.alternar }}" aria-expanded="{{ aj.exp }}" aria-controls="cel-ajuda" style="width:100%;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#FFFFFF;font:400 15px 'Roboto',sans-serif;text-align:left;cursor:pointer"><span style="flex:1;min-width:0">Ajuda e suporte</span><span aria-hidden="true" style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#FF5252;color:#0B0D10;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">2</span><span class="k-sr">, 2 chamados esperam você</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{ aj.giro }})"><path d="m6 9 6 6 6-6"></path></svg></button><ul id="cel-ajuda" aria-label="Ajuda e suporte" style="display:{{ aj.disp }};flex-direction:column;list-style:none;margin:0 0 4px;padding:0"><sc-for list="{{ aj.itens }}" as="h" hint-placeholder-count="5"><li><a href="{{ h.href }}" class="dk-conta-it" style="display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px 0 24px;border-radius:10px;font-size:14px;text-decoration:none;color:#FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ h.icone }}"></path></svg><span style="flex:1;min-width:0">{{ h.nome }}</span><sc-if value="{{ h.temBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#3A1D1F;color:#FF9E96;white-space:nowrap">{{ h.badge }}</span><span class="k-sr">, esperam você</span></sc-if></a></li></sc-for></ul></li><li><a href="r11a-login.dc.html" class="dk-conta-it" style="display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:#FF5252">Sair</a></li></ul></div></div>
+</header>
+
+<div style="flex:none;background:#25272C;padding:8px 14px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #3A3D44">
+<div style="display:flex;align-items:center;gap:6px">
+<button type="button" aria-label="Dia anterior" style="width:32px;height:32px;border-radius:8px;border:1px solid #3A3D44;background:#25272C;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="flex:1;text-align:center;font-size:15px;font-weight:500">Terça, 8 de dezembro</span>
+<button type="button" aria-label="Próximo dia" style="width:32px;height:32px;border-radius:8px;border:1px solid #3A3D44;background:#25272C;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div role="tablist" aria-label="Profissional" style="display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:0 14px 2px">
+<sc-for list="{{profs}}" as="p" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{p.on}}" onClick="{{p.go}}" style="flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;font:500 13px 'Roboto',sans-serif;{{p.css}}"><span aria-hidden="true" style="width:30px;height:30px;border-radius:50%;background:{{p.av}};color:{{p.avt}};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{p.ini}}</span><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2"><span>{{p.nome}}</span><span style="font-size:11px;font-weight:400;color:{{p.sub}}">{{p.qtd}}</span></span></button></sc-for>
+</div>
+</div>
+
+<div style="flex:none;margin:10px 14px 0;padding:10px 12px;border-radius:12px;background:#1C3350;color:#FFFFFF;display:flex;align-items:center;gap:10px">
+<span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600">09:20</span>
+<span style="font-size:13px;line-height:1.35;color:#C9DDF3">{{agora}}</span>
+</div>
+
+<div style="flex:1;min-height:0;overflow-y:auto;padding:10px 14px 90px;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{linhas}}" as="l" hint-placeholder-count="6">
+<sc-if value="{{l.ehAg}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{l.go}}" aria-label="{{l.aria}}" style="display:flex;gap:10px;align-items:stretch;padding:10px;border-radius:12px;text-align:left;font:400 13px 'Roboto',sans-serif;color:#FFFFFF;{{l.box}}"><span style="width:44px;flex:none;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:700">{{l.ini}}</span><span style="font-size:12px;color:#AAAAAA">{{l.fim}}</span></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500"><sc-if value="{{l.alerta}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF5252" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 9v5M12 17h.01"></path></svg></sc-if>{{l.pac}}</span><span style="color:#C4C8CF">{{l.srv}}</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:11px;font-weight:500;padding:1px 8px;border-radius:999px;{{l.chip}}">{{l.s}}</span><sc-if value="{{l.tag}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;color:{{l.tagCor}}">{{l.tag}}</span></sc-if></span></span></button></sc-if>
+<sc-if value="{{l.ehLivre}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{l.go}}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;border:1.5px dashed #2A8CAD;background:transparent;font:500 13px 'Roboto',sans-serif;color:#00C8FF"><span>Livre · {{l.faixa}}</span><span>+ Agendar</span></button></sc-if>
+<sc-if value="{{l.ehBloq}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 12px;border-radius:12px;border:1px solid #3A3D44;background:repeating-linear-gradient(135deg,#303339 0,#303339 6px,#25272C 6px,#25272C 12px);font-size:13px;color:#C4C8CF"><strong style="font-weight:500">{{l.txt}}</strong> · {{l.faixa}}</div></sc-if>
+<sc-if value="{{l.ehAgora}}" hint-placeholder-val="{{ false }}"><div aria-label="Agora, 09:20" style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;font-weight:700;color:#00C8FF">AGORA</span><span aria-hidden="true" style="flex:1;height:2px;background:#00C8FF"></span></div></sc-if>
+</sc-for>
+</div>
+
+<button type="button" onClick="{{abrirNova}}" aria-label="Novo agendamento" style="position:absolute;right:16px;bottom:80px;width:56px;height:56px;border-radius:18px;border:0;background:#00C8FF;color:#0B0D10;box-shadow:0 8px 20px rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:5"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+
+<nav aria-label="Menu principal" style="position:absolute;left:0;right:0;bottom:0;height:64px;background:#25272C;border-top:1px solid #3A3D44;display:grid;grid-template-columns:repeat(5,1fr);z-index:4">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="5"><a href="{{n.href}}" aria-current="{{n.cur}}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:11px;font-weight:500;{{n.css}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>{{n.label}}</a></sc-for>
+</nav>
+
+<sc-if value="{{folha}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{fechar}}" aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,0.62);z-index:10"></div>
+<div role="dialog" aria-label="{{folhaTitulo}}" style="position:absolute;left:0;right:0;bottom:0;max-height:640px;overflow-y:auto;z-index:11;background:#25272C;border-radius:20px 20px 0 0;padding:10px 16px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<span aria-hidden="true" style="align-self:center;width:40px;height:4px;border-radius:2px;background:#5A5F69"></span>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="display:flex;flex-direction:column;gap:3px"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600">{{folhaTitulo}}</h2><span style="font-size:13px;color:#AAAAAA">{{folhaSub}}</span></div><button type="button" onClick="{{fechar}}" aria-label="Fechar" style="width:36px;height:36px;flex:none;border-radius:10px;border:0;background:#1A1C20;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+
+<sc-if value="{{temDet}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{det.alerta}}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:10px 12px;border-radius:10px;background:#3A1D1F;color:#FF9E96;font-size:13px;font-weight:700">{{det.alerta}}</div></sc-if>
+<span style="align-self:flex-start;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;{{det.chip}}">{{det.s}}</span>
+<sc-if value="{{det.link}}" hint-placeholder-val="{{ false }}"><a href="r1b-cel-atendimento.dc.html" style="height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#00C8FF;color:#0B0D10;font-size:15px;font-weight:500;text-decoration:none">{{det.link}}</a></sc-if>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><sc-for list="{{det.acoes}}" as="b"><button type="button" onClick="{{b.go}}" style="height:44px;border-radius:12px;font:500 14px 'Roboto',sans-serif;{{b.css}}">{{b.t}}</button></sc-for></div>
+<sc-if value="{{det.nota}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#AAAAAA">{{det.nota}}</span></sc-if>
+</sc-if>
+
+<sc-if value="{{nova}}" hint-placeholder-val="{{ false }}">
+<ol aria-label="Etapas" style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><sc-for list="{{etapas}}" as="t"><li style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:500;color:{{t.cor}}"><span style="height:4px;border-radius:2px;background:{{t.barra}}"></span>{{t.nome}}</li></sc-for></ol>
+<sc-for list="{{opcoes}}" as="o"><button type="button" onClick="{{o.go}}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border-radius:12px;font:400 14px 'Roboto',sans-serif;text-align:left;{{o.css}}"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">{{o.t}}</span><span style="font-size:12px;color:#AAAAAA">{{o.d}}</span></span><span aria-hidden="true" style="font-size:18px;color:#00C8FF">›</span></button></sc-for>
+<sc-if value="{{passo1}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{quick}}" style="height:40px;border-radius:12px;border:1px dashed #2A8CAD;background:#25272C;color:#00C8FF;font:500 14px 'Roboto',sans-serif">+ Cadastro rápido</button></sc-if>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:12px;right:12px;bottom:76px;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#44474F;color:#FFFFFF;font-size:13px;line-height:1.4;box-shadow:0 12px 32px rgba(0,0,0,0.55)"><span style="flex:1">{{toast}}</span><button type="button" onClick="{{fecharToast}}" style="border:0;background:transparent;color:#00C8FF;font:500 14px 'Roboto',sans-serif">OK</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+function dkConta(self, chave) {
+  // Lista do avatar da barra do topo (rodada 1): Meu perfil, Preferências de avisos, Ajuda e suporte e Sair.
+  const st = self.state || {};
+  const aberta = !!st.menuConta;
+  const CAB = { dono: 'Dona titular · atende como Dra. Ana Lima', recepcao: 'Recepção · Clínica Modelo', lucas: 'Recepção · Clínica Modelo', profissional: 'Profissional · Clínica Modelo', marina: 'Profissional · Clínica Modelo' };
+  const voltar = (w) => { const ir = () => { const b = w && w.querySelector ? w.querySelector('#dk-conta-btn') : null; if (b && b.focus) b.focus(); }; ir(); if (typeof setTimeout === 'function') setTimeout(ir, 0); };
+  return {
+    aberta: aberta, expandida: aberta ? 'true' : 'false', disp: aberta ? 'block' : 'none', cab: CAB[chave] || CAB.dono,
+    alternar: () => self.setState(aberta ? { menuConta: false } : { menuConta: true, sino: false }),
+    fechar: () => self.setState({ menuConta: false }),
+    tecla: (e) => {
+      if (!aberta || !e || e.key !== 'Escape') return;
+      const w = e.currentTarget && e.currentTarget.querySelector ? e.currentTarget : (e.target && e.target.closest ? e.target.closest('[data-dk-conta]') : null);
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      self.setState({ menuConta: false });
+      voltar(w);
+    }
+  };
+}
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { prof: 'ana', sel: null, st: {}, nova: 0, escolha: {}, toast: '' };
+}
+// Ajuda e suporte na lista do avatar (RF-SUP-13), como no r10b-cel-chamado.
+ajCel() {
+  const st = this.state || {}; const set = (o) => this.setState(o); const ab = !!st.ajConta;
+  const IC = { central: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11', chamados: 'M4 5h16v11H8l-4 4z', novo: 'M12 5v14M5 12h14', tour: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z', passos: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2' };
+  const AJ = [['central', 'Central de ajuda', 'r10b-central.dc.html'], ['chamados', 'Meus chamados', 'r10b-chamados.dc.html'], ['novo', 'Abrir chamado', 'r10b-chamado-novo.dc.html'], ['tour', 'Rever o tour', 'r7b-tour-dono.dc.html'], ['passos', 'Primeiros passos', 'r11a-inicio-dono.dc.html']];
+  return { exp: ab ? 'true' : 'false', giro: ab ? '180deg' : '0deg', disp: ab ? 'flex' : 'none', alternar: () => set({ ajConta: !ab }),
+    itens: AJ.map((a) => ({ nome: a[1], href: a[2], icone: IC[a[0]], temBadge: a[0] === 'chamados' && 2 > 0, badge: a[0] === 'chamados' && 2 > 0 ? '2' : '' })) };
+}
+renderVals() { return Object.assign(this.renderValsTela(), { aj: this.ajCel() }); }
+renderValsTela() {
+const st = this.state;
+const set = (o) => this.setState(o);
+const hm = (m) => { const t = 480 + m; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+const CH = { Solicitado: 'background:#3F3112;color:#FFD27A;border:1px dashed #B7791F', Agendado: 'background:#333B49;color:#D5DEEA', Confirmado: 'background:#1E4029;color:#9BE5B0', Chegou: 'background:#203A5C;color:#B5D3FF', 'Em atendimento': 'background:#352C5E;color:#D9CCFF', Finalizado: 'background:#4A5468;color:#FFFFFF', Faltou: 'background:#4A2226;color:#FFB3B3', Cancelado: 'background:#3A3D44;color:#C4C8CF;text-decoration:line-through' };
+// Versão A: no escuro o bloco ganha o fundo tingido da situação e uma barra de 4 px na cor viva dela.
+const BX = { 'Solicitado': 'background:#2B2413;border:1.5px dashed #8A6418;border-left:4px solid #FB8C00', 'Agendado': 'background:#252B35;border:1px solid #3A4352;border-left:4px solid #8EA2C0', 'Confirmado': 'background:#1A2B20;border:1px solid #2A4A33;border-left:4px solid #4CAF50', 'Chegou': 'background:#1B2738;border:1px solid #2C4566;border-left:4px solid #42A5F5', 'Em atendimento': 'background:#231F38;border:1px solid #40366E;border-left:4px solid #A78BFA', 'Finalizado': 'background:#262A31;border:1px solid #3A4049;border-left:4px solid #98A2B3', 'Faltou': 'background:#2E1C1F;border:1px solid #5C2A2E;border-left:4px solid #FF5252', 'Cancelado': 'background:repeating-linear-gradient(135deg,#2C2F35 0,#2C2F35 6px,#25272C 6px,#25272C 12px);border:1px solid #3A3D44;border-left:4px solid #6B7079' };
+const PROFS = [
+{ id: 'ana', nome: 'Dra. Ana', ini: 'AL', bg: '#2E1D27', bd: '#4A2338', avt: '#F5B5D3' },
+{ id: 'carla', nome: 'Carla', ini: 'CS', bg: '#1B2733', bd: '#1C3350', avt: '#A9CDF5' },
+{ id: 'bia', nome: 'Beatriz', ini: 'BM', bg: '#172A28', bd: '#143834', avt: '#8FDCCF' }
+];
+const AG = {
+ana: [{ id: 'a1', pac: 'Mariana Alves', srv: 'Avaliação facial', i: 0, f: 30, s: 'Finalizado' }, { id: 'a2', pac: 'Juliana Prado', srv: 'Toxina botulínica', i: 60, f: 105, s: 'Em atendimento', alerta: 'Alergia a lidocaína' }, { id: 'a3', pac: 'Helena Duarte', srv: 'Preenchimento labial · espera 10:25–10:45', i: 120, f: 180, s: 'Confirmado' }, { id: 'a4', pac: 'Sofia Martins', srv: 'Avaliação facial', i: 180, f: 210, s: 'Solicitado', tag: 'Pedido online' }],
+carla: [{ id: 'c1', pac: 'Bianca Rocha', srv: 'Drenagem linfática', i: 0, f: 50, s: 'Faltou' }, { id: 'c2', pac: 'Larissa Costa', srv: 'Drenagem linfática', i: 90, f: 140, s: 'Chegou', tag: 'Chegou 09:12' }, { id: 'c3', pac: 'Camila Reis', srv: 'Drenagem linfática', i: 150, f: 200, s: 'Confirmado' }, { id: 'c4', pac: 'Rafaela Gomes', srv: 'Retorno', i: 165, f: 195, s: 'Agendado', tag: 'Encaixe' }],
+bia: [{ id: 'b1', pac: 'Renata Dias', srv: 'Limpeza de pele', i: 0, f: 60, s: 'Finalizado' }, { id: 'b2', pac: 'Paula Nunes', srv: 'Depilação a laser (axilas)', i: 75, f: 105, s: 'Confirmado', tag: 'Atrasada 5 min' }]
+};
+const EXTRA = {
+ana: [{ t: 'livre', i: 210, f: 240 }],
+carla: [{ t: 'livre', i: 140, f: 150 }, { t: 'bloq', txt: 'Bloqueio · Reunião de equipe', i: 210, f: 240 }],
+bia: [{ t: 'bloq', txt: 'Preparo da sala', i: 60, f: 75 }, { t: 'livre', i: 105, f: 240 }]
+};
+const sOf = (a) => st.st[a.id] || a.s;
+const p = PROFS.find((x) => x.id === st.prof);
+const ags = AG[st.prof];
+const rows = [];
+ags.forEach((a) => rows.push({ k: a.i, ag: a }));
+EXTRA[st.prof].forEach((e) => rows.push({ k: e.i, ex: e }));
+rows.push({ k: 80, agora: true });
+rows.sort((x, y) => x.k - y.k || (x.agora ? -1 : 0));
+const mudar = (a, s, msg) => () => set({ st: Object.assign({}, st.st, { [a.id]: s }), sel: null, toast: msg });
+const linhas = rows.map((r) => {
+if (r.agora) return { ehAgora: true, ehLivre: false, ehBloq: false, ehAg: false };
+if (r.ex && r.ex.t === 'livre') return { ehLivre: true, ehAgora: false, ehBloq: false, ehAg: false, faixa: hm(r.ex.i) + '–' + hm(r.ex.f), go: () => set({ nova: 1, escolha: { hora: hm(r.ex.i) }, toast: '' }) };
+if (r.ex) return { ehBloq: true, ehAgora: false, ehLivre: false, ehAg: false, txt: r.ex.txt, faixa: hm(r.ex.i) + '–' + hm(r.ex.f) };
+const a = r.ag; const s = sOf(a);
+let box = BX[s];
+return { ehAg: true, ehAgora: false, ehLivre: false, ehBloq: false, ini: hm(a.i), fim: hm(a.f), pac: a.pac, srv: a.srv, s: s, chip: CH[s], tag: a.tag || '', tagCor: a.tag === 'Encaixe' ? '#9EDCF2' : a.tag === 'Pedido online' ? '#FFD27A' : a.tag && a.tag.indexOf('Atrasada') === 0 ? '#FF5252' : '#B5D3FF', alerta: !!a.alerta, box: box, aria: a.pac + ', ' + hm(a.i) + ', ' + s, go: () => set({ sel: a.id, nova: 0 }) };
+});
+const profs = PROFS.map((x) => { const on = x.id === st.prof; const n = AG[x.id].length; return { nome: x.nome, ini: x.ini, av: x.bd, avt: x.avt, qtd: n + ' hoje', on: on, sub: on ? '#00C8FF' : '#AAAAAA', css: on ? 'border:1.5px solid #00C8FF;background:#32343B;color:#00C8FF' : 'border:1px solid #3A3D44;background:#25272C;color:#FFFFFF', go: () => set({ prof: x.id, sel: null }) }; });
+const AGORA = { ana: 'Juliana Prado em atendimento. Próxima: Helena Duarte, 10:00.', carla: 'Larissa Costa chegou e espera. Horário dela: 09:30.', bia: 'Paula Nunes está 5 min atrasada.' };
+const BTN = 'border:1px solid #70757E;background:#25272C;color:#FFFFFF';
+const PRI = 'border:0;background:#00C8FF;color:#0B0D10';
+let det = null; let tit = ''; let sub = '';
+if (st.sel) {
+const a = ags.find((x) => x.id === st.sel);
+if (a) {
+const s = sOf(a);
+tit = a.pac; sub = a.srv + ' · ' + hm(a.i) + '–' + hm(a.f) + ' · ' + p.nome;
+const ac = [];
+if (s === 'Solicitado') { ac.push({ t: 'Aprovar', go: mudar(a, 'Agendado', 'Pedido aprovado. A paciente recebe o aviso.'), css: PRI }); ac.push({ t: 'Recusar', go: mudar(a, 'Cancelado', 'Pedido recusado.'), css: BTN }); }
+if (s === 'Agendado') ac.push({ t: 'Confirmar', go: mudar(a, 'Confirmado', 'Presença confirmada.'), css: PRI });
+if (s === 'Agendado' || s === 'Confirmado') { ac.push({ t: 'Chegou', go: mudar(a, 'Chegou', a.pac + ' chegou. ' + p.nome + ' recebe o aviso.'), css: s === 'Confirmado' ? PRI : BTN }); ac.push({ t: 'WhatsApp', go: () => set({ toast: 'WhatsApp aberto com a mensagem pronta.' }), css: BTN }); ac.push({ t: 'Remarcar', go: () => set({ sel: null, nova: 3, escolha: { pac: a.pac, srv: a.srv } }), css: BTN }); ac.push({ t: 'Faltou', go: mudar(a, 'Faltou', 'Falta registrada.'), css: BTN }); ac.push({ t: 'Cancelar', go: mudar(a, 'Cancelado', 'Cancelado pela clínica. Motivo: imprevisto da paciente.'), css: 'border:1px solid #8A3A3F;background:#25272C;color:#FF5252' }); }
+if (s === 'Faltou' || s === 'Cancelado') ac.push({ t: 'Desfazer engano', go: mudar(a, 'Agendado', 'Voltou para Agendado. Fica na auditoria.'), css: BTN });
+const ehAna = st.prof === 'ana';
+det = { alerta: a.alerta || '', s: s, chip: CH[s], acoes: ac, link: ehAna && s === 'Em atendimento' ? 'Abrir atendimento' : ehAna && s === 'Chegou' ? 'Iniciar atendimento' : '', nota: !ehAna && (s === 'Chegou' || s === 'Em atendimento') ? 'Só ' + p.nome + ' inicia e finaliza este atendimento.' : '' };
+}
+}
+const NOMES = ['Paciente', 'Serviço', 'Horário'];
+const etapas = NOMES.map((n, i) => ({ nome: n, cor: i + 1 <= st.nova ? '#00C8FF' : '#AAAAAA', barra: i + 1 <= st.nova ? '#00C8FF' : '#3A3D44' }));
+const E = st.escolha;
+let opcoes = [];
+const OPC = 'border:1px solid #3A3D44;background:#25272C;color:#FFFFFF';
+if (st.nova === 1) opcoes = [['Rafaela Gomes', 'Última visita em 12/11'], ['Helena Duarte', 'Paciente desde 2025'], ['Renata Dias', 'Veio hoje às 08:00']].map((x) => ({ t: x[0], d: x[1], css: OPC, go: () => set({ nova: 2, escolha: Object.assign({}, E, { pac: x[0] }) }) }));
+const SV = { ana: [['Avaliação facial', '30 min · R$ 150'], ['Toxina botulínica', '45 min · R$ 1.200'], ['Preenchimento labial', '60 min · R$ 1.500'], ['Retorno', '30 min · sem custo']], carla: [['Drenagem linfática', '50 min · R$ 150'], ['Retorno', '30 min · sem custo']], bia: [['Limpeza de pele', '60 min · R$ 180'], ['Depilação a laser (axilas)', '30 min · R$ 120'], ['Retorno', '30 min · sem custo']] };
+if (st.nova === 2) opcoes = SV[st.prof].map((x) => ({ t: x[0], d: x[1], css: OPC, go: () => set({ nova: 3, escolha: Object.assign({}, E, { srv: x[0] }) }) }));
+if (st.nova === 3) opcoes = (E.hora ? [E.hora, '13:00', '14:30'] : ({ ana: ['11:30', '13:00', '14:30'], carla: ['10:20', '13:00', '14:30'], bia: ['09:45', '10:30', '13:00'] })[st.prof]).map((h) => ({ t: h, d: p.nome + ' · livre', css: OPC, go: () => set({ nova: 0, toast: (E.pac || 'Paciente') + ' agendada às ' + h + ' com ' + p.nome + '. Envie a confirmação pelo WhatsApp.' }) }));
+const folha = !!det || st.nova > 0;
+if (st.nova) { tit = 'Novo agendamento'; sub = st.nova === 1 ? 'Busque ou cadastre a paciente' : st.nova === 2 ? (E.pac || '') + ' · escolha o serviço' : (E.pac || '') + ' · ' + (E.srv || '') + ' · ' + p.nome; }
+const NAVD = [
+['Início', 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+['Agenda', 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18'],
+['Pacientes', 'M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2'],
+['Financeiro', 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2'],
+['Mais', 'M5 12h.01M12 12h.01M19 12h.01']
+];
+const nav = NAVD.map((n) => ({ label: n[0], d: n[1], href: ({ 'Início': 'r11a-cel-inicio-dono.dc.html', 'Agenda': 'r11a-cel-agenda.dc.html', 'Pacientes': 'r2a-lista.dc.html', 'Financeiro': 'r11a-cel-caixa.dc.html' })[n[0]] || '#', cur: n[0] === 'Agenda' ? 'page' : 'false', css: n[0] === 'Agenda' ? 'color:#00C8FF' : 'color:#C4C8CF' }));
+return {
+contaMenu: dkConta(this, 'dono'),
+profs: profs, linhas: linhas, agora: AGORA[st.prof], nav: nav,
+folha: folha, folhaTitulo: tit, folhaSub: sub, det: st.nova ? null : det, temDet: !st.nova && !!det, nova: st.nova > 0, passo1: st.nova === 1, etapas: etapas, opcoes: opcoes,
+fechar: () => set({ sel: null, nova: 0 }),
+abrirNova: () => set({ nova: 1, sel: null, escolha: {} }),
+quick: () => set({ nova: 2, escolha: Object.assign({}, st.escolha, { pac: 'Nova paciente' }), toast: 'Cadastro rápido: só nome e celular.' }),
+toggleSino: () => set({ menuConta: false, toast: '5 avisos: pedido online da Sofia, confirmação da Paula, pagamento da Mariana e mais 2.' }),
+toast: st.toast, fecharToast: () => set({ toast: '' })
+};
+}
+}
+</script>
+</body>
+</html>

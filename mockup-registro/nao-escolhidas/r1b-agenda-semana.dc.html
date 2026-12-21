@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Agenda da semana</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;min-height:100vh;box-sizing:border-box;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex">
+
+<nav aria-label="Menu principal" style="width:64px;flex:none;background:#FFFFFF;border-right:1px solid #E1E4E8;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;box-sizing:border-box">
+<div aria-hidden="true" style="width:36px;height:36px;border-radius:10px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:18px;font-weight:700;margin-bottom:12px">D</div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="9">
+<a href="{{n.href}}" title="{{n.label}}" aria-label="{{n.label}}" aria-current="{{n.cur}}" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;{{n.css}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg></a>
+</sc-for>
+</nav>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+<header style="min-height:60px;flex:none;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 20px;box-sizing:border-box">
+<span style="font-size:14px;font-weight:500">Clínica Modelo</span>
+<label style="flex:1 1 180px;min-width:0;max-width:420px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;background:#F0F2F5;color:#616161"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"></path></svg><input type="search" aria-label="Buscar paciente" placeholder="Buscar paciente por nome, CPF ou celular" style="flex:1;min-width:0;border:0;background:transparent;outline:none;font:400 14px 'Roboto',sans-serif"></label>
+<a href="r1b-agenda-dia.dc.html" aria-label="Avisos, 6 não lidos (abre na agenda do dia)" style="margin-left:auto;position:relative;width:40px;height:40px;box-sizing:border-box;border-radius:10px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font:700 11px 'Roboto',sans-serif;display:flex;align-items:center;justify-content:center">6</span></a>
+<span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#F3C6DA;color:#6B1D45;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">AL</span>
+</header>
+
+<main style="flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<h1 style="margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600">Agenda</h1>
+<div style="display:flex;align-items:center;gap:4px">
+<button type="button" aria-label="Semana anterior" style="width:34px;height:34px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="font-size:15px;font-weight:500;padding:0 8px">7 a 12 de dezembro</span>
+<button type="button" aria-label="Próxima semana" style="width:34px;height:34px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div role="group" aria-label="Visualização" style="display:flex;border:1px solid #E1E4E8;border-radius:10px;overflow:hidden;background:#FFFFFF"><a href="r1b-agenda-dia.dc.html" style="padding:8px 14px;font-size:14px;color:#1A1A2E;text-decoration:none">Dia</a><span aria-current="page" style="padding:8px 14px;font-size:14px;font-weight:500;background:#E3F2FD;color:#1565C0">Semana</span></div>
+<div role="radiogroup" aria-label="Profissional" style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;padding:4px;border-radius:12px;background:#FFFFFF;border:1px solid #E1E4E8">
+<sc-for list="{{profs}}" as="p" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{p.on}}" onClick="{{p.go}}" style="height:34px;display:flex;align-items:center;gap:8px;padding:0 12px 0 4px;border-radius:9px;border:0;font:500 13px 'Roboto',sans-serif;{{p.css}}"><span aria-hidden="true" style="width:26px;height:26px;border-radius:50%;background:{{p.av}};color:{{p.avt}};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{p.ini}}</span>{{p.nome}}</button></sc-for>
+</div>
+</div>
+
+<sc-if value="{{sel}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:#FFFFFF;border:1px solid #90CAF9">
+<span style="font-size:14px;font-weight:700">{{sel.quando}}</span><span style="font-size:14px">{{sel.pac}} · {{sel.srv}}</span><span style="font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;{{sel.chip}}">{{sel.s}}</span>
+<span style="margin-left:auto;display:flex;gap:14px"><a href="r1b-agenda-dia.dc.html" style="font-size:13px;font-weight:500">Abrir o dia</a><button type="button" onClick="{{limpar}}" style="border:0;background:transparent;padding:0;color:#1565C0;font:500 13px 'Roboto',sans-serif">Fechar</button></span>
+</div>
+</sc-if>
+
+<section aria-label="Semana de {{profNome}}" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;padding:12px 12px 14px;box-sizing:border-box;overflow-x:auto">
+<div style="min-width:760px">
+<div style="display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:6px;margin-bottom:8px">
+<span></span>
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:10px;background:{{d.bg}}"><span style="font-size:13px;font-weight:700;color:{{d.cor}}">{{d.nome}}</span><span style="font-size:12px;color:#4B5563">{{d.resumo}}</span></div></sc-for>
+</div>
+<div style="position:relative;display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:6px;height:590px">
+<div style="position:relative"><sc-for list="{{horas}}" as="h" hint-placeholder-count="8"><span style="position:absolute;right:6px;top:{{h.top}}px;font-size:12px;color:#616161">{{h.txt}}</span></sc-for></div>
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="6">
+<div style="position:relative;border:1px solid {{d.bd}};border-radius:10px;background-color:#FFFFFF;background-image:repeating-linear-gradient(to bottom,#DDE1E6 0,#DDE1E6 1px,transparent 1px,transparent 84px),repeating-linear-gradient(to bottom,#F0F1F4 0,#F0F1F4 1px,transparent 1px,transparent 42px)">
+<sc-if value="{{d.hoje}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;left:-4px;right:0;top:112px;height:2px;background:#1976D2"></div><span aria-hidden="true" style="position:absolute;left:-6px;top:108px;width:10px;height:10px;border-radius:50%;background:#1976D2"></span></sc-if>
+<sc-for list="{{d.faixas}}" as="e"><div style="position:absolute;left:3px;right:3px;top:{{e.top}}px;height:{{e.h}}px;box-sizing:border-box;border-radius:7px;border:1px solid #E4E7EC;background:repeating-linear-gradient(135deg,#F2F4F7 0,#F2F4F7 6px,#FFFFFF 6px,#FFFFFF 12px);padding:4px 6px;font-size:11px;font-weight:500;color:#475467;overflow:hidden">{{e.txt}}</div></sc-for>
+<sc-for list="{{d.ags}}" as="a"><button type="button" onClick="{{a.go}}" aria-label="{{a.aria}}" style="position:absolute;top:{{a.top}}px;height:{{a.h}}px;{{a.pos}};box-sizing:border-box;border-radius:7px;padding:3px 6px;text-align:left;overflow:hidden;display:flex;flex-direction:column;font:400 11px 'Roboto',sans-serif;color:#1A1A2E;{{a.box}}"><span style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;{{a.risco}}">{{a.pac}}</span><span style="color:#4B5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{a.hora}} · {{a.s}}</span></button></sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#4B5563">
+<sc-for list="{{legenda}}" as="l"><span style="display:flex;align-items:center;gap:6px"><span aria-hidden="true" style="width:12px;height:12px;border-radius:3px;{{l.css}}"></span>{{l.t}}</span></sc-for>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { prof: 'ana', sel: null };
+}
+renderVals() {
+const st = this.state;
+const set = (o) => this.setState(o);
+const PX = 1.4;
+const hm = (m) => { const t = 480 + m; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+const CH = {
+Solicitado: 'background:#FEF3C7;color:#92400E', Agendado: 'background:#E9EDF3;color:#344054', Confirmado: 'background:#DCFCE7;color:#166534',
+Chegou: 'background:#DBEAFE;color:#1E40AF', 'Em atendimento': 'background:#EDE9FE;color:#5B21B6', Finalizado: 'background:#344054;color:#FFFFFF',
+Faltou: 'background:#FEE2E2;color:#991B1B', Cancelado: 'background:#F2F4F7;color:#475467'
+};
+const PROFS = [
+{ id: 'ana', nome: 'Dra. Ana Lima', ini: 'AL', bg: '#FCEFF5', bd: '#F3C6DA', avt: '#6B1D45' },
+{ id: 'carla', nome: 'Carla Souza', ini: 'CS', bg: '#EAF3FD', bd: '#C3DAF5', avt: '#123E6B' },
+{ id: 'bia', nome: 'Beatriz Melo', ini: 'BM', bg: '#E6F6F4', bd: '#B5E0DA', avt: '#0E4A43' }
+];
+const D = {
+ana: [
+[0, 0, 30, 'Juliana Prado', 'Avaliação facial', 'Finalizado'], [0, 60, 105, 'Camila Reis', 'Toxina botulínica', 'Finalizado'], [0, 120, 180, 'Sofia Martins', 'Preenchimento labial', 'Finalizado'],
+[1, 0, 30, 'Mariana Alves', 'Avaliação facial', 'Finalizado'], [1, 60, 105, 'Juliana Prado', 'Toxina botulínica', 'Em atendimento'], [1, 120, 180, 'Helena Duarte', 'Preenchimento labial', 'Confirmado'], [1, 180, 210, 'Sofia Martins', 'Avaliação facial', 'Solicitado'],
+[2, 30, 75, 'Renata Dias', 'Toxina botulínica', 'Agendado'], [2, 90, 120, 'Paula Nunes', 'Avaliação facial', 'Confirmado'], [2, 330, 390, 'Bianca Rocha', 'Preenchimento labial', 'Agendado'],
+[4, 0, 30, 'Larissa Costa', 'Avaliação facial', 'Agendado'], [4, 60, 105, 'Rafaela Gomes', 'Toxina botulínica', 'Agendado'], [4, 300, 330, 'Helena Duarte', 'Retorno', 'Agendado'],
+[5, 30, 60, 'Mariana Alves', 'Retorno', 'Solicitado']
+],
+carla: [
+[0, 0, 50, 'Helena Duarte', 'Drenagem linfática', 'Finalizado'], [0, 60, 110, 'Mariana Alves', 'Drenagem linfática', 'Finalizado'], [0, 150, 180, 'Renata Dias', 'Retorno', 'Faltou'],
+[1, 0, 50, 'Bianca Rocha', 'Drenagem linfática', 'Faltou'], [1, 90, 140, 'Larissa Costa', 'Drenagem linfática', 'Chegou'], [1, 150, 200, 'Camila Reis', 'Drenagem linfática', 'Confirmado', 'esq'], [1, 165, 195, 'Rafaela Gomes', 'Retorno', 'Agendado', 'dir'], [1, 300, 350, 'Paula Nunes', 'Drenagem linfática', 'Agendado'],
+[2, 30, 80, 'Paula Nunes', 'Drenagem linfática', 'Agendado'], [2, 120, 170, 'Juliana Prado', 'Drenagem linfática', 'Confirmado'],
+[3, 60, 110, 'Sofia Martins', 'Drenagem linfática', 'Agendado'], [3, 360, 410, 'Helena Duarte', 'Drenagem linfática', 'Agendado'],
+[4, 0, 50, 'Camila Reis', 'Drenagem linfática', 'Confirmado'], [4, 300, 350, 'Larissa Costa', 'Drenagem linfática', 'Agendado'],
+[5, 30, 80, 'Rafaela Gomes', 'Drenagem linfática', 'Solicitado']
+],
+bia: [
+[0, 0, 60, 'Renata Dias', 'Limpeza de pele', 'Finalizado'], [0, 90, 120, 'Paula Nunes', 'Depilação a laser', 'Finalizado'],
+[1, 0, 60, 'Renata Dias', 'Limpeza de pele', 'Finalizado'], [1, 75, 105, 'Paula Nunes', 'Depilação a laser', 'Confirmado'],
+[2, 60, 120, 'Camila Reis', 'Limpeza de pele', 'Agendado'], [2, 150, 180, 'Larissa Costa', 'Depilação a laser', 'Agendado'],
+[3, 0, 60, 'Juliana Prado', 'Limpeza de pele', 'Confirmado'], [3, 300, 330, 'Sofia Martins', 'Depilação a laser', 'Agendado'],
+[4, 120, 150, 'Bianca Rocha', 'Depilação a laser', 'Agendado']
+]
+};
+const BLOQ = { carla: [[1, 210, 240, 'Reunião de equipe'], [4, 360, 420, 'Curso externo']], ana: [[3, 0, 420, 'Bloqueio · Congresso de harmonização (dia todo)']], bia: [] };
+const DIAS = ['Seg, 7', 'Ter, 8', 'Qua, 9', 'Qui, 10', 'Sex, 11', 'Sáb, 12'];
+const p = PROFS.find((x) => x.id === st.prof);
+const lista = D[st.prof];
+const dias = DIAS.map((nome, di) => {
+const hoje = di === 1;
+const sab = di === 5;
+const fx = [];
+const its = lista.filter((x) => x[0] === di);
+const bls = BLOQ[st.prof].filter((b) => b[0] === di);
+const diaTodo = bls.some((b) => b[1] === 0 && b[2] === 420);
+if (sab) fx.push({ txt: 'Fechado', i: 240, f: 420 }); else if (!diaTodo) fx.push({ txt: 'Intervalo', i: 240, f: 300 });
+its.filter((x) => x[4] === 'Limpeza de pele').forEach((x) => fx.push({ txt: 'Preparo', i: x[2], f: x[2] + 15 }));
+bls.forEach((b) => fx.push({ txt: b[3], i: b[1], f: b[2] }));
+const occ = new Array(28).fill(false);
+fx.forEach((e) => { for (let k = Math.floor(e.i / 15); k < Math.ceil(e.f / 15); k++) occ[k] = true; });
+if (sab) for (let k = 16; k < 28; k++) occ[k] = true;
+its.forEach((x) => { if (x[5] !== 'Cancelado') for (let k = Math.floor(x[1] / 15); k < Math.ceil(x[2] / 15); k++) occ[k] = true; });
+let livres = occ.filter((o) => !o).length * 15;
+if (hoje) livres = occ.slice(6).filter((o) => !o).length * 15;
+const lh = Math.floor(livres / 60) + 'h' + (livres % 60 ? String(livres % 60).padStart(2, '0') : '');
+const nh = its.length === 1 ? '1 horário' : its.length + ' horários';
+const resumo = di === 0 ? nh + ' · passou' : diaTodo ? 'Dia bloqueado' : nh + ' · ' + (livres ? lh + ' livres' : 'lotado');
+const ags = its.map((x, k) => {
+const id = st.prof + di + '-' + k;
+const s = x[5];
+let box = 'background:' + p.bg + ';border:1px solid ' + p.bd;
+if (s === 'Solicitado') box = 'background:#FFFFFF;border:1.5px dashed #B45309';
+if (s === 'Faltou') box = 'background:#FFF5F5;border:1px solid #FECACA';
+if (st.sel && st.sel.id === id) box += ';outline:2px solid #1976D2;outline-offset:1px';
+const hora = hm(x[1]) + '–' + hm(x[2]);
+return { pac: x[3], hora: hm(x[1]), s: s, top: Math.round(x[1] * PX) + 1, h: Math.round((x[2] - x[1]) * PX) - 2, pos: x[6] === 'esq' ? 'left:3px;right:calc(50% + 1px)' : x[6] === 'dir' ? 'left:calc(50% + 1px);right:3px' : 'left:3px;right:3px', box: box, risco: s === 'Faltou' ? 'text-decoration:line-through' : '', aria: nome + ', ' + hora + ', ' + x[3] + ', ' + x[4] + ', ' + s, go: () => set({ sel: { id: id, quando: nome + ' · ' + hora, pac: x[3], srv: x[4], s: s, chip: CH[s] } }) };
+});
+const faixas = fx.map((e) => ({ txt: e.txt, top: Math.round(e.i * PX) + 1, h: Math.round((e.f - e.i) * PX) - 2 }));
+return { nome: hoje ? nome + ' · hoje' : nome, resumo: resumo, hoje: hoje, ags: ags, faixas: faixas, bg: hoje ? '#E3F2FD' : 'transparent', cor: hoje ? '#1565C0' : '#1A1A2E', bd: hoje ? '#90CAF9' : '#E1E4E8' };
+});
+const profs = PROFS.map((x) => { const on = x.id === st.prof; return { nome: x.nome, ini: x.ini, av: x.bd, avt: x.avt, on: on, css: on ? 'background:#E3F2FD;color:#1565C0' : 'background:transparent;color:#1A1A2E', go: () => set({ prof: x.id, sel: null }) }; });
+const NAVD = [
+['Início', 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+['Agenda', 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18'],
+['Pacientes', 'M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2'],
+['Vendas', 'M3 4h18l-7 8.5V19l-4 2v-8.5z'],
+['Financeiro', 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2'],
+['Relatórios', 'M4 20V10M10 20V4M16 20v-7M21 20H3'],
+['Estoque', 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],
+['Configurações', 'M4 7h10M18 7h2M4 17h4M12 17h8M14 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
+['Administração', 'M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z']
+];
+const nav = NAVD.map((n) => ({ label: n[0], d: n[1], href: n[0] === 'Agenda' ? 'r1b-agenda-dia.dc.html' : '#', cur: n[0] === 'Agenda' ? 'page' : 'false', css: n[0] === 'Agenda' ? 'background:#E3F2FD;color:#1565C0' : 'color:#4B5262' }));
+const horas = [];
+for (let h = 0; h <= 7; h++) horas.push({ txt: hm(h * 60), top: h === 7 ? 574 : Math.round(h * 60 * PX) + 2 });
+const legenda = [
+{ t: 'Agendamento', css: 'background:' + p.bg + ';border:1px solid ' + p.bd },
+{ t: 'Pedido online', css: 'background:#FFFFFF;border:1.5px dashed #B45309' },
+{ t: 'Falta', css: 'background:#FFF5F5;border:1px solid #FECACA' },
+{ t: 'Bloqueio, intervalo ou fechado', css: 'background:repeating-linear-gradient(135deg,#E4E7EC 0,#E4E7EC 3px,#FFFFFF 3px,#FFFFFF 6px);border:1px solid #E4E7EC' }
+];
+return { nav: nav, profs: profs, dias: dias, horas: horas, legenda: legenda, profNome: p.nome, sel: st.sel, limpar: () => set({ sel: null }) };
+}
+}
+</script>
+</body>
+</html>

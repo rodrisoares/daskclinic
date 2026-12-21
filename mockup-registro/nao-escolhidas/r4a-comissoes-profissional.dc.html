@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meus números</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+</style>
+</helmet>
+<div style="min-height:800px;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-wrap:wrap;align-items:stretch">
+<nav aria-label="Menu do profissional" style="flex:1 1 232px;background:#FFFFFF;border-right:1px solid #E1E4E8;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:8px;padding:4px 8px 18px"><div style="width:30px;height:30px;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</div><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span></div>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Início</a>
+<a href="r1a-agenda-profissional.dc.html" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18"></path></svg>Minha agenda</a>
+<a href="r2a-paciente-profissional.dc.html" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2"></path></svg>Pacientes</a>
+<a href="r4a-comissoes-profissional.dc.html" aria-current="page" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;font-weight:500;color:#1565C0;background:#E3F2FD;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"></path></svg>Meus números</a>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid #E1E4E8;padding-top:10px">
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;color:#3D4250;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg>Ajuda e suporte</a>
+<div style="display:flex;align-items:center;gap:10px;padding:8px 10px"><span style="width:32px;height:32px;flex:none;border-radius:50%;background:#C3DAF5;color:#123E6B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">CS</span><span style="display:flex;flex-direction:column"><span style="font-size:13px;font-weight:500">Carla Souza</span><span style="font-size:12px;color:#616161">Profissional</span></span></div>
+</div>
+</nav>
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;position:relative">
+<header style="min-height:64px;flex:none;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 24px">
+<button type="button" style="height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif">Clínica Modelo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+<label for="busca-topo" style="flex:1 1 200px;max-width:420px;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:#F0F2F5;color:#616161"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zm9 15.5-4.2-4.2"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar</span><input id="busca-topo" type="search" placeholder="Buscar paciente por nome, CPF ou celular" style="flex:1;min-width:0;border:0;background:transparent;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;outline-offset:2px"></label>
+<div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+<button type="button" onClick="{{ toggleSino }}" aria-expanded="{{ sino }}" aria-label="Avisos, 3 não lidos" style="position:relative;width:40px;height:40px;border-radius:50%;border:1px solid #E1E4E8;background:#FFFFFF;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"></path></svg><span style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B42318;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span></button>
+<span style="width:36px;height:36px;border-radius:50%;background:#C3DAF5;color:#123E6B;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">CS</span>
+</div>
+</header>
+<sc-if value="{{ sino }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Avisos" style="position:absolute;top:58px;right:20px;width:400px;max-width:calc(100% - 40px);box-sizing:border-box;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,0.16);z-index:40;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E1E4E8"><h2 style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Avisos</h2><button type="button" onClick="{{ toggleSino }}" style="border:0;background:transparent;padding:0;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer;text-decoration:none">Fechar</button></div>
+<ul style="list-style:none;margin:0;padding:4px 0;max-height:440px;overflow:auto">
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#DCFCE7;color:#166534;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2"></path></svg></span><a href="r4a-comissoes-profissional.dc.html" style="flex:1;text-decoration:none;color:#1A1A2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Comissão de novembro marcada como paga</span><span style="font-size:13px;color:#3D4250">R$ 3.420,00 pelo PIX, em 05/12.</span><span style="font-size:12px;color:#616161">05/12 · não lido</span></a></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#E3F2FD;color:#1565C0;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Novo agendamento pelo link</span><span style="font-size:13px;color:#3D4250">Helena Duarte, Drenagem linfática, hoje 13:00.</span><span style="font-size:12px;color:#616161">07:52 · não lido</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#F5FAFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#DCFCE7;color:#166534;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Paciente confirmou presença pelo link</span><span style="font-size:13px;color:#3D4250">Larissa Costa confirmou quinta, 10/12, 09:30.</span><span style="font-size:12px;color:#616161">07:40 · não lido</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#FFFFFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#E3F2FD;color:#1565C0;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Mudança na sua agenda por outra pessoa</span><span style="font-size:13px;color:#3D4250">Fernanda Lopes passou Camila Reis para sexta, 15:00.</span><span style="font-size:12px;color:#616161">Ontem</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#FFFFFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#DCFCE7;color:#166534;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Orçamento aprovado ou recusado</span><span style="font-size:13px;color:#3D4250">Renata Dias aprovou 10 sessões de drenagem.</span><span style="font-size:12px;color:#616161">Ontem</span></span></li>
+<li style="display:flex;gap:10px;padding:10px 16px;background:#FFFFFF"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#F2F4F7;color:#344054;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500">Segurança</span><span style="font-size:13px;color:#3D4250">Acesso por aparelho novo: iPhone, hoje 07:40.</span><span style="font-size:12px;color:#616161">07:40</span></span></li>
+</ul>
+<div style="display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid #E1E4E8"><a href="#" style="font-size:13px;font-weight:500">Ver todos os avisos</a><a href="#" style="font-size:13px;font-weight:500">Preferências de avisos</a></div>
+</div>
+</sc-if>
+<main style="padding:20px 24px 24px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+<div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:'Sora',sans-serif;font-size:24px;font-weight:600">Meus números</h1><span style="font-size:13px;color:#616161">Só os seus atendimentos e as suas comissões. Os números da clínica e das outras profissionais não aparecem aqui.</span></div>
+<button type="button" onClick="{{ abrirAviso }}" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.3z"></path></svg>Tenho uma dúvida</button>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+<sc-for list="{{ tiles }}" as="k" hint-placeholder-count="4">
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:13px;color:#616161">{{ k.rot }}</span><span style="font-family:'Roboto',sans-serif;font-size:24px;font-weight:600;color:#1A1A2E">{{ k.val }}</span><span style="font-size:12px;color:#616161">{{ k.sub }}</span></div>
+</sc-for>
+</div>
+
+<div role="tablist" aria-label="Assunto" style="display:flex;gap:2px;border-bottom:1px solid #E1E4E8">
+<sc-for list="{{ abas }}" as="a" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ a.on }}" onClick="{{ a.pick }}" style="height:40px;padding:0 14px;border:0;border-bottom:2px solid {{ a.linha }};margin-bottom:-1px;background:transparent;color:{{ a.fg }};font:500 14px 'Roboto',sans-serif;cursor:pointer">{{ a.nome }}</button></sc-for>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px">
+
+<sc-if value="{{ abaMes }}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="t-mes" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #E1E4E8">
+<h2 id="t-mes" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600;margin-right:auto">{{ tituloMes }}</h2>
+<label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#3D4250">Período<select value="{{ periodo }}" onChange="{{ setPeriodo }}" style="height:36px;padding:0 8px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"><option value="Dezembro (parcial)">Dezembro, até hoje</option><option value="Novembro">Novembro</option></select></label>
+<sc-if value="{{ dez }}" hint-placeholder-val="{{ true }}"><label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#3D4250">Serviço<select value="{{ serv }}" onChange="{{ setServ }}" style="height:36px;padding:0 8px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E"><option value="Todos">Todos</option><option value="Drenagem linfática">Drenagem linfática</option><option value="Massagem modeladora">Massagem modeladora</option></select></label></sc-if>
+</div>
+
+<sc-if value="{{ dez }}" hint-placeholder-val="{{ true }}">
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:13px;min-width:620px">
+<thead><tr style="background:#F8F9FB;color:#3D4250">
+<th aria-sort="{{ so.data.aria }}" style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap"><button type="button" onClick="{{ so.data.fn }}" style="border:0;background:transparent;padding:0;font:500 13px 'Roboto',sans-serif;color:#3D4250;cursor:pointer">Data {{ so.data.seta }}</button></th>
+<th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Paciente</th>
+<th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Serviço</th>
+<th aria-sort="{{ so.valor.aria }}" style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap"><button type="button" onClick="{{ so.valor.fn }}" style="border:0;background:transparent;padding:0;font:500 13px 'Roboto',sans-serif;color:#3D4250;cursor:pointer">Valor pago {{ so.valor.seta }}</button></th>
+<th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Regra</th>
+<th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Sua comissão</th>
+<th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Ação</span></th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ linhas }}" as="l" hint-placeholder-count="5">
+<tr style="background:{{ l.bg }}"><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:left">{{ l.data }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;font-weight:500">{{ l.pac }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle">{{ l.serv }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">{{ l.pago }}<sc-if value="{{ l.temTaxa }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#616161;font-weight:400">{{ l.taxa }}</div></sc-if></td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:#3D4250">{{ l.regra }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600">{{ l.com }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right"><button type="button" onClick="{{ l.avisar }}" aria-label="{{ l.aria }}" style="border:0;background:transparent;padding:0;color:#1565C0;font:500 13px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap">Dúvida?</button></td></tr>
+</sc-for>
+</tbody>
+<tfoot><tr><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8" colspan="3">{{ rodape.qtd }}</td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">{{ rodape.pago }}</td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8"></td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">{{ rodape.com }}</td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8"></td></tr></tfoot>
+</table>
+</div>
+<div style="padding:10px 16px;font-size:13px;color:#3D4250;border-top:1px solid #E1E4E8">Dezembro ainda está aberto. O acerto fecha em 31/12 e é pago pela clínica no dia 05/01.</div>
+</sc-if>
+
+<sc-if value="{{ nov }}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px">
+<thead><tr style="background:#F8F9FB;color:#3D4250"><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Serviço</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Atendimentos</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Valor pago</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Regra</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Sua comissão</th></tr></thead>
+<tbody>
+<sc-for list="{{ resumoNov }}" as="l" hint-placeholder-count="2"><tr><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;font-weight:500">{{ l.serv }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">{{ l.n }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">{{ l.pago }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:#3D4250">40%</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600">{{ l.com }}</td></tr></sc-for>
+</tbody>
+<tfoot><tr><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8">Total</td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">57</td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">8.550,00</td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8"></td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">R$ 3.420,00</td></tr></tfoot>
+</table>
+</div>
+<div style="padding:12px 16px;border-top:1px solid #E1E4E8"><div role="status" style="display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:10px;background:#ECFDF3;border:1px solid #ABEFC6;color:#085D3A;font-size:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg><span>Acerto de novembro pago em 05/12, pelo PIX: R$ 3.420,00.</span></div></div>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{ abaAcertos }}" hint-placeholder-val="{{ false }}">
+<section aria-labelledby="t-acertos" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #E1E4E8"><h2 id="t-acertos" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Acertos recebidos</h2></div>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:13px;min-width:600px">
+<thead><tr style="background:#F8F9FB;color:#3D4250"><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Mês</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Atendimentos</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Valor pago</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:right;border-bottom:1px solid #E1E4E8;white-space:nowrap">Comissão</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Pago em</th><th style="padding:0 12px;height:38px;font-weight:500;text-align:left;border-bottom:1px solid #E1E4E8;white-space:nowrap">Forma</th></tr></thead>
+<tbody>
+<sc-for list="{{ acertos }}" as="a" hint-placeholder-count="3"><tr><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;font-weight:500">{{ a.mes }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">{{ a.n }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">{{ a.pago }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600">{{ a.com }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:left">{{ a.em }}</td><td style="padding:9px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle">{{ a.forma }}</td></tr></sc-for>
+</tbody>
+<tfoot><tr><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8">Setembro a novembro</td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">158</td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">23.575,00</td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">R$ 9.430,00</td><td style="padding:10px 12px;font-weight:600;background:#F8F9FB;border-top:1px solid #E1E4E8" colspan="2"></td></tr></tfoot>
+</table>
+</div>
+</section>
+</sc-if>
+
+<div style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:#3D4250">
+<strong style="font-size:14px;color:#1A1A2E;font-weight:600">Sua regra</strong>
+<span>40% sobre o valor que a paciente pagou, em drenagem linfática e massagem modeladora. Se a paciente paga só uma parte, a comissão é sobre o que entrou; o resto entra quando ela quitar. A clínica paga no dia 5 do mês seguinte.</span>
+<span>Pagamento estornado cancela a comissão dele. A regra é definida pela dona da clínica.</span>
+</div>
+</div>
+
+<sc-if value="{{ painelAberto }}" hint-placeholder-val="{{ false }}">
+<aside aria-labelledby="t-aviso" style="flex:1 1 360px;min-width:0;max-width:100%;background:#FFFFFF;border:1px solid #E1E4E8;border-radius:12px;display:flex;flex-direction:column">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #E1E4E8">
+<div style="display:flex;flex-direction:column;gap:3px"><h2 id="t-aviso" style="margin:0;font-family:'Sora',sans-serif;font-size:16px;font-weight:600">Tenho uma dúvida</h2><span style="font-size:13px;color:#616161">A Dra. Ana Lima recebe o aviso no sino. A resposta chega no seu.</span></div>
+<button type="button" onClick="{{ fechar }}" aria-label="Fechar o painel" style="width:36px;height:36px;flex:none;border-radius:8px;border:1px solid #E1E4E8;background:#FFFFFF;color:#3D4250;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+<sc-if value="{{ formAviso }}" hint-placeholder-val="{{ true }}">
+<div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+<sc-if value="{{ av.temLinha }}" hint-placeholder-val="{{ true }}"><div style="padding:10px 12px;border:1px solid #E1E4E8;border-radius:10px;background:#F8F9FB;font-size:13px;display:flex;flex-direction:column;gap:2px"><strong style="font-weight:500">{{ av.linha }}</strong><span style="color:#616161">{{ av.valores }}</span></div></sc-if>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3D4250">O que está errado?<select value="{{ av.tipo }}" onChange="{{ setTipo }}" style="height:36px;padding:0 8px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;font:400 14px 'Roboto',sans-serif;color:#1A1A2E;height:38px;width:100%"><sc-for list="{{ tipos }}" as="t" hint-placeholder-count="4"><option value="{{ t }}">{{ t }}</option></sc-for></select></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3D4250">Explique para a dona<textarea rows="4" value="{{ av.texto }}" onChange="{{ setTexto }}" aria-invalid="{{ av.inv }}" placeholder="Ex.: a paciente pagou R$ 200,00, não R$ 150,00." style="padding:10px;box-sizing:border-box;border-radius:8px;border:1px solid {{ av.borda }};font:400 14px/1.4 'Roboto',sans-serif;color:#1A1A2E;resize:vertical">{{ av.texto }}</textarea></label>
+<sc-if value="{{ av.erro }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:10px;background:#FEF3F2;border:1px solid #FECDCA;color:#912018;font-size:14px;font-size:13px">Escreva o que está errado antes de enviar.</div></sc-if>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" onClick="{{ fechar }}" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap">Cancelar</button><button type="button" onClick="{{ enviar }}" style="height:38px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:0;background:#1976D2;color:#FFFFFF;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap">Enviar aviso</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ avisoEnviado }}" hint-placeholder-val="{{ false }}">
+<div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+<div role="status" style="display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:10px;background:#ECFDF3;border:1px solid #ABEFC6;color:#085D3A;font-size:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg><span>Aviso enviado para a Dra. Ana Lima, hoje às 18:20. Você recebe a resposta no sino.</span></div>
+<span style="font-size:13px;color:#3D4250">Se a dona corrigir o valor, a comissão é recalculada nesta tela.</span>
+<button type="button" onClick="{{ fechar }}" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;align-self:flex-start">Fechar</button>
+</div>
+</sc-if>
+</aside>
+</sc-if>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"aba":{"editor":"enum","options":["Comissão do mês","Acertos recebidos"],"default":"Comissão do mês"},"periodo":{"editor":"enum","options":["Dezembro (parcial)","Novembro"],"default":"Dezembro (parcial)"},"painel":{"editor":"enum","options":["Nenhum","Tenho uma dúvida"],"default":"Nenhum"},"base":{"editor":"enum","options":["Valor pago","Valor líquido"],"default":"Valor pago"},"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  state = { sino: false, aba: null, periodo: null, serv: 'Todos', ord: 'data', dir: 1, painel: null, linha: null, tipo: null, texto: '', tentou: false, enviado: false };
+
+  renderVals() {
+    const s = this.state;
+    const P = this.props;
+    const brl = (v) => { const n = Math.abs(Math.round(v * 100)) / 100; const p = n.toFixed(2).split('.'); return 'R$ ' + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + p[1]; };
+    const sem = (v) => brl(v).slice(3);
+    const aba = s.aba || (P.aba === 'Acertos recebidos' ? 'acertos' : 'mes');
+    const periodo = s.periodo || (P.periodo === 'Novembro' ? 'Novembro' : 'Dezembro (parcial)');
+    const dez = periodo !== 'Novembro';
+    const painel = s.painel !== null ? s.painel : (P.painel === 'Tenho uma dúvida' ? 'aviso' : '');
+
+    const DEZ = [
+      { id: 1, dia: 1, data: '01/12', pac: 'Sofia Martins', serv: 'Massagem modeladora', pago: 200, forma: 'crédito à vista', taxa: 6.4 },
+      { id: 2, dia: 4, data: '04/12', pac: 'Camila Reis', serv: 'Drenagem linfática', pago: 150, forma: 'débito', taxa: 2.25 },
+      { id: 3, dia: 7, data: '07/12', pac: 'Rafaela Gomes', serv: 'Drenagem linfática', pago: 150, forma: 'PIX', taxa: 0 },
+      { id: 4, dia: 8.1, data: '08/12', pac: 'Mariana Alves', serv: 'Drenagem linfática', pago: 150, forma: 'PIX', taxa: 0 },
+      { id: 5, dia: 8.2, data: '08/12', pac: 'Helena Duarte', serv: 'Drenagem linfática', pago: 150, forma: 'PIX', taxa: 0 },
+    ];
+    // RN-COM-05: quando a base é o valor líquido, a profissional vê a taxa do cartão descontada
+    const liq = P.base === 'Valor líquido';
+    const baseDe = (l) => (liq ? l.pago - l.taxa : l.pago);
+    const lista = DEZ.filter((l) => s.serv === 'Todos' || l.serv === s.serv)
+      .sort((a, b) => (s.ord === 'valor' ? a.pago - b.pago || a.dia - b.dia : a.dia - b.dia) * s.dir);
+    const linhaSel = painel === 'aviso' ? s.linha : null;
+    const linhas = lista.map((l) => ({
+      data: l.data, pac: l.pac, serv: l.serv, pago: sem(l.pago), regra: '40%', com: sem(baseDe(l) * 0.4),
+      temTaxa: liq && l.taxa > 0, taxa: 'taxa do ' + l.forma + ' − ' + sem(l.taxa),
+      bg: linhaSel === l.id ? '#F5FAFF' : '#FFFFFF',
+      aria: 'Tenho uma dúvida sobre o atendimento de ' + l.pac + ', ' + l.data,
+      avisar: () => this.setState({ painel: 'aviso', linha: l.id, tipo: 'O valor pago está diferente', texto: '', tentou: false, enviado: false }),
+    }));
+    const tp = lista.reduce((t, l) => t + l.pago, 0);
+    const tc = lista.reduce((t, l) => t + baseDe(l) * 0.4, 0);
+    const comMes = DEZ.reduce((t, l) => t + baseDe(l) * 0.4, 0);
+    const rodape = { qtd: lista.length + (lista.length === 1 ? ' atendimento' : ' atendimentos'), pago: sem(tp), com: brl(tc) };
+    const seta = (k) => (s.ord === k ? (s.dir === 1 ? '↑' : '↓') : '');
+    const so = {};
+    ['data', 'valor'].forEach((k) => { so[k] = { seta: seta(k), aria: s.ord === k ? (s.dir === 1 ? 'ascending' : 'descending') : 'none', fn: () => this.setState({ ord: k, dir: s.ord === k ? -s.dir : 1 }) }; });
+
+    const tiles = [
+      { rot: 'Sua comissão em dezembro', val: brl(comMes), sub: 'Até hoje, 5 atendimentos pagos · paga em 05/01' },
+      { rot: 'Pago pelos seus atendimentos', val: brl(800), sub: 'Dezembro, até hoje' },
+      { rot: 'Último acerto recebido', val: brl(3420), sub: 'Novembro, pago em 05/12 pelo PIX' },
+      { rot: 'Sua regra', val: '40%', sub: liq ? 'Sobre o valor líquido, já sem a taxa do cartão' : 'Sobre o valor pago, serviços corporais' },
+    ];
+    const abas = [['mes', 'Comissão do mês'], ['acertos', 'Acertos recebidos']].map(([k, nome]) => ({ nome, on: aba === k ? 'true' : 'false', linha: aba === k ? '#1976D2' : 'transparent', fg: aba === k ? '#1565C0' : '#3D4250', pick: () => this.setState({ aba: k }) }));
+    const resumoNov = [
+      { serv: 'Drenagem linfática', n: '42', pago: sem(6300), com: sem(2520) },
+      { serv: 'Massagem modeladora', n: '15', pago: sem(2250), com: sem(900) },
+    ];
+    const acertos = [
+      { mes: 'Novembro de 2026', n: '57', pago: sem(8550), com: sem(3420), em: '05/12/2026', forma: 'PIX' },
+      { mes: 'Outubro de 2026', n: '54', pago: sem(8000), com: sem(3200), em: '05/11/2026', forma: 'PIX' },
+      { mes: 'Setembro de 2026', n: '47', pago: sem(7025), com: sem(2810), em: '06/10/2026', forma: 'PIX' },
+    ];
+
+    const tipos = ['O valor pago está diferente', 'Falta um atendimento meu', 'A regra está errada', 'Outro'];
+    const lsel = DEZ.find((l) => l.id === linhaSel);
+    const tipo = s.tipo || (lsel ? tipos[0] : tipos[1]);
+    const av = {
+      temLinha: !!lsel, linha: lsel ? lsel.data + ' · ' + lsel.pac + ' · ' + lsel.serv : '',
+      valores: lsel ? 'Valor pago ' + brl(lsel.pago) + (liq && lsel.taxa ? ' · taxa ' + brl(lsel.taxa) : '') + ' · sua comissão ' + brl(baseDe(lsel) * 0.4) : '',
+      tipo, texto: s.texto, erro: s.tentou && !s.texto.trim(), inv: s.tentou && !s.texto.trim() ? 'true' : 'false', borda: s.tentou && !s.texto.trim() ? '#B42318' : '#D0D5DD',
+    };
+
+    return {
+      sino: s.sino, toggleSino: () => this.setState({ sino: !s.sino }),
+      tiles, abas, abaMes: aba === 'mes', abaAcertos: aba === 'acertos',
+      periodo, setPeriodo: (e) => this.setState({ periodo: e && e.target ? e.target.value : 'Novembro' }), dez, nov: !dez,
+      tituloMes: dez ? 'Atendimentos pagos' : 'Comissão por serviço',
+      serv: s.serv, setServ: (e) => this.setState({ serv: e && e.target ? e.target.value : 'Todos' }),
+      linhas, rodape, so, resumoNov, acertos,
+      painelAberto: painel === 'aviso', formAviso: !s.enviado, avisoEnviado: s.enviado,
+      abrirAviso: () => this.setState({ painel: 'aviso', linha: null, tipo: null, texto: '', tentou: false, enviado: false }),
+      fechar: () => this.setState({ painel: '', linha: null, enviado: false }),
+      tipos, av, setTipo: (e) => this.setState({ tipo: e && e.target ? e.target.value : tipos[0] }),
+      setTexto: (e) => this.setState({ texto: e && e.target ? e.target.value : '' }),
+      enviar: () => { if (!s.texto.trim()) { this.setState({ tentou: true }); return; } this.setState({ enviado: true }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

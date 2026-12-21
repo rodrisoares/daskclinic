@@ -1,0 +1,76 @@
+# DaskClinic
+
+Sistema online (SaaS) de gestão para clínicas de estética: agenda, pacientes, atendimento, financeiro e vendas. Cada clínica tem os seus dados isolados das demais, e o paciente não tem login: ele usa só os links públicos da clínica.
+
+> **Situação:** em construção. Hoje o repositório tem a estrutura da API e do front, com as checagens e os testes. Ainda não há banco, login nem as telas do sistema.
+
+## Tecnologias
+
+- **API** (`backend/`): NestJS 11 sobre Fastify 5, em TypeScript 6. Testes com Jest.
+- **Front** (`frontend/`): React 19, Vite 8, Tailwind CSS 4 e shadcn/ui com Base UI, em TypeScript 6. Testes com Vitest e Testing Library.
+- **Banco:** PostgreSQL 16 com Prisma, ainda não ligado.
+- **Nas duas pastas:** TypeScript estrito, ESLint e Prettier.
+
+## Pastas
+
+```
+backend/          API (porta 3002, rotas sob /api)
+frontend/         telas (porta 5173)
+docs/             especificação, modelo do banco e documentação técnica
+mockup-registro/  cópia das telas do mockup que não foram escolhidas
+```
+
+## O que instalar
+
+- **Node.js 22.22.2** ou mais novo, com o npm 10.
+- **Git.**
+
+O PostgreSQL 16 só vai ser preciso quando o banco entrar.
+
+## Como rodar
+
+API, num terminal:
+
+```
+cd backend
+npm ci
+npm run start:dev
+```
+
+Ela sobe em `http://localhost:3002`, com as rotas sob `/api`. Para usar outra porta, defina a variável `PORT`.
+
+Front, em outro terminal:
+
+```
+cd frontend
+npm ci
+npm run dev
+```
+
+Ele sobe em `http://localhost:5173`. Abra pelo endereço `localhost`, porque o `127.0.0.1` não responde. Para usar outra porta, rode `npm run dev -- --port 5183`, por exemplo.
+
+## Checagens
+
+Rodam dentro de `backend/` e de `frontend/`:
+
+| O que confere | API (`backend/`) | Front (`frontend/`) |
+|---|---|---|
+| Tipos | `npm run typecheck` | `npm run typecheck` |
+| Padrões do código | `npm run lint` | `npm run lint` |
+| Testes | `npm test` | `npm run test:run` |
+| Formatação (Prettier) | `npm run format` | `npm run format` |
+| Falhas conhecidas nas dependências | `npm run audit` | `npm run audit` |
+
+## Documentação
+
+- [`docs/especificacao.md`](docs/especificacao.md): o que o sistema faz e como deve se comportar.
+- [`docs/database/modelo-geral.md`](docs/database/modelo-geral.md): as tabelas, as ligações e o isolamento entre clínicas.
+- [`docs/backend/backend-documentacao-tecnica.md`](docs/backend/backend-documentacao-tecnica.md) e [`docs/frontend/frontend-documentacao-tecnica.md`](docs/frontend/frontend-documentacao-tecnica.md): como cada pasta é montada, os comandos e os testes.
+- [`mockup-registro/`](mockup-registro/): o registro das telas que não foram escolhidas, só para consulta.
+
+## Convenções
+
+- Nomes no código em inglês. Comentários e textos da tela em português.
+- Datas, valores, CPF, CNPJ e telefone no padrão brasileiro.
+- Fim de linha LF em todo o repositório (veja o `.gitattributes`).
+- Mensagens de commit numa linha, em minúscula e sem acento, como `feat(backend): ...`, `feat(frontend): ...`, `test(frontend): ...` ou `fix(...)`.

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Crie a sua senha · Clínica Modelo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1565C0}a:hover{color:#0D47A1}
+button{cursor:pointer}
+svg{flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1565C0;outline-offset:2px}
+.dk-it:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-ic{position:relative}
+.dk-ic:not([aria-current="page"]):hover{background:#F0F2F5!important}
+.dk-tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;font:500 12px/1.3 'Roboto',sans-serif;box-shadow:0 4px 12px rgba(16,24,40,0.2);z-index:40;pointer-events:none}
+.dk-ic:hover .dk-tip,.dk-ic:focus-visible .dk-tip{display:block}
+.dk-it:focus-visible,.dk-ic:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.dv-m{position:relative;outline:none}
+.dv-m:focus-visible{outline:2px solid #1565C0;outline-offset:2px;border-radius:4px}
+.dv-tip{display:none;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:6px 10px;border-radius:8px;background:#1A1A2E;color:#FFFFFF;font:400 12px/1.4 'Roboto',sans-serif;box-shadow:0 6px 16px rgba(16,24,40,0.22);z-index:20;pointer-events:none}
+.dv-m:hover .dv-tip,.dv-m:focus-visible .dv-tip{display:block}
+.dv-m:hover .dv-bar,.dv-m:focus-visible .dv-bar{filter:brightness(0.88)}
+.dk-card-a:hover{border-color:#90CAF9!important;box-shadow:0 4px 14px rgba(16,24,40,0.08)}
+
+.dk-in{outline:none}
+.dk-in:focus-visible,.dk-in:focus{outline:2px solid #1976D2;outline-offset:-2px}
+button:focus-visible,a:focus-visible,input[type=checkbox]:focus-visible,input[type=radio]:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid #1976D2;outline-offset:2px}
+.dk-pri:hover{background:#1565C0!important}
+.dk-sec:hover{background:#F5F7FA!important}
+.dk-row:hover{background:#F5FAFF!important}
+</style>
+</helmet>
+<div style="min-height:760px;background:#F0F2F5;font-family:'Roboto',sans-serif;color:#1A1A2E;display:flex;flex-direction:column;position:relative"><header style="min-height:64px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #E1E4E8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px 24px"><span style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:30px;height:30px;flex:none;border-radius:8px;background:#1976D2;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700">D</span><span style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600">Dask<span style="color:#1976D2">Clinic</span></span></span><span style="font-size:14px;color:#3D4250">Clínica Modelo · primeiro acesso</span><div style="margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="width:34px;height:34px;border-radius:50%;background:#D5F0E3;color:#0B5A36;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">LP</span><span style="display:flex;flex-direction:column"><span style="font-size:13px;font-weight:500">Lucas Pereira</span><span style="font-size:12px;color:#616161">Recepção</span></span></span><a href="r7a-login.dc.html" class="dk-sec" style="height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:9px;border:1px solid #D0D5DD;background:#FFFFFF;color:#1A1A2E;font:500 14px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3"></path></svg>Sair</a></div></header><main style="flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:24px;padding:40px 24px">
+<section aria-labelledby="ts-tit" style="background:#FFFFFF;border:1px solid #E1E4E8;border-radius:14px;flex:0 1 520px;padding:28px 30px;display:flex;flex-direction:column;gap:18px;box-shadow:0 1px 2px rgba(16,24,40,0.05)">
+<sc-if value="{{ ativo }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:8px"><span aria-hidden="true" style="width:48px;height:48px;border-radius:14px;background:#E3F2FD;color:#1565C0;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span>
+<h1 id="ts-tit" style="margin:0;font-family:'Sora',sans-serif;font-size:26px;font-weight:600;line-height:1.25">Crie a sua senha para começar</h1>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#3D4250">Olá, Lucas. A Ana Lima criou o seu acesso à Clínica Modelo com uma senha temporária. Antes de usar o sistema, crie uma senha só sua.</p></div>
+<div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:#F9FAFB;border:1px solid #EAECF0;font-size:13px;color:#344054"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 7v5l3 2"></path></svg><span>Senha temporária criada em 08/12/2026, às 08:30. Ela vale até 09/12/2026, às 08:30.</span></div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="ts-nova" style="font-size:13px;font-weight:500;color:#344054">Senha nova</label>
+<div style="display:flex;align-items:stretch;border:1px solid {{ f.nova.bd }};border-radius:10px;background:#FFFFFF;overflow:hidden">
+<input id="ts-nova" class="dk-in" type="{{ f.nova.tipo }}" value="{{ f.nova.v }}" onChange="{{ f.nova.on }}" autocomplete="new-password" aria-invalid="{{ f.nova.inval }}" aria-describedby="ts-regras ts-nova-erro" style="flex:1;min-width:0;height:42px;border:0;padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:transparent">
+<button type="button" class="dk-sec" onClick="{{ f.nova.ver }}" aria-pressed="{{ f.nova.visivel }}" aria-label="Mostrar a senha" style="flex:none;border:0;border-left:1px solid #E1E4E8;background:#F9FAFB;color:#1565C0;font:500 13px 'Roboto',sans-serif;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ f.nova.olho }}"></path></svg>Mostrar</button>
+</div>
+</div><div id="ts-regras" style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;background:#F9FAFB;border:1px solid #EAECF0">
+<span style="font-size:12px;font-weight:600;color:#344054">A senha precisa ter:</span>
+<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px">
+<sc-for list="{{ regras.itens }}" as="r" hint-placeholder-count="5"><li style="display:flex;align-items:center;gap:7px;font-size:13px;color:{{ r.cor }}"><span aria-hidden="true" style="width:18px;height:18px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;{{ r.bola }}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="{{ r.ic }}"></path></svg></span>{{ r.t }}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ r.estado }}</span></li></sc-for>
+</ul>
+<span aria-live="polite" style="font-size:12px;color:#475467">{{ regras.resumo }}</span>
+</div><sc-if value="{{ igual }}" hint-placeholder-val="{{ false }}"><p id="ts-nova-erro" style="margin:0;display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.45;color:#B42318"><span style="flex:none;margin-top:1px;display:flex"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9 16H3zM12 10v4M12 17v.01"></path></svg></span><span>A senha nova não pode ser igual à temporária.</span></p></sc-if>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="ts-conf" style="font-size:13px;font-weight:500;color:#344054">Repita a senha nova</label>
+<div style="display:flex;align-items:stretch;border:1px solid {{ f.conf.bd }};border-radius:10px;background:#FFFFFF;overflow:hidden">
+<input id="ts-conf" class="dk-in" type="{{ f.conf.tipo }}" value="{{ f.conf.v }}" onChange="{{ f.conf.on }}" autocomplete="new-password" aria-invalid="{{ f.conf.inval }}" aria-describedby="ts-conf-erro" style="flex:1;min-width:0;height:42px;border:0;padding:0 12px;font:400 15px 'Roboto',sans-serif;color:#1A1A2E;background:transparent">
+<button type="button" class="dk-sec" onClick="{{ f.conf.ver }}" aria-pressed="{{ f.conf.visivel }}" aria-label="Mostrar a senha" style="flex:none;border:0;border-left:1px solid #E1E4E8;background:#F9FAFB;color:#1565C0;font:500 13px 'Roboto',sans-serif;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ f.conf.olho }}"></path></svg>Mostrar</button>
+</div>
+</div><sc-if value="{{ dif }}" hint-placeholder-val="{{ false }}"><p id="ts-conf-erro" style="margin:0;display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.45;color:#B42318"><span style="flex:none;margin-top:1px;display:flex"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9 16H3zM12 10v4M12 17v.01"></path></svg></span><span>As duas senhas não são iguais.</span></p></sc-if>
+<sc-if value="{{ pode }}" hint-placeholder-val="{{ true }}"><a href="r7a-tour-recepcao.dc.html" class="dk-pri" style="height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 15px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;width:100%">Salvar e começar<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></sc-if><sc-if value="{{ naoPode }}" hint-placeholder-val="{{ false }}"><button type="button" class="dk-pri" onClick="{{ tentar }}" style="height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 15px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;width:100%">Salvar e começar<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ vencida }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px"><span aria-hidden="true" style="width:48px;height:48px;border-radius:14px;background:#FEF0C7;color:#7A2E0E;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 7v5l3 2"></path></svg></span>
+<h1 id="ts-tit2" style="margin:0;font-family:'Sora',sans-serif;font-size:26px;font-weight:600;line-height:1.25">Sua senha temporária venceu</h1>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#3D4250">Ela valia 24 horas, até 09/12/2026, às 08:30. Peça à <strong style="font-weight:600;color:#1A1A2E">Ana Lima</strong>, dona da Clínica Modelo, uma senha temporária nova. Ela define outra na tela de usuários, e você entra com ela.</p></div>
+<div role="note" style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#F0F7FF;border:1px solid #B2D4F5;color:#0D3C78"><span style="flex:none;display:flex;margin-top:1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 11v5M12 8v.01"></path></svg></span><div style="display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.5"><span>Por segurança, a senha temporária só serve para o primeiro acesso e vence em 24 horas.</span></div></div>
+<a href="r7a-login.dc.html" class="dk-pri" style="height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;border-radius:10px;border:0;background:#1976D2;color:#FFFFFF;font:500 15px 'Roboto',sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;width:100%">Voltar para o login</a>
+</sc-if>
+</section>
+<aside aria-label="Por que a troca é obrigatória" style="flex:0 1 300px;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4E8">
+<h2 style="margin:0;font-family:'Sora',sans-serif;font-size:18px;font-weight:600;line-height:1.3;font-size:16px">Até criar a senha, o resto fica travado</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px;color:#3D4250">
+<li style="display:flex;gap:8px;align-items:center;color:#98A2B3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>Agenda</li>
+<li style="display:flex;gap:8px;align-items:center;color:#98A2B3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>Pacientes</li>
+<li style="display:flex;gap:8px;align-items:center;color:#98A2B3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>Caixa e cobranças</li>
+<li style="display:flex;gap:8px;align-items:center;color:#98A2B3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>Vendas</li>
+</ul>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#475467">A senha temporária foi digitada pela dona. Trocando agora, só você sabe a sua senha. Depois, mostramos um tour rápido da recepção.</p>
+</aside>
+</main><div style="padding:0 24px 24px;display:flex;justify-content:center"><div style="width:100%;max-width:844px"><div role="group" aria-label="Protótipo: Estados da troca" style="border:1.5px dashed #98A2B3;border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:#FFFFFF"><span style="font-size:12px;font-weight:700;color:#344054;margin-right:2px">Protótipo</span><span style="font-size:12px;color:#475467;margin-right:4px">Estados da troca</span><sc-for list="{{ proto }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height:32px;padding:0 10px;border-radius:8px;border:1px solid;font:13px 'Roboto',sans-serif;cursor:pointer;{{ o.css }}">{{ o.t }}</button></sc-for></div></div></div>
+<sc-if value="{{ temToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;max-width:calc(100% - 32px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:#1A1A2E;color:#FFFFFF;font-size:14px;box-shadow:0 12px 32px rgba(16,24,40,0.3)"><span>{{ toast }}</span><button type="button" onClick="{{ fecharToast }}" style="border:0;background:transparent;color:#90CAF9;font:500 14px 'Roboto',sans-serif;min-height:32px">OK</button></div>
+</sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":851}}'>
+const val = (e) => (e && e.target ? e.target.value : '');
+const chk = (e) => !!(e && e.target && e.target.checked);
+const OK_IC = 'M5 12.5l4.5 4.5L19 7.5', NAO_IC = 'M8 12h8';
+const regrasSenha = (s) => {
+  s = s || '';
+  const r = [['8 caracteres ou mais', s.length >= 8], ['Uma letra maiúscula', /[A-ZÀ-Ý]/.test(s)], ['Uma letra minúscula', /[a-zà-ý]/.test(s)], ['Um número', /[0-9]/.test(s)], ['Um símbolo, como ! @ # $', /[^A-Za-zÀ-ÿ0-9]/.test(s)]];
+  const n = r.filter((x) => x[1]).length;
+  return { itens: r.map((x) => ({ t: x[0], estado: x[1] ? ': atendida' : ': falta', ic: x[1] ? OK_IC : NAO_IC, cor: x[1] ? '#067647' : '#475467', bola: x[1] ? 'background:#DCFCE7;color:#067647' : 'background:#F2F4F7;color:#475467' })), ok: n === 5, resumo: n === 5 ? 'A senha atende às 5 regras.' : 'Faltam ' + (5 - n) + ' de 5 regras.' };
+};
+const campo = (st, set, k, erro) => ({ v: (st.v || {})[k] || '', on: (e) => set({ v: Object.assign({}, st.v, { [k]: val(e) }) }), bd: erro ? '#B42318' : '#D0D5DD', inval: erro ? 'true' : 'false' });
+const campoSenha = (st, set, k, erro) => { const vis = !!(st.ver || {})[k]; return Object.assign(campo(st, set, k, erro), { tipo: vis ? 'text' : 'password', visivel: vis ? 'true' : 'false', olho: vis ? 'M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2' : 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z', ver: () => set({ ver: Object.assign({}, st.ver, { [k]: !vis }) }) }); };
+const protoDe = (opcoes, atual, set, chave, extra) => opcoes.map((o) => { const on = atual === o[0]; return { t: o[1], on: on ? 'true' : 'false', css: on ? 'background:#E3F2FD;color:#0D47A1;border-color:#1976D2;font-weight:600' : 'background:#FFFFFF;color:#344054;border-color:#D0D5DD;font-weight:500', pick: () => set(Object.assign({ [chave]: o[0] }, extra || {})) }; });
+const CLINICAS = [
+  { id: 'modelo', nome: 'Clínica Modelo', papel: 'Dona titular', avisos: 5, ini: 'CM', cor: '#DCEBFB', ink: '#0D47A1', href: 'r6b-inicio-dono.dc.html' },
+  { id: 'jardins', nome: 'Clínica Modelo Jardins', papel: 'Dona · em teste, faltam 3 dias', avisos: 2, ini: 'CJ', cor: '#DDF3E4', ink: '#0B5A36', href: 'r6b-inicio-dono.dc.html' },
+  { id: 'aurora', nome: 'Instituto Aurora', papel: 'Profissional', avisos: 0, ini: 'IA', cor: '#F6E3D3', ink: '#7A3E00', href: 'r6b-inicio-profissional.dc.html' }
+];
+function cliVals(st, set, todas) {
+  const lista = (todas ? CLINICAS : CLINICAS.slice(0, 1)).map((c) => { const atual = c.id === 'modelo'; return { nome: c.nome, papel: c.papel, ini: c.ini, cor: c.cor, ink: c.ink, href: atual ? '#' : c.href, cur: atual ? 'page' : 'false', bg: atual ? '#F5FAFF' : 'transparent', atual: atual, temAvisos: c.avisos > 0, avisos: String(c.avisos), sr: (c.avisos ? ', ' + c.avisos + ' avisos não lidos' : ', sem avisos novos') + (atual ? ', clínica atual' : '') }; });
+  const outros = todas ? 2 : 0;
+  return { aberto: st.cli ? 'true' : 'false', abertoB: !!st.cli, bg: st.cli ? '#E3F2FD' : '#FFFFFF', ponto: outros ? '#B42318' : 'transparent', sr: outros ? ', outras clínicas têm avisos não lidos' : '', lista: lista, alternar: () => set({ cli: !st.cli, sino: false }) };
+}
+function sinoVals(st, set, AVISOS, NOVOS) {
+  const lidos = st.lidos;
+  const lista = AVISOS.map((a, i) => { const novo = !lidos && i < NOVOS; return { titulo: a[0], texto: a[1], quando: a[2], href: a[3], bg: novo ? '#F5FAFF' : '#FFFFFF', dot: novo ? '#1976D2' : 'transparent' }; });
+  const n = lidos ? 0 : NOVOS;
+  return { avisos: lista, sino: !!st.sino, sinoBg: st.sino ? '#E3F2FD' : '#FFFFFF', temNovos: n > 0, nNovos: String(n), sinoAria: n ? 'Avisos, ' + n + ' não lidos' : 'Avisos, nenhum novo',
+    toggleSino: () => set({ sino: !st.sino, cli: false }), lerTodos: () => set({ lidos: true }),
+    temToast: !!st.toast, toast: st.toast || '', fecharToast: () => set({ toast: '' }) };
+}
+
+class Component extends DCLogic {
+  state = { v: { nova: 'Recep#Lucas8', conf: 'Recep#Lucas8' }, ver: {}, est: 'ativo' };
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const v = st.v || {}, e = st.est;
+    const r = regrasSenha(v.nova);
+    const igual = e === 'igual';
+    const dif = !!st.tentou && v.nova !== v.conf;
+    const ok = r.ok && v.nova === v.conf && !igual;
+    return {
+      f: { nova: campoSenha(st, set, 'nova', igual), conf: campoSenha(st, set, 'conf', dif) }, regras: r,
+      ativo: e !== 'vencida', vencida: e === 'vencida', igual: igual, dif: dif, pode: ok, naoPode: !ok,
+      tentar: () => set({ tentou: true }), temToast: false, toast: '', fecharToast: () => {},
+      proto: protoDe([['ativo', 'Primeiro acesso'], ['igual', 'Igual à temporária'], ['vencida', 'Senha temporária vencida']], e, (o) => set(o.est === 'igual' ? { est: 'igual', v: { nova: 'Temp#0812ab', conf: 'Temp#0812ab' } } : { est: o.est, v: { nova: 'Recep#Lucas8', conf: 'Recep#Lucas8' }, tentou: false }), 'est'),
+    };
+  }
+}
+</script>
+</body>
+</html>
