@@ -13,7 +13,7 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
+    "format": "prettier --write \"{src,config}/**/*.{ts,tsx,css}\" \"*.ts\"",
     "audit": "npm audit --omit=dev --audit-level=high",
     "test": "vitest",
     "test:run": "vitest run",
