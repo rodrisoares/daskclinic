@@ -94,3 +94,49 @@ model ErrorLogUser {
   @@index([userId, lastSeenAt(sort: Desc)])
   @@index([clinicId, lastSeenAt(sort: Desc)])
 }
+
+// ---------------------------------------------------------------------------
+// Segurança HTTP
+// ---------------------------------------------------------------------------
+
+/// As recusas por excesso de tentativas (429), somadas por hora. Tipo T: elas
+/// acontecem antes do login.
+model RateLimitHit {
+  /// O começo da hora (UTC).
+  hour       DateTime
+  /// O nome da regra que recusou (`geral`, `csp-report`).
+  rule       String   @db.VarChar(40)
+  method     String   @db.VarChar(8)
+  /// A rota como foi declarada, sem os valores do caminho.
+  route      String   @db.VarChar(200)
+  /// Quem foi recusado: `ip:<endereço>` ou `user:<id>`.
+  subject    String   @db.VarChar(120)
+  count      Int      @default(1)
+  lastSeenAt DateTime @default(now())
+
+  @@id([hour, rule, method, route, subject])
+  @@index([subject, hour(sort: Desc)])
+}
+
+/// Os bloqueios da CSP nas nossas páginas, agrupados por página, diretiva e o
+/// que foi bloqueado. Tipo PO. Sem dados do navegador nem da pessoa: os
+/// endereços ficam sem a query, com os ids trocados por `:id`.
+model CspViolation {
+  id           String   @id @default(uuid())
+  /// SHA-256 da página, da diretiva, do bloqueio e do modo, para agrupar.
+  fingerprint  String   @unique @db.VarChar(64)
+  documentUri  String   @db.VarChar(500)
+  directive    String   @db.VarChar(120)
+  /// Uma palavra (`inline`, `eval`, `data`) ou o endereço bloqueado.
+  blockedUri   String   @db.VarChar(500)
+  /// `enforce` (bloqueou) ou `report` (só avisou).
+  disposition  String   @db.VarChar(20)
+  sourceFile   String?  @db.VarChar(500)
+  lineNumber   Int?
+  columnNumber Int?
+  count        Int      @default(1)
+  firstSeenAt  DateTime @default(now())
+  lastSeenAt   DateTime @default(now())
+
+  @@index([lastSeenAt(sort: Desc)])
+}

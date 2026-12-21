@@ -1,4 +1,4 @@
-import type { NestApplicationOptions } from '@nestjs/common';
+import type { NestApplicationOptions, Type } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import {
   FastifyAdapter,
@@ -17,22 +17,39 @@ import {
   genRequestId,
   registerRequestIdHeader,
 } from './common/logging/request-id';
+import {
+  registerCors,
+  registerSecurityHeaders,
+} from './common/security/security-headers';
 import { createValidationPipe } from './common/validation/validation-pipe';
+import { trustedProxies } from './config/trust-proxy';
+import { registerCspReportParser } from './modules/csp-report/csp-report.parser';
 import { ErrorLogService } from './modules/error-log/error-log.service';
+import { registerGeneralRateLimit } from './modules/rate-limit/general-rate-limit';
+import { RateLimitService } from './modules/rate-limit/rate-limit.service';
 
 /** Prefixo de todas as rotas da API: `/api/...`. */
 export const API_PREFIX = 'api';
 
 /**
+ * Tempo máximo para receber um pedido inteiro. Corta quem manda os dados
+ * devagar só para segurar a conexão. Não limita a resposta.
+ */
+export const REQUEST_RECEIVE_TIMEOUT_MS = 120_000;
+
+/**
  * O adaptador do Fastify com as opções da API: o ID de cada requisição vem
  * do `genRequestId()` (o Fastify não lê o cabeçalho sozinho), e os erros que
  * o Fastify responde antes do Nest (endereço com caracteres inválidos) saem
- * no formato comum.
+ * no formato comum. O IP da pessoa só vem do `X-Forwarded-For` quando quem
+ * conecta é um proxy do `TRUST_PROXY`.
  */
 export function createFastifyAdapter(): FastifyAdapter {
   return new FastifyAdapter({
     genReqId: genRequestId,
     requestIdHeader: false,
+    trustProxy: trustedProxies(),
+    requestTimeout: REQUEST_RECEIVE_TIMEOUT_MS,
     // Os tipos do Fastify do Nest não batem com os da raiz: o erro, o pedido
     // e a resposta entram como `unknown` e são lidos pela forma.
     frameworkErrors: (error: unknown, request: unknown, reply: unknown) => {
@@ -56,16 +73,25 @@ export function configureApp(app: NestFastifyApplication): void {
   registerRequestIdHeader(app);
   // O contexto do RLS nasce em toda requisição, antes dos guards.
   registerRequestContext(app);
+  registerSecurityHeaders(app);
+  registerCors(app);
+  // Depois dos cabeçalhos, para o 429 sair com eles.
+  const rateLimit = optionalService(app, RateLimitService);
+  if (rateLimit) registerGeneralRateLimit(app, rateLimit);
+  registerCspReportParser(app);
   app.useGlobalPipes(createValidationPipe());
-  app.useGlobalFilters(new ApiExceptionFilter(optionalErrorLog(app)));
+  app.useGlobalFilters(
+    new ApiExceptionFilter(optionalService(app, ErrorLogService)),
+  );
 }
 
-/** O registro de erros, quando o módulo dele está na aplicação. */
-function optionalErrorLog(
+/** Um serviço, quando o módulo dele está na aplicação. */
+function optionalService<T>(
   app: NestFastifyApplication,
-): ErrorLogService | undefined {
+  service: Type<T>,
+): T | undefined {
   try {
-    return app.get(ErrorLogService, { strict: false });
+    return app.get(service, { strict: false });
   } catch {
     return undefined;
   }

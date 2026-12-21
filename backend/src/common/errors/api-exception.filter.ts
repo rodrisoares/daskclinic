@@ -71,10 +71,21 @@ export class ApiExceptionFilter implements ExceptionFilter {
     // A resposta já saiu (um fluxo cortado no meio): só fica o registro.
     if (reply.sent) return;
 
+    const retryAfter = retryAfterSeconds(described);
+    if (retryAfter) reply.header('retry-after', String(retryAfter));
     void reply
       .status(described.status)
       .send(errorResponseBody(described, request, this.now()));
   }
+}
+
+/** A espera de um 429, para o cabeçalho `Retry-After`. */
+function retryAfterSeconds(described: ErrorDescription): number | undefined {
+  const details = described.details as { retryInSeconds?: unknown } | null;
+  const seconds = details?.retryInSeconds;
+  return described.status === 429 && typeof seconds === 'number'
+    ? seconds
+    : undefined;
 }
 
 /** O corpo da resposta de um erro já descrito. */

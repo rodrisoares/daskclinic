@@ -1,6 +1,8 @@
 import { requireDatabaseUrl } from '../prisma/prisma.service';
+import { corsOrigins } from './cors-origins';
 import { resolvePort } from './port';
 import { timeZoneProblem } from './timezone';
+import { trustedProxies } from './trust-proxy';
 
 type Env = Record<string, string | undefined>;
 
@@ -25,6 +27,7 @@ const POSITIVE_INT_VARS = [
   'DATABASE_POOL_MAX',
   'DATABASE_STATEMENT_TIMEOUT_MS',
   'HEALTH_HEAP_LIMIT_MB',
+  'RATE_LIMIT_PER_MINUTE',
 ] as const;
 
 /** Teto do `APP_VERSION`, o mesmo da coluna de versão do registro de erros. */
@@ -64,10 +67,12 @@ export function validateEnv(env: Env = process.env): AppConfig {
     problems.push(err instanceof Error ? err.message : String(err));
   }
 
-  try {
-    requireDatabaseUrl(env);
-  } catch (err: unknown) {
-    problems.push(err instanceof Error ? err.message : String(err));
+  for (const check of [requireDatabaseUrl, corsOrigins, trustedProxies]) {
+    try {
+      check(env);
+    } catch (err: unknown) {
+      problems.push(err instanceof Error ? err.message : String(err));
+    }
   }
 
   const nodeEnv = filled(env, 'NODE_ENV') ?? 'development';

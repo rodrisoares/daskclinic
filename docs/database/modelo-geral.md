@@ -996,8 +996,8 @@ Vêm do DaskFinances, todas do tipo PO, menos o `RateLimitHit`:
 - `SystemHealthEvent` e `AdminAlert`: a situação e os alertas;
 - `ErrorLog`, `ErrorLogHourly` e `ErrorLogUser`: os erros inesperados da API (5xx), agrupados por método, rota, status e mensagem, com a contagem por hora e por pessoa atingida (com a clínica). Criadas em 21/12/2026; os campos estão na `banco-de-dados-documentacao-tecnica.md`, seção 7. O erro de tela do front entra no mesmo registro, com o cliente da API do front;
 - `EmailLog` e `EmailSuppression`: os envios de e-mail;
-- `CspViolation`;
-- `RateLimitHit`: as tentativas de login, de cadastro, do link público e da abertura de chamados. É do tipo T, porque é usado antes do login.
+- `CspViolation`: os bloqueios da CSP nas páginas do sistema, agrupados e sem dados da pessoa. Criada em 21/12/2026;
+- `RateLimitHit`: as tentativas de login, de cadastro, do link público e da abertura de chamados. É do tipo T, porque é usado antes do login. Guarda só as recusas (429), somadas por hora, regra, rota e IP ou pessoa; os contadores ficam na memória da API. Criada em 21/12/2026, com os campos na `banco-de-dados-documentacao-tecnica.md`, seção 7.
 
 Juntas, elas formam a tela de saúde do sistema (RF-ADM-09).
 

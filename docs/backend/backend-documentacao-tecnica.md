@@ -12,9 +12,10 @@ A API da DaskClinic serve o front (`frontend/`) e, mais tarde, o link público d
 - responde todo erro num formato comum, com código, mensagem em português, horário e o ID da requisição, e guarda as falhas inesperadas no registro de erros (seção 6);
 - escreve o log pelo pino, sem cookies, senhas nem a query string (seção 7);
 - tem a conferência de saúde e o ping (seção 8);
+- manda os cabeçalhos de segurança, só libera o front no CORS, limita as tentativas e recebe os avisos de CSP (seção 9);
 - tem a checagem e os testes prontos, unitários e de integração.
 
-As únicas tabelas são as três do registro de erros, da plataforma. Ainda não há rotas de negócio nem autenticação.
+As únicas tabelas são as três do registro de erros, a das recusas do limite de tentativas e a dos avisos de CSP. Ainda não há rotas de negócio nem autenticação.
 
 ## 2. Tecnologias
 
@@ -29,6 +30,7 @@ As únicas tabelas são as três do registro de erros, da plataforma. Ainda não
 | Jest + ts-jest | 30 + 29 | testes unitários e de integração |
 | nestjs-pino + pino + pino-http | 5.3 + 10 + 11 | log das requisições e do Nest. O `pino-pretty` 13 deixa o log legível no desenvolvimento |
 | class-validator + class-transformer | 0.15 + 0.5 | validação dos corpos (DTOs) pelo `ValidationPipe` global |
+| `@fastify/helmet` | 13 | cabeçalhos de segurança. O CORS usa o `@fastify/cors`, que vem com o adaptador do Nest |
 | tsx | 4 | roda os scripts em TypeScript (`db:role` e o preparo do banco de teste) |
 | ESLint + typescript-eslint | 10 + 8 | regras com checagem de tipos |
 | Prettier | 3 | aspas simples e vírgula no fim |
@@ -59,12 +61,16 @@ backend/
 │   │   │   ├── request-id.ts             # o X-Request-Id de cada requisição
 │   │   │   ├── scrub-pii.ts              # tira e-mail, CPF, telefone e tokens de um texto
 │   │   │   └── error-for-log.ts          # a mensagem e o stack de um erro, sem dados pessoais
+│   │   ├── security/
+│   │   │   └── security-headers.ts       # o helmet e o CORS
 │   │   └── validation/
 │   │       ├── validation-pipe.ts        # o ValidationPipe global
 │   │       └── validation-messages.ts    # as mensagens do class-validator em português
 │   ├── config/
 │   │   ├── env-file.ts         # loadEnvFile(): lê o .env sem passar por cima do ambiente
 │   │   ├── env.validation.ts   # validateEnv(): confere o ambiente inteiro na subida
+│   │   ├── cors-origins.ts     # corsOrigins(): lê e confere o CORS_ORIGIN
+│   │   ├── trust-proxy.ts      # trustedProxies(): lê e confere o TRUST_PROXY
 │   │   ├── timezone.ts         # o fuso da API, sempre UTC
 │   │   ├── app-version.ts      # a versão da API, para o registro de erros
 │   │   └── port.ts             # resolvePort(): lê e valida PORT
@@ -73,10 +79,12 @@ backend/
 │   │   ├── connection-error.ts # mensagens em português para as falhas de conexão
 │   │   └── database-url.ts     # leitura e comparação das URLs do Postgres
 │   ├── modules/
+│   │   ├── csp-report/         # POST /api/csp-report: os bloqueios da CSP do front
+│   │   ├── rate-limit/         # o limite geral, o @RateLimit() e o registro das recusas
 │   │   ├── error-log/          # ErrorLogService: grava as falhas inesperadas no banco
 │   │   └── health/             # /api/health, /api/health/live e /api/ping
 │   ├── prisma/
-│   │   ├── schema.prisma       # esquema do banco (hoje, as tabelas do registro de erros)
+│   │   ├── schema.prisma       # esquema do banco (registro de erros e segurança HTTP)
 │   │   ├── migrations/         # migrations em SQL
 │   │   ├── prisma.module.ts    # PrismaModule global
 │   │   ├── prisma.service.ts   # PrismaService: pool, conferência na subida, desligamento e o proxy
@@ -87,7 +95,7 @@ backend/
 │   └── test/integration/       # preparo e ajudantes dos testes de integração
 ├── .env.example                # modelo do .env (o .env fica fora do git)
 ├── prisma.config.ts            # configuração do CLI do Prisma (usa a DIRECT_URL)
-├── jest.config.mjs             # Jest dos testes unitários (ver seção 10)
+├── jest.config.mjs             # Jest dos testes unitários (ver seção 11)
 ├── jest.global-setup.mjs       # põe os testes em UTC, como a API
 ├── jest.int.config.mjs         # Jest dos testes de integração
 ├── eslint.config.mjs
@@ -108,6 +116,9 @@ backend/
 | `NODE_ENV` | `development` (padrão, também quando vazia), `test` ou `production` |
 | `LOG_LEVEL` | um nível do pino (`fatal` a `trace`, ou `silent`); sem ela, `info` (`silent` com `NODE_ENV=test`) |
 | `DATABASE_POOL_MAX`, `DATABASE_STATEMENT_TIMEOUT_MS`, `HEALTH_HEAP_LIMIT_MB` | opcionais; inteiros maiores que zero |
+| `CORS_ORIGIN` | os endereços do front, separados por vírgula, sem caminho nem barra no fim. `*` é recusado. Vazia, vale `http://localhost:5173`; em `production`, é obrigatória |
+| `TRUST_PROXY` | `false`, ou os IPs e faixas (CIDR) do proxy. `true`, número de saltos e `/0` são recusados. Vazia, vale `false`; em `production`, é obrigatória |
+| `RATE_LIMIT_PER_MINUTE` | opcional, inteiro maior que zero; sem ela, 300 |
 | `APP_VERSION` | opcional, até 40 caracteres; sem ela, a versão do `package.json` |
 | `TZ` | vazia, `UTC` ou `Etc/UTC`. Outro fuso recusa a subida |
 
@@ -116,8 +127,10 @@ backend/
    - o prefixo `/api` em todas as rotas;
    - o `X-Request-Id` em toda resposta (seção 7);
    - o gancho que abre o contexto do RLS em toda requisição;
+   - os cabeçalhos de segurança, o CORS, o limite geral de tentativas e o leitor dos avisos de CSP (seção 9);
    - o `ValidationPipe` global (seção 6);
    - o filtro global de erros (seção 6).
+   O `createFastifyAdapter()` também dá até 120 s para um pedido chegar inteiro (`requestTimeout`), o que corta quem segura a conexão mandando os dados devagar.
    O `createApp()` não abre a porta: os testes usam a mesma função e mandam as requisições por `inject`. Ele cria a API com `bufferLogs` e liga o log do pino logo depois, para as linhas da subida saírem no mesmo formato das requisições.
    - O `main.ts` passa `abortOnError: false`, para um erro na subida chegar à mensagem final em vez de encerrar o processo com `abort`.
 5. **Banco:** o `PrismaModule` é global, e o `PrismaService` confere a conexão no `onModuleInit`.
@@ -298,7 +311,51 @@ O `ValidationPipe` global (`createValidationPipe()`) vale para todo DTO com o `c
 - **Log:** a queda do banco gera um aviso, e a volta, uma linha de informação (`[Saúde]`), uma vez por mudança.
 - Sem o `@nestjs/terminus`: as duas conferências cabem num serviço curto.
 
-## 9. Comandos
+## 9. Segurança HTTP
+
+### Cabeçalhos (`common/security/security-headers.ts`)
+
+O `@fastify/helmet` põe os cabeçalhos em toda resposta, também nos erros e no 429:
+- **CSP da API:** `default-src 'none'`, sem formulário, sem `base` e sem iframe. A API só serve dados. A CSP das telas fica no servidor do front (doc do front).
+- **`Cross-Origin-Resource-Policy: same-site`:** o front fica em outra porta, ou em outro subdomínio, do mesmo site. O `same-origin`, padrão do helmet, bloquearia uma imagem da API na tela.
+- **`Strict-Transport-Security`:** um ano, só em `production`, onde há HTTPS.
+- Também vão `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` e `Referrer-Policy: no-referrer`.
+- A URL com `%` inválido é recusada pelo Fastify antes dos ganchos, então sai sem estes cabeçalhos.
+
+### CORS
+
+- Lista fechada, do `CORS_ORIGIN`, com cookie (`credentials`). Uma origem de fora recebe a resposta sem a liberação, e o navegador não a entrega à página. Isso não vira erro 500.
+- O front pode mandar `Content-Type` e `X-Request-Id`, e lê `X-Request-Id` e `Retry-After`. Um cabeçalho novo do front entra no `allowedHeaders`.
+- O CORS não impede que o pedido de fora chegue à rota. Quem protege as gravações é o CSRF, que vem com o login.
+- O navegador guarda o preflight por 10 minutos.
+
+### Limite de tentativas (`modules/rate-limit/`)
+
+- **Limite geral:** 300 pedidos por minuto de cada IP, somando todas as rotas (`RATE_LIMIT_PER_MINUTE`). É um gancho do Fastify, antes dos guards e da leitura do corpo, e vale também para endereços que não existem. A saúde, o ping e o preflight ficam de fora.
+- **Limite de uma rota:** o decorator `@RateLimit()`, na rota ou no controller. Soma-se ao geral.
+
+```ts
+@RateLimit({ name: 'entrar', limit: 10, windowSeconds: 60, extra: (request) => emailDoPedido(request) })
+```
+
+  - `by`: `'ip'` (padrão) ou `'user'`, a pessoa logada. Para contar a pessoa, o guard de login precisa rodar antes do `RateLimitGuard`: o módulo dele entra antes do `RateLimitModule` no `AppModule`.
+  - `extra`: separa o contador por um dado do pedido, como o e-mail. Fica só na memória, e não vai para o registro.
+- **Num serviço:** `RateLimitService.enforce(regra, alvo)` conta uma tentativa, e o `reset()` zera (o login que deu certo).
+- **429:** formato comum, código `RATE_LIMITED`, com a espera em `details.retryInSeconds` e no cabeçalho `Retry-After`.
+- **Contadores:** janela fixa, na memória do processo, com teto de 50 mil. Reiniciar a API zera tudo, e cada instância conta os seus.
+- **IP:** o IPv6 conta pela rede `/64`, porque uma casa recebe a rede toda. O `X-Forwarded-For` só vale quando quem conecta está no `TRUST_PROXY`.
+- **Registro (`RateLimitHit`):** as recusas somam na memória e vão para o banco a cada 30 s e no desligamento. Uma linha por hora, regra, método, rota e IP ou pessoa. A rota é a declarada, e não o caminho pedido. Sem banco, as recusas esperam a próxima gravação, até 5 mil linhas.
+
+### Avisos de CSP (`modules/csp-report/`)
+
+- **`POST /api/csp-report`:** pública. Recebe o `application/csp-report` que o navegador manda sozinho pelo `report-uri`. Responde 204 mesmo a um aviso que não serve. Limites: 16 KB e 60 por minuto de cada IP.
+- **Grava no `CspViolation`** só os avisos das páginas do `CORS_ORIGIN`, agrupados por página, diretiva, bloqueio e modo.
+- **Sem dados da pessoa:** os endereços ficam sem a query, com os ids e tokens trocados por `:id`. O navegador, a página anterior e o trecho do código não são guardados.
+- **Ignora** os bloqueios causados por extensões do navegador, e o conteúdo embutido por um script que não é do nosso endereço. Um antivírus como o Kaspersky injeta o script dele na página, e a CSP bloqueia os estilos que ele embute. Nessas máquinas, os erros continuam no console.
+
+As duas tabelas ainda não têm limpeza automática nem tela.
+
+## 10. Comandos
 
 Todos rodam dentro de `backend/`.
 
@@ -320,17 +377,21 @@ Todos rodam dentro de `backend/`.
 
 O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa porta de teste: `PORT=3012`, por exemplo.
 
-## 10. Testes
+## 11. Testes
 
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 382 testes em 28 arquivos.
+- **Hoje:** 498 testes em 36 arquivos.
   - `config/port.spec.ts`: a porta padrão, os valores válidos e os recusados.
   - `config/env-file.spec.ts`: a leitura do `.env`, o ambiente que vale mais, o arquivo ausente.
   - `config/env.validation.spec.ts`: cada variável recusada, a lista com todos os problemas e as mensagens sem URL.
   - `config/timezone.spec.ts`: os fusos aceitos e recusados, e o UTC aplicado num processo à parte.
   - `config/app-version.spec.ts`: a ordem das fontes da versão e o teto.
+  - `config/cors-origins.spec.ts` e `config/trust-proxy.spec.ts`: os valores aceitos, os recusados e a exigência em produção.
+  - `common/security/security-headers.spec.ts`: os cabeçalhos em toda resposta, o HTTPS só em produção, o front liberado, o preflight e as origens de fora.
+  - `modules/rate-limit/*.spec.ts`: a janela, o endereço que conta, o limite geral e o da rota numa API de verdade (429, saúde, preflight, proxy, e-mail, pessoa logada) e a gravação das recusas.
+  - `modules/csp-report/csp-report.spec.ts`: a leitura de cada aviso, os ignorados, o 204, o corpo grande e o limite da rota.
   - `app.factory.spec.ts`: o prefixo `/api`, o 404 no formato comum, a saúde e o ping ligados e a conferência do banco na subida (com o `checkAppRole` trocado por um falso).
   - `common/errors/error-codes.spec.ts` e `describe-exception.spec.ts`: o status de cada código, as mensagens padrão, cada erro do Nest, do Prisma e do Fastify, e os campos do P2002.
   - `common/errors/api-exception.filter.spec.ts`: o formato comum numa API de verdade, com rotas que falham. Cobre a recusa de negócio, a falha inesperada (log e registro sem dados pessoais, com a pessoa e a clínica do contexto), o Prisma, o 404, o UUID, o JSON quebrado e vazio, o 415, o 413 (e a API seguindo no ar) e a URL inválida.
@@ -358,7 +419,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa port
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 99 testes em 8 arquivos.
+- **Hoje:** 102 testes em 9 arquivos.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.
   - `prisma/prisma.service.int-spec.ts`: a subida com o papel dos testes e as recusas (superusuário, BYPASSRLS, senha errada, banco fora do ar, banco que não existe).
@@ -385,10 +446,11 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa port
     - o P2002 de verdade do Prisma 7, com os campos;
     - a saúde com o banco de teste e com um banco fora do ar;
     - a API inteira: o 500 de uma rota chega ao banco, agrupado e sem dados pessoais, e o 404 não.
+  - `modules/rate-limit/rate-limit-hits.int-spec.ts`: as recusas gravadas no desligamento e somadas na mesma linha, e o aviso de CSP agrupado, que só a plataforma lê.
   - `test/integration/test-prisma.int-spec.ts`: os clientes do Prisma dos testes no `daskclinic_test`, em UTC, e o papel dos testes.
 - A configuração está no `jest.int.config.mjs`: a mesma dos unitários, com o `setup-env.ts` e até 60 s por teste.
 
-## 11. Convenções
+## 12. Convenções
 
 - TypeScript estrito (`strict: true`). A exceção é `strictPropertyInitialization: false`, como no padrão do NestJS, porque os DTOs são preenchidos pelo `class-transformer`.
 - Nomes em inglês; comentários e mensagens em português.

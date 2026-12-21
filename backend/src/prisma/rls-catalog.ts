@@ -27,6 +27,8 @@ export const RLS_CATALOG = {
   ErrorLog: 'PO',
   ErrorLogHourly: 'PO',
   ErrorLogUser: 'PO',
+  RateLimitHit: 'T',
+  CspViolation: 'PO',
 } as const satisfies Record<Prisma.ModelName, RlsTableType>;
 
 /**

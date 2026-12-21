@@ -30,8 +30,22 @@ describe('validateEnv', () => {
 
   it('lê a porta e o ambiente do .env', () => {
     expect(
-      validateEnv(valid({ PORT: '3012', NODE_ENV: 'production' })),
+      validateEnv(
+        valid({
+          PORT: '3012',
+          NODE_ENV: 'production',
+          CORS_ORIGIN: 'https://app.exemplo.com.br',
+          TRUST_PROXY: '10.0.0.0/8',
+        }),
+      ),
     ).toEqual({ port: 3012, nodeEnv: 'production' });
+  });
+
+  it('em produção, exige o endereço do front e o proxy', () => {
+    expect(problemsOf(valid({ NODE_ENV: 'production' }))).toEqual([
+      'CORS_ORIGIN não definida. Em produção, diga o endereço do front, como https://app.exemplo.com.br.',
+      'TRUST_PROXY não definida. Em produção, ponha os IPs do proxy, ou false se não houver um.',
+    ]);
   });
 
   it('aceita as variáveis opcionais válidas', () => {
@@ -43,6 +57,9 @@ describe('validateEnv', () => {
           DATABASE_POOL_MAX: '20',
           DATABASE_STATEMENT_TIMEOUT_MS: '15000',
           HEALTH_HEAP_LIMIT_MB: '512',
+          CORS_ORIGIN: 'http://localhost:5183',
+          TRUST_PROXY: 'false',
+          RATE_LIMIT_PER_MINUTE: '600',
           APP_VERSION: 'v0.3.1',
           TZ: 'UTC',
         }),
@@ -73,17 +90,23 @@ describe('validateEnv', () => {
         DATABASE_POOL_MAX: '0',
         DATABASE_STATEMENT_TIMEOUT_MS: '2.5',
         HEALTH_HEAP_LIMIT_MB: 'muito',
+        CORS_ORIGIN: '*',
+        TRUST_PROXY: 'true',
+        RATE_LIMIT_PER_MINUTE: '0',
         APP_VERSION: 'v'.repeat(41),
         TZ: 'America/Sao_Paulo',
       }),
     ).toEqual([
       'PORT inválida: "99999". Use um número inteiro entre 1 e 65535.',
       'DATABASE_URL não definida. Copie o backend/.env.example para backend/.env e preencha as senhas.',
+      'CORS_ORIGIN inválida: "*". Use só o endereço do front, sem caminho nem barra no fim, como http://localhost:5173. Separe vários por vírgula.',
+      'TRUST_PROXY inválida: "true". Use false, ou os IPs e faixas (CIDR) do proxy separados por vírgula, como 10.0.0.0/8.',
       'NODE_ENV inválida: "staging". Use development, test, production ou deixe vazia.',
       'LOG_LEVEL inválida: "verbose". Use fatal, error, warn, info, debug, trace, silent ou deixe vazia.',
       'DATABASE_POOL_MAX inválida: "0". Use um número inteiro maior que zero ou deixe vazia.',
       'DATABASE_STATEMENT_TIMEOUT_MS inválida: "2.5". Use um número inteiro maior que zero ou deixe vazia.',
       'HEALTH_HEAP_LIMIT_MB inválida: "muito". Use um número inteiro maior que zero ou deixe vazia.',
+      'RATE_LIMIT_PER_MINUTE inválida: "0". Use um número inteiro maior que zero ou deixe vazia.',
       'APP_VERSION passa de 40 caracteres. Use a tag ou o hash curto da versão.',
       'TZ precisa ser UTC (ou ficar vazia), e não "America/Sao_Paulo". A API grava as datas em UTC e mostra cada clínica no fuso dela.',
     ]);

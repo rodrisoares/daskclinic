@@ -7,7 +7,7 @@
 - **Banco:** PostgreSQL 16.
 - **Acesso:** Prisma 7.10, com o gerador `prisma-client-js` e o adaptador `@prisma/adapter-pg`, que usa o `pg` 8.
 - **Arquivos:** o esquema fica em `backend/src/prisma/schema.prisma`, as migrations em `backend/src/prisma/migrations/` e a configuração do CLI em `backend/prisma.config.ts`.
-- **Hoje:** as extensões, as funções de apoio e as três tabelas do registro de erros da API (seção 7). As outras tabelas entram com as funcionalidades, cada uma com a política de RLS do seu tipo (C, CC, CP, U, P, PO ou T, no modelo geral) na mesma migration, pela função `enable_rls()` (seção 6).
+- **Hoje:** as extensões, as funções de apoio, as três tabelas do registro de erros da API e as duas da segurança HTTP (seção 7). As outras tabelas entram com as funcionalidades, cada uma com a política de RLS do seu tipo (C, CC, CP, U, P, PO ou T, no modelo geral) na mesma migration, pela função `enable_rls()` (seção 6).
 - **Convenções:** as do modelo geral. IDs em UUID guardados como texto (`String @id @default(uuid())`), datas em UTC, dinheiro em centavos (`...Cents`), percentuais em centésimos de ponto (`...Bps`), e nada se apaga.
 
 ## 2. Conexões
@@ -229,6 +229,16 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **Índices:** `lastSeenAt` (decrescente), `status` e `assigneeId` no `ErrorLog`; `hour` no `ErrorLogHourly`; pessoa e clínica, cada uma com a última vez decrescente, no `ErrorLogUser`.
 - **Tetos das colunas:** método 8, rota 300, mensagem 500, hash 64, versões 40 e ID da requisição 64 caracteres. A API corta antes de gravar.
 
+### Segurança HTTP
+
+| Tabela | Tipo | O que guarda | Chave |
+|---|---|---|---|
+| `RateLimitHit` | T | as recusas por excesso de tentativas (429): hora (UTC), regra, método, rota declarada, quem foi recusado (`ip:<endereço>` ou `user:<id>`), a contagem e a última vez | `hour` + `rule` + `method` + `route` + `subject` |
+| `CspViolation` | PO | os bloqueios da CSP nas nossas páginas: página, diretiva, o que foi bloqueado, o modo (`enforce` ou `report`), o lugar no código, a contagem e as datas | `id`; único no `fingerprint` (SHA-256 da página, da diretiva, do bloqueio e do modo) |
+
+- **`RateLimitHit` é do tipo T** porque as recusas acontecem antes do login. Ela não guarda e-mail nem o caminho pedido. O IP é dado pessoal: a limpeza das linhas antigas entra com as tarefas agendadas.
+- **Índices:** quem foi recusado com a hora decrescente, no `RateLimitHit`; `lastSeenAt` decrescente, no `CspViolation`.
+
 ## 8. Migrations
 
 | Migration | O que faz |
@@ -236,6 +246,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261221120000_init` | as extensões `unaccent` e `pg_trgm` e as 7 funções de apoio. Nenhuma tabela |
 | `20261221190000_rls_policies` | as funções `enable_rls()` e `make_insert_only()`, sem `EXECUTE` para PUBLIC. Nenhuma tabela |
 | `20261221210000_error_log` | o tipo `ErrorLogStatus` e as tabelas `ErrorLog`, `ErrorLogHourly` e `ErrorLogUser`, do tipo PO, com o índice `NULLS NOT DISTINCT` (seção 7) |
+| `20261221230000_rate_limit_and_csp` | as tabelas `RateLimitHit` (tipo T) e `CspViolation` (tipo PO) (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;
