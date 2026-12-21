@@ -367,7 +367,7 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - bloqueio temporário de 30 minutos depois de 5 falhas;
   - a mensagem de senha errada não diz se o e-mail existe.
 - **RF-ACE-02 [E]** Recuperação de senha por e-mail. A resposta é sempre a mesma, exista a conta ou não. O link vale 1 hora e só pode ser usado uma vez; o reenvio espera 60 segundos, com no máximo 3 por hora. Redefinir a senha encerra todas as sessões abertas.
-- **RF-ACE-03 [E]** Quem tem mais de uma clínica escolhe a clínica depois do login e pode trocar a qualquer momento, sem sair.
+- **RF-ACE-03 [E]** Quem tem mais de uma clínica escolhe a clínica depois do login e pode trocar a qualquer momento, sem sair. No computador, a troca fica na barra do topo; no celular, na lista do avatar, em "Trocar de clínica". Quem tem uma clínica só vê o nome dela na barra do topo, sem botão, e não vê a troca no celular (escolhas do usuário em 21/12/2026).
 - **RF-ACE-04 [E]** Convite por e-mail, já com o papel definido. Quem aceita cria a conta ou, se já tiver uma, vincula a clínica a ela. O link do convite vale 7 dias, como no DaskFinances.
 - **RF-ACE-05 [E]** Criação com senha temporária.
   - O dono cria o usuário e digita a senha temporária, como no DaskFinances. Ela segue a mesma política de senha (RN-ACE-10).
@@ -1545,7 +1545,7 @@ Página pública, sem login, separada do sistema (seção 8). É o primeiro cont
   - comissões, estoque e relatórios (com origem e satisfação).
 - **Configurações:** clínica, horários e feriados, serviços, profissionais, modelos de ficha e termos, link público, formas de pagamento e taxas, comissões, mensagens de WhatsApp, faltas e metas.
 - **Administração:** usuários (com a exigência do 2FA), auditoria, "Meu plano" (com "Indique uma clínica") e chamados de suporte da equipe.
-- **Menu:** Configurações e Administração abrem, no próprio menu lateral, a lista das suas áreas, sem trocar de tela. Numa tela dessas áreas, a lista já vem aberta, com a área atual marcada. Com o menu recolhido, o ícone abre a lista flutuante ao lado.
+- **Menu:** Configurações e Administração abrem, no próprio menu lateral, a lista das suas áreas, sem trocar de tela. Numa tela dessas áreas, a lista já vem aberta, com a área atual marcada. Com o menu recolhido, o ícone abre a lista flutuante ao lado. No celular, as duas ficam em "Mais" e abrem a lista das áreas na própria folha (21/12/2026).
 
 **Recepção**
 - Painel do dia · Agenda · Filas (confirmações, solicitações online, faltas e pós-atendimento)
@@ -1564,7 +1564,7 @@ Página pública, sem login, separada do sistema (seção 8). É o primeiro cont
 - Acesso de suporte (com "ver como") · Clínica de demonstração (com troca de papel)
 - Avisos · Manutenção · Saúde do sistema · Auditoria da plataforma · Equipe da plataforma · Documentos
 - Chamados (fila, atendimento do chamado e indicadores) · Central de ajuda (artigos e edição do artigo) · Modelos de resposta · Horário e prazos
-- **Menu:** área própria, sem seletor de clínica, com o menu lateral recolhível e os grupos que abrem no próprio menu, como o da dona: Visão geral · Clínicas · Clínicas em risco · Financeiro (Faturas, Planos e preços, Cupons, Indicações) · Suporte (Chamados, Central de ajuda, Modelos de resposta, Horário e prazos) · Plataforma (Avisos, Manutenção, Saúde do sistema, Auditoria, Equipe, Documentos) · Clínica de demonstração.
+- **Menu:** área própria, sem seletor de clínica, com o menu lateral recolhível e os grupos que abrem no próprio menu, como o da dona: Visão geral · Clínicas · Clínicas em risco · Financeiro (Faturas, Planos e preços, Cupons, Indicações) · Suporte (Chamados, Central de ajuda, Modelos de resposta, Horário e prazos) · Plataforma (Avisos, Manutenção, Saúde do sistema, Auditoria, Equipe, Documentos) · Clínica de demonstração. No celular, a barra de baixo do super admin tem Visão geral, Clínicas, Financeiro, Suporte e Mais (com o resto), e a do atendente, os 5 itens dele (escolha do usuário em 21/12/2026).
 
 **Atendente**
 - Chamados (tela inicial) · Clínicas (sem valores nem faturas) · Clínicas em risco (sem valores) · Acesso de suporte · Central de ajuda (só leitura) · Modelos de resposta
@@ -2268,7 +2268,7 @@ Resumo das marcações [E]/[I]/[D] da seção 4. As fases são decididas no plan
 | Formatação | Prettier no backend e no frontend desde o primeiro commit | Evita reformatações em massa |
 | Site de vendas | Site estático separado, que lê os preços da tabela em vigor por uma rota pública da API (RF-SITE-04) | O sistema em si não precisa aparecer no Google, e o preço do site nunca fica desatualizado |
 | Identidade visual | "Azul Dask": principal #1976D2, títulos em Sora, texto em Roboto, tema claro como padrão e escuro opcional (RF-ACE-12, RN-ACE-14 e 15). As cores dos dois temas estão em "Cores dos temas", abaixo, e viram variáveis de CSS na implementação | Mesma família visual do DaskFinances (escolhida entre 3 direções no canvas do mockup) |
-| Navegação | Menu lateral recolhível: aberto, com ícones e nomes, ou recolhido, só com os ícones. O sistema lembra a escolha de cada pessoa | Une as versões A e B do mockup e dá mais espaço à agenda (escolha do usuário em 08/12/2026) |
+| Navegação | Menu lateral recolhível: aberto, com ícones e nomes, ou recolhido, só com os ícones. O sistema lembra a escolha de cada pessoa. Até 767 px de largura vale a versão de celular; de 768 a 1023 px, o menu começa recolhido; a partir de 1024 px, aberto. Trocar de tela não abre nem recolhe o menu, nem na Agenda (21/12/2026) | Une as versões A e B do mockup e dá mais espaço à agenda (escolha do usuário em 08/12/2026) |
 | Hospedagem | Em aberto (P-12) | — |
 
 **Base de código:** a autenticação, a segurança, a auditoria, a cobrança manual, o acesso de suporte, o painel da plataforma (manutenção, avisos, saúde do sistema e cupons), os chamados e a central de ajuda, o tour de boas-vindas, as notificações e a estrutura de testes vêm do DaskFinances (`D:\BackupSSD\desktop\projetos\daskfinances`), com estas adaptações:
@@ -2306,6 +2306,19 @@ Tirada do quadro da paleta escolhido na rodada 11 (versão B). Os nomes são as 
 | --text-placeholder | Exemplo dentro do campo | #667085 | #AEB2BA |
 | --input-border | Borda de campo | #7D8696 | #80848D |
 | --input-border-error | Borda de campo com erro | #B42318 | #FF5252 |
+
+**Moldura das telas** (tiradas das telas da versão final em 21/12/2026)
+
+| Variável | Uso | Claro | Escuro |
+|---|---|---|---|
+| --nav-text · --nav-bar-text | Item do menu lateral · da barra de baixo do celular | #3D4250 · #4B5262 | #D4D7DD · #BCC1C9 |
+| --nav-hover | Item do menu em hover | #F0F2F5 | branco a 8% |
+| --control · --control-border | Botões da barra do topo | #FFFFFF · #E1E4E8 | #33363C · sem borda |
+| --search | Fundo da busca do topo. O exemplo dentro dela usa --text-muted, porque o --text-placeholder ali daria 4,44:1 | #F0F2F5 | #33363C |
+| --overlay-border · --overlay-divider | Borda e divisória da lista aberta | #E1E4E8 · #F0F1F4 | sem borda · branco a 7% |
+| --sheet-handle | Alça da folha do celular | #D0D5DD | #80848D |
+| --team-cinza-bg · -text | Avatar cinza da equipe da plataforma | #DDE7F0 · #1F3A57 | #26384A · #C8DAEC |
+| --team-agua-bg · -text | Avatar verde-água da equipe da plataforma | #D5EFEC · #0E4A43 | #1A3F3B · #B5E6DF |
 
 **Principal, botões e estados**
 

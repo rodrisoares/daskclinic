@@ -1,12 +1,24 @@
-/**
- * Página provisória, até existirem a estrutura das telas (menu e barra do
- * topo) e as rotas.
- */
-export function App() {
+import { CSPProvider } from '@base-ui/react/csp-provider';
+import type { ReactNode } from 'react';
+import { SessionProvider } from '@/lib/session/session-provider';
+import type { Person } from '@/lib/session/session';
+import { ThemeProvider } from '@/lib/theme/theme-provider';
+
+interface AppProps {
+  /** As pessoas fictícias. Vazia fora do desenvolvimento. */
+  demoPeople: Person[];
+  /** O roteador, com as telas. */
+  children: ReactNode;
+}
+
+/** O que envolve todas as telas. */
+export function App({ demoPeople, children }: AppProps) {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-2 p-6 text-center">
-      <h1 className="text-3xl font-semibold">DaskClinic</h1>
-      <p className="text-muted-foreground">Sistema em construção.</p>
-    </main>
+    // A CSP bloqueia o <style> que alguns componentes do Base UI embutem.
+    <CSPProvider disableStyleElements>
+      <ThemeProvider>
+        <SessionProvider demoPeople={demoPeople}>{children}</SessionProvider>
+      </ThemeProvider>
+    </CSPProvider>
   );
 }

@@ -1,0 +1,37 @@
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import { writeStorage } from '@/lib/storage';
+import { applyTheme, readTheme, THEME_STORAGE_KEY } from './theme';
+import type { Theme } from './theme';
+import { ThemeContext } from './theme-context';
+
+/** O tema da página. A troca vale na hora e fica guardada neste aparelho. */
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setThemeState] = useState<Theme>(readTheme);
+
+  useLayoutEffect(() => applyTheme(theme), [theme]);
+
+  useEffect(() => {
+    // A troca feita em outra aba. Sem chave, o armazenamento foi todo limpo.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === THEME_STORAGE_KEY || event.key === null) {
+        setThemeState(readTheme());
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      theme,
+      setTheme: (next: Theme) => {
+        writeStorage(THEME_STORAGE_KEY, next);
+        setThemeState(next);
+      },
+    }),
+    [theme],
+  );
+
+  return <ThemeContext value={value}>{children}</ThemeContext>;
+}

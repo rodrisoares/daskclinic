@@ -4,7 +4,7 @@
 
 ## 1. Visão geral
 
-O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem só a estrutura: uma página provisória ("DaskClinic · Sistema em construção."), o Tailwind e o shadcn/ui configurados, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. Ainda não há rotas, temas da DaskClinic, menu nem chamadas à API.
+O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. As telas de dentro mostram "Esta tela está em construção.". Ainda não há login nem chamadas à API.
 
 ## 2. Tecnologias
 
@@ -17,6 +17,8 @@ O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem 
 | Tailwind CSS | 4 | pelo plugin `@tailwindcss/vite`, sem PostCSS |
 | shadcn/ui | 4 | estilo `base-nova`, com componentes feitos sobre o **Base UI** (`@base-ui/react`), como no DaskFinances |
 | `cn` | 0.5 | junta classes e resolve conflitos do Tailwind; pacote oficial do shadcn, no lugar de `clsx` + `tailwind-merge` |
+| React Router | 8 | rotas (`react-router`) |
+| @fontsource/sora e @fontsource/roboto | 5 | arquivos das fontes, servidos pelo próprio front |
 | lucide-react | 1 | ícones |
 | Vitest + Testing Library + jsdom | 5 + 16 + 31 | testes unitários |
 | ESLint + typescript-eslint | 10 + 8 | com React Hooks e React Refresh |
@@ -31,15 +33,26 @@ frontend/
 │   └── security-headers.ts  # a CSP e os cabeçalhos da página
 ├── index.html               # lang pt-BR, título e favicon
 ├── public/
-│   └── favicon.svg          # o "D" branco no quadrado azul #1976D2, como no menu das telas
+│   ├── favicon.svg          # o "D" branco no quadrado azul #1976D2, como no menu das telas
+│   └── theme-init.js        # aplica o tema guardado antes de a página aparecer
 ├── src/
 │   ├── main.tsx             # monta o React no #root
-│   ├── App.tsx              # página provisória
-│   ├── index.css            # Tailwind, shadcn e as variáveis de cor (claro e .dark)
+│   ├── App.tsx              # providers: CSP do Base UI, tema e sessão
+│   ├── routes.tsx           # as rotas
+│   ├── index.css            # Tailwind, shadcn e os raios
+│   ├── styles/              # theme-colors.css (cores dos dois temas) e fonts.css
+│   ├── components/          # ícone, marca e avatar
+│   │   └── layout/          # a moldura: menu, barra do topo, celular e painéis
+│   ├── pages/               # entrada provisória e tela em construção
+│   ├── hooks/               # largura da janela e painel que fecha ao mudar de tela
 │   ├── lib/
+│   │   ├── navigation/      # o menu de cada perfil
+│   │   ├── session/         # quem está usando e em qual clínica
+│   │   ├── theme/           # o tema
+│   │   ├── storage.ts       # localStorage que não derruba a tela
 │   │   └── utils.ts         # cn()
-│   └── test/
-│       └── setup.ts         # jest-dom e a limpeza depois de cada teste
+│   ├── dev/                 # pessoas fictícias, só em desenvolvimento
+│   └── test/                # setup, largura da janela e renderApp()
 ├── components.json          # configuração do shadcn
 ├── eslint.config.js
 ├── vite.config.ts           # plugins, alias @/, porta 5173 e cabeçalhos
@@ -51,7 +64,28 @@ frontend/
 
 - **Alias:** `@/` aponta para `src/`, no Vite, no TypeScript e no `components.json`.
 - **Componentes do shadcn:** entram com `npx shadcn@latest add <nome>` e vão para `src/components/ui/`.
-- **Cores:** as variáveis do `index.css` ainda são as padrão do shadcn (neutras), com a versão escura na classe `.dark`. As cores e as fontes da DaskClinic (Sora e Roboto) ainda não entraram.
+
+### Temas e fontes
+
+- **Cores:** `src/styles/theme-colors.css`, com as variáveis da seção 8 da especificação em `:root` (claro) e `.dark` (escuro). Cada uma vira classe do Tailwind, como `bg-surface-nav`. As variáveis do shadcn, no `index.css`, apontam para elas.
+- **Tema:** claro por padrão. A escolha fica no aparelho, em `daskclinic:theme`, e o `theme-init.js` a aplica antes da primeira pintura.
+- **Fontes:** Sora nos títulos e Roboto no texto, declaradas em `src/styles/fonts.css`. Nada vem de fora.
+- **Raios:** fixos no `index.css`: sm 6, md 8, lg 10, xl 12, 2xl 14, 3xl 20 e 4xl 24 px.
+
+### Moldura das telas
+
+| Largura | O que aparece |
+|---|---|
+| até 767 px | título no topo e barra de baixo com até 5 itens; o resto fica em "Mais" |
+| 768 a 1023 px | menu lateral, que começa recolhido |
+| 1024 px ou mais | menu lateral aberto |
+
+- **Menu de cada perfil:** `src/lib/navigation/profile-menus.ts`. Um item novo entra ali e aparece no computador e no celular.
+- **Rotas:** `/app/...` para a clínica e `/plataforma/...` para a plataforma, para não colidirem com o endereço público `/nome-da-clinica`. Quem abre a área errada volta para o seu início. Uma tela nova entra em `src/routes.tsx`, antes do `*`.
+- **Menu recolhido:** a escolha fica no aparelho, por pessoa, em `daskclinic:menu:<id>`. Só o botão muda o menu: trocar de tela não o abre nem o recolhe. Numa janela baixa, a lista rola até a tela atual.
+- **Painéis** (sino, conta, clínica, ajuda e "Mais"): usam o `usePanelOpen()`, que deixa só um aberto por vez e os fecha quando a tela muda.
+- **Trocar de clínica:** só para quem tem mais de uma. No computador, na barra do topo; no celular, na lista do avatar.
+- **Sem login ainda:** em desenvolvimento, a página `/` lista uma pessoa fictícia de cada perfil, e "Sair" volta para ela. O `main.tsx` as carrega com um import dinâmico, que as deixa fora do build.
 
 ## 4. Segurança da página
 
@@ -88,9 +122,13 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 
 - **Onde ficam:** arquivos `*.test.ts(x)` ao lado do código, dentro de `src/` e de `config/`.
 - **Como escrever:** importando de `vitest` (`describe`, `it`, `expect`), sem variáveis globais, como no DaskFinances. O `src/test/setup.ts` liga os matchers do jest-dom e desmonta o que cada teste renderizou.
-- **Hoje:** 18 testes em 3 arquivos.
+- **Moldura:** o `renderApp(rota, { as: 'ana' })` monta o sistema com uma pessoa fictícia, e o `setViewportWidth(390)` muda a largura da janela.
+- **Hoje:** 177 testes em 8 arquivos.
   - `config/security-headers.test.ts`: o endereço da API, a CSP do build, a folga do dev e os outros cabeçalhos.
-  - `App.test.tsx`: o título e o aviso da página provisória.
+  - `App.test.tsx`: a entrada provisória, as rotas e a área de cada perfil.
+  - `components/layout/*.test.tsx`: menu, painéis, celular, troca de clínica e sino.
+  - `lib/navigation/menu.test.ts` e `lib/theme/theme.test.tsx`: o menu de cada perfil e o tema.
+  - `styles/theme-colors.test.ts`: o contraste AA dos pares de cor, nos dois temas.
   - `lib/utils.test.ts`: o `cn` com valores falsos, objetos e classes do Tailwind que conflitam.
 
 ## 7. Convenções

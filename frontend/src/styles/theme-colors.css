@@ -1,0 +1,381 @@
+/*
+ * Cores dos dois temas, da seção 8 da especificação ("Cores dos temas"). O
+ * claro é o padrão, e o escuro vale com a classe `dark` no <html>.
+ * Uma cor nova entra nos dois blocos e no `@theme` do fim, que cria as classes
+ * do Tailwind (`bg-surface`, `text-label`...).
+ */
+:root {
+  color-scheme: light;
+
+  /* Superfícies */
+  --surface-root: #f0f2f5;
+  --surface-nav: #ffffff;
+  --surface: #ffffff;
+  --surface-raised: #f9fafb;
+  --surface-input: #ffffff;
+  --surface-hover: #f9fafb;
+  --surface-overlay: #ffffff;
+  --surface-raised-2: #f2f4f7;
+  --surface-deep: #f9fafb;
+  --surface-inverse: #1a1a2e;
+  --overlay: rgb(16 24 40 / 45%);
+  --surface-border: #e1e4e8;
+
+  /* Texto e campos */
+  --text: #1a1a2e;
+  --text-label: #344054;
+  --text-subtle: #475467;
+  --text-muted: #616161;
+  --text-muted-raised: #616161;
+  --text-placeholder: #667085;
+  --input-border: #7d8696;
+  --input-border-error: #b42318;
+
+  /* Menu e barra do topo (cores das telas, fora da tabela da especificação) */
+  --nav-text: #3d4250;
+  --nav-bar-text: #4b5262;
+  --nav-hover: #f0f2f5;
+  --control: #ffffff;
+  --control-border: #e1e4e8;
+  --search: #f0f2f5;
+  --overlay-border: #e1e4e8;
+  --overlay-divider: #f0f1f4;
+  --sheet-handle: #d0d5dd;
+  --overlay-shadow: 0 12px 32px rgb(16 24 40 / 16%);
+
+  /* Principal e botões */
+  --brand: #1976d2;
+  --brand-foreground: #ffffff;
+  --brand-hover: #1565c0;
+  --brand-soft: #e3f2fd;
+  --brand-soft-text: #1565c0;
+  --surface-active: #e3f2fd;
+  --nav-active-text: #1565c0;
+  --link: #1565c0;
+  --focus-ring: #1976d2;
+  --tab-active: #1976d2;
+  --button-secondary: #ffffff;
+  --button-secondary-border: #d0d5dd;
+  --button-danger: #b42318;
+  --button-danger-foreground: #ffffff;
+  --button-disabled-opacity: 0.55;
+
+  /* Sucesso, erro, alerta e informação */
+  --success-soft: #ecfdf3;
+  --success-soft-text: #14532d;
+  --success: #079455;
+  --success-text: #067647;
+  --error-soft: #fef3f2;
+  --error-soft-text: #912018;
+  --error-text: #b42318;
+  --error: #b42318;
+  --error-foreground: #ffffff;
+  --warning-soft: #fffbeb;
+  --warning-soft-text: #7a3e00;
+  --warning-strong: #fffaeb;
+  --warning-strong-text: #b54708;
+  --warning: #dc6803;
+  --info-soft: #f5faff;
+  --info-text: #0d3c78;
+  --info: #1976d2;
+
+  /* Agenda: situações */
+  --status-solicitado-bg: #fef3c7;
+  --status-solicitado-text: #92400e;
+  --status-solicitado-border: #b45309;
+  --status-agendado-bg: #e9edf3;
+  --status-agendado-text: #344054;
+  --status-confirmado-bg: #dcfce7;
+  --status-confirmado-text: #166534;
+  --status-chegou-bg: #dbeafe;
+  --status-chegou-text: #1e40af;
+  --status-em-atendimento-bg: #ede9fe;
+  --status-em-atendimento-text: #5b21b6;
+  --status-finalizado-bg: #344054;
+  --status-finalizado-text: #ffffff;
+  --status-faltou-bg: #fee2e2;
+  --status-faltou-text: #991b1b;
+  --status-cancelado-bg: #f2f4f7;
+  --status-cancelado-text: #475467;
+  --status-cancelado-block: #f9fafb;
+  --status-cancelado-border: #e4e7ec;
+  --stripe-a: #f2f4f7;
+  --stripe-b: #ffffff;
+
+  /* Agenda: profissionais (avatar, anel e bloco) */
+  --pro-rosa-bg: #f3c6da;
+  --pro-rosa-text: #6b1d45;
+  --pro-rosa-ring: #e59abd;
+  --pro-rosa-block: #fceff5;
+  --pro-rosa-block-border: #f3c6da;
+  --pro-azul-bg: #c3daf5;
+  --pro-azul-text: #123e6b;
+  --pro-azul-ring: #8db8ea;
+  --pro-azul-block: #eaf3fd;
+  --pro-azul-block-border: #c3daf5;
+  --pro-verde-bg: #d5f0e3;
+  --pro-verde-text: #0b5a36;
+  --pro-verde-ring: #86cfaa;
+  --pro-verde-block: #f4fbf7;
+  --pro-verde-block-border: #d5f0e3;
+  --pro-lilas-bg: #e4dcf7;
+  --pro-lilas-text: #43307a;
+  --pro-lilas-ring: #b9a6ee;
+  --pro-lilas-block: #f8f6fd;
+  --pro-lilas-block-border: #e4dcf7;
+  --pro-laranja-bg: #fde7c8;
+  --pro-laranja-text: #7a3e00;
+  --pro-laranja-ring: #f5b670;
+  --pro-laranja-block: #fef9f0;
+  --pro-laranja-block-border: #fde7c8;
+
+  /* Avatares da equipe da plataforma (cores das telas) */
+  --team-cinza-bg: #dde7f0;
+  --team-cinza-text: #1f3a57;
+  --team-agua-bg: #d5efec;
+  --team-agua-text: #0e4a43;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Superfícies */
+  --surface-root: #17191c;
+  --surface-nav: #1a1c20;
+  --surface: #25272c;
+  --surface-raised: #33363c;
+  --surface-input: #33363c;
+  --surface-hover: rgb(255 255 255 / 8%);
+  --surface-overlay: #32343b;
+  --surface-raised-2: #3e4148;
+  --surface-deep: #1a1c20;
+  --surface-inverse: #45484f;
+  --overlay: rgb(0 0 0 / 63%);
+  --surface-border: rgb(255 255 255 / 7%);
+
+  /* Texto e campos */
+  --text: #ffffff;
+  --text-label: #d0d5dd;
+  --text-subtle: #c0c5cd;
+  --text-muted: #aaaaaa;
+  --text-muted-raised: #bdbdbd;
+  --text-placeholder: #aeb2ba;
+  --input-border: #80848d;
+  --input-border-error: #ff5252;
+
+  /* Menu e barra do topo (cores das telas, fora da tabela da especificação) */
+  --nav-text: #d4d7dd;
+  --nav-bar-text: #bcc1c9;
+  --nav-hover: rgb(255 255 255 / 8%);
+  --control: #33363c;
+  --control-border: transparent;
+  --search: #33363c;
+  --overlay-border: transparent;
+  --overlay-divider: rgb(255 255 255 / 7%);
+  --sheet-handle: #80848d;
+  --overlay-shadow: 0 12px 32px rgb(0 0 0 / 40%);
+
+  /* Principal e botões */
+  --brand: #00c8ff;
+  --brand-foreground: #0b0d10;
+  --brand-hover: #00b0e0;
+  --brand-soft: rgb(0 200 255 / 15%);
+  --brand-soft-text: #00c8ff;
+  --surface-active: rgb(0 200 255 / 15%);
+  --nav-active-text: #00c8ff;
+  --link: #00c8ff;
+  --focus-ring: #00c8ff;
+  --tab-active: #00c8ff;
+  --button-secondary: #33363c;
+  --button-secondary-border: transparent;
+  --button-danger: #ff5252;
+  --button-danger-foreground: #0b0d10;
+  --button-disabled-opacity: 0.55;
+
+  /* Sucesso, erro, alerta e informação */
+  --success-soft: #1b3a2a;
+  --success-soft-text: #86e0a5;
+  --success: #66bb6a;
+  --success-text: #66bb6a;
+  --error-soft: #40201f;
+  --error-soft-text: #ff8a80;
+  --error-text: #ff8a80;
+  --error: #ff5252;
+  --error-foreground: #0b0d10;
+  --warning-soft: #3a2e14;
+  --warning-soft-text: #fdddb0;
+  --warning-strong: #3a2e14;
+  --warning-strong-text: #ffc266;
+  --warning: #ffa726;
+  --info-soft: rgb(0 200 255 / 7%);
+  --info-text: #5fe0ff;
+  --info: #00c8ff;
+
+  /* Agenda: situações */
+  --status-solicitado-bg: #4a3a15;
+  --status-solicitado-text: #ffd27a;
+  --status-solicitado-border: #f5b544;
+  --status-agendado-bg: #424a58;
+  --status-agendado-text: #e3e8f0;
+  --status-confirmado-bg: #1d4a31;
+  --status-confirmado-text: #9be7b4;
+  --status-chegou-bg: #1e3a63;
+  --status-chegou-text: #b5d4ff;
+  --status-em-atendimento-bg: #3b3166;
+  --status-em-atendimento-text: #d6caff;
+  --status-finalizado-bg: #d0d5dd;
+  --status-finalizado-text: #17191c;
+  --status-faltou-bg: #552426;
+  --status-faltou-text: #ffada6;
+  --status-cancelado-bg: #3a3d44;
+  --status-cancelado-text: #c3c7ce;
+  --status-cancelado-block: #24262b;
+  --status-cancelado-border: #3a3d44;
+  --stripe-a: #34363c;
+  --stripe-b: #2a2c31;
+
+  /* Agenda: profissionais (avatar, anel e bloco) */
+  --pro-rosa-bg: #4d2638;
+  --pro-rosa-text: #f5ccde;
+  --pro-rosa-ring: #e59abd;
+  --pro-rosa-block: #43353f;
+  --pro-rosa-block-border: #7b586b;
+  --pro-azul-bg: #1f3550;
+  --pro-azul-text: #c3daf5;
+  --pro-azul-ring: #8db8ea;
+  --pro-azul-block: #313b48;
+  --pro-azul-block-border: #516781;
+  --pro-verde-bg: #1d3d2f;
+  --pro-verde-text: #bfe8d3;
+  --pro-verde-ring: #86cfaa;
+  --pro-verde-block: #30403c;
+  --pro-verde-block-border: #4e7262;
+  --pro-lilas-bg: #342b52;
+  --pro-lilas-text: #dcd2f7;
+  --pro-lilas-ring: #b9a6ee;
+  --pro-lilas-block: #3a3849;
+  --pro-lilas-block-border: #665e83;
+  --pro-laranja-bg: #4a3216;
+  --pro-laranja-text: #fdddb0;
+  --pro-laranja-ring: #f5b670;
+  --pro-laranja-block: #463b30;
+  --pro-laranja-block-border: #836646;
+
+  /* Avatares da equipe da plataforma (cores das telas) */
+  --team-cinza-bg: #26384a;
+  --team-cinza-text: #c8daec;
+  --team-agua-bg: #1a3f3b;
+  --team-agua-text: #b5e6df;
+}
+
+@theme inline {
+  --color-surface-root: var(--surface-root);
+  --color-surface-nav: var(--surface-nav);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-input: var(--surface-input);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-surface-raised-2: var(--surface-raised-2);
+  --color-surface-deep: var(--surface-deep);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-overlay: var(--overlay);
+  --color-surface-border: var(--surface-border);
+  --color-label: var(--text-label);
+  --color-subtle: var(--text-subtle);
+  --color-muted-raised: var(--text-muted-raised);
+  --color-placeholder: var(--text-placeholder);
+  --color-input-border: var(--input-border);
+  --color-input-border-error: var(--input-border-error);
+  --color-nav-text: var(--nav-text);
+  --color-nav-bar-text: var(--nav-bar-text);
+  --color-nav-hover: var(--nav-hover);
+  --color-control: var(--control);
+  --color-control-border: var(--control-border);
+  --color-search: var(--search);
+  --color-overlay-border: var(--overlay-border);
+  --color-overlay-divider: var(--overlay-divider);
+  --color-sheet-handle: var(--sheet-handle);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-text: var(--brand-soft-text);
+  --color-surface-active: var(--surface-active);
+  --color-nav-active-text: var(--nav-active-text);
+  --color-link: var(--link);
+  --color-focus-ring: var(--focus-ring);
+  --color-tab-active: var(--tab-active);
+  --color-button-secondary: var(--button-secondary);
+  --color-button-secondary-border: var(--button-secondary-border);
+  --color-button-danger: var(--button-danger);
+  --color-button-danger-foreground: var(--button-danger-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-text: var(--success-soft-text);
+  --color-success: var(--success);
+  --color-success-text: var(--success-text);
+  --color-error-soft: var(--error-soft);
+  --color-error-soft-text: var(--error-soft-text);
+  --color-error-text: var(--error-text);
+  --color-error: var(--error);
+  --color-error-foreground: var(--error-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-text: var(--warning-soft-text);
+  --color-warning-strong: var(--warning-strong);
+  --color-warning-strong-text: var(--warning-strong-text);
+  --color-warning: var(--warning);
+  --color-info-soft: var(--info-soft);
+  --color-info-text: var(--info-text);
+  --color-info: var(--info);
+  --color-status-solicitado-bg: var(--status-solicitado-bg);
+  --color-status-solicitado-text: var(--status-solicitado-text);
+  --color-status-solicitado-border: var(--status-solicitado-border);
+  --color-status-agendado-bg: var(--status-agendado-bg);
+  --color-status-agendado-text: var(--status-agendado-text);
+  --color-status-confirmado-bg: var(--status-confirmado-bg);
+  --color-status-confirmado-text: var(--status-confirmado-text);
+  --color-status-chegou-bg: var(--status-chegou-bg);
+  --color-status-chegou-text: var(--status-chegou-text);
+  --color-status-em-atendimento-bg: var(--status-em-atendimento-bg);
+  --color-status-em-atendimento-text: var(--status-em-atendimento-text);
+  --color-status-finalizado-bg: var(--status-finalizado-bg);
+  --color-status-finalizado-text: var(--status-finalizado-text);
+  --color-status-faltou-bg: var(--status-faltou-bg);
+  --color-status-faltou-text: var(--status-faltou-text);
+  --color-status-cancelado-bg: var(--status-cancelado-bg);
+  --color-status-cancelado-text: var(--status-cancelado-text);
+  --color-status-cancelado-block: var(--status-cancelado-block);
+  --color-status-cancelado-border: var(--status-cancelado-border);
+  --color-stripe-a: var(--stripe-a);
+  --color-stripe-b: var(--stripe-b);
+  --color-pro-rosa-bg: var(--pro-rosa-bg);
+  --color-pro-rosa-text: var(--pro-rosa-text);
+  --color-pro-rosa-ring: var(--pro-rosa-ring);
+  --color-pro-rosa-block: var(--pro-rosa-block);
+  --color-pro-rosa-block-border: var(--pro-rosa-block-border);
+  --color-pro-azul-bg: var(--pro-azul-bg);
+  --color-pro-azul-text: var(--pro-azul-text);
+  --color-pro-azul-ring: var(--pro-azul-ring);
+  --color-pro-azul-block: var(--pro-azul-block);
+  --color-pro-azul-block-border: var(--pro-azul-block-border);
+  --color-pro-verde-bg: var(--pro-verde-bg);
+  --color-pro-verde-text: var(--pro-verde-text);
+  --color-pro-verde-ring: var(--pro-verde-ring);
+  --color-pro-verde-block: var(--pro-verde-block);
+  --color-pro-verde-block-border: var(--pro-verde-block-border);
+  --color-pro-lilas-bg: var(--pro-lilas-bg);
+  --color-pro-lilas-text: var(--pro-lilas-text);
+  --color-pro-lilas-ring: var(--pro-lilas-ring);
+  --color-pro-lilas-block: var(--pro-lilas-block);
+  --color-pro-lilas-block-border: var(--pro-lilas-block-border);
+  --color-pro-laranja-bg: var(--pro-laranja-bg);
+  --color-pro-laranja-text: var(--pro-laranja-text);
+  --color-pro-laranja-ring: var(--pro-laranja-ring);
+  --color-pro-laranja-block: var(--pro-laranja-block);
+  --color-pro-laranja-block-border: var(--pro-laranja-block-border);
+  --color-team-cinza-bg: var(--team-cinza-bg);
+  --color-team-cinza-text: var(--team-cinza-text);
+  --color-team-agua-bg: var(--team-agua-bg);
+  --color-team-agua-text: var(--team-agua-text);
+  --shadow-overlay: var(--overlay-shadow);
+}
