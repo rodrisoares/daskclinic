@@ -1,18 +1,19 @@
 import { Prisma } from '@prisma/client';
+import type { RlsPolicy } from './rls-policies';
 
 /**
  * Tipos de tabela do RLS e a regra de cada um, como no modelo geral do banco
- * (`docs/database/modelo-geral.md`, seção RLS). A política em SQL de cada
- * tipo fica na migration da tabela.
+ * (`docs/database/modelo-geral.md`, seção RLS). A migration da tabela chama a
+ * função `enable_rls()` do banco com o tipo, menos no tipo T.
  */
 export const RLS_TABLE_TYPES = {
   C: 'da clínica: clinicId = app.clinic_id',
   CC: 'conteúdo clínico: a regra C, e nada no acesso de suporte',
-  CP: 'da clínica, lida pela plataforma: a regra C, ou app.platform_role preenchido',
+  CP: 'da clínica, lida pela plataforma: a regra C; a plataforma lê todas, e só o SUPER_ADMIN e o SYSTEM gravam',
   U: 'da conta: userId = app.user_id, e a plataforma também lê',
-  P: 'da plataforma: todos leem, só o SUPER_ADMIN grava',
+  P: 'da plataforma: todos leem, até antes do login, e só o SUPER_ADMIN grava',
   PO: 'só da plataforma: app.platform_role preenchido',
-  T: 'por token, antes do login: o proxy não grava os GUCs',
+  T: 'por token, antes do login: sem RLS, e o proxy não grava os GUCs',
 } as const;
 
 export type RlsTableType = keyof typeof RLS_TABLE_TYPES;
@@ -26,6 +27,32 @@ export const RLS_CATALOG = {} as const satisfies Record<
   Prisma.ModelName,
   RlsTableType
 >;
+
+/**
+ * A coluna do dono, quando não é a padrão do tipo (`clinicId` em C, CC e CP;
+ * `userId` em U). Na própria `Clinic`, por exemplo, é o `id`. A migration
+ * passa a mesma coluna para o `enable_rls()`.
+ */
+export const RLS_KEY_COLUMNS: Readonly<
+  Partial<Record<Prisma.ModelName, string>>
+> = {};
+
+/**
+ * Tabelas com regra própria, no lugar da política do tipo, e as políticas
+ * esperadas, como o Postgres as devolve no `pg_policies`. A migration cria
+ * essas políticas à mão, sem o `enable_rls()`, mas liga e força o RLS do
+ * mesmo jeito.
+ */
+export const RLS_OWN_RULES: Readonly<
+  Partial<Record<Prisma.ModelName, readonly RlsPolicy[]>>
+> = {};
+
+/**
+ * Tabelas só de inclusão, como a auditoria. A migration chama o
+ * `make_insert_only()` do banco: o gatilho recusa UPDATE e DELETE, e o papel
+ * da API fica só com INSERT e SELECT.
+ */
+export const INSERT_ONLY_MODELS: readonly Prisma.ModelName[] = [];
 
 /** Os modelos do `schema.prisma`, pelos nomes. */
 export const PRISMA_MODELS: readonly string[] = Object.values<string>(

@@ -7,7 +7,7 @@
 - **Banco:** PostgreSQL 16.
 - **Acesso:** Prisma 7.10, com o gerador `prisma-client-js` e o adaptador `@prisma/adapter-pg`, que usa o `pg` 8.
 - **Arquivos:** o esquema fica em `backend/src/prisma/schema.prisma`, as migrations em `backend/src/prisma/migrations/` e a configuração do CLI em `backend/prisma.config.ts`.
-- **Hoje:** o banco ainda não tem tabelas, só as extensões e as funções de apoio. As tabelas entram com as funcionalidades, cada uma com a política de RLS do seu tipo (C, CC, CP, U, P, PO ou T, no modelo geral) na mesma migration.
+- **Hoje:** o banco ainda não tem tabelas, só as extensões e as funções de apoio. As tabelas entram com as funcionalidades, cada uma com a política de RLS do seu tipo (C, CC, CP, U, P, PO ou T, no modelo geral) na mesma migration, pela função `enable_rls()` (seção 6).
 - **Convenções:** as do modelo geral. IDs em UUID guardados como texto (`String @id @default(uuid())`), datas em UTC, dinheiro em centavos (`...Cents`), percentuais em centésimos de ponto (`...Bps`), e nada se apaga.
 
 ## 2. Conexões
@@ -47,7 +47,10 @@ Um papel do PostgreSQL vale para o servidor inteiro, não só para um banco. O D
   - Pode rodar de novo. Depois de trocar a senha no `.env`, basta rodar outra vez.
   - Nenhuma mensagem mostra a URL ou a senha.
 - **Conferência na subida da API:** o `PrismaService` lê `rolsuper` e `rolbypassrls` do papel conectado. Se um dos dois for verdadeiro, a API não sobe, em nenhum ambiente.
-- **Tabelas só de inclusão (como a auditoria):** o modelo pede que o papel tenha só `INSERT` e `SELECT` nelas. Quando a primeira entrar, o `db:role` precisa deixar de dar `UPDATE` e `DELETE` nela, senão uma nova rodada devolve essas permissões. O gatilho `reject_update_delete()` recusa as duas operações de qualquer jeito.
+- **Tabelas só de inclusão (como a auditoria):** o papel fica só com `SELECT` e `INSERT` nelas.
+  - O `make_insert_only()` da migration tira o `UPDATE` e o `DELETE` (seção 6).
+  - O `db:role` e o preparo do banco de teste dão as permissões em todas as tabelas e depois tiram de novo o `UPDATE` e o `DELETE` das que têm o gatilho `reject_update_delete()`. Assim, rodar de novo não devolve essas permissões.
+  - O gatilho recusa as duas operações de qualquer jeito, para qualquer papel.
 
 ### `daskclinic_test_app`: o papel dos testes
 
@@ -74,6 +77,8 @@ As duas vêm com o PostgreSQL (o instalador do Windows e a imagem oficial do Doc
 | `immutable_unaccent(text)` | `text` | o `unaccent` com o dicionário fixo, aceito em índice |
 | `normalize_for_search(text)` | `text` | o texto da busca: sem acento, em minúsculas e com os espaços normalizados |
 | `reject_update_delete()` | `trigger` | recusa `UPDATE` e `DELETE` nas tabelas só de inclusão |
+| `enable_rls(tabela, tipo, coluna)` | `void` | liga e força o RLS e cria as políticas do tipo. Só nas migrations (seção 6) |
+| `make_insert_only(tabela)` | `void` | torna a tabela só de inclusão: o gatilho e as permissões. Só nas migrations (seção 6) |
 
 - **GUCs do RLS:** as políticas leem os GUCs por estas funções.
   - Valor ausente ou vazio vira `NULL`, e uma comparação com `NULL` não libera nenhuma linha: sem contexto, o banco nega.
@@ -100,7 +105,7 @@ As duas vêm com o PostgreSQL (o instalador do Windows e a imagem oficial do Doc
    WHERE normalize_for_search("name") LIKE '%' || normalize_for_search($1) || '%';
   ```
 
-- **Tabelas só de inclusão:**
+- **Tabelas só de inclusão:** o gatilho é posto pelo `make_insert_only()` (seção 6), que cria o equivalente a:
 
   ```sql
   CREATE TRIGGER "Tabela_insert_only" BEFORE UPDATE OR DELETE ON "Tabela"
@@ -110,11 +115,104 @@ As duas vêm com o PostgreSQL (o instalador do Windows e a imagem oficial do Doc
   - A recusa vale para qualquer papel, inclusive o superusuário. O erro tem o código `42501` e a mensagem `A tabela "Tabela" só aceita inclusão: UPDATE recusado.`
   - O `TRUNCATE` dos testes não passa pelo gatilho.
 
-## 6. Migrations
+## 6. RLS das tabelas
+
+Cada tabela tem um tipo no modelo geral, e o tipo diz quem lê e quem grava. O isolamento fica no banco: uma rota que esqueça um filtro continua sem ver a outra clínica.
+
+### Políticas de cada tipo
+
+A migration da tabela chama a função `enable_rls()`, que liga o RLS, força o RLS também para o dono da tabela (`FORCE`) e cria as políticas do tipo:
+
+| Tipo | Quem lê | Quem grava | Políticas |
+|---|---|---|---|
+| **C** | a clínica do contexto | a mesma | `rls_all` |
+| **CC** | a regra C, fora do "ver como" (`app.support_access`) | a mesma | `rls_all` |
+| **CP** | a regra C, ou qualquer papel da plataforma | a regra C, ou o `SUPER_ADMIN` e o `SYSTEM` | `rls_read` e `rls_write` |
+| **U** | o usuário do contexto, ou qualquer papel da plataforma | só o usuário do contexto | `rls_read` e `rls_write` |
+| **P** | todos, até antes do login | só o `SUPER_ADMIN` | `rls_read` e `rls_write` |
+| **PO** | qualquer papel da plataforma (`SUPER_ADMIN`, `ATTENDANT` ou `SYSTEM`) | o mesmo | `rls_all` |
+| **T** | sem RLS: a rota pública acha a linha pelo hash do token | | nenhuma |
+
+- **Coluna do dono:** `"clinicId"` em C, CC e CP, e `"userId"` em U. Outra coluna vai no terceiro argumento, como o `id` na própria `Clinic`. P e PO não têm coluna do dono.
+- **As políticas valem para todos os papéis** (`PUBLIC`) e são `PERMISSIVE`. O `rls_write` é `FOR ALL`, e o Postgres soma as políticas no `SELECT`: onde a leitura é mais larga, o `rls_read` abre só a leitura.
+- **Exemplo da regra C,** como o Postgres a guarda:
+
+  ```sql
+  CREATE POLICY rls_all ON "Patient"
+    USING ("clinicId" = app_clinic_id())
+    WITH CHECK ("clinicId" = app_clinic_id());
+  ```
+
+- **O `WITH CHECK`** recusa a inclusão de uma linha de outra clínica e a troca do dono numa alteração, com o código `42501`.
+- **Rodar de novo:** a função troca só as políticas `rls_all`, `rls_read` e `rls_write` pelas do tipo e não mexe em outras.
+- **Recusas:** tipo desconhecido ou T (`22023`), coluna do dono que não existe (`42703`) e coluna do dono em P ou PO (`22023`).
+- **Segurança:** as duas funções são `SECURITY INVOKER`, com o `search_path` fixo, e o `EXECUTE` delas foi tirado de PUBLIC. O papel da API não as roda, e só o dono da tabela muda o RLS.
+
+### Na migration de uma tabela nova
+
+```sql
+CREATE TABLE "Patient" (...);
+SELECT enable_rls('"Patient"', 'C');
+
+CREATE TABLE "Clinic" (...);
+SELECT enable_rls('"Clinic"', 'CP', 'id');
+
+CREATE TABLE "AuditLog" (...);
+SELECT enable_rls('"AuditLog"', 'C');
+SELECT make_insert_only('"AuditLog"');
+```
+
+- O modelo entra no `RLS_CATALOG` (`backend/src/prisma/rls-catalog.ts`) com o mesmo tipo. A coluna do dono diferente vai no `RLS_KEY_COLUMNS`, e a tabela só de inclusão no `INSERT_ONLY_MODELS`.
+- **Regra própria:** a tabela que precisa de outra regra (por exemplo, a `User`, que os colegas de clínica também leem) cria as políticas à mão, liga e força o RLS, e entra no `RLS_OWN_RULES` com as políticas esperadas.
+- **Tipo T:** a tabela fica sem RLS. Ela não chama o `enable_rls()`.
+
+### Chaves estrangeiras entre tabelas da clínica
+
+O Postgres confere a chave estrangeira sem o RLS. Uma chave só com o id deixaria a clínica A apontar para um registro da B. O erro também seria diferente para um id que não existe, o que revelaria que o id existe em outra clínica (decidido em 21/12/2026).
+
+- Entre tabelas da clínica (C, CC e CP), a chave leva a coluna do dono das duas:
+
+  ```sql
+  -- na tabela-mãe
+  UNIQUE ("clinicId", "id")
+  -- na filha
+  FOREIGN KEY ("clinicId", "patientId") REFERENCES "Patient" ("clinicId", "id")
+  ```
+
+- No Prisma: `@@unique([clinicId, id])` na mãe e `@relation(fields: [clinicId, patientId], references: [clinicId, id])` na filha.
+- A ligação com a própria `Clinic` é `"clinicId"` → `Clinic("id")`, que já é a coluna do dono dela.
+- As chaves para tabelas de fora da clínica (como o `createdById` → `User`) seguem simples.
+- Com a chave assim, a ligação com outra clínica dá o mesmo erro do id que não existe (`23503`).
+
+### Tabelas só de inclusão
+
+O `make_insert_only(tabela)` põe o gatilho `reject_update_delete()` e tira `UPDATE`, `DELETE` e `TRUNCATE` de todos os papéis que os têm, menos o dono. O papel da API fica com `SELECT` e `INSERT`. Ele roda depois do `CREATE TABLE`, porque o `ALTER DEFAULT PRIVILEGES` dá `UPDATE` e `DELETE` ao papel em toda tabela nova.
+
+### O que passa por cima do RLS
+
+- **Visão:** lê as tabelas com as permissões do dono dela, que passa por cima do RLS. Toda visão leva `WITH (security_invoker = true)`.
+- **Visão materializada:** não tem RLS. Não se usa.
+- **Função `SECURITY DEFINER`:** roda com os poderes do dono. Não se usa, a não ser com o motivo escrito no `ALLOWED_SECURITY_DEFINER` (`backend/src/prisma/rls-check.ts`), que está vazio. As das extensões não contam.
+- **Partição:** lida direto, ela não tem as políticas da tabela-mãe. A conferência aponta a partição como tabela fora do catálogo.
+
+### Conferência automática
+
+O teste `backend/src/prisma/rls-catalog.int-spec.ts` lê o `daskclinic_test`, com todas as migrations, e compara com o catálogo (`findRlsProblems`, na doc do backend). Ele quebra quando:
+- uma tabela não está no `RLS_CATALOG`, ou o catálogo cita uma tabela que não existe;
+- falta ENABLE ou FORCE, a coluna do dono não existe, ou a política não é exatamente a do tipo;
+- uma tabela com `clinicId` é do tipo U, P ou PO;
+- uma tabela do tipo T tem RLS;
+- uma tabela só de inclusão não tem o gatilho, ou o papel da API ainda grava nela;
+- há uma visão sem `security_invoker`, uma visão materializada, uma função `SECURITY DEFINER` ou uma chave estrangeira entre tabelas da clínica sem o `clinicId`.
+
+O teste `rls-policies.int-spec.ts` confere o comportamento de cada tipo com o papel dos testes, em 9 contextos, numa tabela provisória.
+
+## 7. Migrations
 
 | Migration | O que faz |
 |---|---|
 | `20261221120000_init` | as extensões `unaccent` e `pg_trgm` e as 7 funções de apoio. Nenhuma tabela |
+| `20261221190000_rls_policies` | as funções `enable_rls()` e `make_insert_only()`, sem `EXECUTE` para PUBLIC. Nenhuma tabela |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;
@@ -123,13 +221,13 @@ As duas vêm com o PostgreSQL (o instalador do Windows e a imagem oficial do Doc
 - **Regras:**
   - migration aplicada não se edita, porque o checksum quebra;
   - extensões, funções, gatilhos e políticas de RLS entram em SQL na migration, porque o Prisma não os representa no `schema.prisma`;
-  - toda tabela nova entra com a sua política de RLS na mesma migration, e o modelo dela entra no `RLS_CATALOG` (`backend/src/prisma/rls-catalog.ts`) com o tipo. O typecheck do backend recusa um modelo fora do catálogo.
+  - toda tabela nova entra com a sua política de RLS na mesma migration, pelo `enable_rls()`, e o modelo dela entra no `RLS_CATALOG` (`backend/src/prisma/rls-catalog.ts`) com o tipo. O typecheck do backend recusa um modelo fora do catálogo, e o teste de integração recusa a tabela sem a política certa (seção 6).
 - **Versão do Prisma:**
   - o `prisma` e o `@prisma/client` ficam em `^7.10.1`. Desde 17/12/2026, o `latest` do npm aponta para o Prisma 8.0 RC, que é outro produto por dentro. Um `npm install prisma` sem versão traria ele;
   - o `overrides` do `package.json` força o `effect` `^3.22.6`. O `@prisma/config` 7.10.1 fixa o 3.20.0, que tem uma falha alta (ReDoS). Ele sai quando o Prisma atualizar o `effect`;
   - o `postinstall` roda o `prisma generate`, então o cliente é gerado a cada `npm ci`.
 
-## 7. Banco de teste
+## 8. Banco de teste
 
 - **Nome:** `daskclinic_test`, no mesmo servidor da `DIRECT_URL`. Os testes de integração nunca rodam no `daskclinic`.
 - **Travas** (`src/test/integration/test-database.ts`):
@@ -146,7 +244,7 @@ As duas vêm com o PostgreSQL (o instalador do Windows e a imagem oficial do Doc
   - `test-pg.ts` tem o `connectTestClient()`, o `inRollback()` (transação que sempre volta atrás) e o `sqlState()`.
 - **Papéis provisórios:** os testes criam papéis só dentro de uma transação que volta atrás, ou criam e apagam no mesmo arquivo. Eles nunca rodam o `db:role`, que mudaria a senha do `daskclinic_app` de verdade.
 
-## 8. Comandos
+## 9. Comandos
 
 Todos rodam dentro de `backend/`.
 

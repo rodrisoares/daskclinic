@@ -71,10 +71,39 @@ export function appRoleFromDatabaseUrl(
 }
 
 /**
+ * Tira do papel o UPDATE e o DELETE das tabelas só de inclusão, as que têm o
+ * gatilho `reject_update_delete()` (posto pelo `make_insert_only()` das
+ * migrations). Roda depois do GRANT em todas as tabelas, que devolveria essas
+ * permissões. Num banco ainda sem as migrations, não faz nada.
+ */
+export function insertOnlyRevokeStatement(role: string): string {
+  return `DO $revoke$
+DECLARE
+  target regclass;
+BEGIN
+  FOR target IN
+    SELECT DISTINCT t.tgrelid::regclass
+      FROM pg_trigger t
+      JOIN pg_proc p ON p.oid = t.tgfoid
+      JOIN pg_namespace pn ON pn.oid = p.pronamespace
+      JOIN pg_class c ON c.oid = t.tgrelid
+      JOIN pg_namespace cn ON cn.oid = c.relnamespace
+     WHERE NOT t.tgisinternal
+       AND pn.nspname = 'public' AND p.proname = 'reject_update_delete'
+       AND cn.nspname = 'public'
+  LOOP
+    EXECUTE format('REVOKE UPDATE, DELETE ON %s FROM %I', target, ${escapeLiteral(role)});
+  END LOOP;
+END
+$revoke$`;
+}
+
+/**
  * Permissões do papel da API num banco: entrar, usar o esquema `public` e
  * ler e gravar as tabelas, sem criar nem mudar a estrutura. Vale para as
  * tabelas de hoje e para as que as próximas migrations criarem (as do
- * `owner`, o papel que roda as migrations).
+ * `owner`, o papel que roda as migrations). Nas tabelas só de inclusão, o
+ * papel fica só com SELECT e INSERT.
  */
 export function appRoleAccessStatements(options: {
   role: string;
@@ -90,6 +119,7 @@ export function appRoleAccessStatements(options: {
     `GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ${role}`,
     `ALTER DEFAULT PRIVILEGES FOR ROLE ${owner} IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ${role}`,
     `ALTER DEFAULT PRIVILEGES FOR ROLE ${owner} IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO ${role}`,
+    insertOnlyRevokeStatement(options.role),
   ];
 }
 

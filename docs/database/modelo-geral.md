@@ -28,6 +28,7 @@ O modelo é revisado em 5 grupos, um de cada vez:
   - as exceções são a anonimização do paciente e a eliminação dos dados 90 dias depois do cancelamento (RN-PLT-09);
   - a auditoria não aceita `UPDATE` nem `DELETE` (RN-AUD-01).
 - **Clínica de cada registro:** toda tabela com dados de uma clínica tem `clinicId`, inclusive as tabelas filhas (por exemplo, o item da fatura). Assim, o RLS de cada tabela olha só para ela mesma.
+- **Chave estrangeira com a clínica junto** (decidido em 21/12/2026): entre tabelas da clínica, a chave leva o `clinicId`: `("clinicId", "patientId")` aponta para `Patient ("clinicId", "id")`, e a tabela-mãe tem um único `("clinicId", "id")`. O Postgres confere a chave sem o RLS. Com ela só pelo id, uma clínica poderia apontar para o registro de outra. A ligação com a própria `Clinic` segue pelo `clinicId` → `Clinic.id`, e as chaves para tabelas de fora da clínica (como o `createdById` → `User`) seguem simples.
 - **Quem fez:** as ações importantes guardam `createdById` ou `...ById` (um `User`). O histórico continua mostrando quem fez cada coisa, mesmo depois que a pessoa é desativada (RN-ACE-08).
 
 ### RLS
@@ -47,11 +48,11 @@ Vem do DaskFinances: Prisma com um proxy que grava os GUCs a cada transação, e
 |---|---|---|
 | **C · da clínica** | `clinicId = app.clinic_id` | quase todas |
 | **CC · conteúdo clínico** | a regra C, e também `app.support_access <> 'true'` | ficha, anamnese, avaliação, evolução, medidas, fotos e termos assinados (Grupo 3), e os arquivos clínicos do `StoredFile` |
-| **CP · da clínica, lida pela plataforma** | a regra C, ou `app.platform_role` preenchido. O atendente fica de fora onde houver valores (RN-ADM-04) | `Clinic`, `ClinicMember`, `Subscription`, `Invoice` |
+| **CP · da clínica, lida pela plataforma** | a regra C; a plataforma lê todas, e só o `SUPER_ADMIN` e o `SYSTEM` gravam. O atendente fica de fora onde houver valores (RN-ADM-04) | `Clinic`, `ClinicMember`, `Subscription`, `Invoice` |
 | **U · da conta** | `userId = app.user_id`. A plataforma também lê | `Session`, `UserTwoFactor` |
-| **P · da plataforma** | leitura liberada a quem estiver logado; escrita só com `SUPER_ADMIN` | `PriceTable`, `LegalDocumentVersion` |
+| **P · da plataforma** | leitura liberada a todos, até antes do login (o site mostra os preços e o cadastro mostra os termos); escrita só com `SUPER_ADMIN` | `PriceTable`, `LegalDocumentVersion` |
 | **PO · só da plataforma** | leitura e escrita só com `app.platform_role` preenchido (inclusive `SYSTEM`). O atendente fica de fora onde a RN-ADM-04 manda | `PlatformAuditLog`, `Coupon`, `ClinicRiskFlag` |
-| **T · por token, antes do login** | sem GUC de clínica, acessada só pelas rotas públicas de autenticação, pelo hash do token | `PendingSignup` |
+| **T · por token, antes do login** | sem RLS e sem GUC, acessada só pelas rotas públicas, pelo hash do token | `PendingSignup` |
 
 Decisões de 17/12/2026:
 - **Tarefas agendadas:** cada uma lê a lista de clínicas como `SYSTEM` e processa uma clínica de cada vez, com o `app.clinic_id` daquela clínica e o `app.platform_role` vazio, vendo só ela, como alguém da clínica (decidido em 21/12/2026). Nenhum papel do banco tem `BYPASSRLS`.
@@ -61,6 +62,14 @@ Decisões de 17/12/2026:
   - Um teste automático tenta ler cada tabela CC no "ver como" e precisa voltar vazio.
 
 A lista das tabelas fica num catálogo, o `RLS_CATALOG` (`backend/src/prisma/rls-catalog.ts`), com o tipo de cada uma. Ele faz o papel do `RLS_GUARDED_MODELS` do DaskFinances. Um teste automático confere que toda tabela com `clinicId` tem policy (RNF-01). Outro tenta ler os dados de outra clínica e precisa falhar.
+
+Decisões de 21/12/2026, sobre as políticas de cada tipo:
+- a política de cada tipo é criada pela função `enable_rls()` do banco, chamada na migration da tabela, e um teste automático confere no banco que cada tabela tem exatamente a do seu tipo (o SQL está na `banco-de-dados-documentacao-tecnica.md`, seção 6);
+- **P:** todos leem, até antes do login, porque são dados públicos (preços, termos e feriados). Antes, era "quem estiver logado";
+- **CP:** a plataforma lê com qualquer papel, mas só o `SUPER_ADMIN` e o `SYSTEM` gravam. O atendente só lê. Antes, qualquer papel da plataforma gravava;
+- **T:** sem RLS. Sem GUC, não há o que comparar;
+- **tabelas só de inclusão** (como a auditoria): a migration chama o `make_insert_only()`, e o papel da API fica só com `SELECT` e `INSERT`;
+- **nada passa por cima do RLS:** toda visão leva `security_invoker`, e não se usam visão materializada nem função `SECURITY DEFINER` (a não ser com o motivo escrito). O teste automático aponta os três.
 
 Decisões de 21/12/2026, sobre como a API grava os GUCs:
 - o contexto nasce no começo de cada requisição, antes dos guards. Assim, o login já consulta a `Session` e o `ClinicMember` com o RLS valendo;

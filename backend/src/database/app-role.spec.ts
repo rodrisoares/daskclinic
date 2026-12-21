@@ -4,6 +4,7 @@ import {
   appRoleFromDatabaseUrl,
   appRoleProblem,
   appRoleStatements,
+  insertOnlyRevokeStatement,
 } from './app-role';
 
 describe('appRoleProblem', () => {
@@ -91,9 +92,23 @@ describe('appRoleAccessStatements', () => {
       'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "daskclinic_app"',
       'ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO "daskclinic_app"',
       'ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO "daskclinic_app"',
+      insertOnlyRevokeStatement('daskclinic_app'),
     ]);
     expect(sql.join(' ')).not.toMatch(
       /\b(CREATE|TRUNCATE|REFERENCES|TRIGGER)\b/,
+    );
+  });
+
+  it('termina tirando UPDATE e DELETE das tabelas só de inclusão, depois do GRANT em todas', () => {
+    const sql = appRoleAccessStatements({
+      role: 'daskclinic_app',
+      database: 'daskclinic',
+      owner: 'postgres',
+    });
+
+    expect(sql.at(-1)).toBe(insertOnlyRevokeStatement('daskclinic_app'));
+    expect(sql.findIndex((s) => s.includes('ON ALL TABLES'))).toBeLessThan(
+      sql.length - 1,
     );
   });
 
@@ -105,6 +120,25 @@ describe('appRoleAccessStatements', () => {
     });
 
     expect(connect).toBe('GRANT CONNECT ON DATABASE "ba nco" TO "pa""pel"');
+  });
+});
+
+describe('insertOnlyRevokeStatement', () => {
+  it('acha as tabelas pelo gatilho reject_update_delete e tira só UPDATE e DELETE', () => {
+    const sql = insertOnlyRevokeStatement('daskclinic_app');
+
+    expect(sql).toMatch(/^DO \$revoke\$/);
+    expect(sql).toContain("p.proname = 'reject_update_delete'");
+    expect(sql).toContain(
+      "EXECUTE format('REVOKE UPDATE, DELETE ON %s FROM %I', target, 'daskclinic_app');",
+    );
+    expect(sql).not.toMatch(/\b(INSERT|SELECT ON)\b/);
+  });
+
+  it('protege o nome do papel como texto, e o format() põe as aspas', () => {
+    expect(insertOnlyRevokeStatement("pa'pel")).toContain(
+      "target, 'pa''pel');",
+    );
   });
 });
 

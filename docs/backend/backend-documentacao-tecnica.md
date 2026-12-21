@@ -55,7 +55,9 @@ backend/
 │   │   ├── prisma.module.ts    # PrismaModule global
 │   │   ├── prisma.service.ts   # PrismaService: pool, conferência na subida, desligamento e o proxy
 │   │   ├── rls-client.ts       # createRlsClient(): o proxy que grava os GUCs do RLS
-│   │   └── rls-catalog.ts      # RLS_CATALOG: cada modelo e o tipo da sua tabela
+│   │   ├── rls-catalog.ts      # RLS_CATALOG: cada modelo e o tipo da sua tabela
+│   │   ├── rls-policies.ts     # expectedPolicies(): o texto da política de cada tipo
+│   │   └── rls-check.ts        # findRlsProblems(): a conferência do RLS no banco
 │   └── test/integration/       # preparo e ajudantes dos testes de integração
 ├── .env.example                # modelo do .env (o .env fica fora do git)
 ├── prisma.config.ts            # configuração do CLI do Prisma (usa a DIRECT_URL)
@@ -96,7 +98,7 @@ Outros comportamentos:
 
 ## 5. Contexto da requisição e RLS
 
-O isolamento entre as clínicas fica no banco, pelo RLS. A API diz ao banco quem pede gravando 4 GUCs no começo de cada transação: `app.user_id`, `app.clinic_id`, `app.platform_role` e `app.support_access`. As políticas leem esses valores pelas funções da doc do banco. Três peças fazem esse trabalho.
+O isolamento entre as clínicas fica no banco, pelo RLS. A API diz ao banco quem pede gravando 4 GUCs no começo de cada transação: `app.user_id`, `app.clinic_id`, `app.platform_role` e `app.support_access`. As políticas leem esses valores pelas funções da doc do banco. Três peças fazem esse trabalho, e uma quarta confere o banco nos testes.
 
 ### Contexto (`common/context/request-context.ts`)
 
@@ -140,7 +142,31 @@ O `PrismaService` devolve o cliente do Prisma embrulhado pelo `createRlsClient()
 - O `RLS_CATALOG` liga cada modelo do `schema.prisma` ao tipo da tabela: C, CC, CP, U, P, PO ou T, com as regras do modelo geral. O `RLS_TABLE_TYPES` descreve cada tipo.
 - **Modelo novo:** o typecheck exige todos os modelos, então um modelo só compila depois de entrar no catálogo.
 - **O que o proxy embrulha:** todos os modelos, menos os do tipo T (por token, antes do login), que passam direto. Um modelo que faltasse no catálogo seria embrulhado do mesmo jeito.
-- **Hoje** o catálogo está vazio, porque o banco ainda não tem tabelas.
+- **Três listas ao lado do catálogo:**
+  - `RLS_KEY_COLUMNS`: a coluna do dono, quando não é a padrão do tipo (`clinicId` em C, CC e CP; `userId` em U). Na própria `Clinic`, é o `id`.
+  - `RLS_OWN_RULES`: as tabelas com regra própria, no lugar da do tipo, com as políticas esperadas.
+  - `INSERT_ONLY_MODELS`: as tabelas só de inclusão, como a auditoria.
+- **Hoje** o catálogo e as listas estão vazios, porque o banco ainda não tem tabelas.
+
+### Conferência do RLS (`prisma/rls-policies.ts` e `prisma/rls-check.ts`)
+
+A política de cada tipo é criada no banco pela função `enable_rls()`, chamada na migration da tabela (doc do banco, seção 6). A conferência compara o banco com o catálogo.
+
+- **`expectedPolicies(tipo, coluna)`:** as políticas que o `enable_rls()` cria, escritas como o Postgres as devolve no `pg_policies`. Elas são escritas à parte, e não copiadas da função: uma mudança só na função quebra a conferência.
+- **`readRlsSnapshot(client, papel)`:** lê do banco as tabelas e visões do `public` (RLS, FORCE, colunas, gatilho de só inclusão e o que o papel da API pode gravar), as políticas, as chaves estrangeiras e as funções SECURITY DEFINER.
+- **`findRlsProblems(retrato, regras)`:** devolve um problema por linha, ou nada. Aponta:
+  - a tabela fora do `RLS_CATALOG`, e o modelo do catálogo sem tabela;
+  - a tabela sem ENABLE ou sem FORCE;
+  - a política diferente da do tipo (ou da regra própria), a RESTRICTIVE e a que vale só para um papel;
+  - a falta da coluna do dono;
+  - o tipo T com RLS ou com política;
+  - uma tabela com `clinicId` nos tipos U, P ou PO;
+  - a tabela só de inclusão sem o gatilho, ou com UPDATE, DELETE ou TRUNCATE para o papel da API (até UPDATE numa coluna só);
+  - a visão sem `security_invoker` e a visão materializada, que passariam por cima do RLS;
+  - a chave estrangeira entre tabelas da clínica que não leva o `clinicId` junto;
+  - a função SECURITY DEFINER fora das extensões e fora do `ALLOWED_SECURITY_DEFINER`, que está vazio.
+- **`catalogTableRules()`:** as regras do catálogo pelos nomes das tabelas no banco (o `@@map` do modelo, pelo `Prisma.dmmf`).
+- A tabela `_prisma_migrations` fica de fora (`IGNORED_TABLES`).
 
 ### Custo
 
@@ -173,13 +199,15 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa port
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 168 testes em 12 arquivos.
+- **Hoje:** 227 testes em 14 arquivos.
   - `config/port.spec.ts`: a porta padrão, os valores válidos e os recusados.
   - `config/env-file.spec.ts`: a leitura do `.env`, o ambiente que vale mais, o arquivo ausente.
   - `app.factory.spec.ts`: o prefixo `/api`, o 404 em JSON e a conferência do banco na subida (com o `checkAppRole` trocado por um falso).
   - `prisma/prisma.service.spec.ts`: o pool, a `DATABASE_URL` ausente ou inválida, as recusas da subida (com o `$queryRaw` falso) e o cliente entregue pelo proxy.
   - `prisma/rls-client.spec.ts`: o proxy sobre um cliente falso. Cobre cada caminho, os GUCs de cada contexto, o tipo T, a recusa sem contexto e o `$extends`.
   - `prisma/rls-catalog.spec.ts`: os tipos, o catálogo e os delegates embrulhados.
+  - `prisma/rls-policies.spec.ts`: o texto esperado das políticas de cada tipo, a coluna do dono e as aspas das colunas.
+  - `prisma/rls-check.spec.ts`: a conferência sobre retratos falsos do banco, com cada problema que ela aponta e os casos certos de cada tipo.
   - `common/context/request-context.spec.ts`: os `runAs...()`, o contexto da requisição, o `setRequestIdentity()` e os ids recusados.
   - `common/context/request-context.plugin.spec.ts`: o contexto em requisições de verdade, com um guard que grava a clínica. Inclui corpo grande, 25 requisições ao mesmo tempo e uma pela rede.
   - `database/app-role.spec.ts`, `database/database-url.spec.ts` e `database/connection-error.spec.ts`: o papel e os comandos dele, as URLs e as mensagens de conexão. Conferem também que nenhuma mensagem repete a senha.
@@ -194,7 +222,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa port
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 51 testes em 4 arquivos.
+- **Hoje:** 79 testes em 6 arquivos.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.
   - `prisma/prisma.service.int-spec.ts`: a subida com o papel dos testes e as recusas (superusuário, BYPASSRLS, senha errada, banco fora do ar, banco que não existe).
@@ -204,13 +232,21 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir numa port
     - nada passa de uma transação para outra, nem depois de um erro;
     - 30 consultas ao mesmo tempo, e requisições HTTP de verdade (com corpo e 20 ao mesmo tempo), cada uma com a sua clínica;
     - a recusa sem contexto.
+  - `prisma/rls-policies.int-spec.ts`: o isolamento de verdade. Cria uma tabela provisória de cada tipo, com o `enable_rls()`, e lê, altera, apaga e inclui com o papel dos testes em 9 contextos (sem login, clínica A, clínica B, "ver como", SUPER_ADMIN, ATTENDANT, SYSTEM, `runAsClinic` e `runAsUser`). Também confere:
+    - que ninguém passa a própria linha para outro dono;
+    - que o dono da tabela também passa pelo RLS (FORCE);
+    - as recusas do `enable_rls()`, e que ele pode rodar de novo;
+    - o `make_insert_only()`, também depois de rodar de novo as permissões do `db:role`;
+    - que o papel da API não roda as duas funções.
+  - `prisma/rls-catalog.int-spec.ts`: a conferência no banco de teste, com todas as migrations, sem problemas. Com tabelas provisórias, prova que ela acha cada erro, e que a chave estrangeira com o `clinicId` recusa a ligação com outra clínica.
 - A configuração está no `jest.int.config.mjs`: a mesma dos unitários, com o `setup-env.ts` e até 60 s por teste.
 
 ## 8. Convenções
 
 - TypeScript estrito (`strict: true`). A exceção é `strictPropertyInitialization: false`, como no padrão do NestJS, porque os DTOs são preenchidos pelo `class-transformer`.
 - Nomes em inglês; comentários e mensagens em português.
-- **Toda consulta ao banco roda num contexto:** numa requisição ou dentro de um `runAs...()` (seção 5). Um modelo novo entra no `RLS_CATALOG`.
+- **Toda consulta ao banco roda num contexto:** numa requisição ou dentro de um `runAs...()` (seção 5).
+- **Modelo novo:** entra no `RLS_CATALOG`, e a migration chama o `enable_rls()` com o tipo. A chave estrangeira para outra tabela da clínica leva o `clinicId` junto. O teste `rls-catalog.int-spec.ts` aponta o que faltar.
 - `_nome` marca o que fica sem uso de propósito, e o ESLint aceita.
 - Nos testes (`*.spec.ts` e `*.int-spec.ts`), as regras de "unsafe" e `any` do typescript-eslint ficam desligadas, porque os mocks esbarram nelas sem risco real.
 - **Segredos:** nenhuma mensagem, log ou erro repete uma URL do banco ou uma senha. Os scripts mostram só o host, a porta e o nome do banco.
