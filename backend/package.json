@@ -26,7 +26,8 @@
     "test:int:db": "tsx src/test/integration/prepare-test-database.ts",
     "test:int": "npm run test:int:db && jest --config jest.int.config.mjs --runInBand",
     "db:role": "tsx src/cli/db-role.ts",
-    "setup": "tsx src/cli/setup.ts"
+    "setup": "tsx src/cli/setup.ts",
+    "seed": "tsx src/cli/seed.ts"
   },
   "dependencies": {
     "@fastify/helmet": "^13.2.1",

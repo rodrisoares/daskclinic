@@ -1,9 +1,11 @@
 /**
  * `npm run start:test`: deixa a API de teste no ar até o Ctrl+C. O banco
- * `daskclinic_test` é preparado antes, pelo `test:int:db`.
+ * `daskclinic_test` é preparado antes, pelo `test:int:db`, e recebe aqui os
+ * dados de exemplo.
  */
 import { resolve } from 'node:path';
 import { loadEnvFile } from '../../config/env-file';
+import { runSeed } from '../../seed/run-seed';
 import {
   TEST_DATABASE_NAME,
   resolveTestDatabaseUrl,
@@ -18,10 +20,13 @@ import {
 
 async function main(): Promise<void> {
   loadEnvFile(resolve(__dirname, '..', '..', '..', '.env'));
-  const env = testApiEnv(resolveTestDatabaseUrl(process.env), process.env);
+  const url = resolveTestDatabaseUrl(process.env);
+  const env = testApiEnv(url, process.env);
 
-  // Antes de compilar, para não mexer nos arquivos de uma API no ar.
+  // Antes do seed e de compilar, para não mexer nos dados nem nos arquivos de
+  // uma API no ar.
   await assertPortFree(testApiPort());
+  await runSeed({ url, log: (message) => console.log(`[seed] ${message}`) });
   console.log('[test-api] compilando');
   buildTestApi();
   const api = await startTestApi(env, 'inherit');

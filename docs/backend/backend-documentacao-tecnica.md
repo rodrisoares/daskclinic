@@ -1,6 +1,6 @@
 # DaskClinic API · documentação técnica do backend
 
-> Atualizada em 21/12/2026. Cobre a pasta `backend/`. Esta doc cresce junto com o código: cada mudança no backend atualiza a seção da área que mudou. O banco (papéis, extensões, funções, migrations e banco de teste) está na [`banco-de-dados-documentacao-tecnica.md`](../database/banco-de-dados-documentacao-tecnica.md).
+> Atualizada em 22/12/2026. Cobre a pasta `backend/`. Esta doc cresce junto com o código: cada mudança no backend atualiza a seção da área que mudou. O banco (papéis, extensões, funções, migrations e banco de teste) está na [`banco-de-dados-documentacao-tecnica.md`](../database/banco-de-dados-documentacao-tecnica.md).
 
 ## 1. Visão geral
 
@@ -13,6 +13,7 @@ A API da DaskClinic serve o front (`frontend/`) e, mais tarde, o link público d
 - escreve o log pelo pino, sem cookies, senhas nem a query string (seção 7);
 - tem a conferência de saúde e o ping (seção 8);
 - manda os cabeçalhos de segurança, só libera o front no CORS, limita as tentativas e recebe os avisos de CSP (seção 9);
+- tem o comando dos dados de exemplo, ainda sem dados (seção 10);
 - tem a checagem e os testes prontos, unitários e de integração.
 
 As únicas tabelas são as três do registro de erros, a das recusas do limite de tentativas e a dos avisos de CSP. Ainda não há rotas de negócio nem autenticação.
@@ -31,7 +32,7 @@ As únicas tabelas são as três do registro de erros, a das recusas do limite d
 | nestjs-pino + pino + pino-http | 5.3 + 10 + 11 | log das requisições e do Nest. O `pino-pretty` 13 deixa o log legível no desenvolvimento |
 | class-validator + class-transformer | 0.15 + 0.5 | validação dos corpos (DTOs) pelo `ValidationPipe` global |
 | `@fastify/helmet` | 13 | cabeçalhos de segurança. O CORS usa o `@fastify/cors`, que vem com o adaptador do Nest |
-| tsx | 4 | roda os scripts em TypeScript (`setup`, `db:role` e o preparo do banco de teste) |
+| tsx | 4 | roda os scripts em TypeScript (`setup`, `seed`, `db:role` e o preparo do banco de teste) |
 | ESLint + typescript-eslint | 10 + 8 | regras com checagem de tipos |
 | Prettier | 3 | aspas simples e vírgula no fim |
 
@@ -48,7 +49,8 @@ backend/
 │   ├── cli/
 │   │   ├── db-role.ts          # npm run db:role: cria ou atualiza o papel daskclinic_app
 │   │   ├── setup.ts            # npm run setup: a entrada do comando
-│   │   └── run-setup.ts        # runSetup(): o .env, o papel e as migrations
+│   │   ├── run-setup.ts        # runSetup(): o .env, o papel e as migrations
+│   │   └── seed.ts             # npm run seed: a entrada do comando
 │   ├── common/
 │   │   ├── context/
 │   │   │   ├── request-context.ts        # o contexto do RLS: runAs...(), setRequestIdentity()
@@ -78,8 +80,10 @@ backend/
 │   │   └── port.ts             # resolvePort(): lê e valida PORT
 │   ├── database/
 │   │   ├── app-role.ts         # o papel da API: nome, conferência e comandos de criação
+│   │   ├── apply-app-role.ts   # applyAppRole(): cria ou atualiza o papel no banco
 │   │   ├── connection-error.ts # mensagens em português para as falhas de conexão
-│   │   └── database-url.ts     # leitura e comparação das URLs do Postgres
+│   │   ├── database-url.ts     # leitura e comparação das URLs do Postgres
+│   │   └── run-migrations.ts   # runMigrations(): o prisma migrate deploy
 │   ├── modules/
 │   │   ├── csp-report/         # POST /api/csp-report: os bloqueios da CSP do front
 │   │   ├── rate-limit/         # o limite geral, o @RateLimit() e o registro das recusas
@@ -94,6 +98,12 @@ backend/
 │   │   ├── rls-catalog.ts      # RLS_CATALOG: cada modelo e o tipo da sua tabela
 │   │   ├── rls-policies.ts     # expectedPolicies(): o texto da política de cada tipo
 │   │   └── rls-check.ts        # findRlsProblems(): a conferência do RLS no banco
+│   ├── seed/
+│   │   ├── seed-parts.ts       # SEED_PARTS: as partes dos dados de exemplo, em ordem
+│   │   ├── seed-part.ts        # o formato de uma parte
+│   │   ├── seed-id.ts          # seedId(): o id fixo de um dado de exemplo
+│   │   ├── seed-target.ts      # assertSeedTarget(): só banco local, fora de produção
+│   │   └── run-seed.ts         # runSeed(): confere o banco e roda as partes
 │   └── test/
 │       ├── api/                # a API de teste: npm run start:test e os testes pela rede
 │       └── integration/        # preparo e ajudantes dos testes de integração
@@ -374,7 +384,7 @@ Todos rodam dentro de `backend/`.
 | Comando | O que faz |
 |---|---|
 | `npm run start:dev` | sobe a API em modo de observação, na porta 3002 |
-| `npm run start:test` | prepara o banco `daskclinic_test` e sobe a API de teste, na porta 3012 (seção 11) |
+| `npm run start:test` | prepara o banco `daskclinic_test`, põe os dados de exemplo e sobe a API de teste, na porta 3012 (seção 11) |
 | `npm run build` | gera o cliente do Prisma e compila para `dist/` |
 | `npm run start:prod` | roda o que está em `dist/` |
 | `npm run typecheck` | checa os tipos (`tsc --noEmit`) |
@@ -385,6 +395,7 @@ Todos rodam dentro de `backend/`.
 | `npm run test:int` | prepara o banco `daskclinic_test` e roda os testes de integração, em série |
 | `npm run test:int:db` | só prepara o banco `daskclinic_test` |
 | `npm run setup` | prepara a máquina: cria o `.env`, se faltar, o papel da API e as tabelas (doc do banco, seção 2) |
+| `npm run seed` | grava os dados de exemplo no banco da `DIRECT_URL` (abaixo) |
 | `npm run db:role` | cria ou atualiza o papel `daskclinic_app` com a senha da `DATABASE_URL` |
 | `npx prisma migrate deploy` | aplica as migrations no banco da `DIRECT_URL` |
 | `npx prisma migrate status` | diz se o banco está em dia com as migrations |
@@ -392,12 +403,25 @@ Todos rodam dentro de `backend/`.
 
 O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra porta: `PORT=3010`, por exemplo.
 
+### Dados de exemplo (`npm run seed`)
+
+O código está em `src/seed/`. Hoje a lista `SEED_PARTS` está vazia: o comando confere o banco e avisa que não há dados. Cada funcionalidade nova acrescenta a sua parte.
+
+- **Travas:** só grava num banco da própria máquina (também olha o `?host=` da URL), recusa `NODE_ENV=production` e recusa um banco com migration faltando.
+- **Tudo ou nada:** as partes rodam em ordem, numa transação só. Se uma falha, nada fica gravado, e a mensagem diz qual foi. Dois seeds ao mesmo tempo esperam um pelo outro.
+- **Rodar de novo** volta os exemplos ao original, com as datas contadas a partir de hoje, e não toca no que a pessoa cadastrou.
+- **Parte nova:** um objeto com `name` e `run({ tx, now })`, que devolve quantas linhas gravou, posto na `SEED_PARTS` depois das partes que ela usa.
+  - Cada linha é gravada com `upsert`, pelo `seedId('assunto:nome')`, que dá sempre o mesmo UUID. Os mesmos dados vão no `create` e no `update`, para a volta ao original ser completa.
+  - Nada de `deleteMany` sem os ids dos exemplos.
+  - As datas saem do `now`, nunca de uma data fixa.
+  - O seed entra como o superusuário e passa por cima do RLS: o `clinicId` de cada linha vai à mão.
+
 ## 11. Testes
 
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 525 testes em 39 arquivos.
+- **Hoje:** 569 testes em 42 arquivos.
   - `config/port.spec.ts`: a porta padrão, os valores válidos e os recusados.
   - `config/env-file.spec.ts`: a leitura do `.env`, o ambiente que vale mais, o arquivo ausente.
   - `config/env.validation.spec.ts`: cada variável recusada, a lista com todos os problemas e as mensagens sem URL.
@@ -423,6 +447,8 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
   - `common/context/request-context.spec.ts`: os `runAs...()`, o contexto da requisição, o `setRequestIdentity()` e os ids recusados.
   - `common/context/request-context.plugin.spec.ts`: o contexto em requisições de verdade, com um guard que grava a clínica. Inclui corpo grande, 25 requisições ao mesmo tempo e uma pela rede.
   - `database/app-role.spec.ts`, `database/database-url.spec.ts` e `database/connection-error.spec.ts`: o papel e os comandos dele, as URLs e as mensagens de conexão. Conferem também que nenhuma mensagem repete a senha.
+  - `database/apply-app-role.spec.ts` e `cli/run-setup.spec.ts`: a criação do papel e o preparo da máquina, com o banco falso.
+  - `seed/seed.spec.ts`: o id fixo, as travas do destino, a ordem das partes, a falha de uma delas e a migration faltando.
   - `test/integration/test-database.spec.ts`: as travas do banco de teste.
   - `test/api/test-api.spec.ts`: o ambiente da API de teste (banco, porta e CORS) e a recusa de uma porta ocupada.
 - **Cobertura** (`npm run test:cov`): o piso é de 93% das instruções, 90% dos desvios, 89% das funções e 93% das linhas, um pouco abaixo da cobertura de 21/12/2026 (95, 92, 91 e 95).
@@ -439,7 +465,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 113 testes em 10 arquivos.
+- **Hoje:** 118 testes em 11 arquivos.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.
   - `prisma/prisma.service.int-spec.ts`: a subida com o papel dos testes e as recusas (superusuário, BYPASSRLS, senha errada, banco fora do ar, banco que não existe).
@@ -467,6 +493,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
     - a saúde com o banco de teste e com um banco fora do ar;
     - a API inteira: o 500 de uma rota chega ao banco, agrupado e sem dados pessoais, e o 404 não.
   - `modules/rate-limit/rate-limit-hits.int-spec.ts`: as recusas gravadas no desligamento e somadas na mesma linha, e o aviso de CSP agrupado, que só a plataforma lê.
+  - `seed/run-seed.int-spec.ts`: rodar de novo restaura os exemplos e deixa o resto, a falha desfaz tudo, e três seeds ao mesmo tempo não se atropelam.
   - `test/integration/test-prisma.int-spec.ts`: os clientes do Prisma dos testes no `daskclinic_test`, em UTC, e o papel dos testes.
   - `test/api/test-api.int-spec.ts`: a API como ela roda de verdade, num processo à parte, com pedidos pela rede:
     - a saúde, os erros, o erro do front, os cabeçalhos, o CORS e a gravação no banco de teste;
@@ -478,7 +505,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
 
 A API de verdade, num processo à parte, para testar pelo navegador sem tocar no banco de desenvolvimento. O código está em `src/test/api/`.
 
-- **Banco:** sempre o `daskclinic_test`, com o papel `daskclinic_test_app` e as travas da doc do banco. O comando prepara o banco antes.
+- **Banco:** sempre o `daskclinic_test`, com o papel `daskclinic_test_app` e as travas da doc do banco. O comando prepara o banco e roda o seed antes, com a porta já conferida. Os testes de integração não usam o seed: cada um monta os próprios dados.
 - **Porta:** 3012, ou a da `TEST_API_PORT`. A `PORT` do `.env` não vale aqui. Com a porta ocupada, ela não sobe.
 - **CORS:** aceita só `http://localhost:5183`, ou o endereço da `TEST_CORS_ORIGIN`. O front de teste sobe com `VITE_API_URL=http://localhost:3012` e `npm run dev -- --port 5183`.
 - **Compilação:** vai para `node_modules/.cache/test-api/`, e não para a `dist/`. Uma mudança no código pede para subir de novo.

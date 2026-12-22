@@ -1,6 +1,6 @@
 # DaskClinic · documentação técnica do banco de dados
 
-> Atualizada em 21/12/2026. Cobre o PostgreSQL da DaskClinic: as conexões, os papéis, as extensões, as funções de apoio, as migrations e o banco de teste. O mapa das tabelas, das ligações e dos tipos de RLS continua no [`modelo-geral.md`](modelo-geral.md). Esta doc cresce com cada migration.
+> Atualizada em 22/12/2026. Cobre o PostgreSQL da DaskClinic: as conexões, os papéis, as extensões, as funções de apoio, as migrations e o banco de teste. O mapa das tabelas, das ligações e dos tipos de RLS continua no [`modelo-geral.md`](modelo-geral.md). Esta doc cresce com cada migration.
 
 ## 1. Visão geral
 
@@ -17,7 +17,7 @@ As URLs ficam no `backend/.env`, que está fora do git. O modelo é o `backend/.
 | Variável | Papel | Quem usa |
 |---|---|---|
 | `DATABASE_URL` | `daskclinic_app` | a API |
-| `DIRECT_URL` | `postgres` (superusuário) | as migrations (pelo `prisma.config.ts`), o `npm run db:role` e os testes de integração |
+| `DIRECT_URL` | `postgres` (superusuário) | as migrations (pelo `prisma.config.ts`), o `npm run db:role`, o `npm run seed` e os testes de integração |
 | `TEST_DATABASE_URL` (opcional) | `postgres` | os testes de integração. Sem ela, vale a `DIRECT_URL` com o banco trocado por `daskclinic_test` |
 
 - **Dois jeitos de ter o banco:** um PostgreSQL 16 instalado na máquina, com o `.env` preenchido à mão, ou o do `docker-compose.yml` da raiz.
@@ -283,6 +283,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
   2. aplica as migrations;
   3. garante o papel `daskclinic_test_app`;
   4. tira a entrada de PUBLIC no banco.
+- **Dados de exemplo:** só o `npm run start:test` os põe aqui, com o mesmo seed do `daskclinic` (doc do backend, seção 10).
 - **Ajudantes dos testes** (`src/test/integration/`):
   - `setup-env.ts` troca a `DATABASE_URL` e a `DIRECT_URL` pela URL do banco de teste antes de qualquer import;
   - `test-prisma.ts` tem o `createTestPrisma()` (superusuário) e o `createAppRolePrisma()` (papel dos testes);
@@ -296,6 +297,7 @@ Todos rodam dentro de `backend/`.
 | Comando | O que faz |
 |---|---|
 | `npm run setup` | cria o `.env`, se faltar, o papel da API e as tabelas (seção 2) |
+| `npm run seed` | grava os dados de exemplo no banco da `DIRECT_URL` (doc do backend, seção 10) |
 | `npm run db:role` | cria ou atualiza o papel `daskclinic_app` com a senha da `DATABASE_URL` |
 | `npx prisma migrate deploy` | aplica as migrations pendentes no banco da `DIRECT_URL` |
 | `npx prisma migrate status` | diz se o banco está em dia com as migrations |

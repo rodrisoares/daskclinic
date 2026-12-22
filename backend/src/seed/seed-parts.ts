@@ -1,0 +1,8 @@
+import type { SeedPart } from './seed-part';
+
+/**
+ * As partes do seed, na ordem em que rodam: uma parte vem depois das que ela
+ * usa. Cada funcionalidade nova acrescenta a sua, com os nomes e os números
+ * fictícios das telas.
+ */
+export const SEED_PARTS: readonly SeedPart[] = [];
