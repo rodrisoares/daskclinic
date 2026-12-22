@@ -14,6 +14,7 @@ A API da DaskClinic serve o front (`frontend/`) e, mais tarde, o link público d
 - tem a conferência de saúde e o ping (seção 8);
 - manda os cabeçalhos de segurança, só libera o front no CORS, limita as tentativas e recebe os avisos de CSP (seção 9);
 - tem o login, com 2FA, sessões, recuperação de senha, troca de clínica e a guarda de permissões (seção 10);
+- registra na auditoria as entradas e as mudanças de segurança das contas (seção 10);
 - tem o comando dos dados de exemplo, com as clínicas e as contas (seção 11);
 - tem a checagem e os testes prontos, unitários e de integração.
 
@@ -96,6 +97,7 @@ backend/
 │   │   ├── database-url.ts     # leitura e comparação das URLs do Postgres
 │   │   └── run-migrations.ts   # runMigrations(): o prisma migrate deploy
 │   ├── modules/
+│   │   ├── audit/              # a auditoria da clínica e a da plataforma (seção 10)
 │   │   ├── auth/               # login, sessões, senha e 2FA (seção 10)
 │   │   ├── permissions/        # a matriz de permissões
 │   │   ├── email/              # envio pelo Resend, registro e avisos de entrega
@@ -247,7 +249,7 @@ A política de cada tipo é criada no banco pela função `enable_rls()`, chamad
   - a tabela só de inclusão sem o gatilho, ou com UPDATE, DELETE ou TRUNCATE para o papel da API (até UPDATE numa coluna só);
   - a visão sem `security_invoker` e a visão materializada, que passariam por cima do RLS;
   - a chave estrangeira entre tabelas da clínica que não leva o `clinicId` junto;
-  - a função SECURITY DEFINER fora das extensões e fora do `ALLOWED_SECURITY_DEFINER`, que está vazio.
+  - a função SECURITY DEFINER fora das extensões e fora do `ALLOWED_SECURITY_DEFINER`.
 - **`catalogTableRules()`:** as regras do catálogo pelos nomes das tabelas no banco (o `@@map` do modelo, pelo `Prisma.dmmf`).
 - A tabela `_prisma_migrations` fica de fora (`IGNORED_TABLES`).
 
@@ -381,7 +383,7 @@ O `@fastify/helmet` põe os cabeçalhos em toda resposta, também nos erros e no
 - **Num serviço:** `RateLimitService.enforce(regra, alvo)` conta uma tentativa, e o `reset()` zera (o login que deu certo).
 - **429:** formato comum, código `RATE_LIMITED`, com a espera em `details.retryInSeconds` e no cabeçalho `Retry-After`.
 - **Contadores:** janela fixa, na memória do processo, com teto de 50 mil. Reiniciar a API zera tudo, e cada instância conta os seus.
-- **IP:** o IPv6 conta pela rede `/64`, porque uma casa recebe a rede toda. O `X-Forwarded-For` só vale quando quem conecta está no `TRUST_PROXY`.
+- **IP:** o IPv6 conta pela rede `/64` (`clientAddress()`), porque uma casa recebe a rede toda. Na sessão e na auditoria fica o endereço inteiro (`fullAddress()`). O `X-Forwarded-For` só vale quando quem conecta está no `TRUST_PROXY`.
 - **Registro (`RateLimitHit`):** as recusas somam na memória e vão para o banco a cada 30 s e no desligamento. Uma linha por hora, regra, método, rota e IP ou pessoa. A rota é a declarada, e não o caminho pedido. Sem banco, as recusas esperam a próxima gravação, até 5 mil linhas.
 
 ### Avisos de CSP (`modules/csp-report/`)
@@ -456,6 +458,24 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 - Cada envio fica no `EmailLog`, sem o conteúdo. Uma falha de envio não derruba o pedido.
 - Devolução definitiva e bloqueio manual param os envios ao endereço. Marcar como spam é registrado, mas não para os e-mails de acesso.
 
+### Auditoria (`modules/audit/`)
+
+- **Gravar:** `AuditService.record(tx, lugares, registro)`, sempre com o `tx` da transação da ação. Sem o registro, a ação não vale.
+- **Conta:** o `recordAccount()` grava em todas as clínicas ativas da pessoa e, se ela for da equipe, na plataforma.
+- **Contexto:** o serviço troca o `app.clinic_id` dentro da transação, porque o RLS só aceita o registro na clínica do contexto, e o devolve no fim.
+- **Ação nova:** uma chave no `AUDIT_ACTIONS`, com a categoria. A chave gravada não muda de nome.
+
+| Ação | Quando | Onde |
+|---|---|---|
+| `access.signed_in` | entrou com uma clínica só, abriu uma clínica ou entrou no painel da plataforma. Traz como entrou e quantas vezes errou antes | só naquela clínica, ou na plataforma |
+| `access.password_locked` e `access.code_locked` | 5 senhas erradas, ou 10 códigos errados | em todas da pessoa |
+| `access.sessions_ended` | a pessoa encerrou outros aparelhos | em todas |
+| `access.confirmation_failed` e `access.token_reused` | o sistema encerrou por 5 confirmações erradas ou por um token copiado | em todas |
+| `account.*` | senha trocada ou redefinida; 2FA ligado ou desligado; códigos de recuperação renovados ou usados | em todas |
+
+- **Não são registrados:** o "Sair", o pedido do link de senha e menos de 5 senhas erradas sem entrada.
+- **O bloqueio é gravado depois da resposta:** a demora diria a quem tenta que a conta existe. Uma falha nele vai para o log, e o bloqueio continua valendo.
+
 ### Chaves
 
 `JWT_SECRET` assina as sessões: trocá-la encerra todas, a não ser que a antiga fique em `JWT_SECRET_PREVIOUS`. `TWO_FACTOR_ENCRYPTION_KEY` cifra o 2FA: sem ela, quem tem o 2FA ligado não entra. As duas são obrigatórias.
@@ -505,7 +525,7 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas e as conta
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 705 testes em 54 arquivos.
+- **Hoje:** 724 testes em 55 arquivos.
   - `modules/auth/*.spec.ts` e `modules/auth/two-factor/*.spec.ts`: o login inteiro pela API, com um banco falso em memória (`src/test/auth/`).
   - `modules/auth/access.guard.spec.ts`: quem entra em cada tipo de rota, e a conferência de que toda rota diz quem entra.
   - `modules/permissions/permissions.spec.ts`: a matriz, comparada com a especificação.
@@ -536,6 +556,7 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas e as conta
   - `common/context/request-context.plugin.spec.ts`: o contexto em requisições de verdade, com um guard que grava a clínica. Inclui corpo grande, 25 requisições ao mesmo tempo e uma pela rede.
   - `database/app-role.spec.ts`, `database/database-url.spec.ts` e `database/connection-error.spec.ts`: o papel e os comandos dele, as URLs e as mensagens de conexão. Conferem também que nenhuma mensagem repete a senha.
   - `database/apply-app-role.spec.ts` e `cli/run-setup.spec.ts`: a criação do papel e o preparo da máquina, com o banco falso.
+  - `modules/audit/audit.spec.ts`: cada ação da conta e do login, com a clínica e os detalhes certos.
   - `seed/parts/accounts.spec.ts`: as contas de exemplo, um titular por clínica e a senha temporária.
   - `seed/seed.spec.ts`: o id fixo, as travas do destino, a ordem das partes, a falha de uma delas e a migration faltando.
   - `test/integration/test-database.spec.ts`: as travas do banco de teste.
@@ -554,7 +575,7 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas e as conta
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 135 testes em 13 arquivos.
+- **Hoje:** 145 testes em 14 arquivos.
   - `modules/auth/auth.int-spec.ts`: o login no banco, com o papel da API: a sessão inteira, renovações e códigos do 2FA ao mesmo tempo, o link de senha, o isolamento das contas e as regras das tabelas.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.
@@ -583,6 +604,7 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas e as conta
     - a saúde com o banco de teste e com um banco fora do ar;
     - a API inteira: o 500 de uma rota chega ao banco, agrupado e sem dados pessoais, e o 404 não.
   - `modules/rate-limit/rate-limit-hits.int-spec.ts`: as recusas gravadas no desligamento e somadas na mesma linha, e o aviso de CSP agrupado, que só a plataforma lê.
+  - `modules/audit/audit.int-spec.ts`: a trava contra mudar e apagar, o isolamento e a anonimização.
   - `seed/parts/accounts.int-spec.ts`: as contas gravadas de verdade, e a volta ao original.
   - `seed/run-seed.int-spec.ts`: rodar de novo restaura os exemplos e deixa o resto, a falha desfaz tudo, e três seeds ao mesmo tempo não se atropelam.
   - `test/integration/test-prisma.int-spec.ts`: os clientes do Prisma dos testes no `daskclinic_test`, em UTC, e o papel dos testes.

@@ -1250,11 +1250,17 @@ Legenda: **Sim** = ligado por padrão · **Opcional** = desligado por padrão, a
   - **Atendimento:** contraindicação confirmada com justificativa (RN-ATD-08), "Assinar depois" de um termo (RN-ATD-09), montagem do antes e depois para divulgação (RN-ATD-11) e declaração de comparecimento emitida (RN-ATD-12).
   - **Relatórios:** toda exportação, com o relatório, o período e o formato (RF-REL-11).
   - **Dados dos pacientes:** acesso e edição de fichas, alterações do cadastro (campo, antes e depois), exportações, anonimizações e "Não quer receber promoções" desmarcado (RN-PAC-10).
+  - **Contas e entradas** (decidido em 22/12/2026):
+    - quem tem mais de uma clínica aparece na auditoria de cada uma só quando a abre, no login ou na troca de clínica;
+    - trocar ou redefinir a senha, ligar ou desligar o 2FA, renovar ou usar códigos de recuperação e encerrar outros aparelhos aparecem em todas as clínicas da pessoa;
+    - as senhas e os códigos errados aparecem junto da entrada. Sem entrada, só o bloqueio (5 senhas ou 10 códigos) vira registro;
+    - os encerramentos de segurança feitos pelo sistema também são registrados. O "Sair" comum, não;
+    - a equipe da plataforma segue as mesmas regras, na auditoria da plataforma.
 - **RF-AUD-02 [E]** Tela de auditoria para o dono, com filtros por pessoa, ação e período.
 - As ações da equipe da plataforma ficam na auditoria da plataforma (RF-ADM-12).
 
 **Regras**
-- **RN-AUD-01:** os registros de auditoria não podem ser alterados nem apagados. Cada um guarda quem, quando, o quê e de qual IP.
+- **RN-AUD-01:** os registros de auditoria não podem ser alterados nem apagados. Cada um guarda quem, quando, o quê e de qual IP, com o endereço inteiro também no IPv6. A ação e o registro são gravados juntos: sem o registro, a ação não vale (decidido em 22/12/2026).
 
 ### 4.19 Painel do super admin (ADM)
 

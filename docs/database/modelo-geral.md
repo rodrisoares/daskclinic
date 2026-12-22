@@ -127,7 +127,8 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 
 **`Session`** · tipo U. Igual à do DaskFinances (`tokenHash` com rotação, `persistent` para o "manter conectado", `expiresAt`, `lastActivity`, `revokedAt`, aparelho, IP e `notMeTokenHash`), mais:
 - `activeClinicId`: a clínica escolhida depois do login, trocada sem sair (RF-ACE-03);
-- `supportAccessId`: preenchido quando a sessão é de um "ver como" (Grupo 5).
+- `supportAccessId`: preenchido quando a sessão é de um "ver como" (Grupo 5);
+- `signInMethod`, `passwordFailures` e `codeFailures`: como a pessoa entrou e quantas vezes errou, para a auditoria da clínica que ela abrir.
 
 **`EmailChangeRequest`** · tipo U. Troca de e-mail com código (RN-ACE-12 e RN-ACE-16).
 - `userId`, `newEmail`, `codeHash`, `attempts`, `expiresAt` (15 min), `sendCount`, `lastSentAt`
@@ -858,7 +859,8 @@ erDiagram
 - **O quê:**
   - `action` (uma chave, como `appointment.overbooked` ou `patient.updated`) e `category` (acesso, agenda, financeiro, atendimento, relatórios, dados dos pacientes, configurações);
   - `entityType`, `entityId`, `patientId`;
-  - `changes` (JSON): o campo, o antes e o depois, sem dados pessoais.
+  - `changes` (JSON): o campo, o antes e o depois, sem dados pessoais;
+  - `details` (JSON): o que ajuda a entender o registro, como a forma de entrar, sem dados pessoais.
 - **Dados pessoais à parte:** `personalChanges` (JSON) guarda o antes e o depois dos campos pessoais do paciente (nome, CPF, contatos, endereço, nascimento, responsável). Isso foi decidido em 17/12/2026.
 - **Onde e quando:** `ip`, `userAgent`, `createdAt`.
 - **Ninguém altera nem apaga** (RN-AUD-01):
@@ -868,8 +870,8 @@ erDiagram
 - Na eliminação 90 dias depois do cancelamento (RN-PLT-09), a auditoria da clínica sai junto com o resto dos dados.
 
 **`PlatformAuditLog`** · tipo PO. A auditoria da plataforma (RF-ADM-12), com as mesmas travas:
-- `actorUserId`, `action`, `clinicId`, `targetType`, `targetId`;
-- `reason`, `changes`, `ip`, `createdAt`.
+- `actorUserId`, `action`, `category`, `clinicId`, `targetType`, `targetId`;
+- `reason`, `changes`, `details`, `ip`, `userAgent`, `createdAt`.
 
 Ela registra pagamentos, faturas, bloqueios, testes estendidos, vagas, preços, cupons e descontos, avisos, manutenção, acessos de suporte, equipe, documentos, contatos com clínicas em risco e indicações.
 

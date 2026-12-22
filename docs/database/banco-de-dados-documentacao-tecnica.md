@@ -93,6 +93,7 @@ As duas vêm com o PostgreSQL (o instalador do Windows e a imagem oficial do Doc
 | `reject_update_delete()` | `trigger` | recusa `UPDATE` e `DELETE` nas tabelas só de inclusão |
 | `enable_rls(tabela, tipo, coluna)` | `void` | liga e força o RLS e cria as políticas do tipo. Só nas migrations (seção 6) |
 | `make_insert_only(tabela)` | `void` | torna a tabela só de inclusão: o gatilho e as permissões. Só nas migrations (seção 6) |
+| `anonymize_audit_log(paciente)` | `integer` | troca os dados pessoais de um paciente na auditoria da clínica do contexto, e devolve quantos registros mudou (seção 7) |
 
 - **GUCs do RLS:** as políticas leem os GUCs por estas funções.
   - Valor ausente ou vazio vira `NULL`, e uma comparação com `NULL` não libera nenhuma linha: sem contexto, o banco nega.
@@ -207,7 +208,7 @@ O `make_insert_only(tabela)` põe o gatilho `reject_update_delete()` e tira `UPD
 
 - **Visão:** lê as tabelas com as permissões do dono dela, que passa por cima do RLS. Toda visão leva `WITH (security_invoker = true)`.
 - **Visão materializada:** não tem RLS. Não se usa.
-- **Função `SECURITY DEFINER`:** roda com os poderes do dono. Não se usa, a não ser com o motivo escrito no `ALLOWED_SECURITY_DEFINER` (`backend/src/prisma/rls-check.ts`), que está vazio. As das extensões não contam.
+- **Função `SECURITY DEFINER`:** roda com os poderes do dono. Não se usa, a não ser com o motivo escrito no `ALLOWED_SECURITY_DEFINER` (`backend/src/prisma/rls-check.ts`). Hoje há uma, a `anonymize_audit_log()`. As das extensões não contam.
 - **Partição:** lida direto, ela não tem as políticas da tabela-mãe. A conferência aponta a partição como tabela fora do catálogo.
 
 ### Conferência automática
@@ -255,6 +256,20 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **Campos que a API nunca devolve:** `passwordHash`, `passwordResetTokenHash`, `secretEncrypted`, `recoveryCodeHashes` e `tokenHash` saem das consultas pelo `omit` global do Prisma (`OMITTED_FIELDS`). Quem precisa de um deles pede com `omit: { campo: false }` ou no `select`.
 - **Regras no banco:** e-mail em minúsculas; um titular por clínica (índice parcial `ClinicMember_holder_key`); o titular é um dono ativo; o "Eu também atendo" é só de dono; uma pessoa tem um vínculo por clínica.
 
+### Auditoria
+
+| Tabela | Tipo | O que guarda |
+|---|---|---|
+| `AuditLog` | C | o que aconteceu na clínica: quem (`actorKind` e `actorUserId`), a ação e a categoria, sobre o quê, o antes e o depois (`changes`), os detalhes, o IP e o navegador |
+| `PlatformAuditLog` | PO | o mesmo para a equipe da plataforma, com o motivo e a clínica atingida |
+
+- **Só de inclusão:** as duas usam o `make_insert_only()`. Nem o superusuário altera ou apaga uma linha. O `TRUNCATE` do dono, que os testes usam, não passa pelo gatilho.
+- **Dados pessoais do paciente** ficam só no `personalChanges`, que exige o `patientId`. O `changes` e o `details` não os recebem.
+- **Anonimização:** a única mudança que o gatilho aceita é trocar o `personalChanges` por `"[anonimizado]"`, com todas as outras colunas iguais. O papel da API não tem `UPDATE`, então ela passa pela `anonymize_audit_log()`, que é `SECURITY DEFINER` e só alcança a clínica do contexto.
+- **Quem fez:** `USER` e `SUPPORT` exigem o `actorUserId`. Um bloqueio é do `SYSTEM`, com a conta atingida em `entityType` e `entityId`.
+- **Conta com registro não se apaga:** a chave para a `User` e a `Clinic` é `ON DELETE RESTRICT`.
+- **Na `Session`,** `signInMethod`, `passwordFailures` e `codeFailures` guardam como a pessoa entrou, para o registro da clínica que ela abrir depois.
+
 ### Segurança HTTP
 
 | Tabela | Tipo | O que guarda | Chave |
@@ -273,6 +288,8 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261221190000_rls_policies` | as funções `enable_rls()` e `make_insert_only()`, sem `EXECUTE` para PUBLIC. Nenhuma tabela |
 | `20261221210000_error_log` | o tipo `ErrorLogStatus` e as tabelas `ErrorLog`, `ErrorLogHourly` e `ErrorLogUser`, do tipo PO, com o índice `NULLS NOT DISTINCT` (seção 7) |
 | `20261221230000_rate_limit_and_csp` | as tabelas `RateLimitHit` (tipo T) e `CspViolation` (tipo PO) (seção 7) |
+| `20261222180000_accounts_and_clinics` | as contas, sessões, clínicas, vínculos e e-mails (seção 7) |
+| `20261222230000_audit_log` | a `AuditLog` (tipo C) e a `PlatformAuditLog` (tipo PO), só de inclusão, a `anonymize_audit_log()` e as colunas da entrada na `Session` (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;
