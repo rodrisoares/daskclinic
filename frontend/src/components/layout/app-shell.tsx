@@ -7,6 +7,7 @@ import {
 } from '@/hooks/use-media-query';
 import { findCurrent } from '@/lib/navigation/menu';
 import { PROFILE_MENUS } from '@/lib/navigation/profile-menus';
+import { useLiveNotifications } from '@/lib/notifications/use-live-notifications';
 import { usePerson, useSession } from '@/lib/session/session';
 import { MobileHeader } from './mobile-header';
 import { MobileNav } from './mobile-nav';
@@ -29,6 +30,7 @@ export function AppShell() {
 
   const menu = PROFILE_MENUS[person.profile];
   useFollowClinic(menu.home);
+  useLiveNotifications();
   const current = findCurrent(menu, pathname);
   const title = current?.label ?? 'Página não encontrada';
   const [collapsed, setCollapsed] = useSidebarCollapsed(person.id, !isWide);

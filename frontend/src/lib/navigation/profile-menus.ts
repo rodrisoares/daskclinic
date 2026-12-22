@@ -32,7 +32,7 @@ const CLINIC_COMMON = {
   pages: [
     { label: 'Meu perfil', to: '/app/meu-perfil' },
     { label: 'Preferências de avisos', to: '/app/meu-perfil/avisos' },
-    { label: 'Avisos', to: '/app/avisos' },
+    { label: 'Central de avisos', to: '/app/avisos' },
     ...HELP,
   ],
 };
@@ -45,7 +45,7 @@ const PLATFORM_COMMON = {
   pages: [
     { label: 'Meu perfil', to: '/plataforma/meu-perfil' },
     { label: 'Preferências de avisos', to: '/plataforma/meu-perfil/avisos' },
-    { label: 'Avisos', to: '/plataforma/meus-avisos' },
+    { label: 'Central de avisos', to: '/plataforma/meus-avisos' },
   ],
 };
 

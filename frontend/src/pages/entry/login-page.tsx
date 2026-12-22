@@ -37,6 +37,8 @@ export interface EntryState {
 interface Failure {
   title: string;
   detail?: string;
+  /** A senha foi bloqueada: só criando outra. */
+  locked?: boolean;
 }
 
 interface Details {
@@ -126,7 +128,7 @@ export function LoginPage() {
           }
         : code === 'CAPTCHA_REQUIRED' && turnstileSiteKey()
           ? null
-          : { title: errorMessage(error) },
+          : { title: errorMessage(error), locked: code === 'PASSWORD_LOCKED' },
     );
     form.setFocus('password');
   };
@@ -142,6 +144,15 @@ export function LoginPage() {
         <Notice tone="error" className="rounded-xl px-3.5 py-3 text-sm">
           <strong className="font-semibold">{failure.title}</strong>
           {failure.detail && ` ${failure.detail}`}
+          {failure.locked && (
+            <Link
+              to={ENTRY.forgotPassword}
+              state={{ email: form.watch('email') } satisfies EntryState}
+              className="mt-1 block font-medium text-inherit underline hover:no-underline"
+            >
+              Criar uma senha nova
+            </Link>
+          )}
         </Notice>
       )}
       <Form

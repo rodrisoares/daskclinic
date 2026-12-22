@@ -5,6 +5,12 @@ import { errorMessage, isSessionOver } from '@/lib/api/api-error';
 /** O tempo do aviso de sucesso na tela. O de erro fica até o OK. */
 export const SUCCESS_TIMEOUT = 6000;
 
+/** Um botão no aviso curto, antes do OK. */
+export interface NotifyAction {
+  label: string;
+  onClick: () => void;
+}
+
 /**
  * O aviso curto de baixo da tela: `notify.success('Dados salvos.')`. O mesmo
  * aviso repetido não empilha: só recomeça a contagem.
@@ -22,12 +28,14 @@ export function useNotify() {
       });
     };
     return {
-      success: (message: string) => {
+      /** Com uma ação, como "Desfazer", só a última fica na tela. */
+      success: (message: string, action?: NotifyAction) => {
         add({
-          id: `success:${message}`,
+          id: action ? 'action' : `success:${message}`,
           type: 'success',
           description: message,
           timeout: SUCCESS_TIMEOUT,
+          data: { action },
         });
       },
       info: (message: string) => {

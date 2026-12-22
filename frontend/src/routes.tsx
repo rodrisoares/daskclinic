@@ -14,15 +14,21 @@ import { CodePage } from '@/pages/entry/code-page';
 import { ForgotPasswordPage } from '@/pages/entry/forgot-password-page';
 import { HomeRedirect } from '@/pages/entry/home-redirect';
 import { LoginPage } from '@/pages/entry/login-page';
+import { NotMePage } from '@/pages/entry/not-me-page';
 import { ResetPasswordPage } from '@/pages/entry/reset-password-page';
 import { SetupTwoFactorPage } from '@/pages/entry/setup-two-factor-page';
+import { NotificationsPage } from '@/pages/notifications/notifications-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 
 /**
- * Uma tela nova entra nos `children` da área dela, antes do `*`. A tela que
+ * Uma tela nova entra na lista da área dela (`screens`). A tela que
  * quebra dá lugar ao aviso de erro, e a moldura continua.
  */
-function internalRoutes(root: string, platform: boolean): RouteObject {
+function internalRoutes(
+  root: string,
+  platform: boolean,
+  screens: RouteObject[],
+): RouteObject {
   return {
     path: root,
     element: <InternalArea platform={platform} />,
@@ -31,6 +37,7 @@ function internalRoutes(root: string, platform: boolean): RouteObject {
         errorElement: <RouteScreenCrash />,
         children: [
           { index: true, element: <Navigate to="/" replace /> },
+          ...screens,
           { path: '*', element: <PlaceholderPage /> },
         ],
       },
@@ -42,6 +49,7 @@ const routes: RouteObject[] = [
   // Quem esqueceu a senha não espera a API dizer se há alguém no sistema.
   { path: ENTRY.forgotPassword, element: <ForgotPasswordPage /> },
   { path: ENTRY.resetPassword, element: <ResetPasswordPage /> },
+  { path: ENTRY.notMe, element: <NotMePage /> },
   {
     element: <SessionGate />,
     children: [
@@ -51,8 +59,12 @@ const routes: RouteObject[] = [
       { path: ENTRY.changePassword, element: <ChangePasswordPage /> },
       { path: ENTRY.setupTwoFactor, element: <SetupTwoFactorPage /> },
       { path: ENTRY.chooseClinic, element: <ChooseClinicPage /> },
-      internalRoutes(CLINIC_ROOT, false),
-      internalRoutes(PLATFORM_ROOT, true),
+      internalRoutes(CLINIC_ROOT, false, [
+        { path: 'avisos', element: <NotificationsPage /> },
+      ]),
+      internalRoutes(PLATFORM_ROOT, true, [
+        { path: 'meus-avisos', element: <NotificationsPage /> },
+      ]),
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

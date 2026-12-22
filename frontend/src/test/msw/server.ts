@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { apiUrl } from '@/lib/api/api-url';
+import { EMPTY_BELL } from '../notifications';
 import { SESSIONS } from '../sessions';
 
 /**
@@ -19,6 +20,7 @@ export const server = setupServer(
     apiUrl('/auth/logout'),
     () => new HttpResponse(null, { status: 204 }),
   ),
+  http.get(apiUrl('/notifications/bell'), () => HttpResponse.json(EMPTY_BELL)),
   // Só a Ana tem mais de uma clínica.
   http.post(apiUrl('/auth/clinic'), async ({ request }) => {
     const { clinicId } = (await request.json()) as { clinicId: string };

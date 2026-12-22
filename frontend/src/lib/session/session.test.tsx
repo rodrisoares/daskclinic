@@ -144,7 +144,7 @@ describe('a sessão termina com o sistema aberto', () => {
     });
     await login(user);
     await waitFor(() => expect(path()).toBe('/escolher-clinica'));
-    await user.click(screen.getByRole('button', { name: /Jardins/ }));
+    await user.click(await screen.findByRole('button', { name: /Jardins/ }));
     await waitFor(() => expect(path()).toBe('/app/inicio'));
   });
 

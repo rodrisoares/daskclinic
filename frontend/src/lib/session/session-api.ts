@@ -45,6 +45,13 @@ export interface LoginInput {
   captchaToken?: string;
 }
 
+export interface AccessPreview {
+  browser: string | null;
+  os: string | null;
+  ip: string | null;
+  createdAt: string;
+}
+
 /** As rotas de entrada da API. */
 export const authApi = {
   session: () => api.get<SessionView>('/auth/session'),
@@ -63,6 +70,12 @@ export const authApi = {
     api.post<{ email: string }>('/auth/password/reset/preview', { token }),
   resetPassword: (token: string, newPassword: string) =>
     api.post('/auth/password/reset', { token, newPassword }),
+  /** O acesso do link "não fui eu", para a pessoa reconhecer. */
+  previewNotMe: (token: string) =>
+    api.post<AccessPreview>('/auth/password/not-me/preview', { token }),
+  /** Encerra tudo, bloqueia a senha e devolve o link para criar outra. */
+  confirmNotMe: (token: string) =>
+    api.post<{ resetToken: string }>('/auth/password/not-me', { token }),
   changePassword: (currentPassword: string, newPassword: string) =>
     api.post('/auth/password/change', { currentPassword, newPassword }),
   startTwoFactor: () =>

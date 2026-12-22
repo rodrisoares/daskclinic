@@ -3,10 +3,12 @@ import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '@/components/icon';
+import { UnreadCount } from '@/components/notifications/unread-count';
 import { UserAvatar } from '@/components/user-avatar';
 import { usePanelOpen } from '@/hooks/use-panel-open';
 import { useSignOut } from '@/hooks/use-sign-out';
 import type { ProfileMenu } from '@/lib/navigation/menu';
+import { useBell } from '@/lib/notifications/use-bell';
 import { useSession } from '@/lib/session/session';
 import type { Person } from '@/lib/session/session';
 import { cn } from '@/lib/utils';
@@ -76,6 +78,7 @@ export function AccountMenu({ menu, person, mobile }: AccountMenuProps) {
   const { signOut } = useSignOut();
   const switchClinic = useClinicSwitch(menu.home);
   const [open, setOpen] = usePanelOpen();
+  const unread = useBell().data?.unreadByClinic ?? {};
 
   const item = cn(
     'flex w-full items-center gap-2 text-left no-underline -outline-offset-2 hover:bg-nav-hover',
@@ -139,6 +142,7 @@ export function AccountMenu({ menu, person, mobile }: AccountMenuProps) {
                       )}
                     >
                       <span className="min-w-0 flex-1">{option.name}</span>
+                      <UnreadCount count={unread[option.id] ?? 0} />
                       {selected && (
                         <Icon name="check" size={16} strokeWidth={2} />
                       )}

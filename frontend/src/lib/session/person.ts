@@ -66,6 +66,7 @@ const toClinic = (clinic: SessionClinic): Clinic => ({
   role: roleOf(clinic),
   initials: clinicInitials(clinic.name),
   color: colorOf(clinic.id, CLINIC_COLORS),
+  timezone: clinic.timezone,
   lastAccessAt: clinic.lastAccessAt,
 });
 

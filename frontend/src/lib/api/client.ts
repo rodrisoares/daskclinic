@@ -1,5 +1,6 @@
 import axios, { isAxiosError, isCancel } from 'axios';
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
+import { isIdle } from './activity';
 import { ApiError, NETWORK_ERROR, TIMEOUT, isSessionOver } from './api-error';
 import { apiUrl } from './api-url';
 import {
@@ -51,6 +52,7 @@ http.interceptors.request.use((config) => {
   if (config.method?.toUpperCase() !== 'GET') {
     config.headers.set('X-CSRF-Token', getCsrfToken());
   }
+  if (isIdle()) config.headers.set('X-Idle', '1');
   return config;
 });
 

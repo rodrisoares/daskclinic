@@ -16,6 +16,8 @@ export interface Clinic {
   role: string;
   initials: string;
   color: ClinicColor;
+  /** O fuso das datas dela, como "America/Sao_Paulo". */
+  timezone: string;
   lastAccessAt: string | null;
 }
 

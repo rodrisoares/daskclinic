@@ -118,6 +118,25 @@ describe('login', () => {
     expect(screen.getByLabelText('Senha')).toHaveValue('');
   });
 
+  it('com a senha bloqueada, leva a criar outra com o e-mail preenchido', async () => {
+    onPost(
+      '/auth/login',
+      apiErrorResponse(
+        403,
+        'PASSWORD_LOCKED',
+        'Esta senha foi bloqueada por segurança. Crie uma senha nova para entrar.',
+      ),
+    );
+    const { user, path } = renderApp('/entrar');
+    await typeLogin(user);
+    await screen.findByText(/^Esta senha foi bloqueada por segurança/);
+    await user.click(
+      screen.getByRole('link', { name: 'Criar uma senha nova' }),
+    );
+    expect(path()).toBe('/esqueci-a-senha');
+    expect(screen.getByLabelText('E-mail')).toHaveValue('ana@exemplo.com');
+  });
+
   it('os links sem destino avisam', async () => {
     const { user, path } = renderApp('/entrar');
     await user.click(button('Teste grátis por 7 dias'));

@@ -2,14 +2,49 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Popover } from '@base-ui/react/popover';
 import { Link } from 'react-router';
 import { Icon } from '@/components/icon';
+import { BellList } from '@/components/notifications/bell-list';
 import { usePanelOpen } from '@/hooks/use-panel-open';
 import type { ProfileMenu } from '@/lib/navigation/menu';
+import { PLATFORM_TIME_ZONE } from '@/lib/notifications/notification-times';
+import { useBell } from '@/lib/notifications/use-bell';
+import { useNotificationActions } from '@/lib/notifications/use-notification-actions';
+import { useSession } from '@/lib/session/session';
+import { cn } from '@/lib/utils';
 import { FloatingPanel } from './floating-panel';
 
 interface NotificationsProps {
   menu: ProfileMenu;
-  /** Os avisos não lidos. Com zero, o sino fica sem número. */
-  unread?: number;
+}
+
+const TEXT_BUTTON =
+  'font-medium text-link disabled:cursor-not-allowed disabled:opacity-(--button-disabled-opacity)';
+
+/** O que os dois sinos mostram: o número, e a lista com "Marcar como lidos". */
+function useBellPanel(listClassName?: string) {
+  const { clinic } = useSession();
+  const { data } = useBell();
+  const actions = useNotificationActions();
+  const unread = data?.unread ?? 0;
+  return {
+    unread,
+    readAll: (className: string) => (
+      <button
+        type="button"
+        disabled={unread === 0}
+        onClick={() => void actions.readAll()}
+        className={cn(TEXT_BUTTON, className)}
+      >
+        Marcar como lidos
+      </button>
+    ),
+    list: (
+      <BellList
+        timeZone={clinic?.timezone ?? PLATFORM_TIME_ZONE}
+        actions={actions}
+        className={listClassName}
+      />
+    ),
+  };
 }
 
 function bellLabel(unread: number): string {
@@ -35,14 +70,6 @@ function UnreadBadge({
   );
 }
 
-function EmptyList() {
-  return (
-    <p className="px-4 py-8 text-center text-[13px] text-subtle">
-      Nenhum aviso por aqui.
-    </p>
-  );
-}
-
 function PanelLinks({ menu }: { menu: ProfileMenu }) {
   const link = 'text-[13px] font-medium text-link no-underline hover:underline';
   return (
@@ -58,8 +85,9 @@ function PanelLinks({ menu }: { menu: ProfileMenu }) {
 }
 
 /** O sino da barra do topo, com a lista embaixo dele. */
-export function NotificationsPopover({ menu, unread = 0 }: NotificationsProps) {
+export function NotificationsPopover({ menu }: NotificationsProps) {
   const [open, setOpen] = usePanelOpen();
+  const { unread, readAll, list } = useBellPanel('max-h-[430px]');
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
@@ -83,11 +111,14 @@ export function NotificationsPopover({ menu, unread = 0 }: NotificationsProps) {
       >
         <div className="flex items-center justify-between border-b border-surface-border px-4 py-3.5">
           <h2 className="font-heading text-base font-semibold">Avisos</h2>
-          <Popover.Close className="min-h-8 text-[13px] font-medium text-link">
-            Fechar
-          </Popover.Close>
+          <span className="flex gap-3.5">
+            {readAll('min-h-8 text-[13px]')}
+            <Popover.Close className={cn(TEXT_BUTTON, 'min-h-8 text-[13px]')}>
+              Fechar
+            </Popover.Close>
+          </span>
         </div>
-        <EmptyList />
+        {list}
         <PanelLinks menu={menu} />
       </FloatingPanel>
     </Popover.Root>
@@ -95,8 +126,9 @@ export function NotificationsPopover({ menu, unread = 0 }: NotificationsProps) {
 }
 
 /** O sino do celular: a lista desce do topo da tela. */
-export function NotificationsSheet({ menu, unread = 0 }: NotificationsProps) {
+export function NotificationsSheet({ menu }: NotificationsProps) {
   const [open, setOpen] = usePanelOpen();
+  const { unread, readAll, list } = useBellPanel('min-h-0 flex-1');
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
@@ -111,16 +143,19 @@ export function NotificationsSheet({ menu, unread = 0 }: NotificationsProps) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-overlay" />
-        <Dialog.Popup className="fixed inset-x-0 top-0 z-50 flex max-h-[min(620px,calc(100svh-56px))] flex-col overflow-y-auto rounded-b-3xl bg-surface-overlay text-foreground outline-none">
+        <Dialog.Popup className="fixed inset-x-0 top-0 z-50 flex max-h-[min(620px,calc(100svh-56px))] flex-col overflow-hidden rounded-b-3xl bg-surface-overlay text-foreground outline-none">
           <div className="flex items-center justify-between border-b border-surface-border px-4 py-3.5">
             <Dialog.Title className="font-heading text-[17px] font-semibold">
               Avisos
             </Dialog.Title>
-            <Dialog.Close className="min-h-10 text-sm font-medium text-link">
-              Fechar
-            </Dialog.Close>
+            <span className="flex gap-3.5">
+              {readAll('min-h-10 text-sm')}
+              <Dialog.Close className={cn(TEXT_BUTTON, 'min-h-10 text-sm')}>
+                Fechar
+              </Dialog.Close>
+            </span>
           </div>
-          <EmptyList />
+          {list}
           <PanelLinks menu={menu} />
         </Dialog.Popup>
       </Dialog.Portal>

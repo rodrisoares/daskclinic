@@ -58,6 +58,11 @@ const PATHS = {
   arrowRight: 'M5 12h14M13 6l6 6-6 6',
   arrowLeft: 'M19 12H5M11 6l-6 6 6 6',
   copy: 'M9 9h10v11H9zM5 15V4h10',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
+  team: 'M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7zM20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.65a3.5 3.5 0 0 1 0 6.7',
+  receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  trendDown: 'M3 7l6 6 4-4 8 8M15 17h6v-6',
+  reply: 'M10 8 5 12l5 4M5 12h9a5 5 0 0 1 5 5v1',
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
 } as const;
 

@@ -4,6 +4,7 @@ import { ButtonsSection } from './buttons-section';
 import { EntrySection } from './entry-section';
 import { FieldsSection } from './fields-section';
 import { NoticesSection } from './notices-section';
+import { NotificationsSection } from './notifications-section';
 import { StatesSection } from './states-section';
 import { TableSection } from './table-section';
 import { TagsSection } from './tags-section';
@@ -41,6 +42,13 @@ export const CATALOG: CatalogEntry[] = [
     light: ['vf-r8b-adm-usuarios'],
     dark: ['vf-r11b-estados'],
     Component: NoticesSection,
+  },
+  {
+    id: 'central-de-avisos',
+    title: 'Avisos do sino',
+    light: ['vf-r12-avisos-dono', 'vf-r12-avisos-recepcao'],
+    dark: [],
+    Component: NotificationsSection,
   },
   {
     id: 'campos',

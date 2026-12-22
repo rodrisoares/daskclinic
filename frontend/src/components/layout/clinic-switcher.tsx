@@ -2,8 +2,10 @@ import { Popover } from '@base-ui/react/popover';
 import { Link } from 'react-router';
 import { ClinicBadge } from '@/components/clinic-badge';
 import { Icon } from '@/components/icon';
+import { UnreadCount } from '@/components/notifications/unread-count';
 import { usePanelOpen } from '@/hooks/use-panel-open';
 import { ENTRY } from '@/lib/navigation/entry-paths';
+import { useBell } from '@/lib/notifications/use-bell';
 import type { Clinic } from '@/lib/session/session';
 import { cn } from '@/lib/utils';
 import { FloatingPanel } from './floating-panel';
@@ -21,6 +23,10 @@ export function ClinicSwitcher({
   onSelect,
 }: ClinicSwitcherProps) {
   const [open, setOpen] = usePanelOpen();
+  const unread = useBell().data?.unreadByClinic ?? {};
+  const othersUnread = clinics.some(
+    ({ id }) => id !== clinic.id && unread[id] > 0,
+  );
   const box =
     'flex h-[38px] max-w-[240px] items-center gap-2 rounded-md border border-control-border bg-control px-3 text-sm font-medium text-foreground';
 
@@ -35,13 +41,16 @@ export function ClinicSwitcher({
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
-        aria-label={`${clinic.name}, trocar de clínica`}
+        aria-label={`${clinic.name}, trocar de clínica${othersUnread ? '. Outras clínicas têm avisos não lidos' : ''}`}
         className={cn(
           box,
           'data-popup-open:border-brand data-popup-open:ring-3 data-popup-open:ring-surface-active',
         )}
       >
         <span className="truncate">{clinic.name}</span>
+        {othersUnread && (
+          <span className="size-2 flex-none rounded-full bg-brand" />
+        )}
         <Icon
           name="chevronDown"
           size={16}
@@ -88,6 +97,7 @@ export function ClinicSwitcher({
                     </span>
                     <span className="text-xs text-nav-text">{item.role}</span>
                   </span>
+                  <UnreadCount count={unread[item.id] ?? 0} />
                   {selected && (
                     <Icon
                       name="check"

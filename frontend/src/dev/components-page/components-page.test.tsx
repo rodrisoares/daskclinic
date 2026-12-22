@@ -244,4 +244,15 @@ describe('fora do build', () => {
     expect(Object.keys(files)).toContain('/src/main.tsx');
     expect(users).toEqual([]);
   });
+
+  it('marcar um aviso do sino abre a barra, e agir nela a fecha', async () => {
+    const { user } = renderApp(PATH);
+    const section = within(sectionOf('Avisos do sino'));
+    await user.click(section.getByLabelText(/^Selecionar o aviso Estoque/));
+    expect(section.getByText('1 aviso selecionado')).toBeVisible();
+    await user.click(section.getByRole('button', { name: 'Remover' }));
+    await user.click(await screen.findByText('Desfazer'));
+    await screen.findByText('Pronto, desfeito.');
+    expect(section.queryByText('1 aviso selecionado')).toBeNull();
+  });
 });

@@ -51,15 +51,25 @@ interface EmptyStateProps {
   /** O que fazer agora, como "Mude os filtros ou a busca". */
   description?: ReactNode;
   icon?: IconName;
+  /** `info` quando o vazio não quer dizer "tudo em dia". */
+  tone?: 'success' | 'info';
   action?: ReactNode;
 }
 
 /** Quando não há nada para mostrar. Vai dentro do cartão da lista. */
-export function EmptyState({ icon = 'check', ...props }: EmptyStateProps) {
+export function EmptyState({
+  icon = 'check',
+  tone = 'success',
+  ...props
+}: EmptyStateProps) {
   return (
     <ScreenState
       icon={icon}
-      iconClassName="bg-tag-success-bg text-tag-success-text"
+      iconClassName={
+        tone === 'info'
+          ? 'bg-tag-info-bg text-tag-info-text'
+          : 'bg-tag-success-bg text-tag-success-text'
+      }
       {...props}
     />
   );

@@ -136,6 +136,16 @@
   --team-agua-bg: #d5efec;
   --team-agua-text: #0e4a43;
 
+  /* Avisos: os tipos sem etiqueta da mesma cor, e a linha da lista */
+  --notice-rosa-bg: #fdf2fa;
+  --notice-rosa-text: #9e165f;
+  --notice-laranja-bg: #fff4ed;
+  --notice-laranja-text: #b93815;
+  --notice-lilas-bg: #f4f3ff;
+  --notice-lilas-text: #4b2d8f;
+  --row-selected: #eef5fd;
+  --row-hover: #f2f7fd;
+
   /* Peças comuns: etiquetas, faixas, chave, esqueleto e aviso curto */
   --tag-neutral-bg: #f2f4f7;
   --tag-neutral-text: #344054;
@@ -299,6 +309,16 @@
   --team-agua-bg: #1a3f3b;
   --team-agua-text: #b5e6df;
 
+  /* Avisos: os tipos sem etiqueta da mesma cor, e a linha da lista */
+  --notice-rosa-bg: #4d2638;
+  --notice-rosa-text: #f5ccde;
+  --notice-laranja-bg: #4a2a1b;
+  --notice-laranja-text: #ffb899;
+  --notice-lilas-bg: #342b52;
+  --notice-lilas-text: #dcd2f7;
+  --row-selected: rgb(0 200 255 / 12%);
+  --row-hover: rgb(255 255 255 / 5%);
+
   /* Peças comuns: etiquetas, faixas, chave, esqueleto e aviso curto */
   --tag-neutral-bg: #3e4148;
   --tag-neutral-text: #d0d5dd;
@@ -440,6 +460,14 @@
   --color-team-cinza-text: var(--team-cinza-text);
   --color-team-agua-bg: var(--team-agua-bg);
   --color-team-agua-text: var(--team-agua-text);
+  --color-notice-rosa-bg: var(--notice-rosa-bg);
+  --color-notice-rosa-text: var(--notice-rosa-text);
+  --color-notice-laranja-bg: var(--notice-laranja-bg);
+  --color-notice-laranja-text: var(--notice-laranja-text);
+  --color-notice-lilas-bg: var(--notice-lilas-bg);
+  --color-notice-lilas-text: var(--notice-lilas-text);
+  --color-row-selected: var(--row-selected);
+  --color-row-hover: var(--row-hover);
   --color-tag-neutral-bg: var(--tag-neutral-bg);
   --color-tag-neutral-text: var(--tag-neutral-text);
   --color-tag-success-bg: var(--tag-success-bg);

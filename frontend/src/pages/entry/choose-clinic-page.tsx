@@ -5,11 +5,25 @@ import { EntryPage } from '@/components/entry/entry-page';
 import { EntryHeading } from '@/components/entry/entry-heading';
 import { Icon } from '@/components/icon';
 import { Spinner } from '@/components/ui/spinner';
+import { StatusTag } from '@/components/ui/status-tag';
 import { useNotify } from '@/hooks/use-notify';
 import { useSignOut } from '@/hooks/use-sign-out';
 import { formatRecent } from '@/lib/format/format';
+import { unreadText, useBell } from '@/lib/notifications/use-bell';
 import { firstNameOf } from '@/lib/session/person';
 import { useSession } from '@/lib/session/session';
+
+function UnreadTag({ count }: { count: number }) {
+  if (count === 0) {
+    return <StatusTag className="self-start">Nenhum aviso novo</StatusTag>;
+  }
+  return (
+    <StatusTag className="self-start bg-brand text-brand-foreground">
+      <Icon name="bell" size={13} strokeWidth={2} />
+      {unreadText(count)}
+    </StatusTag>
+  );
+}
 
 /** Em qual clínica entrar: depois do login e em "Ver todas as clínicas". */
 export function ChooseClinicPage() {
@@ -17,6 +31,7 @@ export function ChooseClinicPage() {
   const { person, destination, switchedElsewhere, selectClinic } = session;
   const pending = session.session?.pending;
   const { signOut } = useSignOut();
+  const unread = useBell().data?.unreadByClinic;
   const notify = useNotify();
   const [required] = useState(pending === 'CHOOSE_CLINIC');
   const [choosing, setChoosing] = useState<string | null>(null);
@@ -72,6 +87,7 @@ export function ChooseClinicPage() {
                   {clinic.name}
                 </span>
                 <span className="text-[13px] text-subtle">{clinic.role}</span>
+                {unread && <UnreadTag count={unread[clinic.id] ?? 0} />}
                 {clinic.lastAccessAt && (
                   <span className="text-xs text-muted-foreground">
                     Último acesso: {formatRecent(new Date(clinic.lastAccessAt))}

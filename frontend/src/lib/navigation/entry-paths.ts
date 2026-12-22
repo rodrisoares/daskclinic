@@ -6,6 +6,7 @@ export const ENTRY = {
   code: '/verificacao',
   forgotPassword: '/esqueci-a-senha',
   resetPassword: '/redefinir-senha',
+  notMe: '/nao-fui-eu',
   changePassword: '/trocar-senha',
   setupTwoFactor: '/configurar-verificacao',
   chooseClinic: '/escolher-clinica',
