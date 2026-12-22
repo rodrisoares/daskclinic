@@ -49,13 +49,17 @@ const LOGIN_SELECT = {
   passwordHash: true,
   platformRole: true,
   isActive: true,
+  passwordLockedAt: true,
   mustChangePassword: true,
   tempPasswordExpiresAt: true,
   tempPasswordSetBy: { select: { id: true, name: true } },
   twoFactor: { select: { enabledAt: true } },
   memberships: {
     where: { isActive: true },
-    select: { id: true, clinic: { select: { id: true, name: true } } },
+    select: {
+      id: true,
+      clinic: { select: { id: true, name: true, timezone: true } },
+    },
   },
 } as const;
 
@@ -88,7 +92,7 @@ export class LoginService {
     const user = await this.findUser({ email });
     if (!(await this.hasher.matches(password, user?.passwordHash)) || !user) {
       if (user && accountFailures === ALERT_AFTER_FAILURES) {
-        this.notifier.notify('login-attempts', user.email, client);
+        this.notifier.notify('login-attempts', user, client);
       }
       if (user && attempt === MAX_FAILURES) {
         this.recordLock('access.password_locked', user, client);
@@ -152,7 +156,7 @@ export class LoginService {
     if (!kind) {
       if (failures === ACCOUNT_MAX_FAILURES) {
         this.recordLock('access.code_locked', user, client);
-        this.notifier.notify('two-factor-attempts', user.email, client);
+        this.notifier.notify('two-factor-attempts', user, client);
       }
       if (ticket.attemptsLeft === 0) {
         this.tickets.drop(ticketToken);
@@ -163,7 +167,7 @@ export class LoginService {
     this.tickets.drop(ticketToken);
     this.tickets.clearAccount(user.id);
     if (kind === 'recovery') {
-      this.notifier.notify('two-factor-recovery-code-used', user.email, client);
+      this.notifier.notify('two-factor-recovery-code-used', user, client);
     }
     return this.enter(user, ticket.rememberMe, client, {
       method: kind === 'app' ? 'APP_CODE' : 'RECOVERY_CODE',
@@ -178,7 +182,13 @@ export class LoginService {
     client: ClientInfo,
     signIn: SignIn,
   ): Promise<OpenedSession> {
-    const session = await this.sessions.open(user, signIn, rememberMe, client);
+    const { notMeToken, ...session } = await this.sessions.open(
+      user,
+      signIn,
+      rememberMe,
+      client,
+    );
+    if (notMeToken) this.notifier.newDevice(user, client, notMeToken);
     // Com uma clínica só, a pessoa já entra nela.
     if (user.memberships.length === 1) {
       const [{ id, clinic }] = user.memberships;
@@ -240,6 +250,13 @@ function assertCanEnter(user: LoginUser): void {
       code: ErrorCode.ACCOUNT_DISABLED,
       message:
         'O seu acesso está desativado. Fale com o dono da clínica para voltar a entrar.',
+    });
+  }
+  if (user.passwordLockedAt) {
+    throw new DomainException({
+      code: ErrorCode.PASSWORD_LOCKED,
+      message:
+        'Esta senha foi bloqueada por segurança. Crie uma senha nova para entrar.',
     });
   }
   const { mustChangePassword, tempPasswordExpiresAt } = user;

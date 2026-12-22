@@ -9,7 +9,7 @@ import type { AuditAction } from '../../audit/audit-actions';
 import { type AuditedPerson, AuditService } from '../../audit/audit.service';
 import { invalidPassword } from '../auth-messages';
 import {
-  auditedPerson,
+  accountPerson,
   type AuthSession,
   type ClientInfo,
 } from '../auth-types';
@@ -183,7 +183,7 @@ export class TwoFactorService {
         if (count === 0) throw setupMissing();
       },
     );
-    this.notifier.notify('two-factor-enabled', auth.user.email, client);
+    this.notifier.notify('two-factor-enabled', accountPerson(auth), client);
     return { recoveryCodes };
   }
 
@@ -212,7 +212,7 @@ export class TwoFactorService {
         if (count === 0) throw notEnabled();
       },
     );
-    this.notifier.notify('two-factor-disabled', auth.user.email, client);
+    this.notifier.notify('two-factor-disabled', accountPerson(auth), client);
   }
 
   /** Dez códigos de recuperação novos. Os anteriores deixam de valer. */
@@ -238,7 +238,11 @@ export class TwoFactorService {
         if (count === 0) throw notEnabled();
       },
     );
-    this.notifier.notify('two-factor-recovery-codes', auth.user.email, client);
+    this.notifier.notify(
+      'two-factor-recovery-codes',
+      accountPerson(auth),
+      client,
+    );
     return { recoveryCodes };
   }
 
@@ -301,7 +305,7 @@ export class TwoFactorService {
     return runAsUser(auth.user.id, () =>
       this.prisma.$transaction(async (tx) => {
         await apply(tx);
-        await this.audit.recordAccount(tx, auditedPerson(auth), {
+        await this.audit.recordAccount(tx, accountPerson(auth), {
           action,
           by: 'person',
           client,
@@ -319,7 +323,7 @@ export class TwoFactorService {
     await this.confirmation.confirm(
       auth,
       client,
-      () => this.consumeCode(auditedPerson(auth), code, client),
+      () => this.consumeCode(accountPerson(auth), code, client),
       codeInvalid,
     );
   }

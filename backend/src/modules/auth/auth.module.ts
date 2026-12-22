@@ -2,11 +2,13 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { EmailModule } from '../email/email.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { AccessGuard } from './access.guard';
 import { AuthController } from './auth.controller';
 import { ConfirmationService } from './confirmation.service';
 import { LoginAttemptsService } from './login-attempts.service';
 import { LoginService } from './login.service';
+import { NotMeService } from './not-me.service';
 import { PasswordController } from './password.controller';
 import { PasswordHasher } from './password-hasher';
 import { PasswordService } from './password.service';
@@ -24,7 +26,7 @@ import { TwoFactorService } from './two-factor/two-factor.service';
  * quem ela é.
  */
 @Module({
-  imports: [JwtModule.register({}), EmailModule],
+  imports: [JwtModule.register({}), EmailModule, NotificationsModule],
   controllers: [AuthController, PasswordController, TwoFactorController],
   providers: [
     TokenService,
@@ -38,6 +40,7 @@ import { TwoFactorService } from './two-factor/two-factor.service';
     TwoFactorService,
     LoginService,
     PasswordService,
+    NotMeService,
     { provide: APP_GUARD, useClass: AccessGuard },
   ],
 })

@@ -21,9 +21,11 @@ import {
   clearSessionCookies,
   readCookie,
   REFRESH_COOKIE,
+  setDeviceCookie,
   setSessionCookies,
 } from './auth-cookies';
-import { auditedPerson, type AuthSession, type ClientInfo } from './auth-types';
+import { isInUse } from './access.guard';
+import { accountPerson, type AuthSession, type ClientInfo } from './auth-types';
 import { Client, CurrentAuth } from './current-auth.decorator';
 import { LoginService } from './login.service';
 import {
@@ -39,7 +41,7 @@ export type LoginResponse =
   | { status: 'TWO_FACTOR'; ticket: string; expiresInSeconds: number };
 
 const endedBy = (auth: AuthSession, client: ClientInfo): AuditedEnd => ({
-  person: auditedPerson(auth),
+  person: accountPerson(auth),
   action: 'access.sessions_ended',
   by: 'person',
   client,
@@ -69,6 +71,7 @@ export class AuthController {
       return { status: 'TWO_FACTOR', ticket, expiresInSeconds };
     }
     setSessionCookies(reply, result.tokens);
+    setDeviceCookie(reply, client.deviceId);
     return { status: 'SIGNED_IN', session: await this.view(result) };
   }
 
@@ -83,6 +86,7 @@ export class AuthController {
   ): Promise<LoginResponse> {
     const result = await this.logins.verifyCode(ticket, code, client);
     setSessionCookies(reply, result.tokens);
+    setDeviceCookie(reply, client.deviceId);
     return { status: 'SIGNED_IN', session: await this.view(result) };
   }
 
@@ -102,6 +106,7 @@ export class AuthController {
         await this.sessions.refresh(
           readCookie(request, REFRESH_COOKIE),
           client,
+          isInUse(request),
         ),
       );
     } catch (err: unknown) {

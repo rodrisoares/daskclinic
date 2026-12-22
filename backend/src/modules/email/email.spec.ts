@@ -51,6 +51,7 @@ describe('conteúdo', () => {
       ip: '203.0.113.7',
       network: '203.0.113.7',
       userAgent: '',
+      deviceId: '',
     });
     const text = renderText(email.content);
     expect(text).toMatch(/Quando: \d\d\/\d\d\/\d{4}, \d\d:\d\d/);

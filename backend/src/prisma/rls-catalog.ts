@@ -38,6 +38,7 @@ export const RLS_CATALOG = {
   EmailSuppression: 'PO',
   AuditLog: 'C',
   PlatformAuditLog: 'PO',
+  Notification: 'U',
 } as const satisfies Record<Prisma.ModelName, RlsTableType>;
 
 /**
@@ -86,6 +87,13 @@ export const INSERT_ONLY_MODELS: readonly Prisma.ModelName[] = [
   'AuditLog',
   'PlatformAuditLog',
 ];
+
+/**
+ * Tabelas da pessoa (tipo U) que dizem de qual clínica é cada linha. O que há
+ * nelas é só dela, e ela vê o de todas as clínicas: o aviso de uma clínica
+ * aparece no seletor com outra aberta.
+ */
+export const PERSONAL_BY_CLINIC: readonly Prisma.ModelName[] = ['Notification'];
 
 /** Os modelos do `schema.prisma`, pelos nomes. */
 export const PRISMA_MODELS: readonly string[] = Object.values<string>(

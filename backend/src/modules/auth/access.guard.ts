@@ -21,6 +21,8 @@ import { SessionService } from './session.service';
 import { TokenService } from './token.service';
 
 export const CSRF_HEADER = 'x-csrf-token';
+/** O front o manda quando ninguém mexe no sistema há mais de um minuto. */
+export const IDLE_HEADER = 'x-idle';
 const SAFE_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 const PENDING_ERRORS: Record<
@@ -107,7 +109,7 @@ export class AccessGuard implements CanActivate {
         message: 'Entre na sua conta para continuar.',
       });
     }
-    return this.sessions.load(claims);
+    return this.sessions.load(claims, isInUse(request));
   }
 
   /** Numa rota pública, uma sessão ruim ou o banco fora não atrapalham. */
@@ -121,6 +123,15 @@ export class AccessGuard implements CanActivate {
       // Segue sem ninguém.
     }
   }
+}
+
+/**
+ * Se há alguém usando o sistema. O que o front busca sozinho, como o sino, não
+ * conta como uso: senão a sessão nunca venceria com a tela aberta.
+ */
+export function isInUse({ headers }: FastifyRequest): boolean {
+  const stream = headers.accept?.includes('text/event-stream');
+  return !stream && headers[IDLE_HEADER] === undefined;
 }
 
 function assertAllowed(

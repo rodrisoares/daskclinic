@@ -107,7 +107,7 @@ describe('cabeçalhos de segurança e CORS', () => {
       'access-control-allow-origin': 'http://localhost:5173',
       'access-control-allow-methods': 'GET, HEAD, POST, PUT, PATCH, DELETE',
       'access-control-allow-headers':
-        'Content-Type, X-Request-Id, X-CSRF-Token',
+        'Content-Type, X-Request-Id, X-CSRF-Token, X-Idle',
       'access-control-max-age': '600',
     });
   });

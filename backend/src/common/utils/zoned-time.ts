@@ -1,0 +1,57 @@
+/** O fuso de quem não está numa clínica: a plataforma e a conta. */
+export const DEFAULT_TIME_ZONE = 'America/Sao_Paulo';
+
+/** Quanto o relógio do fuso está à frente do UTC neste momento, em ms. */
+function offsetAt(instant: number, timeZone: string): number {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+    })
+      .formatToParts(instant)
+      .map(({ type, value }) => [type, Number(value)]),
+  );
+  const wall = Date.UTC(
+    parts.year,
+    parts.month - 1,
+    parts.day,
+    parts.hour,
+    parts.minute,
+    parts.second,
+  );
+  return wall - Math.floor(instant / 1000) * 1000;
+}
+
+/**
+ * O momento de uma data e hora do relógio do fuso (`2026-12-22T09:00`), ou
+ * `null` quando a data não existe, como 30/02.
+ */
+export function zonedToUtc(local: string, timeZone: string): Date | null {
+  const wall = Date.parse(`${local}:00.000Z`);
+  if (
+    Number.isNaN(wall) ||
+    new Date(wall).toISOString().slice(0, 16) !== local
+  ) {
+    return null;
+  }
+  // A segunda conta acerta os dias em que o horário de verão começa ou acaba.
+  const guess = wall - offsetAt(wall, timeZone);
+  return new Date(wall - offsetAt(guess, timeZone));
+}
+
+/** "22/12, 07:02", no fuso indicado. */
+export function shortDateTime(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('pt-BR', {
+    timeZone,
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}

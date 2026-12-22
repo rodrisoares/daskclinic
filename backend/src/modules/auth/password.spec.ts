@@ -154,6 +154,7 @@ describe('trocar a senha', () => {
     expect(outcome(await browser.get('/auth/session'))).toBe('200');
     expect(outcome(await phone.get('/auth/session'))).toBe('401 SESSION_ENDED');
     expect(await t.mails()).toEqual([
+      `${email}: Novo acesso à sua conta da DaskClinic`,
       `${email}: A sua senha da DaskClinic foi alterada`,
     ]);
   });

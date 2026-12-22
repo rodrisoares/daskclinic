@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+import type { Prisma } from '@prisma/client';
+import { randomBytes, randomUUID } from 'node:crypto';
 import type { PendingStep } from '../../common/access/access.decorators';
 import {
   runAsClinic,
@@ -17,7 +18,7 @@ import { permissionsOf } from '../permissions/permissions';
 import type { SessionTokens } from './auth-cookies';
 import { sessionEnded } from './auth-messages';
 import {
-  auditedPerson,
+  accountPerson,
   type AuthSession,
   type ClientInfo,
   type SignIn,
@@ -39,6 +40,9 @@ export const IDLE_TTL_SECONDS = 12 * 60 * 60;
 export const ROTATION_GRACE_MS = 30_000;
 /** O último uso é gravado no máximo uma vez por minuto. */
 const ACTIVITY_EVERY_MS = 60_000;
+
+/** O link "não fui eu" do e-mail de aparelho novo. */
+export const NOT_ME_TTL_MS = 24 * 60 * 60_000;
 
 /** O que o guard lê de cada sessão. */
 const SESSION_SELECT = {
@@ -116,20 +120,29 @@ export class SessionService {
   /**
    * Abre a sessão de quem já provou quem é. A entrada vai para a auditoria da
    * plataforma e da clínica, se for uma só: com várias, cada uma registra
-   * quando a pessoa a abre.
+   * quando a pessoa a abre. Num navegador novo para a conta, devolve o token do
+   * link "não fui eu".
    */
   async open(
     person: AuditedPerson,
     signIn: SignIn,
     persistent: boolean,
     client: ClientInfo,
-  ): Promise<{ sessionId: string; tokens: SessionTokens }> {
+  ): Promise<{
+    sessionId: string;
+    tokens: SessionTokens;
+    notMeToken: string | null;
+  }> {
     const userId = person.id;
     const claims: TokenClaims = { userId, sessionId: randomUUID() };
     const tokens = this.issue(claims, persistent);
     const now = new Date();
-    await runAsUser(userId, () =>
+    const deviceIdHash = sha256(client.deviceId);
+    const notMeToken = await runAsUser(userId, () =>
       this.prisma.$transaction(async (tx) => {
+        const token = (await isNewDevice(tx, userId, deviceIdHash))
+          ? randomBytes(32).toString('base64url')
+          : null;
         await tx.session.create({
           data: {
             id: claims.sessionId,
@@ -144,6 +157,11 @@ export class SessionService {
             signInMethod: signIn.method,
             passwordFailures: signIn.passwordFailures,
             codeFailures: signIn.codeFailures,
+            deviceIdHash,
+            ...(token && {
+              notMeTokenHash: sha256(token),
+              notMeExpiresAt: new Date(now.getTime() + NOT_ME_TTL_MS),
+            }),
           },
           select: { id: true },
         });
@@ -167,16 +185,18 @@ export class SessionService {
             client,
           },
         );
+        return token;
       }),
     );
-    return { sessionId: claims.sessionId, tokens };
+    return { sessionId: claims.sessionId, tokens, notMeToken };
   }
 
   /**
    * Quem é o dono do token de acesso, agora. Lê o banco a cada pedido: uma
-   * conta ou um vínculo desativado perde o acesso na hora.
+   * conta ou um vínculo desativado perde o acesso na hora. Só um pedido de quem
+   * está usando o sistema (`inUse`) adia o fim da sessão.
    */
-  async load(claims: TokenClaims): Promise<AuthSession> {
+  async load(claims: TokenClaims, inUse = true): Promise<AuthSession> {
     const row = await runAsSystem(() =>
       this.prisma.session.findUnique({
         where: { id: claims.sessionId },
@@ -194,7 +214,7 @@ export class SessionService {
     ) {
       throw sessionEnded();
     }
-    if (now - row.lastActivityAt.getTime() >= ACTIVITY_EVERY_MS) {
+    if (inUse && now - row.lastActivityAt.getTime() >= ACTIVITY_EVERY_MS) {
       await this.touch(row.id, row.userId, row.persistent);
     }
 
@@ -256,6 +276,7 @@ export class SessionService {
   async refresh(
     refreshToken: string | undefined,
     client: ClientInfo,
+    inUse = true,
   ): Promise<SessionTokens> {
     const claims = this.tokens.verify('refresh', refreshToken);
     if (!claims || !refreshToken) throw sessionEnded();
@@ -272,7 +293,7 @@ export class SessionService {
       throw sessionEnded();
     }
     // Confere a conta e os vínculos, como em qualquer pedido.
-    const auth = await this.load(claims);
+    const auth = await this.load(claims, inUse);
 
     const tokens = this.issue(claims, session.persistent);
     const now = new Date();
@@ -283,8 +304,10 @@ export class SessionService {
           tokenHash: sha256(tokens.refreshToken),
           previousTokenHash: hash,
           rotatedAt: now,
-          lastActivityAt: now,
-          expiresAt: inSeconds(ttlOf(session.persistent)),
+          ...(inUse && {
+            lastActivityAt: now,
+            expiresAt: inSeconds(ttlOf(session.persistent)),
+          }),
         },
       }),
     );
@@ -306,7 +329,7 @@ export class SessionService {
     }
     await this.revokeAll(userId, 'token_reuse', {
       audit: {
-        person: auditedPerson(auth),
+        person: accountPerson(auth),
         action: 'access.token_reused',
         by: 'system',
         client,
@@ -471,4 +494,21 @@ export class SessionService {
       ...(persistent && { maxAgeSeconds: PERSISTENT_TTL_SECONDS }),
     };
   }
+}
+
+/**
+ * Se a conta nunca entrou por este navegador. Valem também as sessões
+ * encerradas. A primeira entrada da conta não conta como novidade.
+ */
+async function isNewDevice(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  deviceIdHash: string,
+): Promise<boolean> {
+  const find = (hash: string | { not: null }) =>
+    tx.session.findFirst({
+      where: { userId, deviceIdHash: hash },
+      select: { id: true },
+    });
+  return !(await find(deviceIdHash)) && Boolean(await find({ not: null }));
 }

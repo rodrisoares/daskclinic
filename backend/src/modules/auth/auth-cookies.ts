@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { randomBytes } from 'node:crypto';
 import { authConfig } from '../../config/auth-config';
 import { ACCESS_TTL_SECONDS } from './token.service';
 
@@ -8,6 +9,10 @@ import { ACCESS_TTL_SECONDS } from './token.service';
  */
 export const ACCESS_COOKIE = 'dc_access';
 export const REFRESH_COOKIE = 'dc_refresh';
+/** O navegador, para reconhecer um aparelho novo. Não abre nada sozinho. */
+export const DEVICE_COOKIE = 'dc_device';
+const DEVICE_TTL_SECONDS = 365 * 24 * 60 * 60;
+const DEVICE_ID = /^[\w-]{43}$/;
 
 export interface SessionTokens {
   accessToken: string;
@@ -38,6 +43,22 @@ export function setSessionCookies(
   reply.setCookie(REFRESH_COOKIE, refreshToken, {
     ...options(REFRESH_PATH),
     ...(persistent && { maxAge: maxAgeSeconds }),
+  });
+}
+
+/** O id do navegador. Sem o cookie, um novo, que o login grava. */
+export function deviceIdOf(request: FastifyRequest): string {
+  const known = readCookie(request, DEVICE_COOKIE);
+  return known && DEVICE_ID.test(known)
+    ? known
+    : randomBytes(32).toString('base64url');
+}
+
+/** Vale um ano, contado da última entrada. Sair não o apaga. */
+export function setDeviceCookie(reply: FastifyReply, deviceId: string): void {
+  reply.setCookie(DEVICE_COOKIE, deviceId, {
+    ...options(REFRESH_PATH),
+    maxAge: DEVICE_TTL_SECONDS,
   });
 }
 

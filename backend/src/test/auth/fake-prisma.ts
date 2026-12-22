@@ -11,25 +11,61 @@ type Where = Record<string, unknown>;
 const isDate = (value: unknown): value is Date => value instanceof Date;
 const plain = (value: unknown) => (isDate(value) ? value.getTime() : value);
 
+const n = (value: unknown) => plain(value) as number;
+const OPERATORS: Record<string, (value: unknown, operand: unknown) => boolean> =
+  {
+    gt: (value, operand) => n(value) > n(operand),
+    gte: (value, operand) => n(value) >= n(operand),
+    lt: (value, operand) => n(value) < n(operand),
+    lte: (value, operand) => n(value) <= n(operand),
+    in: (value, operand) => (operand as unknown[]).includes(value),
+    contains: (value, operand) => (value as string).includes(operand as string),
+  };
+
 function matches(row: Row, where: Where): boolean {
   return Object.entries(where).every(([key, wanted]) => {
     if (key === 'OR') return (wanted as Where[]).some((w) => matches(row, w));
+    if (key === 'AND') return (wanted as Where[]).every((w) => matches(row, w));
     const value = row[key] ?? null;
     if (wanted !== null && typeof wanted === 'object' && !isDate(wanted)) {
-      const { not, gt, lt } = wanted as { not?: unknown; gt?: Date; lt?: Date };
-      if ('not' in wanted) return value !== (not ?? null);
-      if (value === null) return false;
-      const n = plain(value) as number;
-      return gt ? n > (plain(gt) as number) : n < (plain(lt) as number);
+      return Object.entries(wanted).every(([operator, operand]) => {
+        if (operator === 'not') return value !== (operand ?? null);
+        if (value === null) return false;
+        return OPERATORS[operator](value, operand);
+      });
     }
     return plain(value) === plain(wanted);
   });
 }
 
-function table(expand: (row: Row) => Row = (row) => row) {
+/** As linhas na ordem pedida, da primeira coluna para a última. */
+function sorted(rows: Row[], orderBy: Row | Row[] = []): Row[] {
+  const keys = [orderBy].flat().flatMap((item) => Object.entries(item));
+  return [...rows].sort((a, b) => {
+    for (const [key, direction] of keys) {
+      const [x, y] = [n(a[key]), n(b[key])];
+      if (x !== y) return x < y === (direction === 'asc') ? -1 : 1;
+    }
+    return 0;
+  });
+}
+
+interface Search {
+  where?: Where;
+  orderBy?: Row | Row[];
+  skip?: number;
+  take?: number;
+}
+
+/** `derive` faz o papel de um gatilho que preenche colunas. */
+function table(
+  expand: (row: Row) => Row = (row) => row,
+  derive: (row: Row) => void = () => undefined,
+) {
   const rows: Row[] = [];
   const put = (data: Row): Row => {
     const row: Row = { id: randomUUID(), createdAt: new Date(), ...data };
+    derive(row);
     rows.push(row);
     return row;
   };
@@ -38,11 +74,16 @@ function table(expand: (row: Row) => Row = (row) => row) {
     const changes = Object.fromEntries(
       Object.entries(data).filter(([, value]) => value !== undefined),
     );
-    for (const row of found) Object.assign(row, changes);
+    for (const row of found) derive(Object.assign(row, changes));
     return Promise.resolve({ count: found.length });
   };
-  const find = ({ where = {} }: { where?: Where }) => {
-    const row = rows.find((item) => matches(item, where));
+  const search = ({ where = {}, orderBy, skip = 0, take }: Search) =>
+    sorted(
+      rows.filter((row) => matches(row, where)),
+      orderBy,
+    ).slice(skip, take && skip + take);
+  const find = (args: Search) => {
+    const row = search(args).at(0);
     return Promise.resolve(row ? expand({ ...row }) : null);
   };
   return {
@@ -50,9 +91,10 @@ function table(expand: (row: Row) => Row = (row) => row) {
     put,
     create: ({ data }: { data: Row }) => Promise.resolve(put(data)),
     createMany: ({ data }: { data: Row[] }) => {
+      // As tabelas com uma linha por e-mail ou por conta pulam a repetida.
       const key = 'email' in data[0] ? 'email' : 'userId';
       const fresh = data.filter(
-        (item) => !rows.some((row) => row[key] === item[key]),
+        (item) => 'kind' in item || !rows.some((row) => row[key] === item[key]),
       );
       fresh.forEach(put);
       return Promise.resolve({ count: fresh.length });
@@ -60,8 +102,21 @@ function table(expand: (row: Row) => Row = (row) => row) {
     findUnique: find,
     findUniqueOrThrow: find,
     findFirst: find,
-    findMany: ({ where = {} }: { where?: Where }) =>
-      Promise.resolve(rows.filter((row) => matches(row, where))),
+    findMany: (args: Search) =>
+      Promise.resolve(search(args).map((row) => ({ ...row }))),
+    count: (args: Search) => Promise.resolve(search(args).length),
+    groupBy: ({ by: [key], where }: { by: string[]; where: Where }) => {
+      const counts = new Map<unknown, number>();
+      for (const row of search({ where })) {
+        counts.set(row[key], (counts.get(row[key]) ?? 0) + 1);
+      }
+      return Promise.resolve(
+        [...counts].map(([value, _all]) => ({
+          [key]: value,
+          _count: { _all },
+        })),
+      );
+    },
     update: updateMany,
     updateMany,
     deleteMany: ({ where }: { where: Where }) => {
@@ -100,7 +155,7 @@ export function createFakePrisma() {
   }));
   const session = table();
   const findSession = session.findUnique;
-  session.findUnique = async (args) => {
+  const withUser: typeof findSession = async (args) => {
     const row = await findSession(args);
     return (
       row && {
@@ -109,6 +164,17 @@ export function createFakePrisma() {
       }
     );
   };
+  session.findUnique = withUser;
+  session.findFirst = ({ where: { user: _user, ...where } = {} }) =>
+    withUser({ where });
+  // O que os gatilhos da tabela gravam.
+  const notification = table(undefined, (row) => {
+    row.bellAt = row.snoozedUntil ?? row.createdAt;
+    row.searchText = `${String(row.title)} ${String(row.body)}`
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  });
 
   const fake = {
     clinic,
@@ -120,6 +186,7 @@ export function createFakePrisma() {
     platformAuditLog,
     user,
     session,
+    notification,
     /** A troca de clínica da auditoria: aqui não há RLS. */
     $queryRaw: () => Promise.resolve([]),
     /** O único SQL cru do login: gastar um código de recuperação. */

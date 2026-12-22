@@ -32,7 +32,7 @@ export const EXAMPLE_RECOVERY_CODES = [
 const HOUR_MS = 60 * 60_000;
 const TEMP_PASSWORD_MS = 24 * HOUR_MS;
 
-type ClinicKey = 'modelo' | 'jardins' | 'aurora';
+export type ClinicKey = 'modelo' | 'jardins' | 'aurora';
 
 const CLINICS: Record<ClinicKey, { name: string; slug: string }> = {
   modelo: { name: 'Clínica Modelo', slug: 'clinica-modelo' },
@@ -125,8 +125,8 @@ export const EXAMPLE_PEOPLE: readonly ExamplePerson[] = [
   },
 ];
 
-const clinicId = (key: ClinicKey) => seedId(`clinic:${key}`);
-const userId = (key: string) => seedId(`user:${key}`);
+export const clinicId = (key: ClinicKey) => seedId(`clinic:${key}`);
+export const userId = (key: string) => seedId(`user:${key}`);
 
 export const clinics: SeedPart = {
   name: 'clínicas',
@@ -181,6 +181,7 @@ async function savePerson(
     emailVerifiedAt: now,
     passwordResetTokenHash: null,
     passwordResetExpiresAt: null,
+    passwordLockedAt: null,
     mustChangePassword: Boolean(tempPasswordFrom),
     tempPasswordExpiresAt: tempPasswordFrom
       ? new Date(now.getTime() + TEMP_PASSWORD_MS)

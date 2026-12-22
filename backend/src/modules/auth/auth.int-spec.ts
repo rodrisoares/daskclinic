@@ -9,6 +9,7 @@ import {
   runAsSystem,
   runAsUser,
 } from '../../common/context/request-context';
+import { backgroundDone } from '../../common/utils/in-background';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Browser, outcome } from '../../test/auth/browser';
 import { testAppRoleUrl } from '../../test/integration/test-database';
@@ -31,11 +32,14 @@ describe('login no banco', () => {
   let prisma: PrismaService;
   let browser: Browser;
 
-  const clean = () =>
-    admin.query(
+  const clean = async () => {
+    // Um aviso ainda sendo gravado trava com a limpeza.
+    await backgroundDone();
+    await admin.query(
       `TRUNCATE "User", "UserTwoFactor", "Session", "Clinic", "ClinicMember",
                 "EmailLog", "EmailSuppression" CASCADE`,
     );
+  };
   const rows = async (sql: string) =>
     (await admin.query<Record<string, unknown>>(sql)).rows;
   const member = (

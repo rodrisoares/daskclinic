@@ -61,8 +61,11 @@ describe('entrar', () => {
         sameSite: 'Strict',
       }),
       expect.objectContaining({ name: 'dc_refresh', path: '/api/auth' }),
+      expect.objectContaining({ name: 'dc_device', httpOnly: true }),
     ]);
-    expect(cookies.some((cookie) => 'maxAge' in cookie)).toBe(false);
+    expect(
+      cookies.filter((cookie) => 'maxAge' in cookie).map(({ name }) => name),
+    ).toEqual(['dc_device']);
     expect(cookies.some((cookie) => 'secure' in cookie)).toBe(false);
   });
 
@@ -73,7 +76,9 @@ describe('entrar', () => {
       rememberMe: true,
     });
 
-    expect(cookies.map((cookie) => cookie.maxAge)).toEqual([900, 604_800]);
+    expect(cookies.map((cookie) => cookie.maxAge)).toEqual([
+      900, 604_800, 31_536_000,
+    ]);
   });
 
   it('a resposta não diz se o e-mail existe', async () => {

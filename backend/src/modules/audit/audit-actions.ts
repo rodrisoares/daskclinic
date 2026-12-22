@@ -16,6 +16,8 @@ export const AUDIT_ACTIONS = {
   'access.confirmation_failed': 'access',
   /** Um token de renovação já trocado apareceu de novo: sinal de cópia. */
   'access.token_reused': 'access',
+  /** O "não fui eu": todas as sessões encerradas e a senha bloqueada. */
+  'access.not_recognized': 'access',
   'account.password_changed': 'access',
   'account.password_reset': 'access',
   'account.two_factor_enabled': 'access',

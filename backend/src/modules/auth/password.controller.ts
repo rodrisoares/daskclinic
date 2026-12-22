@@ -9,14 +9,18 @@ import {
 } from './auth.dto';
 import type { AuthSession, ClientInfo } from './auth-types';
 import { Client, CurrentAuth } from './current-auth.decorator';
+import { NotMeService, type UnknownAccess } from './not-me.service';
 import { PasswordService } from './password.service';
 
 const RESET_LIMIT = { name: 'password-reset', limit: 20, windowSeconds: 60 };
 
-/** A senha: pedir o link, criar outra por ele e trocar por dentro. */
+/** A senha: pedir o link, criar outra por ele, trocar por dentro e bloquear. */
 @Controller('auth/password')
 export class PasswordController {
-  constructor(private readonly passwords: PasswordService) {}
+  constructor(
+    private readonly passwords: PasswordService,
+    private readonly notMe: NotMeService,
+  ) {}
 
   @Post('forgot')
   @HttpCode(200)
@@ -46,6 +50,26 @@ export class PasswordController {
     @Client() client: ClientInfo,
   ): Promise<void> {
     await this.passwords.reset(token, newPassword, client);
+  }
+
+  /** O acesso que o link "não fui eu" mostra. Ainda não muda nada. */
+  @Post('not-me/preview')
+  @HttpCode(200)
+  @Public()
+  @RateLimit(RESET_LIMIT)
+  previewNotMe(@Body() { token }: ResetTokenDto): Promise<UnknownAccess> {
+    return this.notMe.preview(token);
+  }
+
+  @Post('not-me')
+  @HttpCode(200)
+  @Public()
+  @RateLimit(RESET_LIMIT)
+  confirmNotMe(
+    @Body() { token }: ResetTokenDto,
+    @Client() client: ClientInfo,
+  ): Promise<{ resetToken: string }> {
+    return this.notMe.confirm(token, client);
   }
 
   @Post('change')

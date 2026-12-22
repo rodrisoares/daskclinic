@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import type { Client } from 'pg';
 import {
   INSERT_ONLY_MODELS,
+  PERSONAL_BY_CLINIC,
   RLS_CATALOG,
   RLS_KEY_COLUMNS,
   RLS_OWN_RULES,
@@ -88,6 +89,8 @@ export interface RlsTableRules {
   keyColumns: Readonly<Record<string, string>>;
   ownRules: Readonly<Record<string, readonly RlsPolicy[]>>;
   insertOnly: readonly string[];
+  /** As do tipo U que podem ter o `clinicId`. */
+  personalByClinic: readonly string[];
 }
 
 /** Um modelo do Prisma e a tabela dele (`@@map`). */
@@ -108,6 +111,7 @@ export function catalogTableRules(
     Record<string, readonly RlsPolicy[] | undefined>
   > = RLS_OWN_RULES,
   insertOnly: readonly string[] = INSERT_ONLY_MODELS,
+  personalByClinic: readonly string[] = PERSONAL_BY_CLINIC,
 ): RlsTableRules {
   const tableOf = (model: string): string =>
     models.find((m) => m.name === model)?.dbName ?? model;
@@ -124,6 +128,7 @@ export function catalogTableRules(
     keyColumns: byTable(keyColumns),
     ownRules: byTable(ownRules),
     insertOnly: insertOnly.map(tableOf),
+    personalByClinic: personalByClinic.map(tableOf),
   };
 }
 
@@ -258,10 +263,11 @@ export function findRlsProblems(
 
     // Na PO, o "clinicId" é só uma referência (a auditoria da plataforma, as
     // clínicas em risco, o registro de erros): só a plataforma lê. Na U e na
-    // P, ele deixaria dados da clínica com quem não é dela.
+    // P, ele deixaria dados da clínica com quem não é dela, a não ser que a
+    // linha seja mesmo da pessoa (PERSONAL_BY_CLINIC).
     if (
       relation.columns.includes('clinicId') &&
-      (type === 'U' || type === 'P')
+      (type === 'P' || (type === 'U' && !rules.personalByClinic.includes(name)))
     ) {
       problems.push(
         `${name}: tem "clinicId", mas é do tipo ${type}. Tabela com dados de clínica é C, CC ou CP (ou T, se for por token; ou PO, se só a plataforma lê)`,
@@ -306,6 +312,7 @@ export function findRlsProblems(
     ['RLS_KEY_COLUMNS', Object.keys(rules.keyColumns)],
     ['RLS_OWN_RULES', Object.keys(rules.ownRules)],
     ['INSERT_ONLY_MODELS', rules.insertOnly],
+    ['PERSONAL_BY_CLINIC', rules.personalByClinic],
   ];
   for (const [list, tables] of lists) {
     for (const table of tables) {

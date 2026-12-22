@@ -6,6 +6,7 @@ import type { ClientInfo } from './auth-types';
 /** As telas do front que os e-mails abrem. */
 const FORGOT_PATH = '/esqueci-a-senha';
 const RESET_PATH = '/redefinir-senha';
+const NOT_ME_PATH = '/nao-fui-eu';
 
 const url = (path: string) => `${authConfig().appUrl}${path}`;
 
@@ -49,6 +50,31 @@ export function passwordResetEmail(to: string, token: string): EmailToSend {
       },
       footnote:
         'Se não foi você, ignore este e-mail: a sua senha continua a mesma.',
+    },
+  };
+}
+
+/** O único aviso com o "não fui eu": o link também vai depois do `#`. */
+export function newDeviceEmail(
+  to: string,
+  client: ClientInfo,
+  token: string,
+): EmailToSend {
+  return {
+    to,
+    template: 'new-device',
+    content: {
+      subject: 'Novo acesso à sua conta da DaskClinic',
+      headline: 'Novo acesso à sua conta',
+      paragraphs: [
+        'Sua conta foi aberta num navegador que ainda não conhecíamos. Se foi você, não é preciso fazer nada.',
+        'Se não foi, clique em "Não fui eu": encerramos todas as sessões, bloqueamos a senha atual e você cria uma nova. O link vale 24 horas e funciona uma vez só.',
+      ],
+      button: {
+        label: 'Não fui eu',
+        url: `${url(NOT_ME_PATH)}#token=${token}`,
+      },
+      facts: facts(client),
     },
   };
 }

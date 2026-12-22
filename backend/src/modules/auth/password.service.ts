@@ -9,7 +9,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { FixedWindowCounter } from '../rate-limit/fixed-window';
 import { invalidPassword } from './auth-messages';
-import { auditedPerson, type AuthSession, type ClientInfo } from './auth-types';
+import { accountPerson, type AuthSession, type ClientInfo } from './auth-types';
 import { ConfirmationService } from './confirmation.service';
 import { LoginAttemptsService } from './login-attempts.service';
 import { PasswordHasher } from './password-hasher';
@@ -30,6 +30,7 @@ const newPasswordData = (passwordHash: string) => ({
   tempPasswordSetById: null,
   passwordResetTokenHash: null,
   passwordResetExpiresAt: null,
+  passwordLockedAt: null,
 });
 
 /** Trocar a senha por dentro e criar outra pelo link do e-mail. */
@@ -56,7 +57,7 @@ export class PasswordService {
     newPassword: string,
     client: ClientInfo,
   ): Promise<void> {
-    const { id: userId, email, tempPasswordExpiresAt } = auth.user;
+    const { id: userId, tempPasswordExpiresAt } = auth.user;
     if (
       auth.pending === 'CHANGE_PASSWORD' &&
       tempPasswordExpiresAt &&
@@ -95,7 +96,7 @@ export class PasswordService {
           data,
         });
         if (count === 0) throw invalidPassword();
-        await this.audit.recordAccount(tx, auditedPerson(auth), {
+        await this.audit.recordAccount(tx, accountPerson(auth), {
           action: 'account.password_changed',
           by: 'person',
           details: { temporary: auth.pending === 'CHANGE_PASSWORD' },
@@ -106,7 +107,7 @@ export class PasswordService {
     await this.sessions.revokeAll(userId, 'password_changed', {
       except: auth.sessionId,
     });
-    this.notifier.notify('password-changed', email, client);
+    this.notifier.notify('password-changed', accountPerson(auth), client);
   }
 
   /**
@@ -183,7 +184,7 @@ export class PasswordService {
     );
     await this.sessions.revokeAll(user.id, 'password_reset');
     this.attempts.clearAccount(user.email);
-    this.notifier.notify('password-changed', user.email, client);
+    this.notifier.notify('password-changed', user, client);
   }
 
   private async sendLink(email: string): Promise<void> {
@@ -222,7 +223,7 @@ export class PasswordService {
           platformRole: true,
           memberships: {
             where: { isActive: true },
-            select: { clinic: { select: { id: true } } },
+            select: { clinic: { select: { id: true, timezone: true } } },
           },
         },
       }),

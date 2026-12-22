@@ -12,6 +12,8 @@ export interface ClientInfo {
   /** O que conta nos limites: no IPv6, a rede toda. */
   network: string;
   userAgent: string;
+  /** O cookie do navegador, que diz se a conta já entrou por ele. */
+  deviceId: string;
 }
 
 /** Um vínculo ativo da pessoa com uma clínica. */
@@ -54,12 +56,19 @@ export interface AuthSession {
   pending: PendingStep | null;
 }
 
-/** A pessoa logada, como a auditoria a recebe. */
-export const auditedPerson = ({
+/** Quem recebe um aviso de segurança: no e-mail e no sino de cada clínica. */
+export interface AccountPerson extends AuditedPerson {
+  email: string;
+  memberships: readonly { clinic: { id: string; timezone: string } }[];
+}
+
+/** A pessoa logada, como a auditoria e os avisos a recebem. */
+export const accountPerson = ({
   user,
   memberships,
-}: AuthSession): AuditedPerson => ({
+}: AuthSession): AccountPerson => ({
   id: user.id,
+  email: user.email,
   platformRole: user.platformRole,
   memberships,
 });

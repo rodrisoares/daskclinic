@@ -180,6 +180,8 @@ model User {
   /// SHA-256 do link de redefinição, que vale 1 hora e uma vez só.
   passwordResetTokenHash String?            @unique @db.VarChar(64)
   passwordResetExpiresAt DateTime?
+  /// Bloqueada pelo "não fui eu": só entra depois de criar outra.
+  passwordLockedAt       DateTime?
   lastLoginAt            DateTime?
   lastSeenAt             DateTime?
   createdAt              DateTime           @default(now())
@@ -192,6 +194,7 @@ model User {
   deactivatedMembers     ClinicMember[]     @relation("Deactivator")
   auditLogs              AuditLog[]
   platformAuditLogs      PlatformAuditLog[]
+  notifications          Notification[]
 }
 
 /// A verificação em duas etapas de uma conta. Tipo U. Sem `enabledAt`, a
@@ -237,26 +240,33 @@ model Session {
   /// Quantas vezes errou antes de entrar.
   passwordFailures  Int       @default(0)
   codeFailures      Int       @default(0)
+  /// SHA-256 do cookie do navegador, que diz se a conta já entrou por ele.
+  deviceIdHash      String?   @db.VarChar(64)
+  /// SHA-256 do link "não fui eu", que vale 24 horas e uma vez só.
+  notMeTokenHash    String?   @unique @db.VarChar(64)
+  notMeExpiresAt    DateTime?
   createdAt         DateTime  @default(now())
   user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   activeClinic      Clinic?   @relation(fields: [activeClinicId], references: [id], onDelete: SetNull)
 
   @@index([userId, revokedAt])
+  @@index([userId, deviceIdHash])
   @@index([activeClinicId])
 }
 
 /// A clínica. Tipo CP, com o `id` no lugar do `clinicId`.
 model Clinic {
-  id        String         @id @default(uuid())
-  name      String         @db.VarChar(120)
+  id            String         @id @default(uuid())
+  name          String         @db.VarChar(120)
   /// O nome no link público.
-  slug      String         @unique @db.VarChar(80)
-  timezone  String         @default("America/Sao_Paulo") @db.VarChar(60)
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
-  members   ClinicMember[]
-  sessions  Session[]
-  auditLogs AuditLog[]
+  slug          String         @unique @db.VarChar(80)
+  timezone      String         @default("America/Sao_Paulo") @db.VarChar(60)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  members       ClinicMember[]
+  sessions      Session[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
 }
 
 /// O vínculo de uma pessoa com uma clínica, com o papel. Tipo CP. No banco, um
@@ -393,4 +403,45 @@ model PlatformAuditLog {
 
   @@index([createdAt(sort: Desc)])
   @@index([clinicId, createdAt(sort: Desc)])
+}
+
+// ---------------------------------------------------------------------------
+// Avisos do sino
+// ---------------------------------------------------------------------------
+
+/// Um aviso no sino de uma pessoa, numa clínica. Sem a clínica, é do sino da
+/// plataforma. Tipo U. Um gatilho avisa a API de cada mudança.
+model Notification {
+  id           String    @id @default(uuid())
+  userId       String
+  clinicId     String?
+  /// O que aconteceu (`security.new_device`).
+  kind         String    @db.VarChar(60)
+  /// O tipo, que dá a cor, o ícone e o filtro (`security`).
+  category     String    @db.VarChar(30)
+  title        String    @db.VarChar(120)
+  body         String    @db.VarChar(500)
+  /// A tela que ele abre, no front, e o nome dela.
+  link         String    @db.VarChar(300)
+  screen       String    @db.VarChar(80)
+  /// Não dá para adiar nem remover. O banco confere.
+  isFixed      Boolean   @default(false)
+  /// O mesmo aviso em várias clínicas: lido numa, fica lido em todas.
+  groupKey     String?
+  readAt       DateTime?
+  /// Até lá, fica fora do sino. Depois, ele volta para o topo.
+  snoozedUntil DateTime?
+  removedAt    DateTime?
+  /// A ordem no sino. Um gatilho grava: a volta do adiamento ou a criação.
+  bellAt       DateTime  @default(now())
+  /// O título e o texto sem acento, para a busca. Um gatilho grava.
+  searchText   String    @default("")
+  createdAt    DateTime  @default(now())
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clinic       Clinic?   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@index([userId, clinicId, createdAt(sort: Desc)])
+  @@index([userId, clinicId, bellAt(sort: Desc)])
+  @@index([clinicId])
+  @@index([groupKey])
 }

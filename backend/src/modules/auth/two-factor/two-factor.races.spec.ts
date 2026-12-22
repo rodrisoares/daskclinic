@@ -14,6 +14,7 @@ const client = {
   ip: '203.0.113.7',
   network: '203.0.113.7',
   userAgent: '',
+  deviceId: 'x',
 };
 
 /** O que outra aba muda entre a leitura e a gravação. */

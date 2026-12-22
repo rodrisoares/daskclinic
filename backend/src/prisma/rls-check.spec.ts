@@ -50,6 +50,7 @@ function rules(overrides: Partial<RlsTableRules> = {}): RlsTableRules {
     keyColumns: {},
     ownRules: {},
     insertOnly: [],
+    personalByClinic: [],
     ...overrides,
   };
 }
@@ -308,6 +309,17 @@ describe('findRlsProblems', () => {
     },
   );
 
+  it('aceita clinicId numa tabela da pessoa que está na lista', () => {
+    const relation = table('Bell', { columns: ['id', 'clinicId', 'userId'] });
+
+    expect(
+      findRlsProblems(
+        snapshot([relation], policiesOf('Bell', 'U')),
+        rules({ types: { Bell: 'U' }, personalByClinic: ['Bell'] }),
+      ),
+    ).toEqual([]);
+  });
+
   it('aceita clinicId numa tabela do tipo PO, que só a plataforma lê', () => {
     const relation = table('PlatformNote', {
       columns: ['id', 'clinicId', 'createdById'],
@@ -530,12 +542,14 @@ describe('catalogTableRules', () => {
         { Clinic: 'id', AuditLog: undefined },
         { AuditLog: own },
         ['AuditLog'],
+        ['AuditLog'],
       ),
     ).toEqual({
       types: { Clinic: 'CP', audit_log: 'C' },
       keyColumns: { Clinic: 'id' },
       ownRules: { audit_log: own },
       insertOnly: ['audit_log'],
+      personalByClinic: ['audit_log'],
     });
   });
 

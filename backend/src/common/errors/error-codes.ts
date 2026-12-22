@@ -35,6 +35,8 @@ export const ErrorCode = {
   ACCOUNT_DISABLED: 'ACCOUNT_DISABLED',
   /** A senha temporária venceu. `details`: `expiredAt`, `setByName`, `clinicName`. */
   TEMP_PASSWORD_EXPIRED: 'TEMP_PASSWORD_EXPIRED',
+  /** Senha certa, mas bloqueada pelo "não fui eu": falta criar outra. */
+  PASSWORD_LOCKED: 'PASSWORD_LOCKED',
   /** A sessão acabou: volta para o login. */
   SESSION_ENDED: 'SESSION_ENDED',
   /** Outra aba acabou de renovar a sessão: basta repetir o pedido. */
@@ -53,6 +55,8 @@ export const ErrorCode = {
   PASSWORD_REUSED: 'PASSWORD_REUSED',
   /** O link de redefinição venceu ou já foi usado. */
   RESET_LINK_INVALID: 'RESET_LINK_INVALID',
+  /** O link "não fui eu" venceu ou já foi usado. */
+  NOT_ME_LINK_INVALID: 'NOT_ME_LINK_INVALID',
   /** A etapa do código acabou: volta para a senha. */
   TWO_FACTOR_TICKET_INVALID: 'TWO_FACTOR_TICKET_INVALID',
   /** Código errado ou já usado. No login, `details.attemptsLeft`. */
@@ -85,6 +89,7 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   CAPTCHA_REQUIRED: HttpStatus.BAD_REQUEST,
   ACCOUNT_DISABLED: HttpStatus.FORBIDDEN,
   TEMP_PASSWORD_EXPIRED: HttpStatus.FORBIDDEN,
+  PASSWORD_LOCKED: HttpStatus.FORBIDDEN,
   SESSION_ENDED: HttpStatus.UNAUTHORIZED,
   REFRESH_ROTATED: HttpStatus.CONFLICT,
   CSRF_INVALID: HttpStatus.FORBIDDEN,
@@ -94,6 +99,7 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   INVALID_PASSWORD: HttpStatus.BAD_REQUEST,
   PASSWORD_REUSED: HttpStatus.BAD_REQUEST,
   RESET_LINK_INVALID: HttpStatus.BAD_REQUEST,
+  NOT_ME_LINK_INVALID: HttpStatus.BAD_REQUEST,
   TWO_FACTOR_TICKET_INVALID: HttpStatus.UNAUTHORIZED,
   TWO_FACTOR_CODE_INVALID: HttpStatus.BAD_REQUEST,
   TWO_FACTOR_SETUP_MISSING: HttpStatus.CONFLICT,

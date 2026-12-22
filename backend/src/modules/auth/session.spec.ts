@@ -51,7 +51,7 @@ describe('sessão', () => {
     expect(outcome(await browser.post('/auth/refresh'))).toBe(
       '401 SESSION_ENDED',
     );
-    expect(browser.jar.size).toBe(0);
+    expect([...browser.jar.keys()]).toEqual(['dc_device']);
   });
 
   it('sem "manter conectado", acaba com 12 horas sem uso', async () => {
@@ -63,6 +63,25 @@ describe('sessão', () => {
     advance(11 * HOUR);
     expect(outcome(await browser.post('/auth/refresh'))).toBe('204');
     advance(12 * HOUR + 1);
+    expect(outcome(await browser.post('/auth/refresh'))).toBe(
+      '401 SESSION_ENDED',
+    );
+  });
+
+  it.each([
+    ['o que o front busca sozinho', { 'x-idle': '1' }],
+    ['o tempo real', { accept: 'text/event-stream' }],
+  ])('%s não conta como uso', async (_, headers) => {
+    const { email } = t.owner();
+    await browser.login(email, PASSWORD);
+    const alone = (path: string, method: 'GET' | 'POST' = 'GET') =>
+      browser.send(method, path, undefined, headers);
+
+    advance(6 * HOUR);
+    expect(outcome(await alone('/auth/refresh', 'POST'))).toBe('204');
+    advance(MINUTE);
+    expect(outcome(await alone('/auth/session'))).toBe('200');
+    advance(6 * HOUR);
     expect(outcome(await browser.post('/auth/refresh'))).toBe(
       '401 SESSION_ENDED',
     );
@@ -193,7 +212,7 @@ describe('sair e encerrar', () => {
 
     expect(outcome(await browser.post('/auth/logout'))).toBe('204');
 
-    expect(browser.jar.size).toBe(0);
+    expect([...browser.jar.keys()]).toEqual(['dc_device']);
     expect(t.prisma.session.rows[0].revokedReason).toBe('logout');
     copy.forEach((value, name) => browser.jar.set(name, value));
     expect(outcome(await browser.post('/auth/refresh'))).toBe(
@@ -238,7 +257,7 @@ describe('sair e encerrar', () => {
 
     const [{ id }] = await list();
     await a.del(`/auth/sessions/${id}`);
-    expect(a.jar.size).toBe(0);
+    expect([...a.jar.keys()]).toEqual(['dc_device']);
   });
 });
 

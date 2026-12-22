@@ -140,6 +140,11 @@ describe('seedDatabase', () => {
     hasTable = false;
     await expect(seed([])).rejects.toThrow(/\(1_init, 2_contas\)/);
   });
+
+  it('sem opções, confere as migrations do projeto', async () => {
+    hasTable = false;
+    await expect(seedDatabase(prisma)).rejects.toThrow(/_notifications\)/);
+  });
 });
 
 describe('runSeed', () => {

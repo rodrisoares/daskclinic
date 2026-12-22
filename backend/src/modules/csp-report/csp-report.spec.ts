@@ -45,6 +45,12 @@ describe('normalizeCspReport', () => {
     });
   });
 
+  it('separa o aviso que só observa e corta o endereço que não é um', () => {
+    expect(
+      normalize({ disposition: 'report', 'blocked-uri': 'nem é um endereço' }),
+    ).toMatchObject({ disposition: 'report', blockedUri: '' });
+  });
+
   it.each([
     ['/pacientes/0f8c2a6e-4b1d-4c3a-9e2f-123456789abc', '/pacientes/:id'],
     ['/chamados/42/anexo', '/chamados/:id/anexo'],
