@@ -1,10 +1,10 @@
 # DaskClinic · documentação técnica do frontend
 
-> Atualizada em 21/12/2026. Cobre a pasta `frontend/`. Esta doc cresce junto com o código: cada mudança no front atualiza a seção da área que mudou.
+> Atualizada em 22/12/2026. Cobre a pasta `frontend/`. Esta doc cresce junto com o código: cada mudança no front atualiza a seção da área que mudou.
 
 ## 1. Visão geral
 
-O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, os componentes comuns (tabela, campos, janelas, avisos e estados), as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. As telas de dentro mostram "Esta tela está em construção.". O cliente da API, os dados em cache e as telas de erro estão prontos, mas nenhuma tela do sistema os usa ainda: só a página de componentes. Ainda não há login.
+O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, os componentes comuns (tabela, campos, janelas, avisos e estados), as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. As telas de entrada estão prontas e falam com a API: login, código do 2FA, senha esquecida, redefinida e temporária, 2FA obrigatório da equipe e escolha da clínica. As telas de dentro mostram "Esta tela está em construção.".
 
 ## 2. Tecnologias
 
@@ -49,8 +49,10 @@ frontend/
 │   │   ├── ui/              # botão, janela, confirmação, avisos, etiquetas e estados
 │   │   ├── errors/          # o aviso de tela quebrada, na moldura e na página inteira
 │   │   ├── form/            # o formulário e os campos
+│   │   ├── entry/           # a moldura e as peças das telas de entrada, com o captcha
+│   │   ├── two-factor/      # as etapas e os códigos de recuperação do 2FA
 │   │   └── data-table/      # a tabela, os cartões e a ordenação
-│   ├── pages/               # entrada provisória e tela em construção
+│   ├── pages/               # entry/ (as telas de entrada) e a tela em construção
 │   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
 │   │   ├── api/             # o cliente da API, os erros dela e o cache
@@ -58,12 +60,12 @@ frontend/
 │   │   ├── format/          # dinheiro, data, máscaras, CPF e CNPJ
 │   │   ├── forms/           # as regras dos campos, o useZodForm() e o setFormApiError()
 │   │   ├── navigation/      # o menu de cada perfil
-│   │   ├── session/         # quem está usando e em qual clínica
+│   │   ├── session/         # a sessão da API: quem está usando e em qual clínica
 │   │   ├── theme/           # o tema
 │   │   ├── storage.ts       # localStorage que não derruba a tela
 │   │   └── utils.ts         # cn()
-│   ├── dev/                 # pessoas fictícias e página de componentes, só em desenvolvimento
-│   └── test/                # setup, largura da janela, renderApp() e msw/ (a API dos testes)
+│   ├── dev/                 # página de componentes, só em desenvolvimento
+│   └── test/                # setup, largura da janela, renderApp(), sessions.ts (uma sessão por papel) e msw/ (a API dos testes)
 ├── components.json          # configuração do shadcn
 ├── eslint.config.js
 ├── vite.config.ts           # plugins, alias @/, porta 5173 e cabeçalhos
@@ -95,8 +97,28 @@ frontend/
 - **Rotas:** `/app/...` para a clínica e `/plataforma/...` para a plataforma, para não colidirem com o endereço público `/nome-da-clinica`. Quem abre a área errada volta para o seu início. Uma tela nova entra em `src/routes.tsx`, antes do `*`.
 - **Menu recolhido:** a escolha fica no aparelho, por pessoa, em `daskclinic:menu:<id>`. Só o botão muda o menu: trocar de tela não o abre nem o recolhe. Numa janela baixa, a lista rola até a tela atual.
 - **Painéis** (sino, conta, clínica, ajuda e "Mais"): usam o `usePanelOpen()`, que deixa só um aberto por vez e os fecha quando a tela muda.
-- **Trocar de clínica:** só para quem tem mais de uma. No computador, na barra do topo; no celular, na lista do avatar.
-- **Sem login ainda:** em desenvolvimento, a página `/` lista uma pessoa fictícia de cada perfil, e "Sair" volta para ela. O `main.tsx` as carrega com um import dinâmico, que as deixa fora do build.
+- **Trocar de clínica:** só para quem tem mais de uma. No computador, na barra do topo; no celular, na lista do avatar. O `useClinicSwitch()` vai ao Início antes de trocar, para uma janela preenchida perguntar primeiro.
+
+### Entrada e sessão
+
+| Endereço | Tela |
+|---|---|
+| `/entrar` | o login e o aviso de bloqueio |
+| `/verificacao` | o código do 2FA. O vale fica no estado da navegação; sem ele, volta ao login |
+| `/esqueci-a-senha` e `/redefinir-senha#token=...` | pedir o link e criar a senha nova. Abrem sem esperar a sessão |
+| `/trocar-senha` | a senha temporária, e o aviso de que ela venceu |
+| `/configurar-verificacao` | o 2FA obrigatório da equipe da plataforma |
+| `/escolher-clinica` | para quem tem mais de uma |
+
+- **`useSession()`** (`lib/session/`) traz o `status`, a sessão da API, a pessoa, a clínica e o `destination`: o passo que falta, a tela de antes ou o Início. A raiz e as telas de entrada só mandam para ele. Nas telas de dentro, `usePerson()`.
+- **Ao abrir a página,** o `SessionGate` espera o `GET /auth/session`. Com a API fora, mostra o erro com nova tentativa.
+- **Acesso vencido (15 min):** o cliente da API renova e repete o pedido, uma vez só para todos os que falharam juntos.
+- **Sessão terminada com o sistema aberto:** vai a `/entrar` com o aviso. A mesma pessoa, na mesma clínica, volta à tela em que estava. Isso fica só na memória: um F5 o apaga.
+- **Duas abas:** cada entrada, saída ou troca muda o `daskclinic:session-signal`, no `localStorage`. A outra aba confere a sessão, ou espera ficar visível, e vai ao Início se a clínica ou a pessoa mudou. De volta à aba depois de 1 minuto, também confere.
+- **Cores e iniciais** da pessoa e da clínica saem do id e do nome, em `lib/session/person.ts`.
+- **O QR code** é pedido uma vez, porque cada pedido troca a chave. Na etapa dos códigos de recuperação, recarregar, fechar e voltar perguntam antes.
+- **Links sem destino ainda:** `SoonLink`, que avisa. Quando a tela existir, trocar por um `Link`.
+- **Captcha:** o Turnstile aparece quando a API pede e a `VITE_TURNSTILE_SITE_KEY` está preenchida. Ela anda junto com a `TURNSTILE_SECRET_KEY` da API.
 
 ### Componentes comuns
 
@@ -125,7 +147,7 @@ frontend/
 
 ### Página de componentes
 
-Em `/dev/componentes`, com um link na página de entrada: todas as peças comuns, em todos os estados, para comparar com as telas do canvas nos dois temas e no celular.
+Em `/dev/componentes`, pelo endereço: todas as peças comuns, em todos os estados, para comparar com as telas do canvas nos dois temas e no celular.
 
 - Cada seção diz com quais telas comparar, no tema que está na tela.
 - A seção "Conversa com a API" faz uma busca de verdade e tem botões para cada tipo de erro.
@@ -155,7 +177,7 @@ const rooms = useQuery({
   - **Conferir `data` antes de `isError`:** uma nova busca que falha deixa os dois, e o erro não pode tomar o lugar do dado.
   - Sem internet, buscar e salvar falham na hora. No padrão da biblioteca, um salvar ficaria guardado e sairia sozinho depois.
 - **Trocar de clínica ou de pessoa:** o `QueryProvider` apaga tudo e larga as buscas em andamento.
-- **Mostrar a falha:** `errorMessage(error)` no `ErrorState` e no `notify.error()`. No formulário, `setFormApiError(form, error)` põe cada recusa no campo dela, e o resto em cima.
+- **Mostrar a falha:** `errorMessage(error)` no `ErrorState` e `notify.apiError(error)` no aviso curto, que se cala quando a sessão terminou, porque o login já explica. No formulário, `setFormApiError(form, error)` põe cada recusa no campo dela, e o resto em cima.
 
 ### Erros do front
 
@@ -175,7 +197,7 @@ O `config/security-headers.ts` monta os cabeçalhos, e o Vite os manda no `npm r
 - **CSP:** a página só carrega o que é do próprio front, mais a API (chamadas e imagens) e imagens `data:` e `blob:`. Nada de `unsafe-inline` nem `eval`.
   - Um `<script>` ou `<style>` embutido é bloqueado. O `style={...}` do React funciona.
   - Uma biblioteca que injeta `<style>` precisa de outro caminho. No Base UI, é o `CSPProvider` com `disableStyleElements`.
-  - Um serviço de fora (captcha, mapa) entra na diretiva dele, no `contentSecurityPolicy()`.
+  - Um serviço de fora entra na diretiva dele, no `contentSecurityPolicy()`. O do captcha só é liberado com a `VITE_TURNSTILE_SITE_KEY` preenchida.
 - **No `npm run dev`,** a única folga é o nonce fixo `vite-dev`, que o Vite põe nos scripts e estilos que ele embute. Um bloqueio aparece já no desenvolvimento.
 - **zod:** ao montar um schema, ele testa o `eval`, e cada teste viraria um aviso. O `lib/forms/zod-setup.ts` desliga isso e precisa ser o primeiro import do `main.tsx`.
 - **Avisos:** o navegador manda cada bloqueio para `POST /api/csp-report`, na API.
@@ -204,17 +226,20 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 
 - **Onde ficam:** arquivos `*.test.ts(x)` ao lado do código, dentro de `src/` e de `config/`.
 - **Como escrever:** importando de `vitest` (`describe`, `it`, `expect`), sem variáveis globais, como no DaskFinances. O `src/test/setup.ts` liga os matchers do jest-dom e desmonta o que cada teste renderizou.
-- **Moldura:** o `renderApp(rota, { as: 'ana' })` monta o sistema com uma pessoa fictícia e as rotas de desenvolvimento, e o `setViewportWidth(390)` muda a largura da janela.
+- **Moldura:** o `renderApp(rota, { as: 'ana' })` monta o sistema com uma sessão do `src/test/sessions.ts` e as rotas de desenvolvimento, e o `setViewportWidth(390)` muda a largura da janela.
 - **Peça solta:** o `renderInRouter(<Peca />)` a monta com os providers, numa rota própria.
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 439 testes em 23 arquivos.
+- **Hoje:** 497 testes em 27 arquivos.
+  - `lib/session/*.test.ts(x)`: a abertura, a sessão que termina, as duas abas, os papéis e as cores.
+  - `pages/entry/entry-pages.test.tsx`: cada tela de entrada, com os erros da API.
+  - `lib/api/session-renewal.test.ts`: a renovação do acesso e o CSRF.
   - `lib/api/*.test.ts(x)`: os pedidos, cada tipo de falha, o envio grande, o tempo dos dados e a troca de clínica.
   - `lib/errors/errors.test.ts` e `components/errors/crash.test.tsx`: o envio dos erros e as telas quebradas.
   - `lib/forms/set-form-api-error.test.tsx` e `lib/forms/zod-setup.test.ts`: a recusa da API no formulário e o zod sem `eval`.
   - `config/security-headers.test.ts`: o endereço da API, a CSP do build, a folga do dev e os outros cabeçalhos.
-  - `App.test.tsx`: a entrada provisória, as rotas e a área de cada perfil.
+  - `App.test.tsx`: a raiz, as rotas e a área de cada perfil.
   - `components/layout/*.test.tsx`: menu, painéis, celular, troca de clínica e sino.
   - `lib/navigation/menu.test.ts` e `lib/theme/theme.test.tsx`: o menu de cada perfil e o tema.
   - `components/ui/*.test.tsx`: a janela, a pergunta de descarte, a confirmação, os avisos e os estados.

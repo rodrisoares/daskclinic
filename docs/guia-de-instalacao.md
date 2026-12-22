@@ -85,7 +85,7 @@ Depois, ponha os dados de exemplo:
 npm run seed
 ```
 
-Por enquanto ele só confere o banco e avisa que `ainda não há dados de exemplo nesta versão`: está certo. Quando houver, rodar de novo volta os exemplos ao original e não mexe no que você cadastrou.
+Ele cria três clínicas e as contas para entrar, que estão em [Contas de exemplo](#contas-de-exemplo). Rodar de novo volta os exemplos ao original e não mexe no que você cadastrou.
 
 ## 5. Subir a API
 
@@ -109,9 +109,31 @@ npm run dev
 
 Deixe esta janela aberta também e abra <http://localhost:5173> no navegador.
 
-**Deu certo se** aparecer "DaskClinic", com uma lista de pessoas. Escolha uma para ver o menu dela. As telas ainda dizem "em construção". Em "Ver os componentes", a seção "Conversa com a API" deve dizer que o banco está no ar.
+**Deu certo se** aparecer a tela "Entrar". Entre com uma das [contas de exemplo](#contas-de-exemplo) para ver o menu dela. As telas de dentro ainda dizem "em construção". Em <http://localhost:5173/dev/componentes>, a seção "Conversa com a API" deve dizer que o banco está no ar.
 
 Com tudo no ar, siga para [Agora teste](#agora-teste), no fim deste guia.
+
+## Contas de exemplo
+
+A senha de todas é `Modelo#2026`.
+
+| E-mail | Quem é | O que acontece ao entrar |
+|---|---|---|
+| `ana.lima@exemplo.com` | titular da Clínica Modelo e da Clínica Modelo Jardins | escolhe a clínica |
+| `fernanda.lopes@exemplo.com` | recepção da Clínica Modelo | vai direto ao Início |
+| `carla.souza@exemplo.com` | profissional nas duas clínicas | escolhe a clínica |
+| `lucas.pereira@exemplo.com` | recepção da Clínica Modelo | precisa trocar a senha temporária, que vale 24 horas |
+| `marina.castro@exemplo.com` | titular do Instituto Aurora, sem dados | vai direto ao Início |
+| `bruno.teixeira@daskclinic.com.br` | super admin da plataforma | precisa configurar a verificação em duas etapas |
+| `julia.ramos@daskclinic.com.br` | atendente da plataforma | digita o código da verificação em duas etapas |
+
+**O código da Júlia:** num aplicativo autenticador, como o Google Authenticator, adicione uma conta pela chave `K5QWG3DJNZUWGZLYMFWXA3DFOJSXG5DF`. Sem o aplicativo, use um destes códigos de recuperação, que valem uma vez cada:
+
+`X7PM-4QXB`, `9TFB-2KWC`, `H5NV-8RZA`, `Q63D-5MYF`, `W2XK-7PGN`, `R8B7-3HQN`, `M4TC-6WJS`, `C9KQ-2DXW`, `T5GH-8VBX`, `B3WY-7CFP`
+
+**Para repetir um teste,** como a senha temporária vencida do Lucas ou a configuração do Bruno, rode o `npm run seed` de novo: as contas voltam a este estado.
+
+**Os e-mails** do sistema, como o do link para criar uma senha nova, não são enviados na sua máquina: o texto, com o link, aparece na janela da API.
 
 ## No dia a dia
 

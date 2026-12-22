@@ -14,7 +14,7 @@ A API da DaskClinic serve o front (`frontend/`) e, mais tarde, o link público d
 - tem a conferência de saúde e o ping (seção 8);
 - manda os cabeçalhos de segurança, só libera o front no CORS, limita as tentativas e recebe os avisos de CSP (seção 9);
 - tem o login, com 2FA, sessões, recuperação de senha, troca de clínica e a guarda de permissões (seção 10);
-- tem o comando dos dados de exemplo, ainda sem dados (seção 11);
+- tem o comando dos dados de exemplo, com as clínicas e as contas (seção 11);
 - tem a checagem e os testes prontos, unitários e de integração.
 
 As tabelas estão na doc do banco, seção 7. Ainda não há rotas de negócio, e a auditoria dos acessos ainda não existe.
@@ -114,6 +114,7 @@ backend/
 │   │   └── rls-check.ts        # findRlsProblems(): a conferência do RLS no banco
 │   ├── seed/
 │   │   ├── seed-parts.ts       # SEED_PARTS: as partes dos dados de exemplo, em ordem
+│   │   ├── parts/accounts.ts   # as clínicas e as contas de exemplo
 │   │   ├── seed-part.ts        # o formato de uma parte
 │   │   ├── seed-id.ts          # seedId(): o id fixo de um dado de exemplo
 │   │   ├── seed-target.ts      # assertSeedTarget(): só banco local, fora de produção
@@ -432,13 +433,20 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `GET /auth/two-factor`, `POST /setup`, `/enable`, `/disable` e `/recovery-codes` | o 2FA |
 | `POST /webhooks/resend` | os avisos de entrega, com a assinatura conferida |
 
+### O que as telas recebem
+
+- **Senha errada:** `attemptsLeft` e `captchaRequired`. Bloqueio: `unlockAt`, `retryInSeconds` e `supportCode`.
+- **Senha temporária:** a sessão traz `tempPassword`, com o prazo e quem criou. Vencida, o erro do login traz `expiredAt`, `setById`, `setByName` e `clinicName`.
+- **Pedir o link de senha:** `retryInSeconds` são 60 segundos ou, no último pedido, o que falta para a hora acabar.
+- **Códigos de recuperação:** 10, no formato `XXXX-XXXX`, sem as letras e os números que se confundem. O banco guarda só o HMAC de cada um.
+
 ### Limites do login
 
 - **Bloqueio:** 5 senhas erradas da mesma conta no mesmo IP, por 30 minutos. A resposta e o log trazem um código `BLQ-XXXX-XX`.
 - **Captcha:** a partir da 3ª falha do IP; um login certo zera. Com a Cloudflare fora do ar, o login segue; uma resposta de recusa dela, não.
 - **Aviso à pessoa:** e-mail na 20ª falha da conta em 1 hora, somando todos os IPs.
 - **2FA:** 5 tentativas por vale e 10 códigos errados por conta em 15 minutos. Cada código vale uma vez.
-- **Confirmar com a senha:** 5 erros em 15 minutos encerram a sessão.
+- **Confirmar com a senha:** 5 erros em 15 minutos encerram a sessão. A contagem é da sessão: quem entra de novo começa do zero.
 - **Por IP, por minuto:** login 30, renovação 120, pedir o link de senha 10.
 - Tudo fica na memória do processo. Reiniciar a API zera os contadores e os vales.
 
@@ -481,7 +489,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
 
 ### Dados de exemplo (`npm run seed`)
 
-O código está em `src/seed/`. Hoje a lista `SEED_PARTS` está vazia: o comando confere o banco e avisa que não há dados. Cada funcionalidade nova acrescenta a sua parte.
+O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas e as contas, descritas no guia de instalação. Cada funcionalidade nova acrescenta a sua parte.
 
 - **Travas:** só grava num banco da própria máquina (também olha o `?host=` da URL), recusa `NODE_ENV=production` e recusa um banco com migration faltando.
 - **Tudo ou nada:** as partes rodam em ordem, numa transação só. Se uma falha, nada fica gravado, e a mensagem diz qual foi. Dois seeds ao mesmo tempo esperam um pelo outro.
@@ -497,7 +505,7 @@ O código está em `src/seed/`. Hoje a lista `SEED_PARTS` está vazia: o comando
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 701 testes em 53 arquivos.
+- **Hoje:** 705 testes em 54 arquivos.
   - `modules/auth/*.spec.ts` e `modules/auth/two-factor/*.spec.ts`: o login inteiro pela API, com um banco falso em memória (`src/test/auth/`).
   - `modules/auth/access.guard.spec.ts`: quem entra em cada tipo de rota, e a conferência de que toda rota diz quem entra.
   - `modules/permissions/permissions.spec.ts`: a matriz, comparada com a especificação.
@@ -528,6 +536,7 @@ O código está em `src/seed/`. Hoje a lista `SEED_PARTS` está vazia: o comando
   - `common/context/request-context.plugin.spec.ts`: o contexto em requisições de verdade, com um guard que grava a clínica. Inclui corpo grande, 25 requisições ao mesmo tempo e uma pela rede.
   - `database/app-role.spec.ts`, `database/database-url.spec.ts` e `database/connection-error.spec.ts`: o papel e os comandos dele, as URLs e as mensagens de conexão. Conferem também que nenhuma mensagem repete a senha.
   - `database/apply-app-role.spec.ts` e `cli/run-setup.spec.ts`: a criação do papel e o preparo da máquina, com o banco falso.
+  - `seed/parts/accounts.spec.ts`: as contas de exemplo, um titular por clínica e a senha temporária.
   - `seed/seed.spec.ts`: o id fixo, as travas do destino, a ordem das partes, a falha de uma delas e a migration faltando.
   - `test/integration/test-database.spec.ts`: as travas do banco de teste.
   - `test/api/test-api.spec.ts`: o ambiente da API de teste (banco, porta e CORS) e a recusa de uma porta ocupada.
@@ -545,7 +554,7 @@ O código está em `src/seed/`. Hoje a lista `SEED_PARTS` está vazia: o comando
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 131 testes em 12 arquivos.
+- **Hoje:** 135 testes em 13 arquivos.
   - `modules/auth/auth.int-spec.ts`: o login no banco, com o papel da API: a sessão inteira, renovações e códigos do 2FA ao mesmo tempo, o link de senha, o isolamento das contas e as regras das tabelas.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.
@@ -574,6 +583,7 @@ O código está em `src/seed/`. Hoje a lista `SEED_PARTS` está vazia: o comando
     - a saúde com o banco de teste e com um banco fora do ar;
     - a API inteira: o 500 de uma rota chega ao banco, agrupado e sem dados pessoais, e o 404 não.
   - `modules/rate-limit/rate-limit-hits.int-spec.ts`: as recusas gravadas no desligamento e somadas na mesma linha, e o aviso de CSP agrupado, que só a plataforma lê.
+  - `seed/parts/accounts.int-spec.ts`: as contas gravadas de verdade, e a volta ao original.
   - `seed/run-seed.int-spec.ts`: rodar de novo restaura os exemplos e deixa o resto, a falha desfaz tudo, e três seeds ao mesmo tempo não se atropelam.
   - `test/integration/test-prisma.int-spec.ts`: os clientes do Prisma dos testes no `daskclinic_test`, em UTC, e o papel dos testes.
   - `test/api/test-api.int-spec.ts`: a API como ela roda de verdade, num processo à parte, com pedidos pela rede:

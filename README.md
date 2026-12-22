@@ -66,7 +66,7 @@ O `db:role` cria o papel `daskclinic_app`, sem superusuário, com a senha da `DA
 
 ### Dados de exemplo
 
-O `npm run seed`, em `backend/`, põe no banco os dados fictícios para testar. Hoje ele ainda não tem dados: só confere o banco e avisa. Eles entram junto com cada funcionalidade. Rodar de novo volta os exemplos ao original e não mexe no que foi cadastrado à mão. Ele só grava num banco da própria máquina.
+O `npm run seed`, em `backend/`, põe no banco os dados fictícios para testar. Hoje são três clínicas e as contas de cada papel, com a senha no [guia de instalação](docs/guia-de-instalacao.md#contas-de-exemplo). Os outros dados entram junto com cada funcionalidade. Rodar de novo volta os exemplos ao original e não mexe no que foi cadastrado à mão. Ele só grava num banco da própria máquina.
 
 ### Dia a dia
 
