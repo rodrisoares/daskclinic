@@ -111,6 +111,8 @@ Deixe esta janela aberta também e abra <http://localhost:5173> no navegador.
 
 **Deu certo se** aparecer "DaskClinic", com uma lista de pessoas. Escolha uma para ver o menu dela. As telas ainda dizem "em construção". Em "Ver os componentes", a seção "Conversa com a API" deve dizer que o banco está no ar.
 
+Com tudo no ar, siga para [Agora teste](#agora-teste), no fim deste guia.
+
 ## No dia a dia
 
 1. Abra o Docker Desktop.
@@ -196,3 +198,9 @@ O projeto foi atualizado, e o banco ainda não. Na pasta `backend`, rode `npm ru
 ### Outra coisa
 
 Mande uma foto da janela do PowerShell inteira, com o comando e a mensagem. **Não mande o arquivo `.env`:** ele tem senhas.
+
+## Agora teste
+
+O roteiro fica na página [Teste manual da DaskClinic](https://claude.ai/artifact/WwWvh9pCmDb98Hai58YdK9). Ela só abre para quem recebeu o convite: entre no claude.ai com a sua conta.
+
+Siga os passos na ordem e marque cada um como OK, Bug, Layout, Texto, Ideia ou Pular. O seu nome aparece ao lado do que você marcar. A primeira parte do roteiro é a própria instalação, então anote também o que faltou ou confundiu neste guia.
