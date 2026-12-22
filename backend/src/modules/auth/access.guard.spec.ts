@@ -85,6 +85,7 @@ function signedIn(changes: Partial<AuthSession> = {}, role = 'PROFESSIONAL') {
   const active = membership(role as 'PROFESSIONAL');
   load.mockResolvedValue({
     sessionId: SESSION,
+    signIn: { method: 'PASSWORD', passwordFailures: 0, codeFailures: 0 },
     user: {
       id: USER,
       name: 'Ana',

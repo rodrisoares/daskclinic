@@ -1,6 +1,7 @@
 import type { PrismaService } from '../../../prisma/prisma.service';
 import { sealSecret } from '../../../common/crypto/secret-box';
 import { TEST_AUTH_ENV } from '../../../test/api/test-api';
+import type { AuditService } from '../../audit/audit.service';
 import type { AuthSession } from '../auth-types';
 import type { ConfirmationService } from '../confirmation.service';
 import type { PasswordHasher } from '../password-hasher';
@@ -9,40 +10,54 @@ import { generateTotpSecret, totpCodeAt } from './totp';
 import { TwoFactorService } from './two-factor.service';
 
 const USER = '00000001-0000-4000-8000-000000000000';
-const client = { ip: '203.0.113.7', userAgent: '' };
+const client = {
+  ip: '203.0.113.7',
+  network: '203.0.113.7',
+  userAgent: '',
+};
 
 /** O que outra aba muda entre a leitura e a gravação. */
 describe('2FA mudado em outra aba no meio do pedido', () => {
   const secret = generateTotpSecret();
   const notify = jest.fn();
+  const recordAccount = jest.fn();
   const row = { userId: USER, enabledAt: null as Date | null };
   let service: TwoFactorService;
 
   beforeEach(() => {
     Object.assign(process.env, TEST_AUTH_ENV);
     notify.mockReset();
+    recordAccount.mockReset();
     const secretEncrypted = sealSecret(
       secret,
       Buffer.alloc(32, 7),
       `two-factor:${USER}`,
     );
+    const prisma = {
+      userTwoFactor: {
+        findUnique: () => Promise.resolve({ ...row, secretEncrypted }),
+        updateMany: () => Promise.resolve({ count: 0 }),
+        deleteMany: () => Promise.resolve({ count: 0 }),
+      },
+      $transaction: (run: (tx: unknown) => Promise<unknown>) => run(prisma),
+    };
     service = new TwoFactorService(
-      {
-        userTwoFactor: {
-          findUnique: () => Promise.resolve({ ...row, secretEncrypted }),
-          updateMany: () => Promise.resolve({ count: 0 }),
-        },
-      } as unknown as PrismaService,
+      prisma as unknown as PrismaService,
       {} as PasswordHasher,
       {
         confirm: () => Promise.resolve('app'),
       } as unknown as ConfirmationService,
       { notify } as unknown as SecurityNotifier,
+      { recordAccount } as unknown as AuditService,
     );
   });
 
   const auth = (twoFactorEnabled: boolean) =>
-    ({ user: { id: USER, email: 'a@b.com' }, twoFactorEnabled }) as AuthSession;
+    ({
+      user: { id: USER, email: 'a@b.com', platformRole: null },
+      memberships: [],
+      twoFactorEnabled,
+    }) as unknown as AuthSession;
 
   it('a ativação não conclui com um segredo que foi trocado', async () => {
     await expect(
@@ -55,10 +70,20 @@ describe('2FA mudado em outra aba no meio do pedido', () => {
     await expect(
       service.regenerateRecoveryCodes(auth(true), '1', client),
     ).rejects.toMatchObject({ code: 'TWO_FACTOR_NOT_ENABLED' });
+    await expect(
+      service.disable(auth(true), '1', client),
+    ).rejects.toMatchObject({ code: 'TWO_FACTOR_NOT_ENABLED' });
     expect(notify).not.toHaveBeenCalled();
+    expect(recordAccount).not.toHaveBeenCalled();
   });
 
   it('nenhum código vale com o 2FA desligado', async () => {
-    await expect(service.consumeCode(USER, '123456')).resolves.toBeNull();
+    await expect(
+      service.consumeCode(
+        { id: USER, platformRole: null, memberships: [] },
+        '123456',
+        client,
+      ),
+    ).resolves.toBeNull();
   });
 });

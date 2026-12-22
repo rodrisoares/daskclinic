@@ -163,33 +163,35 @@ enum ClinicRole {
 /// o do link de redefinição ficam fora das consultas, a não ser quando pedidos
 /// (o `omit` do `PrismaService`).
 model User {
-  id                     String         @id @default(uuid())
-  name                   String         @db.VarChar(120)
+  id                     String             @id @default(uuid())
+  name                   String             @db.VarChar(120)
   /// Sempre em minúsculas. O banco confere.
-  email                  String         @unique @db.VarChar(254)
-  phone                  String?        @db.VarChar(20)
-  passwordHash           String         @db.VarChar(100)
+  email                  String             @unique @db.VarChar(254)
+  phone                  String?            @db.VarChar(20)
+  passwordHash           String             @db.VarChar(100)
   platformRole           PlatformRole?
-  isActive               Boolean        @default(true)
+  isActive               Boolean            @default(true)
   emailVerifiedAt        DateTime?
   passwordChangedAt      DateTime?
   /// A senha atual foi criada por outra pessoa: a troca é obrigatória.
-  mustChangePassword     Boolean        @default(false)
+  mustChangePassword     Boolean            @default(false)
   tempPasswordExpiresAt  DateTime?
   tempPasswordSetById    String?
   /// SHA-256 do link de redefinição, que vale 1 hora e uma vez só.
-  passwordResetTokenHash String?        @unique @db.VarChar(64)
+  passwordResetTokenHash String?            @unique @db.VarChar(64)
   passwordResetExpiresAt DateTime?
   lastLoginAt            DateTime?
   lastSeenAt             DateTime?
-  createdAt              DateTime       @default(now())
-  updatedAt              DateTime       @updatedAt
-  tempPasswordSetBy      User?          @relation("TempPassword", fields: [tempPasswordSetById], references: [id], onDelete: SetNull)
-  tempPasswordsSet       User[]         @relation("TempPassword")
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  tempPasswordSetBy      User?              @relation("TempPassword", fields: [tempPasswordSetById], references: [id], onDelete: SetNull)
+  tempPasswordsSet       User[]             @relation("TempPassword")
   twoFactor              UserTwoFactor?
   sessions               Session[]
-  memberships            ClinicMember[] @relation("Member")
-  deactivatedMembers     ClinicMember[] @relation("Deactivator")
+  memberships            ClinicMember[]     @relation("Member")
+  deactivatedMembers     ClinicMember[]     @relation("Deactivator")
+  auditLogs              AuditLog[]
+  platformAuditLogs      PlatformAuditLog[]
 }
 
 /// A verificação em duas etapas de uma conta. Tipo U. Sem `enabledAt`, a
@@ -230,6 +232,11 @@ model Session {
   lastActivityAt    DateTime  @default(now())
   revokedAt         DateTime?
   revokedReason     String?   @db.VarChar(60)
+  /// Como a pessoa entrou: PASSWORD, APP_CODE ou RECOVERY_CODE.
+  signInMethod      String?   @db.VarChar(20)
+  /// Quantas vezes errou antes de entrar.
+  passwordFailures  Int       @default(0)
+  codeFailures      Int       @default(0)
   createdAt         DateTime  @default(now())
   user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   activeClinic      Clinic?   @relation(fields: [activeClinicId], references: [id], onDelete: SetNull)
@@ -249,6 +256,7 @@ model Clinic {
   updatedAt DateTime       @updatedAt
   members   ClinicMember[]
   sessions  Session[]
+  auditLogs AuditLog[]
 }
 
 /// O vínculo de uma pessoa com uma clínica, com o papel. Tipo CP. No banco, um
@@ -323,4 +331,66 @@ model EmailSuppression {
   detail    String?                @db.VarChar(500)
   createdAt DateTime               @default(now())
   updatedAt DateTime               @updatedAt
+}
+
+enum AuditActorKind {
+  USER
+  /// O paciente, pelo link público.
+  PATIENT_LINK
+  SYSTEM
+  /// A equipe da plataforma, no acesso de suporte.
+  SUPPORT
+}
+
+/// A auditoria da clínica. Só de inclusão: o banco recusa UPDATE e DELETE.
+model AuditLog {
+  id              String         @id @default(uuid())
+  clinicId        String
+  actorKind       AuditActorKind
+  actorUserId     String?
+  supportAccessId String?
+  viewedAsUserId  String?
+  /// A chave do que aconteceu, como `access.signed_in`.
+  action          String         @db.VarChar(80)
+  category        String         @db.VarChar(40)
+  entityType      String?        @db.VarChar(60)
+  entityId        String?
+  patientId       String?
+  /// O campo, o antes e o depois, sem dados pessoais.
+  changes         Json?
+  /// O antes e o depois dos dados pessoais do paciente. A anonimização o troca.
+  personalChanges Json?
+  /// O que ajuda a entender o registro, sem dados pessoais.
+  details         Json?
+  ip              String?        @db.VarChar(64)
+  userAgent       String?        @db.VarChar(400)
+  createdAt       DateTime       @default(now())
+  clinic          Clinic         @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  actor           User?          @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([clinicId, createdAt(sort: Desc)])
+  @@index([clinicId, actorUserId, createdAt(sort: Desc)])
+  @@index([clinicId, patientId])
+}
+
+/// A auditoria da plataforma. Só de inclusão, como a da clínica.
+model PlatformAuditLog {
+  id          String   @id @default(uuid())
+  /// Vazio quando foi o sistema.
+  actorUserId String?
+  action      String   @db.VarChar(80)
+  category    String   @db.VarChar(40)
+  clinicId    String?
+  targetType  String?  @db.VarChar(60)
+  targetId    String?
+  reason      String?  @db.VarChar(1000)
+  changes     Json?
+  details     Json?
+  ip          String?  @db.VarChar(64)
+  userAgent   String?  @db.VarChar(400)
+  createdAt   DateTime @default(now())
+  actor       User?    @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([clinicId, createdAt(sort: Desc)])
 }

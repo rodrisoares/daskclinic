@@ -1,0 +1,27 @@
+/**
+ * As ações da auditoria e a categoria de cada uma, que é o filtro da tela. A
+ * chave fica gravada para sempre: uma ação nova entra aqui, e uma chave usada
+ * não muda de nome.
+ */
+export const AUDIT_ACTIONS = {
+  /** A pessoa abriu a clínica, ou entrou no painel da plataforma. */
+  'access.signed_in': 'access',
+  /** Cinco senhas erradas: 30 minutos sem entrar. */
+  'access.password_locked': 'access',
+  /** Dez códigos errados do 2FA, com a senha certa. */
+  'access.code_locked': 'access',
+  /** A pessoa encerrou outros aparelhos. */
+  'access.sessions_ended': 'access',
+  /** Cinco erros ao confirmar com a senha, dentro do sistema. */
+  'access.confirmation_failed': 'access',
+  /** Um token de renovação já trocado apareceu de novo: sinal de cópia. */
+  'access.token_reused': 'access',
+  'account.password_changed': 'access',
+  'account.password_reset': 'access',
+  'account.two_factor_enabled': 'access',
+  'account.two_factor_disabled': 'access',
+  'account.recovery_codes_renewed': 'access',
+  'account.recovery_code_used': 'access',
+} as const;
+
+export type AuditAction = keyof typeof AUDIT_ACTIONS;

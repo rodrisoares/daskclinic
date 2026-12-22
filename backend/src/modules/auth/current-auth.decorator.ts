@@ -1,6 +1,6 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 import type { FastifyRequest } from 'fastify';
-import { clientAddress } from '../rate-limit/client-address';
+import { clientAddress, fullAddress } from '../rate-limit/client-address';
 import type { AuthenticatedRequest, ClientInfo } from './auth-types';
 
 /** Quem está logado. Só numa rota que exige login. */
@@ -12,12 +12,13 @@ export const CurrentAuth = createParamDecorator(
   },
 );
 
-/** O endereço (o mesmo que conta nos limites) e o navegador de quem pede. */
+/** De onde veio o pedido: o endereço, a rede e o navegador. */
 export const Client = createParamDecorator(
   (_data: unknown, context: ExecutionContext): ClientInfo => {
     const request = context.switchToHttp().getRequest<FastifyRequest>();
     return {
-      ip: clientAddress(request.ip),
+      ip: fullAddress(request.ip),
+      network: clientAddress(request.ip),
       userAgent: request.headers['user-agent'] ?? '',
     };
   },

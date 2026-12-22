@@ -14,6 +14,7 @@ import { Browser, outcome } from '../../test/auth/browser';
 import { testAppRoleUrl } from '../../test/integration/test-database';
 import { connectTestClient } from '../../test/integration/test-pg';
 import type { OutgoingEmail } from '../email/email-provider';
+import { AuditService } from '../audit/audit.service';
 import { EMAIL_PROVIDER } from '../email/email.service';
 import { totpCodeAt } from './two-factor/totp';
 
@@ -295,6 +296,66 @@ describe('login no banco', () => {
         }),
       ),
     ).rejects.toThrow('42501');
+  });
+
+  it('a auditoria de cada clínica e a da plataforma ficam separadas', async () => {
+    await browser.login('ana@exemplo.com', PASSWORD);
+    await browser.post('/auth/clinic', { clinicId: OUTRA });
+    await browser.post('/auth/password/change', {
+      currentPassword: PASSWORD,
+      newPassword: 'Outra-senha2',
+    });
+    await new Browser(app).login('bia@exemplo.com', PASSWORD);
+
+    const seen = () =>
+      prisma.auditLog.findMany({
+        orderBy: { createdAt: 'asc' },
+        select: { action: true, actorUserId: true },
+      });
+    const changed = { action: 'account.password_changed', actorUserId: ANA };
+    await expect(runAsClinic(MODELO, seen)).resolves.toEqual([changed]);
+    await expect(runAsClinic(OUTRA, seen)).resolves.toEqual([
+      { action: 'access.signed_in', actorUserId: ANA },
+      changed,
+    ]);
+    await expect(
+      runAsSystem(() =>
+        prisma.platformAuditLog.findMany({ select: { actorUserId: true } }),
+      ),
+    ).resolves.toEqual([{ actorUserId: STAFF }]);
+  });
+
+  it('dois cliques juntos na mesma clínica são uma entrada', async () => {
+    await browser.login('ana@exemplo.com', PASSWORD);
+    await Promise.all(
+      [1, 2, 3].map(() => browser.post('/auth/clinic', { clinicId: MODELO })),
+    );
+    expect(await rows('SELECT action FROM "AuditLog"')).toEqual([
+      { action: 'access.signed_in' },
+    ]);
+  });
+
+  it('sem o registro, a ação não vale', async () => {
+    await browser.login('fernanda@exemplo.com', PASSWORD);
+    const failure = jest
+      .spyOn(app.get(AuditService), 'record')
+      .mockRejectedValue(new Error('auditoria fora do ar'));
+    try {
+      const change = await browser.post('/auth/password/change', {
+        currentPassword: PASSWORD,
+        newPassword: 'Outra-senha2',
+      });
+      expect(change.status).toBe(500);
+      expect(
+        (await new Browser(app).login('fernanda@exemplo.com', PASSWORD)).status,
+      ).toBe(500);
+    } finally {
+      failure.mockRestore();
+    }
+    expect(await rows('SELECT id FROM "Session"')).toHaveLength(1);
+    expect(
+      outcome(await new Browser(app).login('fernanda@exemplo.com', PASSWORD)),
+    ).toBe('200');
   });
 
   it('uma clínica não vê nem muda a outra, nem os e-mails do sistema', async () => {

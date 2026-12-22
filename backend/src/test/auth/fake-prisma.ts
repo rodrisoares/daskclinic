@@ -79,6 +79,8 @@ export function createFakePrisma() {
   const userTwoFactor = table();
   const emailLog = table();
   const emailSuppression = table();
+  const auditLog = table();
+  const platformAuditLog = table();
   const user = table((row) => ({
     ...row,
     twoFactor:
@@ -114,8 +116,12 @@ export function createFakePrisma() {
     userTwoFactor,
     emailLog,
     emailSuppression,
+    auditLog,
+    platformAuditLog,
     user,
     session,
+    /** A troca de clínica da auditoria: aqui não há RLS. */
+    $queryRaw: () => Promise.resolve([]),
     /** O único SQL cru do login: gastar um código de recuperação. */
     $executeRaw: (_sql: unknown, hash: string, userId: string) => {
       const row = userTwoFactor.rows.find((item) => item.userId === userId);

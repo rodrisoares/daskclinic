@@ -15,6 +15,8 @@ export interface LoginTicket {
   rememberMe: boolean;
   /** Marca da senha usada: se ela mudar no meio, a etapa acaba. */
   passwordTag: string;
+  /** Senhas erradas antes da certa, para a auditoria. */
+  passwordFailures: number;
 }
 
 /**

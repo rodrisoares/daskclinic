@@ -36,6 +36,8 @@ export const RLS_CATALOG = {
   ClinicMember: 'CP',
   EmailLog: 'PO',
   EmailSuppression: 'PO',
+  AuditLog: 'C',
+  PlatformAuditLog: 'PO',
 } as const satisfies Record<Prisma.ModelName, RlsTableType>;
 
 /**
@@ -80,7 +82,10 @@ export const RLS_OWN_RULES: Readonly<
  * `make_insert_only()` do banco: o gatilho recusa UPDATE e DELETE, e o papel
  * da API fica só com INSERT e SELECT.
  */
-export const INSERT_ONLY_MODELS: readonly Prisma.ModelName[] = [];
+export const INSERT_ONLY_MODELS: readonly Prisma.ModelName[] = [
+  'AuditLog',
+  'PlatformAuditLog',
+];
 
 /** Os modelos do `schema.prisma`, pelos nomes. */
 export const PRISMA_MODELS: readonly string[] = Object.values<string>(

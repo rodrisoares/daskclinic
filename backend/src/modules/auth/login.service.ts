@@ -1,12 +1,14 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { runAsSystem } from '../../common/context/request-context';
 import { sha256 } from '../../common/crypto/sha256';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
+import { inBackground } from '../../common/utils/in-background';
 import { PrismaService } from '../../prisma/prisma.service';
+import { AuditService } from '../audit/audit.service';
 import type { SessionTokens } from './auth-cookies';
 import { tooManyAttempts } from './auth-messages';
-import type { ClientInfo } from './auth-types';
+import type { ClientInfo, SignIn } from './auth-types';
 import {
   ALERT_AFTER_FAILURES,
   LoginAttemptsService,
@@ -60,6 +62,8 @@ const LOGIN_SELECT = {
 /** Entrar: a senha e, para quem tem 2FA, o código. */
 @Injectable()
 export class LoginService {
+  private readonly logger = new Logger(LoginService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly hasher: PasswordHasher,
@@ -69,30 +73,37 @@ export class LoginService {
     private readonly twoFactor: TwoFactorService,
     private readonly sessions: SessionService,
     private readonly notifier: SecurityNotifier,
+    private readonly audit: AuditService,
   ) {}
 
   async login(input: LoginInput, client: ClientInfo): Promise<LoginResult> {
     const { email, password } = input;
-    this.attempts.assertNotLocked(email, client.ip);
-    await this.checkCaptcha(input.captchaToken, client.ip);
+    this.attempts.assertNotLocked(email, client.network);
+    await this.checkCaptcha(input.captchaToken, client.network);
 
-    const { attempt, accountFailures } = this.attempts.begin(email, client.ip);
+    const { attempt, accountFailures } = this.attempts.begin(
+      email,
+      client.network,
+    );
     const user = await this.findUser({ email });
     if (!(await this.hasher.matches(password, user?.passwordHash)) || !user) {
       if (user && accountFailures === ALERT_AFTER_FAILURES) {
         this.notifier.notify('login-attempts', user.email, client);
       }
-      this.attempts.failed(email, client.ip, attempt);
+      if (user && attempt === MAX_FAILURES) {
+        this.recordLock('access.password_locked', user, client);
+      }
+      this.attempts.failed(email, client.network, attempt);
       throw new DomainException({
         code: ErrorCode.INVALID_CREDENTIALS,
         message: 'E-mail ou senha incorretos.',
         details: {
-          captchaRequired: this.needsCaptcha(client.ip),
+          captchaRequired: this.needsCaptcha(client.network),
           attemptsLeft: MAX_FAILURES - attempt,
         },
       });
     }
-    this.attempts.succeeded(email, client.ip);
+    this.attempts.succeeded(email, client.network);
 
     // Só quem acertou a senha fica sabendo por que não entra.
     assertCanEnter(user);
@@ -103,10 +114,15 @@ export class LoginService {
           userId: user.id,
           rememberMe: input.rememberMe,
           passwordTag: tagOf(user.passwordHash),
+          passwordFailures: attempt - 1,
         }),
       };
     }
-    return this.enter(user, input.rememberMe, client);
+    return this.enter(user, input.rememberMe, client, {
+      method: 'PASSWORD',
+      passwordFailures: attempt - 1,
+      codeFailures: 0,
+    });
   }
 
   /** A segunda etapa: o vale da senha e o código. */
@@ -132,9 +148,10 @@ export class LoginService {
     }
     assertCanEnter(user);
 
-    const kind = await this.twoFactor.consumeCode(user.id, code);
+    const kind = await this.twoFactor.consumeCode(user, code, client);
     if (!kind) {
       if (failures === ACCOUNT_MAX_FAILURES) {
+        this.recordLock('access.code_locked', user, client);
         this.notifier.notify('two-factor-attempts', user.email, client);
       }
       if (ticket.attemptsLeft === 0) {
@@ -148,15 +165,20 @@ export class LoginService {
     if (kind === 'recovery') {
       this.notifier.notify('two-factor-recovery-code-used', user.email, client);
     }
-    return this.enter(user, ticket.rememberMe, client);
+    return this.enter(user, ticket.rememberMe, client, {
+      method: kind === 'app' ? 'APP_CODE' : 'RECOVERY_CODE',
+      passwordFailures: ticket.passwordFailures,
+      codeFailures: failures - 1,
+    });
   }
 
   private async enter(
     user: LoginUser,
     rememberMe: boolean,
     client: ClientInfo,
+    signIn: SignIn,
   ): Promise<OpenedSession> {
-    const session = await this.sessions.open(user.id, rememberMe, client);
+    const session = await this.sessions.open(user, signIn, rememberMe, client);
     // Com uma clínica só, a pessoa já entra nela.
     if (user.memberships.length === 1) {
       const [{ id, clinic }] = user.memberships;
@@ -165,16 +187,34 @@ export class LoginService {
     return { kind: 'session', userId: user.id, ...session };
   }
 
-  private needsCaptcha(ip: string): boolean {
-    return this.turnstile.enabled && this.attempts.captchaRequired(ip);
+  /**
+   * O bloqueio na auditoria. Fica fora da resposta: a demora de gravar diria a
+   * quem tenta que a conta existe.
+   */
+  private recordLock(
+    action: 'access.password_locked' | 'access.code_locked',
+    user: LoginUser,
+    client: ClientInfo,
+  ): void {
+    inBackground(this.logger, 'bloqueio na auditoria', () =>
+      runAsSystem(() =>
+        this.prisma.$transaction((tx) =>
+          this.audit.recordAccount(tx, user, { action, by: 'system', client }),
+        ),
+      ),
+    );
+  }
+
+  private needsCaptcha(network: string): boolean {
+    return this.turnstile.enabled && this.attempts.captchaRequired(network);
   }
 
   private async checkCaptcha(
     token: string | undefined,
-    ip: string,
+    network: string,
   ): Promise<void> {
-    if (!this.needsCaptcha(ip)) return;
-    if (token && (await this.turnstile.verify(token, ip))) return;
+    if (!this.needsCaptcha(network)) return;
+    if (token && (await this.turnstile.verify(token, network))) return;
     throw new DomainException({
       code: ErrorCode.CAPTCHA_REQUIRED,
       message: token

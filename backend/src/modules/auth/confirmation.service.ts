@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { FixedWindowCounter } from '../rate-limit/fixed-window';
 import { sessionEnded } from './auth-messages';
-import type { AuthSession, ClientInfo } from './auth-types';
+import { auditedPerson, type AuthSession, type ClientInfo } from './auth-types';
 import { SecurityNotifier } from './security-notifier';
 import { SessionService } from './session.service';
 
@@ -45,6 +45,12 @@ export class ConfirmationService {
       auth.user.id,
       auth.sessionId,
       'confirmation_failures',
+      {
+        person: auditedPerson(auth),
+        action: 'access.confirmation_failed',
+        by: 'system',
+        client,
+      },
     );
     if (ended) {
       this.notifier.notify('confirmation-attempts', auth.user.email, client);

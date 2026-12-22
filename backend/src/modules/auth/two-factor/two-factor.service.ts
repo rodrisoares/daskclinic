@@ -1,12 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import type { UserTwoFactor } from '@prisma/client';
+import type { Prisma, UserTwoFactor } from '@prisma/client';
 import { toDataURL } from 'qrcode';
 import { runAsUser } from '../../../common/context/request-context';
 import { DomainException } from '../../../common/errors/domain.exception';
 import { ErrorCode } from '../../../common/errors/error-codes';
 import { PrismaService } from '../../../prisma/prisma.service';
+import type { AuditAction } from '../../audit/audit-actions';
+import { type AuditedPerson, AuditService } from '../../audit/audit.service';
 import { invalidPassword } from '../auth-messages';
-import type { AuthSession, ClientInfo } from '../auth-types';
+import {
+  auditedPerson,
+  type AuthSession,
+  type ClientInfo,
+} from '../auth-types';
 import { ConfirmationService } from '../confirmation.service';
 import { PasswordHasher } from '../password-hasher';
 import { SecurityNotifier } from '../security-notifier';
@@ -70,6 +76,7 @@ export class TwoFactorService {
     private readonly hasher: PasswordHasher,
     private readonly confirmation: ConfirmationService,
     private readonly notifier: SecurityNotifier,
+    private readonly audit: AuditService,
   ) {}
 
   async status(userId: string): Promise<TwoFactorStatus> {
@@ -155,22 +162,27 @@ export class TwoFactorService {
 
     const recoveryCodes = generateRecoveryCodes();
     const now = new Date();
-    const { count } = await runAsUser(userId, () =>
-      this.prisma.userTwoFactor.updateMany({
-        where: {
-          userId,
-          enabledAt: null,
-          secretEncrypted: row.secretEncrypted,
-        },
-        data: {
-          enabledAt: now,
-          lastUsedStep: step,
-          recoveryCodeHashes: recoveryCodes.map(hashRecoveryCode),
-          recoveryCodesGeneratedAt: now,
-        },
-      }),
+    await this.change(
+      auth,
+      client,
+      'account.two_factor_enabled',
+      async (tx) => {
+        const { count } = await tx.userTwoFactor.updateMany({
+          where: {
+            userId,
+            enabledAt: null,
+            secretEncrypted: row.secretEncrypted,
+          },
+          data: {
+            enabledAt: now,
+            lastUsedStep: step,
+            recoveryCodeHashes: recoveryCodes.map(hashRecoveryCode),
+            recoveryCodesGeneratedAt: now,
+          },
+        });
+        if (count === 0) throw setupMissing();
+      },
     );
-    if (count === 0) throw setupMissing();
     this.notifier.notify('two-factor-enabled', auth.user.email, client);
     return { recoveryCodes };
   }
@@ -189,10 +201,16 @@ export class TwoFactorService {
       });
     }
     await this.confirmCode(auth, code, client);
-    await runAsUser(auth.user.id, () =>
-      this.prisma.userTwoFactor.deleteMany({
-        where: { userId: auth.user.id },
-      }),
+    await this.change(
+      auth,
+      client,
+      'account.two_factor_disabled',
+      async (tx) => {
+        const { count } = await tx.userTwoFactor.deleteMany({
+          where: { userId: auth.user.id },
+        });
+        if (count === 0) throw notEnabled();
+      },
     );
     this.notifier.notify('two-factor-disabled', auth.user.email, client);
   }
@@ -205,16 +223,21 @@ export class TwoFactorService {
   ): Promise<{ recoveryCodes: string[] }> {
     await this.confirmCode(auth, code, client);
     const recoveryCodes = generateRecoveryCodes();
-    const { count } = await runAsUser(auth.user.id, () =>
-      this.prisma.userTwoFactor.updateMany({
-        where: { userId: auth.user.id, enabledAt: { not: null } },
-        data: {
-          recoveryCodeHashes: recoveryCodes.map(hashRecoveryCode),
-          recoveryCodesGeneratedAt: new Date(),
-        },
-      }),
+    await this.change(
+      auth,
+      client,
+      'account.recovery_codes_renewed',
+      async (tx) => {
+        const { count } = await tx.userTwoFactor.updateMany({
+          where: { userId: auth.user.id, enabledAt: { not: null } },
+          data: {
+            recoveryCodeHashes: recoveryCodes.map(hashRecoveryCode),
+            recoveryCodesGeneratedAt: new Date(),
+          },
+        });
+        if (count === 0) throw notEnabled();
+      },
     );
-    if (count === 0) throw notEnabled();
     this.notifier.notify('two-factor-recovery-codes', auth.user.email, client);
     return { recoveryCodes };
   }
@@ -223,7 +246,12 @@ export class TwoFactorService {
    * Confere e gasta um código, do aplicativo ou de recuperação. Quem grava
    * primeiro leva: o mesmo código, em dois pedidos juntos, vale um só.
    */
-  async consumeCode(userId: string, code: string): Promise<CodeKind | null> {
+  async consumeCode(
+    person: AuditedPerson,
+    code: string,
+    client: ClientInfo,
+  ): Promise<CodeKind | null> {
+    const userId = person.id;
     const row = await this.find(userId);
     if (!row?.enabledAt) return null;
 
@@ -243,15 +271,43 @@ export class TwoFactorService {
     }
     if (!looksLikeRecoveryCode(code)) return null;
     const hash = hashRecoveryCode(code);
-    const used = await runAsUser(
-      userId,
-      () => this.prisma.$executeRaw`
-        UPDATE "UserTwoFactor"
-           SET "recoveryCodeHashes" = array_remove("recoveryCodeHashes", ${hash}),
-               "updatedAt" = now()
-         WHERE "userId" = ${userId} AND ${hash} = ANY("recoveryCodeHashes")`,
+    const used = await runAsUser(userId, () =>
+      this.prisma.$transaction(async (tx) => {
+        const count = await tx.$executeRaw`
+          UPDATE "UserTwoFactor"
+             SET "recoveryCodeHashes" = array_remove("recoveryCodeHashes", ${hash}),
+                 "updatedAt" = now()
+           WHERE "userId" = ${userId} AND ${hash} = ANY("recoveryCodeHashes")`;
+        if (count === 1) {
+          await this.audit.recordAccount(tx, person, {
+            action: 'account.recovery_code_used',
+            by: 'person',
+            client,
+          });
+        }
+        return count === 1;
+      }),
     );
-    return used === 1 ? 'recovery' : null;
+    return used ? 'recovery' : null;
+  }
+
+  /** Muda o 2FA da pessoa e registra, tudo junto. */
+  private change(
+    auth: AuthSession,
+    client: ClientInfo,
+    action: AuditAction,
+    apply: (tx: Prisma.TransactionClient) => Promise<void>,
+  ): Promise<void> {
+    return runAsUser(auth.user.id, () =>
+      this.prisma.$transaction(async (tx) => {
+        await apply(tx);
+        await this.audit.recordAccount(tx, auditedPerson(auth), {
+          action,
+          by: 'person',
+          client,
+        });
+      }),
+    );
   }
 
   private async confirmCode(
@@ -263,7 +319,7 @@ export class TwoFactorService {
     await this.confirmation.confirm(
       auth,
       client,
-      () => this.consumeCode(auth.user.id, code),
+      () => this.consumeCode(auditedPerson(auth), code, client),
       codeInvalid,
     );
   }

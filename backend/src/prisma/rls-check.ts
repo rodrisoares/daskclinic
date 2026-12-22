@@ -35,7 +35,10 @@ export const IGNORED_TABLES: Readonly<Record<string, string>> = {
  * por cima do RLS, então cada uma precisa de uma razão escrita. As das
  * extensões não contam.
  */
-export const ALLOWED_SECURITY_DEFINER: Readonly<Record<string, string>> = {};
+export const ALLOWED_SECURITY_DEFINER: Readonly<Record<string, string>> = {
+  'anonymize_audit_log(text)':
+    'o papel da API não altera a auditoria. A função só troca os dados pessoais de um paciente da clínica do contexto, e o gatilho confere',
+};
 
 /** As permissões que uma tabela só de inclusão não dá ao papel da API. */
 export type WritePrivilege = 'UPDATE' | 'DELETE' | 'TRUNCATE';

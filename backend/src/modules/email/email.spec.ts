@@ -49,6 +49,7 @@ describe('conteúdo', () => {
   it.each(SECURITY_NOTICES)('%s diz quando e de onde foi', (notice) => {
     const email = securityEmail(notice, 'ana@exemplo.com', {
       ip: '203.0.113.7',
+      network: '203.0.113.7',
       userAgent: '',
     });
     const text = renderText(email.content);

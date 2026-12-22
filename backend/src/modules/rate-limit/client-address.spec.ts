@@ -1,4 +1,16 @@
-import { clientAddress } from './client-address';
+import { clientAddress, fullAddress } from './client-address';
+
+describe('fullAddress', () => {
+  it.each([
+    ['203.0.113.7', '203.0.113.7'],
+    ['::ffff:203.0.113.7', '203.0.113.7'],
+    ['2001:db8:1:2:3:4:5:6', '2001:db8:1:2:3:4:5:6'],
+    ['fe80::1%eth0', 'fe80::1'],
+    [undefined, 'desconhecido'],
+  ])('%s é guardado como %s', (ip, expected) => {
+    expect(fullAddress(ip)).toBe(expected);
+  });
+});
 
 describe('clientAddress', () => {
   it.each([

@@ -6,9 +6,10 @@ import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { inBackground } from '../../common/utils/in-background';
 import { PrismaService } from '../../prisma/prisma.service';
+import { AuditService } from '../audit/audit.service';
 import { FixedWindowCounter } from '../rate-limit/fixed-window';
 import { invalidPassword } from './auth-messages';
-import type { AuthSession, ClientInfo } from './auth-types';
+import { auditedPerson, type AuthSession, type ClientInfo } from './auth-types';
 import { ConfirmationService } from './confirmation.service';
 import { LoginAttemptsService } from './login-attempts.service';
 import { PasswordHasher } from './password-hasher';
@@ -45,6 +46,7 @@ export class PasswordService {
     private readonly confirmation: ConfirmationService,
     private readonly attempts: LoginAttemptsService,
     private readonly notifier: SecurityNotifier,
+    private readonly audit: AuditService,
   ) {}
 
   /** Troca com a senha atual, e encerra as outras sessões. */
@@ -85,15 +87,25 @@ export class PasswordService {
       });
     }
     const data = newPasswordData(await this.hasher.hash(newPassword));
-    const { count } = await runAsUser(userId, () =>
-      // A senha pode ter mudado em outra aba enquanto o hash era feito.
-      this.prisma.user.updateMany({
-        where: { id: userId, passwordHash },
-        data,
+    await runAsUser(userId, () =>
+      this.prisma.$transaction(async (tx) => {
+        // A senha pode ter mudado em outra aba enquanto o hash era feito.
+        const { count } = await tx.user.updateMany({
+          where: { id: userId, passwordHash },
+          data,
+        });
+        if (count === 0) throw invalidPassword();
+        await this.audit.recordAccount(tx, auditedPerson(auth), {
+          action: 'account.password_changed',
+          by: 'person',
+          details: { temporary: auth.pending === 'CHANGE_PASSWORD' },
+          client,
+        });
       }),
     );
-    if (count === 0) throw invalidPassword();
-    await this.sessions.revokeAll(userId, 'password_changed', auth.sessionId);
+    await this.sessions.revokeAll(userId, 'password_changed', {
+      except: auth.sessionId,
+    });
     this.notifier.notify('password-changed', email, client);
   }
 
@@ -150,18 +162,25 @@ export class PasswordService {
   ): Promise<void> {
     const user = await this.findByToken(token);
     const data = newPasswordData(await this.hasher.hash(newPassword));
-    const { count } = await runAsUser(user.id, () =>
-      this.prisma.user.updateMany({
-        // Com o hash no filtro, o link vale para um pedido só.
-        where: { id: user.id, passwordResetTokenHash: sha256(token) },
-        data: {
-          ...data,
-          // Quem abriu o link lê este e-mail.
-          emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
-        },
+    await runAsUser(user.id, () =>
+      this.prisma.$transaction(async (tx) => {
+        const { count } = await tx.user.updateMany({
+          // Com o hash no filtro, o link vale para um pedido só.
+          where: { id: user.id, passwordResetTokenHash: sha256(token) },
+          data: {
+            ...data,
+            // Quem abriu o link lê este e-mail.
+            emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
+          },
+        });
+        if (count === 0) throw linkInvalid();
+        await this.audit.recordAccount(tx, user, {
+          action: 'account.password_reset',
+          by: 'person',
+          client,
+        });
       }),
     );
-    if (count === 0) throw linkInvalid();
     await this.sessions.revokeAll(user.id, 'password_reset');
     this.attempts.clearAccount(user.email);
     this.notifier.notify('password-changed', user.email, client);
@@ -196,7 +215,16 @@ export class PasswordService {
           passwordResetExpiresAt: { gt: new Date() },
           isActive: true,
         },
-        select: { id: true, email: true, emailVerifiedAt: true },
+        select: {
+          id: true,
+          email: true,
+          emailVerifiedAt: true,
+          platformRole: true,
+          memberships: {
+            where: { isActive: true },
+            select: { clinic: { select: { id: true } } },
+          },
+        },
       }),
     );
     if (!user) throw linkInvalid();

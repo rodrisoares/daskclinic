@@ -23,16 +23,27 @@ import {
   REFRESH_COOKIE,
   setSessionCookies,
 } from './auth-cookies';
-import type { AuthSession, ClientInfo } from './auth-types';
+import { auditedPerson, type AuthSession, type ClientInfo } from './auth-types';
 import { Client, CurrentAuth } from './current-auth.decorator';
 import { LoginService } from './login.service';
-import { type SessionListItem, SessionService } from './session.service';
+import {
+  type AuditedEnd,
+  type SessionListItem,
+  SessionService,
+} from './session.service';
 import { type SessionView, sessionView } from './session-view';
 import { TokenService } from './token.service';
 
 export type LoginResponse =
   | { status: 'SIGNED_IN'; session: SessionView }
   | { status: 'TWO_FACTOR'; ticket: string; expiresInSeconds: number };
+
+const endedBy = (auth: AuthSession, client: ClientInfo): AuditedEnd => ({
+  person: auditedPerson(auth),
+  action: 'access.sessions_ended',
+  by: 'person',
+  client,
+});
 
 /** Entrar, sair, renovar, escolher a clínica e ver as próprias sessões. */
 @Controller('auth')
@@ -82,12 +93,16 @@ export class AuthController {
   @RateLimit({ name: 'refresh', limit: 120, windowSeconds: 60 })
   async refresh(
     @Req() request: FastifyRequest,
+    @Client() client: ClientInfo,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<void> {
     try {
       setSessionCookies(
         reply,
-        await this.sessions.refresh(readCookie(request, REFRESH_COOKIE)),
+        await this.sessions.refresh(
+          readCookie(request, REFRESH_COOKIE),
+          client,
+        ),
       );
     } catch (err: unknown) {
       if (
@@ -127,8 +142,9 @@ export class AuthController {
   async selectClinic(
     @Body() { clinicId }: SelectClinicDto,
     @CurrentAuth() auth: AuthSession,
+    @Client() client: ClientInfo,
   ): Promise<SessionView> {
-    await this.sessions.selectClinic(auth, clinicId);
+    await this.sessions.selectClinic(auth, clinicId, client);
     return this.view({ sessionId: auth.sessionId, userId: auth.user.id });
   }
 
@@ -143,13 +159,13 @@ export class AuthController {
   @LoggedIn()
   async endOthers(
     @CurrentAuth() auth: AuthSession,
+    @Client() client: ClientInfo,
   ): Promise<{ ended: number }> {
     return {
-      ended: await this.sessions.revokeAll(
-        auth.user.id,
-        'ended_by_user',
-        auth.sessionId,
-      ),
+      ended: await this.sessions.revokeAll(auth.user.id, 'ended_by_user', {
+        except: auth.sessionId,
+        audit: endedBy(auth, client),
+      }),
     };
   }
 
@@ -159,9 +175,14 @@ export class AuthController {
   async end(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentAuth() auth: AuthSession,
+    @Client() client: ClientInfo,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<void> {
-    if (!(await this.sessions.revoke(auth.user.id, id, 'ended_by_user'))) {
+    // Encerrar a sessão em uso é o mesmo que sair, e sair não é registrado.
+    const audit = id === auth.sessionId ? undefined : endedBy(auth, client);
+    if (
+      !(await this.sessions.revoke(auth.user.id, id, 'ended_by_user', audit))
+    ) {
       throw new DomainException({
         code: ErrorCode.NOT_FOUND,
         message: 'Esta sessão já foi encerrada.',

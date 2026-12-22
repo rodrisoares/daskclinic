@@ -11,10 +11,17 @@ import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { parseUserAgent } from '../../common/utils/user-agent';
 import { PrismaService } from '../../prisma/prisma.service';
+import { type AuditedPerson, AuditService } from '../audit/audit.service';
+import type { AuditAction } from '../audit/audit-actions';
 import { permissionsOf } from '../permissions/permissions';
 import type { SessionTokens } from './auth-cookies';
 import { sessionEnded } from './auth-messages';
-import type { AuthSession, ClientInfo } from './auth-types';
+import {
+  auditedPerson,
+  type AuthSession,
+  type ClientInfo,
+  type SignIn,
+} from './auth-types';
 import {
   ACCESS_TTL_SECONDS,
   type TokenClaims,
@@ -42,6 +49,9 @@ const SESSION_SELECT = {
   expiresAt: true,
   lastActivityAt: true,
   revokedAt: true,
+  signInMethod: true,
+  passwordFailures: true,
+  codeFailures: true,
   user: {
     select: {
       id: true,
@@ -82,6 +92,14 @@ export interface SessionListItem {
   lastActivityAt: Date;
 }
 
+/** O registro de um encerramento que vai para a auditoria. */
+export interface AuditedEnd {
+  person: AuditedPerson;
+  action: AuditAction;
+  by: 'person' | 'system';
+  client: ClientInfo;
+}
+
 const ttlOf = (persistent: boolean) =>
   persistent ? PERSISTENT_TTL_SECONDS : IDLE_TTL_SECONDS;
 const inSeconds = (seconds: number) => new Date(Date.now() + seconds * 1000);
@@ -92,14 +110,21 @@ export class SessionService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tokens: TokenService,
+    private readonly audit: AuditService,
   ) {}
 
-  /** Abre a sessão de quem já provou quem é. */
+  /**
+   * Abre a sessão de quem já provou quem é. A entrada vai para a auditoria da
+   * plataforma e da clínica, se for uma só: com várias, cada uma registra
+   * quando a pessoa a abre.
+   */
   async open(
-    userId: string,
+    person: AuditedPerson,
+    signIn: SignIn,
     persistent: boolean,
     client: ClientInfo,
   ): Promise<{ sessionId: string; tokens: SessionTokens }> {
+    const userId = person.id;
     const claims: TokenClaims = { userId, sessionId: randomUUID() };
     const tokens = this.issue(claims, persistent);
     const now = new Date();
@@ -116,6 +141,9 @@ export class SessionService {
             ip: client.ip.slice(0, 64),
             userAgent: client.userAgent.slice(0, 400),
             ...parseUserAgent(client.userAgent),
+            signInMethod: signIn.method,
+            passwordFailures: signIn.passwordFailures,
+            codeFailures: signIn.codeFailures,
           },
           select: { id: true },
         });
@@ -124,6 +152,21 @@ export class SessionService {
           data: { lastLoginAt: now, lastSeenAt: now },
           select: { id: true },
         });
+        const { memberships } = person;
+        await this.audit.record(
+          tx,
+          {
+            clinicIds:
+              memberships.length === 1 ? [memberships[0].clinic.id] : [],
+            platform: person.platformRole !== null,
+          },
+          {
+            action: 'access.signed_in',
+            actorId: userId,
+            details: { ...signIn },
+            client,
+          },
+        );
       }),
     );
     return { sessionId: claims.sessionId, tokens };
@@ -169,6 +212,11 @@ export class SessionService {
     return {
       sessionId: row.id,
       user,
+      signIn: {
+        method: row.signInMethod,
+        passwordFailures: row.passwordFailures,
+        codeFailures: row.codeFailures,
+      },
       twoFactorEnabled,
       memberships,
       active,
@@ -205,7 +253,10 @@ export class SessionService {
    * trocado, fora da folga, é sinal de cópia, e encerra todas as sessões da
    * pessoa.
    */
-  async refresh(refreshToken: string | undefined): Promise<SessionTokens> {
+  async refresh(
+    refreshToken: string | undefined,
+    client: ClientInfo,
+  ): Promise<SessionTokens> {
     const claims = this.tokens.verify('refresh', refreshToken);
     if (!claims || !refreshToken) throw sessionEnded();
     const { sessionId, userId } = claims;
@@ -221,7 +272,7 @@ export class SessionService {
       throw sessionEnded();
     }
     // Confere a conta e os vínculos, como em qualquer pedido.
-    await this.load(claims);
+    const auth = await this.load(claims);
 
     const tokens = this.issue(claims, session.persistent);
     const now = new Date();
@@ -253,7 +304,14 @@ export class SessionService {
         message: 'A sessão acabou de ser renovada em outra aba.',
       });
     }
-    await this.revokeAll(userId, 'token_reuse');
+    await this.revokeAll(userId, 'token_reuse', {
+      audit: {
+        person: auditedPerson(auth),
+        action: 'access.token_reused',
+        by: 'system',
+        client,
+      },
+    });
     throw sessionEnded();
   }
 
@@ -297,37 +355,53 @@ export class SessionService {
     userId: string,
     sessionId: string,
     reason: string,
+    audit?: AuditedEnd,
   ): Promise<boolean> {
-    const { count } = await runAsUser(userId, () =>
-      this.prisma.session.updateMany({
-        where: { id: sessionId, userId, revokedAt: null },
-        data: { revokedAt: new Date(), revokedReason: reason },
-      }),
-    );
-    return count > 0;
+    return (await this.end({ id: sessionId, userId }, reason, audit)) > 0;
   }
 
   /** Encerra todas as sessões da pessoa, menos a que ficar de fora. */
-  async revokeAll(
+  revokeAll(
     userId: string,
     reason: string,
-    exceptSessionId?: string,
+    { except, audit }: { except?: string; audit?: AuditedEnd } = {},
   ): Promise<number> {
-    const { count } = await runAsUser(userId, () =>
-      this.prisma.session.updateMany({
-        where: {
-          userId,
-          revokedAt: null,
-          ...(exceptSessionId && { id: { not: exceptSessionId } }),
-        },
-        data: { revokedAt: new Date(), revokedReason: reason },
+    return this.end(
+      { userId, ...(except && { id: { not: except } }) },
+      reason,
+      audit,
+    );
+  }
+
+  private end(
+    which: { userId: string; id?: string | { not: string } },
+    reason: string,
+    audit?: AuditedEnd,
+  ): Promise<number> {
+    return runAsUser(which.userId, () =>
+      this.prisma.$transaction(async (tx) => {
+        const { count } = await tx.session.updateMany({
+          where: { ...which, revokedAt: null },
+          data: { revokedAt: new Date(), revokedReason: reason },
+        });
+        if (audit && count > 0) {
+          const { person, ...entry } = audit;
+          await this.audit.recordAccount(tx, person, {
+            ...entry,
+            details: { sessions: count },
+          });
+        }
+        return count;
       }),
     );
-    return count;
   }
 
   /** Escolhe ou troca a clínica em uso nesta sessão. */
-  async selectClinic(auth: AuthSession, clinicId: string): Promise<void> {
+  async selectClinic(
+    auth: AuthSession,
+    clinicId: string,
+    client: ClientInfo,
+  ): Promise<void> {
     const membership = auth.memberships.find(
       ({ clinic }) => clinic.id === clinicId,
     );
@@ -337,13 +411,47 @@ export class SessionService {
         message: 'Você não tem acesso a esta clínica.',
       });
     }
-    await runAsUser(auth.user.id, () =>
-      this.prisma.session.updateMany({
-        where: { id: auth.sessionId, revokedAt: null },
-        data: { activeClinicId: clinicId },
+    // Escolher de novo a clínica que já está aberta não é outra entrada.
+    if (auth.active?.clinic.id !== clinicId) {
+      await this.openClinic(auth, clinicId, client);
+    }
+    await this.noteClinicAccess(clinicId, membership.id);
+  }
+
+  private openClinic(
+    auth: AuthSession,
+    clinicId: string,
+    client: ClientInfo,
+  ): Promise<void> {
+    const { method, ...failures } = auth.signIn;
+    return runAsUser(auth.user.id, () =>
+      this.prisma.$transaction(async (tx) => {
+        const { count } = await tx.session.updateMany({
+          where: {
+            id: auth.sessionId,
+            revokedAt: null,
+            // Dois cliques juntos registram uma entrada só.
+            OR: [
+              { activeClinicId: null },
+              { activeClinicId: { not: clinicId } },
+            ],
+          },
+          data: { activeClinicId: clinicId },
+        });
+        if (count === 0) return;
+        await this.audit.record(
+          tx,
+          { clinicIds: [clinicId], platform: false },
+          {
+            action: 'access.signed_in',
+            actorId: auth.user.id,
+            // Os erros são do login: só a primeira clínica aberta os mostra.
+            details: { method, ...(!auth.active && failures) },
+            client,
+          },
+        );
       }),
     );
-    await this.noteClinicAccess(clinicId, membership.id);
   }
 
   /** O "último acesso" da pessoa na clínica. */
