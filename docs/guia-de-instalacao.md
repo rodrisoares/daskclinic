@@ -85,7 +85,7 @@ Depois, ponha os dados de exemplo:
 npm run seed
 ```
 
-Ele cria três clínicas e as contas para entrar, que estão em [Contas de exemplo](#contas-de-exemplo). Rodar de novo volta os exemplos ao original e não mexe no que você cadastrou.
+Ele cria três clínicas, os avisos do sino e as contas para entrar, que estão em [Contas de exemplo](#contas-de-exemplo). Rodar de novo volta os exemplos ao original e não mexe no que você cadastrou.
 
 ## 5. Subir a API
 

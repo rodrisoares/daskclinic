@@ -74,7 +74,7 @@ backend/
 │   │   │   └── error-for-log.ts          # a mensagem e o stack de um erro, sem dados pessoais
 │   │   ├── access/             # as marcas de quem entra em cada rota
 │   │   ├── crypto/             # a cifra do segredo do 2FA e os hashes
-│   │   ├── utils/              # o aparelho pelo user-agent e as tarefas em segundo plano
+│   │   ├── utils/              # o aparelho pelo user-agent, as horas no fuso da clínica e as tarefas em segundo plano
 │   │   ├── security/
 │   │   │   └── security-headers.ts       # o helmet e o CORS
 │   │   └── validation/
@@ -99,6 +99,7 @@ backend/
 │   ├── modules/
 │   │   ├── audit/              # a auditoria da clínica e a da plataforma (seção 10)
 │   │   ├── auth/               # login, sessões, senha e 2FA (seção 10)
+│   │   ├── notifications/      # os avisos do sino e o tempo real (seção 10)
 │   │   ├── permissions/        # a matriz de permissões
 │   │   ├── email/              # envio pelo Resend, registro e avisos de entrega
 │   │   ├── csp-report/         # POST /api/csp-report: os bloqueios da CSP do front
@@ -106,7 +107,7 @@ backend/
 │   │   ├── error-log/          # ErrorLogService e POST /api/client-errors: as falhas da API e do front no banco
 │   │   └── health/             # /api/health, /api/health/live e /api/ping
 │   ├── prisma/
-│   │   ├── schema.prisma       # esquema do banco (contas, clínicas, e-mails, registro de erros e segurança HTTP)
+│   │   ├── schema.prisma       # esquema do banco (contas, clínicas, avisos, e-mails, registro de erros e segurança HTTP)
 │   │   ├── migrations/         # migrations em SQL
 │   │   ├── prisma.module.ts    # PrismaModule global
 │   │   ├── prisma.service.ts   # PrismaService: pool, conferência na subida, desligamento e o proxy
@@ -117,6 +118,7 @@ backend/
 │   ├── seed/
 │   │   ├── seed-parts.ts       # SEED_PARTS: as partes dos dados de exemplo, em ordem
 │   │   ├── parts/accounts.ts   # as clínicas e as contas de exemplo
+│   │   ├── parts/notifications.ts # os avisos de exemplo de cada conta
 │   │   ├── seed-part.ts        # o formato de uma parte
 │   │   ├── seed-id.ts          # seedId(): o id fixo de um dado de exemplo
 │   │   ├── seed-target.ts      # assertSeedTarget(): só banco local, fora de produção
@@ -227,11 +229,11 @@ O `PrismaService` devolve o cliente do Prisma embrulhado pelo `createRlsClient()
 - O `RLS_CATALOG` liga cada modelo do `schema.prisma` ao tipo da tabela: C, CC, CP, U, P, PO ou T, com as regras do modelo geral. O `RLS_TABLE_TYPES` descreve cada tipo.
 - **Modelo novo:** o typecheck exige todos os modelos, então um modelo só compila depois de entrar no catálogo.
 - **O que o proxy embrulha:** todos os modelos, menos os do tipo T (por token, antes do login), que passam direto. Um modelo que faltasse no catálogo seria embrulhado do mesmo jeito.
-- **Três listas ao lado do catálogo:**
+- **Quatro listas ao lado do catálogo:**
   - `RLS_KEY_COLUMNS`: a coluna do dono, quando não é a padrão do tipo (`clinicId` em C, CC e CP; `userId` em U). Na própria `Clinic`, é o `id`.
   - `RLS_OWN_RULES`: as tabelas com regra própria, no lugar da do tipo, com as políticas esperadas.
   - `INSERT_ONLY_MODELS`: as tabelas só de inclusão, como a auditoria.
-- **Hoje** o catálogo tem as três tabelas do registro de erros (`ErrorLog`, `ErrorLogHourly` e `ErrorLogUser`), do tipo PO. As três listas estão vazias.
+  - `PERSONAL_BY_CLINIC`: as tabelas do tipo U com `clinicId`, como o `Notification`. O RLS separa por pessoa, e a clínica é um filtro da consulta.
 
 ### Conferência do RLS (`prisma/rls-policies.ts` e `prisma/rls-check.ts`)
 
@@ -245,7 +247,7 @@ A política de cada tipo é criada no banco pela função `enable_rls()`, chamad
   - a política diferente da do tipo (ou da regra própria), a RESTRICTIVE e a que vale só para um papel;
   - a falta da coluna do dono;
   - o tipo T com RLS ou com política;
-  - uma tabela com `clinicId` nos tipos U ou P. No PO, a coluna é aceita: só a plataforma lê, e o `clinicId` ali só anota de qual clínica veio o caso, como no registro de erros;
+  - uma tabela com `clinicId` nos tipos U ou P, fora do `PERSONAL_BY_CLINIC`. No PO, a coluna é aceita: só a plataforma lê, e o `clinicId` ali só anota de qual clínica veio o caso, como no registro de erros;
   - a tabela só de inclusão sem o gatilho, ou com UPDATE, DELETE ou TRUNCATE para o papel da API (até UPDATE numa coluna só);
   - a visão sem `security_invoker` e a visão materializada, que passariam por cima do RLS;
   - a chave estrangeira entre tabelas da clínica que não leva o `clinicId` junto;
@@ -365,7 +367,7 @@ O `@fastify/helmet` põe os cabeçalhos em toda resposta, também nos erros e no
 ### CORS
 
 - Lista fechada, do `CORS_ORIGIN`, com cookie (`credentials`). Uma origem de fora recebe a resposta sem a liberação, e o navegador não a entrega à página. Isso não vira erro 500.
-- O front pode mandar `Content-Type`, `X-Request-Id` e `X-CSRF-Token`, e lê `X-Request-Id` e `Retry-After`. Um cabeçalho novo do front entra no `allowedHeaders`.
+- O front pode mandar `Content-Type`, `X-Request-Id`, `X-CSRF-Token` e `X-Idle`, e lê `X-Request-Id` e `Retry-After`. Um cabeçalho novo do front entra no `allowedHeaders`.
 - O CORS não impede que o pedido de fora chegue à rota. Quem protege as gravações é o CSRF (seção 10).
 - O navegador guarda o preflight por 10 minutos.
 
@@ -419,6 +421,8 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 
 - **Cookies:** `dc_access` (`/api`) e `dc_refresh` (`/api/auth`), os dois `HttpOnly` e `SameSite=Strict`, e `Secure` quando o front usa HTTPS. O JavaScript não os lê.
 - **Validade:** com "manter conectado", 7 dias a contar do último uso. Sem ele, o cookie some ao fechar o navegador, e a sessão vence com 12 horas sem uso.
+- **O que conta como uso:** um pedido de quem está mexendo no sistema. O front manda `X-Idle: 1` depois de 1 minuto sem toque nem tecla, e esse pedido não adia o fim da sessão. O tempo real também não. Sem isso, uma aba esquecida ficaria aberta para sempre.
+- **Aparelho:** o cookie `dc_device`, de 1 ano, diz se o navegador já entrou na conta. O banco guarda só o hash.
 - **Renovação:** o token de renovação troca a cada uso. Duas abas juntas: uma troca, e a outra recebe `REFRESH_ROTATED` (409) e só repete o pedido.
 - **CSRF:** as gravações exigem a origem do front e, com login, o cabeçalho `X-CSRF-Token`. O valor vem no corpo do login e do `GET /auth/session`, e não em cookie.
 - **Clínica ativa:** fica na sessão. Duas abas do mesmo navegador dividem a mesma clínica.
@@ -432,6 +436,10 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `GET /auth/session` e `POST /auth/clinic` | quem está logado, as clínicas e as permissões; escolhe ou troca de clínica |
 | `GET` e `DELETE /auth/sessions`, `DELETE /auth/sessions/:id` | os aparelhos conectados |
 | `POST /auth/password/forgot`, `/reset/preview`, `/reset` e `/change` | redefinir e trocar a senha |
+| `POST /auth/password/not-me/preview` e `/not-me` | o link "não fui eu": mostra o acesso; encerra tudo, bloqueia a senha e devolve o token para criar outra |
+| `GET /notifications` e `/notifications/bell` | a central, em páginas de 20, e o sino, com os 20 mais recentes |
+| `POST /notifications/read`, `/read-all`, `/snooze`, `/cancel-snooze`, `/remove`, `/clear-read` e `/undo` | mudam os avisos. Cada resposta traz o `undo`, que o "Desfazer" manda de volta |
+| `GET /notifications/stream` | o tempo real (SSE) |
 | `GET /auth/two-factor`, `POST /setup`, `/enable`, `/disable` e `/recovery-codes` | o 2FA |
 | `POST /webhooks/resend` | os avisos de entrega, com a assinatura conferida |
 
@@ -470,11 +478,22 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `access.signed_in` | entrou com uma clínica só, abriu uma clínica ou entrou no painel da plataforma. Traz como entrou e quantas vezes errou antes | só naquela clínica, ou na plataforma |
 | `access.password_locked` e `access.code_locked` | 5 senhas erradas, ou 10 códigos errados | em todas da pessoa |
 | `access.sessions_ended` | a pessoa encerrou outros aparelhos | em todas |
+| `access.not_recognized` | o "não fui eu": todas as sessões encerradas e a senha bloqueada | em todas |
 | `access.confirmation_failed` e `access.token_reused` | o sistema encerrou por 5 confirmações erradas ou por um token copiado | em todas |
 | `account.*` | senha trocada ou redefinida; 2FA ligado ou desligado; códigos de recuperação renovados ou usados | em todas |
 
 - **Não são registrados:** o "Sair", o pedido do link de senha e menos de 5 senhas erradas sem entrada.
 - **O bloqueio é gravado depois da resposta:** a demora diria a quem tenta que a conta existe. Uma falha nele vai para o log, e o bloqueio continua valendo.
+
+### Avisos do sino (`modules/notifications/`)
+
+- **Criar um aviso:** `NotificationsService.send()`, com quem recebe, a clínica, o tipo, o texto pronto e a tela que ele abre. O texto não leva conteúdo da ficha.
+- **Segurança:** o `SecurityNotifier` manda o e-mail e põe o mesmo aviso no sino, em todas as clínicas da pessoa ou na plataforma. A gravação é em segundo plano e não derruba o pedido.
+- **Tempo real:** o banco avisa pelo canal `notification_changed`, uma conexão só o escuta (`notification-listener.ts`), e o `stream` diz `changed` à pessoa certa. Não vai conteúdo: o front busca de novo.
+  - O `status {live: false}` diz que a escuta caiu. O front passa a consultar a cada 1 minuto.
+  - A conexão fecha em 10 minutos, e o front abre outra: assim o acesso é conferido de novo.
+- **Datas:** o período e o adiamento chegam no relógio da clínica (`2026-12-23T09:00`), e o `zonedToUtc()` converte. O período aceita qualquer ano, porque o campo de data manda o ano pela metade durante a digitação.
+- **Adiar:** de 5 minutos a 90 dias.
 
 ### Chaves
 
@@ -509,7 +528,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
 
 ### Dados de exemplo (`npm run seed`)
 
-O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas e as contas, descritas no guia de instalação. Cada funcionalidade nova acrescenta a sua parte.
+O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas, descritas no guia de instalação, e os avisos do sino. Cada funcionalidade nova acrescenta a sua parte.
 
 - **Travas:** só grava num banco da própria máquina (também olha o `?host=` da URL), recusa `NODE_ENV=production` e recusa um banco com migration faltando.
 - **Tudo ou nada:** as partes rodam em ordem, numa transação só. Se uma falha, nada fica gravado, e a mensagem diz qual foi. Dois seeds ao mesmo tempo esperam um pelo outro.
@@ -525,7 +544,7 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas e as conta
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 724 testes em 55 arquivos.
+- **Hoje:** 793 testes em 62 arquivos.
   - `modules/auth/*.spec.ts` e `modules/auth/two-factor/*.spec.ts`: o login inteiro pela API, com um banco falso em memória (`src/test/auth/`).
   - `modules/auth/access.guard.spec.ts`: quem entra em cada tipo de rota, e a conferência de que toda rota diz quem entra.
   - `modules/permissions/permissions.spec.ts`: a matriz, comparada com a especificação.
@@ -557,6 +576,10 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas e as conta
   - `database/app-role.spec.ts`, `database/database-url.spec.ts` e `database/connection-error.spec.ts`: o papel e os comandos dele, as URLs e as mensagens de conexão. Conferem também que nenhuma mensagem repete a senha.
   - `database/apply-app-role.spec.ts` e `cli/run-setup.spec.ts`: a criação do papel e o preparo da máquina, com o banco falso.
   - `modules/audit/audit.spec.ts`: cada ação da conta e do login, com a clínica e os detalhes certos.
+  - `modules/notifications/*.spec.ts`: a lista, as ações, o "Desfazer" e o tempo real.
+  - `modules/auth/not-me.spec.ts` e `security-bell.spec.ts`: o aparelho novo, o "não fui eu" e os avisos de segurança no sino.
+  - `common/utils/zoned-time.spec.ts`: as horas no fuso da clínica, com horário de verão.
+  - `seed/parts/notifications.spec.ts`: os avisos de exemplo, com as datas em Brasília e nenhuma no futuro.
   - `seed/parts/accounts.spec.ts`: as contas de exemplo, um titular por clínica e a senha temporária.
   - `seed/seed.spec.ts`: o id fixo, as travas do destino, a ordem das partes, a falha de uma delas e a migration faltando.
   - `test/integration/test-database.spec.ts`: as travas do banco de teste.
@@ -575,7 +598,7 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas e as conta
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 145 testes em 14 arquivos.
+- **Hoje:** 157 testes em 16 arquivos.
   - `modules/auth/auth.int-spec.ts`: o login no banco, com o papel da API: a sessão inteira, renovações e códigos do 2FA ao mesmo tempo, o link de senha, o isolamento das contas e as regras das tabelas.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.
@@ -605,6 +628,8 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas e as conta
     - a API inteira: o 500 de uma rota chega ao banco, agrupado e sem dados pessoais, e o 404 não.
   - `modules/rate-limit/rate-limit-hits.int-spec.ts`: as recusas gravadas no desligamento e somadas na mesma linha, e o aviso de CSP agrupado, que só a plataforma lê.
   - `modules/audit/audit.int-spec.ts`: a trava contra mudar e apagar, o isolamento e a anonimização.
+  - `modules/notifications/notifications.int-spec.ts`: a busca, o período, as ações, os fixos, o isolamento, o aparelho novo e o tempo real pela rede.
+  - `seed/parts/notifications.int-spec.ts`: os avisos gravados de verdade, e a volta ao original.
   - `seed/parts/accounts.int-spec.ts`: as contas gravadas de verdade, e a volta ao original.
   - `seed/run-seed.int-spec.ts`: rodar de novo restaura os exemplos e deixa o resto, a falha desfaz tudo, e três seeds ao mesmo tempo não se atropelam.
   - `test/integration/test-prisma.int-spec.ts`: os clientes do Prisma dos testes no `daskclinic_test`, em UTC, e o papel dos testes.

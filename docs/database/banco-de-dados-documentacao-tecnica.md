@@ -94,6 +94,8 @@ As duas vêm com o PostgreSQL (o instalador do Windows e a imagem oficial do Doc
 | `enable_rls(tabela, tipo, coluna)` | `void` | liga e força o RLS e cria as políticas do tipo. Só nas migrations (seção 6) |
 | `make_insert_only(tabela)` | `void` | torna a tabela só de inclusão: o gatilho e as permissões. Só nas migrations (seção 6) |
 | `anonymize_audit_log(paciente)` | `integer` | troca os dados pessoais de um paciente na auditoria da clínica do contexto, e devolve quantos registros mudou (seção 7) |
+| `notification_derived()` | `trigger` | preenche a ordem no sino e o texto da busca de um aviso |
+| `notification_changed()` | `trigger` | manda o id da pessoa no canal `notification_changed`, quando a transação termina |
 
 - **GUCs do RLS:** as políticas leem os GUCs por estas funções.
   - Valor ausente ou vazio vira `NULL`, e uma comparação com `NULL` não libera nenhuma linha: sem contexto, o banco nega.
@@ -149,7 +151,7 @@ A migration da tabela chama a função `enable_rls()`, que liga o RLS, força o 
 | **T** | sem RLS: a rota pública acha a linha pelo hash do token | | nenhuma |
 
 - **Coluna do dono:** `"clinicId"` em C, CC e CP, e `"userId"` em U. Outra coluna vai no terceiro argumento, como o `id` na própria `Clinic`. P e PO não têm coluna do dono.
-- **`clinicId` no PO:** é aceito. Só a plataforma lê, e a coluna só anota de qual clínica veio o caso (o registro de erros, os acessos de suporte). Nos tipos U e P, a conferência recusa a coluna, porque ela sugeriria um isolamento que a política não faz.
+- **`clinicId` no PO:** é aceito. Só a plataforma lê, e a coluna só anota de qual clínica veio o caso (o registro de erros, os acessos de suporte). Nos tipos U e P, a conferência recusa a coluna, porque ela sugeriria um isolamento que a política não faz. A exceção é o que é da pessoa em cada clínica, como o `Notification`: ele entra no `PERSONAL_BY_CLINIC`, e o filtro da clínica é da API.
 - **As políticas valem para todos os papéis** (`PUBLIC`) e são `PERMISSIVE`. O `rls_write` é `FOR ALL`, e o Postgres soma as políticas no `SELECT`: onde a leitura é mais larga, o `rls_read` abre só a leitura.
 - **Exemplo da regra C,** como o Postgres a guarda:
 
@@ -216,7 +218,7 @@ O `make_insert_only(tabela)` põe o gatilho `reject_update_delete()` e tira `UPD
 O teste `backend/src/prisma/rls-catalog.int-spec.ts` lê o `daskclinic_test`, com todas as migrations, e compara com o catálogo (`findRlsProblems`, na doc do backend). Ele quebra quando:
 - uma tabela não está no `RLS_CATALOG`, ou o catálogo cita uma tabela que não existe;
 - falta ENABLE ou FORCE, a coluna do dono não existe, ou a política não é exatamente a do tipo;
-- uma tabela com `clinicId` é do tipo U, P ou PO;
+- uma tabela com `clinicId` é do tipo U ou P, fora do `PERSONAL_BY_CLINIC`;
 - uma tabela do tipo T tem RLS;
 - uma tabela só de inclusão não tem o gatilho, ou o papel da API ainda grava nela;
 - há uma visão sem `security_invoker`, uma visão materializada, uma função `SECURITY DEFINER` ou uma chave estrangeira entre tabelas da clínica sem o `clinicId`.
@@ -270,6 +272,19 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **Conta com registro não se apaga:** a chave para a `User` e a `Clinic` é `ON DELETE RESTRICT`.
 - **Na `Session`,** `signInMethod`, `passwordFailures` e `codeFailures` guardam como a pessoa entrou, para o registro da clínica que ela abrir depois.
 
+### Avisos do sino
+
+| Tabela | Tipo | O que guarda |
+|---|---|---|
+| `Notification` | U | um aviso de uma pessoa: a clínica (vazia na plataforma), o tipo, o texto pronto, a tela que ele abre e a situação (lido, adiado, removido) |
+
+- **Fixo:** o `CHECK` `Notification_fixed_stays` recusa adiar ou remover um aviso fixo.
+- **Colunas do gatilho:** `bellAt` e `searchText` saem das outras colunas. A API não as grava.
+- **Remover** só preenche o `removedAt`, para o "Desfazer". Nada é apagado por enquanto.
+- **Tempo real:** cada mudança manda só o id da pessoa pelo `pg_notify`. O conteúdo é lido pela API, com o RLS.
+- **Na `Session`,** `deviceIdHash` é o hash do cookie do navegador; `notMeTokenHash` e `notMeExpiresAt` são do link "não fui eu".
+- **Na `User`,** `passwordLockedAt` marca a senha bloqueada pelo "não fui eu". Criar outra a limpa.
+
 ### Segurança HTTP
 
 | Tabela | Tipo | O que guarda | Chave |
@@ -290,6 +305,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261221230000_rate_limit_and_csp` | as tabelas `RateLimitHit` (tipo T) e `CspViolation` (tipo PO) (seção 7) |
 | `20261222180000_accounts_and_clinics` | as contas, sessões, clínicas, vínculos e e-mails (seção 7) |
 | `20261222230000_audit_log` | a `AuditLog` (tipo C) e a `PlatformAuditLog` (tipo PO), só de inclusão, a `anonymize_audit_log()` e as colunas da entrada na `Session` (seção 7) |
+| `20261223000000_notifications` | a `Notification` (tipo U), com os dois gatilhos, e as colunas do aparelho novo na `Session` e na `User` (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;

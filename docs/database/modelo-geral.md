@@ -880,10 +880,12 @@ Ela registra pagamentos, faturas, bloqueios, testes estendidos, vagas, preços, 
 **`Notification`** · tipo U, pelo destinatário. Os avisos do sino (RF-NOT-01 a 03).
 - `userId` (quem recebe), `clinicId` (vazio = aviso da plataforma). Os avisos são por clínica (RN-NOT-03).
 - `kind` (a chave do aviso, da tabela da seção 4.17), `category` (agenda, pacientes, dinheiro, vendas, estoque, equipe, assinatura, suporte, segurança)
-- `title`, `body`, `link`: o texto já pronto, sem conteúdo da ficha (RN-NOT-01)
+- `title`, `body`, `link`, `screen` (o nome da tela que o link abre): o texto já pronto, sem conteúdo da ficha (RN-NOT-01)
+- `groupKey`: o mesmo aviso em várias clínicas da pessoa. Lido numa, fica lido em todas
+- `bellAt` (a ordem no sino: a volta do adiamento ou a chegada) e `searchText` (o texto da busca), preenchidos por um gatilho
 - `isFixed`: os de segurança e de assinatura não podem ser removidos, adiados nem desligados
 - `readAt`, `snoozedUntil`, `removedAt`, `createdAt`
-- `dedupeKey`: evita o mesmo aviso duas vezes (por exemplo, "paciente próximo do horário")
+- `dedupeKey`: evita o mesmo aviso duas vezes (por exemplo, "paciente próximo do horário"). Entra com o primeiro aviso que precisar dela
 - O tempo real vem pelo canal da API, como no DaskFinances. A tabela é o histórico.
 
 **`NotificationPreference`** · tipo U. As escolhas de cada pessoa (RF-NOT-04): `userId`, `clinicId`, `kind`, `enabled`. Sem linha, vale o padrão do papel.

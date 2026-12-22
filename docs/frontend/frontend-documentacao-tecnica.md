@@ -50,9 +50,10 @@ frontend/
 │   │   ├── errors/          # o aviso de tela quebrada, na moldura e na página inteira
 │   │   ├── form/            # o formulário e os campos
 │   │   ├── entry/           # a moldura e as peças das telas de entrada, com o captcha
+│   │   ├── notifications/   # as peças do sino e da central de avisos
 │   │   ├── two-factor/      # as etapas e os códigos de recuperação do 2FA
 │   │   └── data-table/      # a tabela, os cartões e a ordenação
-│   ├── pages/               # entry/ (as telas de entrada) e a tela em construção
+│   ├── pages/               # entry/ (as telas de entrada), notifications/ (a central) e a tela em construção
 │   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
 │   │   ├── api/             # o cliente da API, os erros dela e o cache
@@ -60,6 +61,7 @@ frontend/
 │   │   ├── format/          # dinheiro, data, máscaras, CPF e CNPJ
 │   │   ├── forms/           # as regras dos campos, o useZodForm() e o setFormApiError()
 │   │   ├── navigation/      # o menu de cada perfil
+│   │   ├── notifications/   # os avisos: pedidos, datas, tipos, ações e tempo real
 │   │   ├── session/         # a sessão da API: quem está usando e em qual clínica
 │   │   ├── theme/           # o tema
 │   │   ├── storage.ts       # localStorage que não derruba a tela
@@ -94,7 +96,7 @@ frontend/
 | 1024 px ou mais | menu lateral aberto |
 
 - **Menu de cada perfil:** `src/lib/navigation/profile-menus.ts`. Um item novo entra ali e aparece no computador e no celular.
-- **Rotas:** `/app/...` para a clínica e `/plataforma/...` para a plataforma, para não colidirem com o endereço público `/nome-da-clinica`. Quem abre a área errada volta para o seu início. Uma tela nova entra em `src/routes.tsx`, antes do `*`.
+- **Rotas:** `/app/...` para a clínica e `/plataforma/...` para a plataforma, para não colidirem com o endereço público `/nome-da-clinica`. Quem abre a área errada volta para o seu início. Uma tela nova entra em `src/routes.tsx`, na lista de telas da área dela.
 - **Menu recolhido:** a escolha fica no aparelho, por pessoa, em `daskclinic:menu:<id>`. Só o botão muda o menu: trocar de tela não o abre nem o recolhe. Numa janela baixa, a lista rola até a tela atual.
 - **Painéis** (sino, conta, clínica, ajuda e "Mais"): usam o `usePanelOpen()`, que deixa só um aberto por vez e os fecha quando a tela muda.
 - **Trocar de clínica:** só para quem tem mais de uma. No computador, na barra do topo; no celular, na lista do avatar. O `useClinicSwitch()` vai ao Início antes de trocar, para uma janela preenchida perguntar primeiro.
@@ -106,6 +108,7 @@ frontend/
 | `/entrar` | o login e o aviso de bloqueio |
 | `/verificacao` | o código do 2FA. O vale fica no estado da navegação; sem ele, volta ao login |
 | `/esqueci-a-senha` e `/redefinir-senha#token=...` | pedir o link e criar a senha nova. Abrem sem esperar a sessão |
+| `/nao-fui-eu#token=...` | o link do e-mail de aparelho novo. Só o botão age, porque um antivírus também abre os links |
 | `/trocar-senha` | a senha temporária, e o aviso de que ela venceu |
 | `/configurar-verificacao` | o 2FA obrigatório da equipe da plataforma |
 | `/escolher-clinica` | para quem tem mais de uma |
@@ -128,7 +131,8 @@ frontend/
 | formulário | `useZodForm(schema, valores)` com `Form` e os campos |
 | janela, painel lateral ou folha | `Modal`, com `placement="side"` no painel, e `ModalCancel` no botão "Cancelar" |
 | pergunta antes de uma ação | `useConfirm()` |
-| "Dados salvos." | `useNotify()` |
+| "Dados salvos." | `useNotify()`. O segundo argumento põe um botão, como "Desfazer" |
+| barra presa embaixo da tela | `useToastLift()`, para os avisos curtos aparecerem acima dela |
 | faixa dentro de um cartão | `Notice` |
 | situação | `StatusTag`, ou `AppointmentTag` na agenda |
 | carregando, vazio e erro | `Skeleton`, `FormSkeleton`, `TextSkeleton`, `EmptyState` e `ErrorState` |
@@ -144,6 +148,15 @@ frontend/
 - **Janela:** passar `dirty={formState.isDirty}` e `busy={formState.isSubmitting}`. Com `dirty`, fechar e o Voltar perguntam antes. O botão de salvar fica no `footer`, ligado pelo `form="id"`.
   - Para salvar e trocar de tela, chamar o `navigate()` dentro do `onSubmit`: depois dele, a proteção perguntaria.
   - O `confirmation` do `useConfirm()` vai dentro do `Modal` quando a pergunta nasce nele.
+
+### Avisos do sino
+
+- **`useBell()`** traz o que o sino mostra e os não lidos de cada clínica. **`useNotificationActions()`** muda os avisos e mostra o "Desfazer".
+- **Tempo real:** o `useLiveNotifications()`, ligado na moldura, abre o `EventSource` só com a aba à vista. Um "mudou" busca de novo o sino e as listas. Sem ele, a consulta é a cada 1 minuto.
+- **Adiado que volta:** o banco não avisa a hora. O front busca de novo no `nextReturnAt`.
+- **Datas:** no fuso da clínica (`clinic.timezone`); na plataforma, no de Brasília. O `<input>` manda o relógio, sem converter.
+- **Tipos e avisos fixos de cada papel:** `lib/notifications/notification-categories.ts`. Um tipo novo entra ali, com o ícone e a cor.
+- **`X-Idle`:** o cliente da API o manda depois de 1 minuto sem uso, para a consulta automática não segurar a sessão.
 
 ### Página de componentes
 
@@ -231,9 +244,12 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 497 testes em 27 arquivos.
+- **Hoje:** 570 testes em 32 arquivos.
   - `lib/session/*.test.ts(x)`: a abertura, a sessão que termina, as duas abas, os papéis e as cores.
   - `pages/entry/entry-pages.test.tsx`: cada tela de entrada, com os erros da API.
+  - `pages/entry/not-me-page.test.tsx`: o "não fui eu", com o link vencido e o usado.
+  - `pages/notifications/notifications-page.test.tsx`: a central de cada papel, com filtros, adiamento, seleção e páginas.
+  - `lib/notifications/*.test.ts(x)`: as datas, o adiamento e o tempo real, com um `EventSource` falso.
   - `lib/api/session-renewal.test.ts`: a renovação do acesso e o CSRF.
   - `lib/api/*.test.ts(x)`: os pedidos, cada tipo de falha, o envio grande, o tempo dos dados e a troca de clínica.
   - `lib/errors/errors.test.ts` e `components/errors/crash.test.tsx`: o envio dos erros e as telas quebradas.

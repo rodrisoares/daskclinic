@@ -379,7 +379,11 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
 - **RF-ACE-06 [E]** Desativar e reativar funcionários, e mudar o papel de cada um. As contas só são criadas em Administração › Usuários. Configurações › Profissionais lista quem tem agenda. O "Eu também atendo" do dono (RN-ACE-03) fica em Usuários e ocupa uma vaga. Sem vaga livre, o titular pode aumentar a quantidade ali mesmo (RF-PLT-18). Em Usuários, o dono também edita os dados de cada pessoa da equipe: nome, celular e e-mail de acesso (RN-ACE-16).
 - **RF-ACE-07 [E]** 2FA por aplicativo autenticador (TOTP), com códigos de recuperação. Obrigatório para o super admin e o atendente, e opcional para os demais, a não ser que a clínica o exija (RF-ACE-13). Eles configuram o 2FA no primeiro acesso. No login, a etapa do código vale 5 minutos, com 5 tentativas. São 10 códigos de recuperação, cada um de uso único. Eles aparecem uma vez, e sair dessa etapa sem guardá-los pede confirmação (decidido em 22/12/2026). Se alguém da recepção ou um profissional perder o aparelho e os códigos, qualquer dono pode desligar o 2FA dessa pessoa em Usuários, confirmando com a própria senha. A ação vai para a auditoria e a pessoa recebe um aviso de segurança. O 2FA de um dono só o suporte desliga, depois de confirmar a identidade.
 - **RF-ACE-08 [E]** "Minhas sessões": ver os aparelhos conectados e encerrar sessões.
-- **RF-ACE-09 [I]** Aviso de acesso por aparelho novo, com o link "não fui eu".
+- **RF-ACE-09 [I]** Aviso de acesso por aparelho novo, com o link "não fui eu" (decidido em 22/12/2026):
+  - aparelho novo é um navegador que nunca entrou naquela conta. Ele é reconhecido por um cookie próprio, de 1 ano. A primeira entrada da conta não avisa;
+  - o aviso vai por e-mail e no sino. O do sino abre o Meu perfil, e o link "não fui eu" fica só no e-mail. Ele vale 24 horas e uma vez;
+  - o link abre uma página sem login, que mostra o acesso. Só o botão age: encerra todas as sessões, bloqueia a senha atual e leva a criar uma nova;
+  - quem fecha a página antes de criar a senha volta pelo "Esqueci a senha". O login diz que a senha foi bloqueada só a quem digita a senha certa, com o link "Criar uma senha nova".
 - **RF-ACE-10 [E]** Transferência de titularidade:
   - o titular escolhe um dono que já existe e confirma com a senha. Para passar a alguém de fora, primeiro ele convida essa pessoa como dono;
   - o escolhido recebe o pedido por e-mail e no sino e precisa aceitar ou recusar. O pedido não vence: até a resposta, nada muda, e o titular pode cancelar o pedido;
@@ -1165,16 +1169,21 @@ A base é o módulo de notificações do DaskFinances: avisos em tempo real, mar
 **Requisitos**
 - **RF-NOT-01 [E]** Ícone de sino no topo de todas as telas, no computador e no celular, com o número de avisos não lidos. Os avisos chegam em tempo real, sem recarregar a página.
 - **RF-NOT-02 [E]** Lista de avisos: cada um com ícone, texto, horário e link para o que ele trata (o agendamento, a cobrança, o chamado). Dá para marcar como lido, marcar todos como lidos e filtrar por tipo.
-  - O painel do sino mostra os mais recentes. O link "Ver todos os avisos" abre a **central de avisos**, uma página com a lista completa, no modelo da central de notificações do DaskFinances.
+  - O painel do sino mostra os mais recentes. São até 20, com rolagem. Clicar num aviso abre a tela e o marca como lido. O link "Ver todos os avisos" abre a **central de avisos**, uma página com a lista completa, no modelo da central de notificações do DaskFinances.
   - **Abas:** Todos, Não lidos, Lidos e Adiados, cada uma com a contagem. Os avisos são agrupados por dia (Hoje, Ontem, segunda 07/12…).
+  - **Páginas:** 20 avisos por página, com "Anterior" e "Próxima" quando há mais de uma. Trocar de página limpa a seleção e volta ao alto da lista.
   - **Filtros:** por tipo (agenda, pacientes, dinheiro, vendas, estoque, equipe, assinatura, suporte, segurança, conforme o papel), busca no texto e período (desde e até).
   - **Em cada aviso:** marcar como lido ou não lido, adiar, remover e abrir o que ele trata.
     - Adiar tem as opções daqui a 1 hora, amanhã às 9h ou data e hora livres. O aviso vai para a aba Adiados e volta como não lido na hora marcada.
     - Remover tira o aviso da lista, com a opção "Desfazer".
-  - **Seleção em lote:** caixa de seleção em cada aviso e "selecionar todos desta página", com as ações marcar como lidos, adiar e remover.
+  - **Seleção em lote:** caixa de seleção em cada aviso e "selecionar todos desta página", com as ações marcar como lidos, adiar e remover. Com a barra da seleção aberta, o aviso curto aparece acima dela.
+  - **No celular,** os botões de cada aviso ficam embaixo do texto.
   - Também há "Marcar todos como lidos", "Limpar lidos" e o link para as preferências de avisos do Meu perfil (RF-NOT-04).
   - Os avisos de segurança e de assinatura não podem ser removidos nem adiados (RF-NOT-04).
-  - A equipe da plataforma (super admin e atendente) tem a mesma central, com os avisos dela.
+  - A equipe da plataforma (super admin e atendente) tem a mesma central, com os avisos dela. Ela também recebe os avisos de segurança da própria conta, no sino e por e-mail, com o tipo "Segurança" na central.
+  - **Aviso novo:** muda só o número do sino e as listas abertas, sem som nem janela. Sem o tempo real, o sistema consulta os avisos a cada 1 minuto.
+  - **Quem tem várias clínicas** recebe o aviso de segurança em todas. Lido numa, fica lido em todas.
+  - **Guarda:** nenhum aviso é apagado por enquanto. O prazo é decidido antes do lançamento.
 - **RF-NOT-03 [E]** Avisos separados por papel, conforme a tabela abaixo.
 - **RF-NOT-04 [E]** Preferências em "Meu perfil": cada pessoa liga ou desliga os avisos que o papel permite. Os avisos de segurança e de assinatura não podem ser desligados.
 - **RF-NOT-05 [E]** Antecedência do aviso "paciente próximo do horário": padrão de 15 minutos, que a clínica ajusta de 5 a 60 minutos.
