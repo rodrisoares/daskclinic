@@ -5,13 +5,14 @@
  * carrega ESM a partir de código CommonJS (só a partir do Node 24.9), então
  * estes pacotes passam pelo ts-jest e viram CommonJS antes do teste.
  * Hoje: o `path-to-regexp` 9, que o `@fastify/middie` usa por dentro do
- * adaptador Fastify do NestJS. Ao subir para o Node 24.9 ou mais novo, a lista
- * pode sair.
+ * adaptador Fastify do NestJS, e o `cookie`, que o `@fastify/cookie` carrega
+ * com um `import()` (por isso os dois entram). Ao subir para o Node 24.9 ou
+ * mais novo, a lista pode sair.
  */
-const ESM_ONLY_PACKAGES = ['path-to-regexp'];
+const ESM_ONLY_PACKAGES = ['path-to-regexp', '@fastify/cookie', 'cookie'];
 
 const SEP = '[\\\\/]';
-const esmOnly = ESM_ONLY_PACKAGES.join('|');
+const esmOnly = ESM_ONLY_PACKAGES.join('|').replaceAll('/', SEP);
 
 /** @type {import('jest').Config} */
 const config = {

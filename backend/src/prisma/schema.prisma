@@ -140,3 +140,187 @@ model CspViolation {
 
   @@index([lastSeenAt(sort: Desc)])
 }
+
+// ---------------------------------------------------------------------------
+// Contas, sessões e clínicas
+// ---------------------------------------------------------------------------
+
+/// O papel de quem é da equipe da plataforma. Ela não tem vínculo com clínicas.
+enum PlatformRole {
+  SUPER_ADMIN
+  ATTENDANT
+}
+
+/// O papel de uma pessoa numa clínica.
+enum ClinicRole {
+  OWNER
+  RECEPTION
+  PROFESSIONAL
+}
+
+/// A conta: um login (e-mail) para todas as clínicas da pessoa. Tipo U com
+/// regra própria: os colegas da clínica ativa também leem. O hash da senha e
+/// o do link de redefinição ficam fora das consultas, a não ser quando pedidos
+/// (o `omit` do `PrismaService`).
+model User {
+  id                     String         @id @default(uuid())
+  name                   String         @db.VarChar(120)
+  /// Sempre em minúsculas. O banco confere.
+  email                  String         @unique @db.VarChar(254)
+  phone                  String?        @db.VarChar(20)
+  passwordHash           String         @db.VarChar(100)
+  platformRole           PlatformRole?
+  isActive               Boolean        @default(true)
+  emailVerifiedAt        DateTime?
+  passwordChangedAt      DateTime?
+  /// A senha atual foi criada por outra pessoa: a troca é obrigatória.
+  mustChangePassword     Boolean        @default(false)
+  tempPasswordExpiresAt  DateTime?
+  tempPasswordSetById    String?
+  /// SHA-256 do link de redefinição, que vale 1 hora e uma vez só.
+  passwordResetTokenHash String?        @unique @db.VarChar(64)
+  passwordResetExpiresAt DateTime?
+  lastLoginAt            DateTime?
+  lastSeenAt             DateTime?
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+  tempPasswordSetBy      User?          @relation("TempPassword", fields: [tempPasswordSetById], references: [id], onDelete: SetNull)
+  tempPasswordsSet       User[]         @relation("TempPassword")
+  twoFactor              UserTwoFactor?
+  sessions               Session[]
+  memberships            ClinicMember[] @relation("Member")
+  deactivatedMembers     ClinicMember[] @relation("Deactivator")
+}
+
+/// A verificação em duas etapas de uma conta. Tipo U. Sem `enabledAt`, a
+/// ativação começou e ainda não terminou.
+model UserTwoFactor {
+  userId                   String    @id
+  /// O segredo do aplicativo, cifrado (AES-256-GCM).
+  secretEncrypted          String    @db.VarChar(300)
+  enabledAt                DateTime?
+  /// O último passo de 30 s usado: o mesmo código não vale duas vezes.
+  lastUsedStep             Int?
+  /// SHA-256 dos códigos de recuperação que ainda valem.
+  recoveryCodeHashes       String[]  @default([])
+  recoveryCodesGeneratedAt DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+  user                     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Uma sessão aberta num aparelho. Tipo U. Encerrada, ela fica, com o motivo.
+model Session {
+  id                String    @id @default(uuid())
+  userId            String
+  /// SHA-256 do token de renovação em uso, e o do anterior.
+  tokenHash         String    @db.VarChar(64)
+  previousTokenHash String?   @db.VarChar(64)
+  rotatedAt         DateTime?
+  /// "Manter conectado".
+  persistent        Boolean   @default(false)
+  /// A clínica escolhida depois do login.
+  activeClinicId    String?
+  userAgent         String?   @db.VarChar(400)
+  browser           String?   @db.VarChar(60)
+  os                String?   @db.VarChar(60)
+  device            String?   @db.VarChar(40)
+  ip                String?   @db.VarChar(64)
+  expiresAt         DateTime
+  lastActivityAt    DateTime  @default(now())
+  revokedAt         DateTime?
+  revokedReason     String?   @db.VarChar(60)
+  createdAt         DateTime  @default(now())
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeClinic      Clinic?   @relation(fields: [activeClinicId], references: [id], onDelete: SetNull)
+
+  @@index([userId, revokedAt])
+  @@index([activeClinicId])
+}
+
+/// A clínica. Tipo CP, com o `id` no lugar do `clinicId`.
+model Clinic {
+  id        String         @id @default(uuid())
+  name      String         @db.VarChar(120)
+  /// O nome no link público.
+  slug      String         @unique @db.VarChar(80)
+  timezone  String         @default("America/Sao_Paulo") @db.VarChar(60)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  members   ClinicMember[]
+  sessions  Session[]
+}
+
+/// O vínculo de uma pessoa com uma clínica, com o papel. Tipo CP. No banco, um
+/// índice parcial deixa um titular só por clínica, e o titular e o "Eu também
+/// atendo" só existem num dono.
+model ClinicMember {
+  id              String     @id @default(uuid())
+  clinicId        String
+  userId          String
+  role            ClinicRole
+  isHolder        Boolean    @default(false)
+  alsoAttends     Boolean    @default(false)
+  isActive        Boolean    @default(true)
+  deactivatedAt   DateTime?
+  deactivatedById String?
+  joinedAt        DateTime   @default(now())
+  lastAccessAt    DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  clinic          Clinic     @relation(fields: [clinicId], references: [id])
+  user            User       @relation("Member", fields: [userId], references: [id])
+  deactivatedBy   User?      @relation("Deactivator", fields: [deactivatedById], references: [id], onDelete: SetNull)
+
+  @@unique([clinicId, userId])
+  @@unique([clinicId, id])
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// E-mails do sistema (tipo PO: a API grava como SYSTEM)
+// ---------------------------------------------------------------------------
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  SUPPRESSED
+}
+
+enum EmailSuppressionReason {
+  BOUNCE
+  COMPLAINT
+  MANUAL
+}
+
+/// Cada e-mail enviado, sem o conteúdo: ele pode levar um link de acesso.
+model EmailLog {
+  id                String      @id @default(uuid())
+  to                String      @db.VarChar(254)
+  subject           String      @db.VarChar(300)
+  template          String      @db.VarChar(80)
+  status            EmailStatus @default(PENDING)
+  provider          String      @db.VarChar(40)
+  error             String?     @db.VarChar(1000)
+  /// O id no provedor. Os avisos de entrega chegam por ele.
+  providerMessageId String?     @unique @db.VarChar(100)
+  sentAt            DateTime?
+  deliveredAt       DateTime?
+  bouncedAt         DateTime?
+  complainedAt      DateTime?
+  createdAt         DateTime    @default(now())
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([to, createdAt(sort: Desc)])
+}
+
+/// Endereços que não recebem mais e-mail.
+model EmailSuppression {
+  id        String                 @id @default(uuid())
+  email     String                 @unique @db.VarChar(254)
+  reason    EmailSuppressionReason
+  detail    String?                @db.VarChar(500)
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
+}

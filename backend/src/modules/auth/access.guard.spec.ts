@@ -1,0 +1,248 @@
+import { Controller, Get, Post, RequestMethod } from '@nestjs/common';
+import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import { DiscoveryModule, DiscoveryService, Reflector } from '@nestjs/core';
+import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { Test } from '@nestjs/testing';
+import { configureApp, createFastifyAdapter } from '../../app.factory';
+import { AppModule } from '../../app.module';
+import {
+  LoggedIn,
+  PlatformOnly,
+  Public,
+  RequirePermission,
+  ROUTE_ACCESS,
+} from '../../common/access/access.decorators';
+import { currentRequestContext } from '../../common/context/request-context';
+import { PrismaService } from '../../prisma/prisma.service';
+import { TEST_AUTH_ENV } from '../../test/api/test-api';
+import { Browser, outcome } from '../../test/auth/browser';
+import type { AuthSession } from './auth-types';
+import { permissionsOf } from '../permissions/permissions';
+import { SessionService } from './session.service';
+import { TokenService } from './token.service';
+
+const USER = '00000001-0000-4000-8000-000000000000';
+const CLINIC = '00000002-0000-4000-8000-000000000000';
+const SESSION = '00000003-0000-4000-8000-000000000000';
+const context = () => ({ ...currentRequestContext() });
+
+@Controller('fx')
+class FixtureController {
+  @Get('esquecida')
+  forgotten() {
+    return context();
+  }
+  @Get('publica')
+  @Public({ identify: true })
+  open() {
+    return context();
+  }
+  @Get('anonima')
+  @Public()
+  anonymous() {
+    return context();
+  }
+  @Get('logada')
+  @LoggedIn()
+  logged() {
+    return context();
+  }
+  @Post('agenda')
+  @RequirePermission('agenda.schedule')
+  schedule() {
+    return context();
+  }
+  @Get('metas')
+  @RequirePermission('clinic.goals')
+  goals() {
+    return context();
+  }
+  @Get('ver-metas')
+  @RequirePermission('clinic.goals', 'VIEW')
+  seeGoals() {
+    return context();
+  }
+  @Get('plataforma')
+  @PlatformOnly('SUPER_ADMIN')
+  platform() {
+    return context();
+  }
+}
+
+let app: NestFastifyApplication;
+let browser: Browser;
+const load = jest.fn<Promise<AuthSession>, []>();
+
+const membership = (role: 'OWNER' | 'RECEPTION' | 'PROFESSIONAL') => ({
+  id: CLINIC,
+  role,
+  isHolder: false,
+  alsoAttends: false,
+  lastAccessAt: null,
+  clinic: { id: CLINIC, name: 'A', slug: 'a', timezone: 'America/Sao_Paulo' },
+});
+function signedIn(changes: Partial<AuthSession> = {}, role = 'PROFESSIONAL') {
+  const active = membership(role as 'PROFESSIONAL');
+  load.mockResolvedValue({
+    sessionId: SESSION,
+    user: {
+      id: USER,
+      name: 'Ana',
+      email: 'ana@exemplo.com',
+      platformRole: null,
+      tempPasswordExpiresAt: null,
+    },
+    twoFactorEnabled: false,
+    memberships: [active],
+    active,
+    permissions: permissionsOf(active),
+    pending: null,
+    ...changes,
+  });
+}
+const staff = (role: 'SUPER_ADMIN' | 'ATTENDANT') => ({
+  user: {
+    id: USER,
+    name: 'Bia',
+    email: 'bia@exemplo.com',
+    platformRole: role,
+    tempPasswordExpiresAt: null,
+  },
+  memberships: [],
+  active: null,
+  permissions: null,
+});
+
+beforeEach(async () => {
+  Object.assign(process.env, TEST_AUTH_ENV);
+  const moduleRef = await Test.createTestingModule({
+    imports: [AppModule, DiscoveryModule],
+    controllers: [FixtureController],
+  })
+    .overrideProvider(PrismaService)
+    .useValue({})
+    .overrideProvider(SessionService)
+    .useValue({ load })
+    .compile();
+  app = moduleRef.createNestApplication<NestFastifyApplication>(
+    createFastifyAdapter(),
+    { logger: false },
+  );
+  configureApp(app);
+  await app.init();
+  await app.getHttpAdapter().getInstance().ready();
+  browser = new Browser(app);
+  const tokens = app.get(TokenService, { strict: false });
+  browser.jar.set(
+    'dc_access',
+    tokens.sign('access', { userId: USER, sessionId: SESSION }, 60),
+  );
+  browser.csrf = tokens.csrfToken(SESSION);
+  signedIn();
+});
+afterEach(async () => {
+  await app.close();
+});
+
+it('toda rota da API diz quem entra', () => {
+  const reflector = new Reflector();
+  const missing = app
+    .get(DiscoveryService)
+    .getControllers()
+    .filter(({ metatype }) => metatype && metatype !== FixtureController)
+    .flatMap(({ metatype }) => {
+      const prototype = (metatype as { prototype: Record<string, unknown> })
+        .prototype;
+      return Object.getOwnPropertyNames(prototype)
+        .map((name) => prototype[name] as () => unknown)
+        .filter((handler) => Reflect.hasMetadata(METHOD_METADATA, handler))
+        .filter(
+          (handler) =>
+            !reflector.getAllAndOverride(ROUTE_ACCESS, [
+              handler,
+              metatype as () => unknown,
+            ]),
+        )
+        .map(
+          (handler) =>
+            `${RequestMethod[Reflect.getMetadata(METHOD_METADATA, handler) as number]} ${String(Reflect.getMetadata(PATH_METADATA, handler))}`,
+        );
+    });
+  expect(missing).toEqual([]);
+});
+
+it('uma rota que não diz quem entra não abre', async () => {
+  expect(outcome(await browser.get('/fx/esquecida'))).toBe(
+    '500 INTERNAL_ERROR',
+  );
+});
+
+it('grava quem pede no contexto do banco', async () => {
+  expect((await browser.get('/fx/logada')).body).toEqual({
+    kind: 'request',
+    userId: USER,
+    clinicId: CLINIC,
+  });
+});
+
+it('a rota pública identifica quem está logado, sem exigir', async () => {
+  expect((await browser.get('/fx/publica')).body.userId).toBe(USER);
+  load.mockRejectedValue(new Error('banco fora'));
+  expect((await browser.get('/fx/publica')).body).toEqual({ kind: 'request' });
+  browser.jar.clear();
+  expect((await browser.get('/fx/publica')).body).toEqual({ kind: 'request' });
+});
+
+it('a rota pública simples nem vai ao banco', async () => {
+  load.mockClear();
+  expect((await browser.get('/fx/anonima')).body).toEqual({ kind: 'request' });
+  expect(load).not.toHaveBeenCalled();
+});
+
+it('a permissão exige poder agir; só ver precisa ser dito na rota', async () => {
+  const all = async () =>
+    [
+      await browser.post('/fx/agenda'),
+      await browser.get('/fx/metas'),
+      await browser.get('/fx/ver-metas'),
+    ].map(outcome);
+
+  expect(await all()).toEqual(['201', '403 FORBIDDEN', '200']);
+  signedIn({}, 'OWNER');
+  expect(await all()).toEqual(['201', '200', '200']);
+  signedIn({}, 'RECEPTION');
+  expect(await all()).toEqual(['201', '403 FORBIDDEN', '403 FORBIDDEN']);
+});
+
+it('a equipe da plataforma não entra nas rotas das clínicas, nem o contrário', async () => {
+  expect(outcome(await browser.get('/fx/plataforma'))).toBe('403 FORBIDDEN');
+  signedIn(staff('ATTENDANT'));
+  expect(outcome(await browser.get('/fx/plataforma'))).toBe('403 FORBIDDEN');
+  signedIn(staff('SUPER_ADMIN'));
+  expect((await browser.get('/fx/plataforma')).body).toEqual({
+    kind: 'request',
+    userId: USER,
+    platformRole: 'SUPER_ADMIN',
+  });
+  expect(outcome(await browser.get('/fx/ver-metas'))).toBe('403 FORBIDDEN');
+});
+
+it.each([
+  ['CHANGE_PASSWORD', '403 PASSWORD_CHANGE_REQUIRED'],
+  ['SETUP_TWO_FACTOR', '403 TWO_FACTOR_SETUP_REQUIRED'],
+] as const)('com %s, o banco também nega', async (pending, expected) => {
+  signedIn({ ...staff('SUPER_ADMIN'), pending });
+  expect(outcome(await browser.get('/fx/plataforma'))).toBe(expected);
+  expect((await browser.get('/fx/publica')).body).toEqual({
+    kind: 'request',
+    userId: USER,
+  });
+});
+
+it('sem clínica escolhida, só as rotas da conta', async () => {
+  signedIn({ active: null, permissions: null, pending: 'CHOOSE_CLINIC' });
+  expect(outcome(await browser.get('/fx/logada'))).toBe('200');
+  expect(outcome(await browser.get('/fx/ver-metas'))).toBe(
+    '403 CLINIC_REQUIRED',
+  );
+});

@@ -17,6 +17,21 @@ import {
   withTestAppRole,
 } from '../integration/test-database';
 
+/**
+ * O login da API de teste. As chaves são fixas e só valem aqui. O Resend e o
+ * captcha ficam desligados, mesmo com as chaves no `.env`: um teste não manda
+ * e-mail de verdade. Os e-mails saem no terminal.
+ */
+export const TEST_AUTH_ENV = {
+  JWT_SECRET: 'chave-dos-testes-que-nao-vale-em-outro-lugar',
+  JWT_SECRET_PREVIOUS: '',
+  TWO_FACTOR_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
+  BCRYPT_ROUNDS: '4',
+  RESEND_API_KEY: '',
+  RESEND_WEBHOOK_SECRET: '',
+  TURNSTILE_SECRET_KEY: '',
+};
+
 type Env = Record<string, string | undefined>;
 
 export const DEFAULT_TEST_API_PORT = 3012;
@@ -69,12 +84,15 @@ export function testApiPort(env: Env = process.env): number {
  */
 export function testApiEnv(testDatabaseUrl: string, env: Env): Env {
   assertTestDatabaseUrl(testDatabaseUrl);
+  const origin = env.TEST_CORS_ORIGIN?.trim() || DEFAULT_TEST_CORS_ORIGIN;
   return {
     ...env,
+    ...TEST_AUTH_ENV,
     PORT: String(testApiPort(env)),
     DATABASE_URL: withTestAppRole(testDatabaseUrl),
     DIRECT_URL: testDatabaseUrl,
-    CORS_ORIGIN: env.TEST_CORS_ORIGIN?.trim() || DEFAULT_TEST_CORS_ORIGIN,
+    CORS_ORIGIN: origin,
+    APP_URL: origin.split(',')[0].trim(),
   };
 }
 

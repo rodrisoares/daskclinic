@@ -91,7 +91,11 @@ describe('API de teste', () => {
       const send = (code: string) =>
         call('/api/client-errors', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Request-Id': code },
+          headers: {
+            origin: DEFAULT_TEST_CORS_ORIGIN,
+            'Content-Type': 'application/json',
+            'X-Request-Id': code,
+          },
           body: JSON.stringify({
             message: 'quebrou para ana@clinica.com',
             path: '/app/agenda',

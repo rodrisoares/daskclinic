@@ -29,6 +29,13 @@ export const RLS_CATALOG = {
   ErrorLogUser: 'PO',
   RateLimitHit: 'T',
   CspViolation: 'PO',
+  User: 'U',
+  UserTwoFactor: 'U',
+  Session: 'U',
+  Clinic: 'CP',
+  ClinicMember: 'CP',
+  EmailLog: 'PO',
+  EmailSuppression: 'PO',
 } as const satisfies Record<Prisma.ModelName, RlsTableType>;
 
 /**
@@ -38,7 +45,7 @@ export const RLS_CATALOG = {
  */
 export const RLS_KEY_COLUMNS: Readonly<
   Partial<Record<Prisma.ModelName, string>>
-> = {};
+> = { Clinic: 'id' };
 
 /**
  * Tabelas com regra própria, no lugar da política do tipo, e as políticas
@@ -48,7 +55,25 @@ export const RLS_KEY_COLUMNS: Readonly<
  */
 export const RLS_OWN_RULES: Readonly<
   Partial<Record<Prisma.ModelName, readonly RlsPolicy[]>>
-> = {};
+> = {
+  // A pessoa, a plataforma e quem está na mesma clínica ativa leem. Só a
+  // própria pessoa grava.
+  User: [
+    {
+      name: 'rls_read',
+      cmd: 'SELECT',
+      using:
+        '((id = app_user_id()) OR (app_platform_role() IS NOT NULL) OR (EXISTS ( SELECT 1 FROM "ClinicMember" m WHERE ((m."userId" = "User".id) AND (m."clinicId" = app_clinic_id())))))',
+      check: null,
+    },
+    {
+      name: 'rls_write',
+      cmd: 'ALL',
+      using: '(id = app_user_id())',
+      check: '(id = app_user_id())',
+    },
+  ],
+};
 
 /**
  * Tabelas só de inclusão, como a auditoria. A migration chama o

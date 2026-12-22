@@ -1,4 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
+import { Public } from '../../common/access/access.decorators';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { type HealthReport, HealthService } from './health.service';
@@ -11,6 +12,7 @@ import { type HealthReport, HealthService } from './health.service';
  * - `GET /api/health/live` (vida): o processo responde, sem tocar no banco,
  *   para a hospedagem não reiniciar a API quando quem caiu foi o banco.
  */
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly health: HealthService) {}

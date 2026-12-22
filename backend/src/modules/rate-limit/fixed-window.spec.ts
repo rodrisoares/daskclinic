@@ -20,6 +20,19 @@ describe('FixedWindowCounter', () => {
     expect(counter.hit('b', 1000, 1).count).toBe(2);
   });
 
+  it('o peek não conta, e o resetPrefix solta um grupo', () => {
+    const counter = new FixedWindowCounter();
+    counter.hit('ana 1', 1000, 0);
+    counter.hit('ana 2', 1000, 0);
+    counter.hit('bia 1', 1000, 0);
+
+    expect(counter.peek('ana 1', 999)?.count).toBe(1);
+    expect(counter.peek('ana 1', 1000)).toBeUndefined();
+    counter.resetPrefix('ana ');
+    expect(counter.peek('ana 1', 0)).toBeUndefined();
+    expect(counter.size).toBe(1);
+  });
+
   it('o prune tira só as vencidas', () => {
     const counter = new FixedWindowCounter();
     counter.hit('curta', 10, 0);

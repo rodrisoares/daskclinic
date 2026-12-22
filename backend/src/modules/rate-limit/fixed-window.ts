@@ -32,9 +32,22 @@ export class FixedWindowCounter {
     return { ...next };
   }
 
+  /** A janela em andamento de uma chave, sem contar nada. */
+  peek(key: string, now: number): WindowState | undefined {
+    const current = this.windows.get(key);
+    return current && current.resetAt > now ? { ...current } : undefined;
+  }
+
   /** Esquece uma chave (o login que deu certo zera as falhas). */
   reset(key: string): void {
     this.windows.delete(key);
+  }
+
+  /** Esquece todas as chaves com este começo. */
+  resetPrefix(prefix: string): void {
+    for (const key of this.windows.keys()) {
+      if (key.startsWith(prefix)) this.windows.delete(key);
+    }
   }
 
   /** Tira as janelas que já acabaram. */

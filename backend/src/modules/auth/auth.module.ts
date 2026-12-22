@@ -1,0 +1,44 @@
+import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { EmailModule } from '../email/email.module';
+import { AccessGuard } from './access.guard';
+import { AuthController } from './auth.controller';
+import { ConfirmationService } from './confirmation.service';
+import { LoginAttemptsService } from './login-attempts.service';
+import { LoginService } from './login.service';
+import { PasswordController } from './password.controller';
+import { PasswordHasher } from './password-hasher';
+import { PasswordService } from './password.service';
+import { SecurityNotifier } from './security-notifier';
+import { SessionService } from './session.service';
+import { TokenService } from './token.service';
+import { TurnstileService } from './turnstile.service';
+import { LoginTicketService } from './two-factor/login-ticket.service';
+import { TwoFactorController } from './two-factor/two-factor.controller';
+import { TwoFactorService } from './two-factor/two-factor.service';
+
+/**
+ * O login e o guard de acesso, que vale para todas as rotas. Entra no
+ * `AppModule` antes do limite de tentativas: a regra por pessoa precisa saber
+ * quem ela é.
+ */
+@Module({
+  imports: [JwtModule.register({}), EmailModule],
+  controllers: [AuthController, PasswordController, TwoFactorController],
+  providers: [
+    TokenService,
+    SessionService,
+    PasswordHasher,
+    LoginAttemptsService,
+    TurnstileService,
+    LoginTicketService,
+    SecurityNotifier,
+    ConfirmationService,
+    TwoFactorService,
+    LoginService,
+    PasswordService,
+    { provide: APP_GUARD, useClass: AccessGuard },
+  ],
+})
+export class AuthModule {}

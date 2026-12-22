@@ -24,6 +24,45 @@ export const ErrorCode = {
   INTERNAL_ERROR: 'INTERNAL_ERROR',
   /** A API está no ar, mas uma peça dela (o banco) não respondeu. */
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
+
+  /** E-mail ou senha errados. `details.captchaRequired` avisa da próxima. */
+  INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
+  /** Login bloqueado. `details`: `unlockAt`, `retryInSeconds`, `supportCode`. */
+  LOGIN_LOCKED: 'LOGIN_LOCKED',
+  /** Falta a verificação de robô, ou ela não valeu. */
+  CAPTCHA_REQUIRED: 'CAPTCHA_REQUIRED',
+  /** Senha certa, mas sem acesso: conta ou vínculos desativados. */
+  ACCOUNT_DISABLED: 'ACCOUNT_DISABLED',
+  /** A senha temporária venceu. `details`: `expiredAt`, `setByName`, `clinicName`. */
+  TEMP_PASSWORD_EXPIRED: 'TEMP_PASSWORD_EXPIRED',
+  /** A sessão acabou: volta para o login. */
+  SESSION_ENDED: 'SESSION_ENDED',
+  /** Outra aba acabou de renovar a sessão: basta repetir o pedido. */
+  REFRESH_ROTATED: 'REFRESH_ROTATED',
+  /** O pedido não veio do nosso front, ou sem o `X-CSRF-Token` da sessão. */
+  CSRF_INVALID: 'CSRF_INVALID',
+  /** Falta trocar a senha temporária antes de usar o sistema. */
+  PASSWORD_CHANGE_REQUIRED: 'PASSWORD_CHANGE_REQUIRED',
+  /** Falta configurar o 2FA antes de usar o sistema. */
+  TWO_FACTOR_SETUP_REQUIRED: 'TWO_FACTOR_SETUP_REQUIRED',
+  /** Falta escolher a clínica. */
+  CLINIC_REQUIRED: 'CLINIC_REQUIRED',
+  /** A senha pedida para confirmar uma ação está errada. */
+  INVALID_PASSWORD: 'INVALID_PASSWORD',
+  /** A senha nova é igual à atual. */
+  PASSWORD_REUSED: 'PASSWORD_REUSED',
+  /** O link de redefinição venceu ou já foi usado. */
+  RESET_LINK_INVALID: 'RESET_LINK_INVALID',
+  /** A etapa do código acabou: volta para a senha. */
+  TWO_FACTOR_TICKET_INVALID: 'TWO_FACTOR_TICKET_INVALID',
+  /** Código errado ou já usado. No login, `details.attemptsLeft`. */
+  TWO_FACTOR_CODE_INVALID: 'TWO_FACTOR_CODE_INVALID',
+  /** A ativação venceu ou foi reaberta em outra aba. */
+  TWO_FACTOR_SETUP_MISSING: 'TWO_FACTOR_SETUP_MISSING',
+  TWO_FACTOR_ALREADY_ENABLED: 'TWO_FACTOR_ALREADY_ENABLED',
+  TWO_FACTOR_NOT_ENABLED: 'TWO_FACTOR_NOT_ENABLED',
+  /** O 2FA desta conta é obrigatório e não pode ser desligado. */
+  TWO_FACTOR_MANDATORY: 'TWO_FACTOR_MANDATORY',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -41,6 +80,26 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   RATE_LIMITED: HttpStatus.TOO_MANY_REQUESTS,
   INTERNAL_ERROR: HttpStatus.INTERNAL_SERVER_ERROR,
   SERVICE_UNAVAILABLE: HttpStatus.SERVICE_UNAVAILABLE,
+  INVALID_CREDENTIALS: HttpStatus.UNAUTHORIZED,
+  LOGIN_LOCKED: HttpStatus.TOO_MANY_REQUESTS,
+  CAPTCHA_REQUIRED: HttpStatus.BAD_REQUEST,
+  ACCOUNT_DISABLED: HttpStatus.FORBIDDEN,
+  TEMP_PASSWORD_EXPIRED: HttpStatus.FORBIDDEN,
+  SESSION_ENDED: HttpStatus.UNAUTHORIZED,
+  REFRESH_ROTATED: HttpStatus.CONFLICT,
+  CSRF_INVALID: HttpStatus.FORBIDDEN,
+  PASSWORD_CHANGE_REQUIRED: HttpStatus.FORBIDDEN,
+  TWO_FACTOR_SETUP_REQUIRED: HttpStatus.FORBIDDEN,
+  CLINIC_REQUIRED: HttpStatus.FORBIDDEN,
+  INVALID_PASSWORD: HttpStatus.BAD_REQUEST,
+  PASSWORD_REUSED: HttpStatus.BAD_REQUEST,
+  RESET_LINK_INVALID: HttpStatus.BAD_REQUEST,
+  TWO_FACTOR_TICKET_INVALID: HttpStatus.UNAUTHORIZED,
+  TWO_FACTOR_CODE_INVALID: HttpStatus.BAD_REQUEST,
+  TWO_FACTOR_SETUP_MISSING: HttpStatus.CONFLICT,
+  TWO_FACTOR_ALREADY_ENABLED: HttpStatus.CONFLICT,
+  TWO_FACTOR_NOT_ENABLED: HttpStatus.CONFLICT,
+  TWO_FACTOR_MANDATORY: HttpStatus.FORBIDDEN,
 };
 
 /** O código de um status quando a exceção não traz um próprio. */

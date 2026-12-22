@@ -27,6 +27,13 @@ describe('resolveAppVersion', () => {
     expect(resolveAppVersion({ APP_VERSION: '  ' }, none)).toBe('dev');
   });
 
+  it('lê a do package.json da pasta em que a API roda', () => {
+    expect(resolveAppVersion({})).toMatch(/^\d+\.\d+\.\d+/);
+    const cwd = jest.spyOn(process, 'cwd').mockReturnValue('/nao-existe');
+    expect(resolveAppVersion({})).toBe('dev');
+    cwd.mockRestore();
+  });
+
   it('corta no tamanho da coluna de versão', () => {
     expect(resolveAppVersion({ APP_VERSION: 'x'.repeat(60) }, none)).toBe(
       'x'.repeat(40),

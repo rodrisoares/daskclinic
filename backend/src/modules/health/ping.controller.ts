@@ -1,4 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
+import { Public } from '../../common/access/access.decorators';
 import { type CheckStatus, HealthService } from './health.service';
 
 /**
@@ -6,6 +7,7 @@ import { type CheckStatus, HealthService } from './health.service';
  * 200 sempre que o processo responde, e o `db` diz se o banco respondeu:
  * assim o front separa "fora do ar" de "com problema".
  */
+@Public()
 @Controller('ping')
 export class PingController {
   constructor(private readonly health: HealthService) {}

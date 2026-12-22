@@ -30,11 +30,18 @@ describe('testApiEnv', () => {
       DIRECT_URL: DEV_DB,
       CORS_ORIGIN: 'http://localhost:5173',
       LOG_LEVEL: 'debug',
+      RESEND_API_KEY: 're_de_verdade',
+      TURNSTILE_SECRET_KEY: 'de-verdade',
+      APP_URL: 'https://app.exemplo.com.br',
     });
 
     expect(env.PORT).toBe('3012');
     expect(env.CORS_ORIGIN).toBe('http://localhost:5183');
     expect(env.LOG_LEVEL).toBe('debug');
+    // Um teste não manda e-mail de verdade, e os links abrem o front de teste.
+    expect(env.RESEND_API_KEY).toBe('');
+    expect(env.TURNSTILE_SECRET_KEY).toBe('');
+    expect(env.APP_URL).toBe('http://localhost:5183');
     expect(env.DIRECT_URL).toBe(TEST_DB);
     const url = new URL(env.DATABASE_URL ?? '');
     expect(url.pathname).toBe('/daskclinic_test');

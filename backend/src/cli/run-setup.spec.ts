@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 import { Client } from 'pg';
+import { authConfigProblems } from '../config/auth-config';
 import { applyAppRole } from '../database/apply-app-role';
 import { runMigrations } from '../database/run-migrations';
 import {
@@ -93,12 +94,15 @@ describe('runSetup sem .env', () => {
     const env = parseEnv(envFile());
     const password = new URL(env.DATABASE_URL as string).password;
     expect(password).toHaveLength(32);
+    expect(authConfigProblems(env)).toEqual([]);
     expect(applyAppRole).toHaveBeenCalledWith({
       DATABASE_URL: env.DATABASE_URL,
       DIRECT_URL: env.DIRECT_URL,
     });
     expect(runMigrations).toHaveBeenCalledWith(env.DIRECT_URL);
-    expect(log.mock.calls.join()).not.toContain(password);
+    for (const secret of [password, env.JWT_SECRET]) {
+      expect(log.mock.calls.join()).not.toContain(secret);
+    }
   });
 
   it('cada máquina ganha uma senha', () => {
@@ -148,6 +152,10 @@ describe('runSetup com .env', () => {
     await setup({ DB_PORT: '5434' });
 
     expect(envFile()).toBe(mine);
+    // As chaves do login faltam, e o arquivo é da pessoa: só avisa.
+    expect(log.mock.calls.join()).toContain(
+      'falta JWT_SECRET e TWO_FACTOR_ENCRYPTION_KEY',
+    );
     expect(runMigrations).toHaveBeenCalledWith(
       'postgresql://postgres:b@db:5555/x',
     );

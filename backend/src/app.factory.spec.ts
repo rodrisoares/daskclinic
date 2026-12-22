@@ -8,6 +8,9 @@ import { API_PREFIX, configureApp, createApp } from './app.factory';
 import { ErrorLogService } from './modules/error-log/error-log.service';
 import { HealthService } from './modules/health/health.service';
 import { PrismaService } from './prisma/prisma.service';
+import { TEST_AUTH_ENV } from './test/api/test-api';
+
+Object.assign(process.env, TEST_AUTH_ENV);
 
 @Controller('exemplo')
 class ExampleController {

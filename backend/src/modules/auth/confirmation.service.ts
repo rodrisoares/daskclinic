@@ -1,0 +1,53 @@
+import { Injectable } from '@nestjs/common';
+import { FixedWindowCounter } from '../rate-limit/fixed-window';
+import { sessionEnded } from './auth-messages';
+import type { AuthSession, ClientInfo } from './auth-types';
+import { SecurityNotifier } from './security-notifier';
+import { SessionService } from './session.service';
+
+export const CONFIRMATION_MAX_FAILURES = 5;
+export const CONFIRMATION_WINDOW_MS = 15 * 60_000;
+
+/**
+ * A senha ou o código pedidos de novo, dentro do sistema, para uma ação
+ * sensível. Cinco erros em 15 minutos encerram a sessão: quem achou um
+ * computador aberto não fica tentando.
+ */
+@Injectable()
+export class ConfirmationService {
+  private readonly failures = new FixedWindowCounter();
+
+  constructor(
+    private readonly sessions: SessionService,
+    private readonly notifier: SecurityNotifier,
+  ) {}
+
+  async confirm<T>(
+    auth: AuthSession,
+    client: ClientInfo,
+    check: () => Promise<T | null | false>,
+    refused: () => Error,
+  ): Promise<T> {
+    // Conta antes de conferir, para tentativas juntas não passarem do limite.
+    const { count } = this.failures.hit(
+      auth.user.id,
+      CONFIRMATION_WINDOW_MS,
+      Date.now(),
+    );
+    const result = count <= CONFIRMATION_MAX_FAILURES && (await check());
+    if (result) {
+      this.failures.reset(auth.user.id);
+      return result;
+    }
+    if (count < CONFIRMATION_MAX_FAILURES) throw refused();
+    const ended = await this.sessions.revoke(
+      auth.user.id,
+      auth.sessionId,
+      'confirmation_failures',
+    );
+    if (ended) {
+      this.notifier.notify('confirmation-attempts', auth.user.email, client);
+    }
+    throw sessionEnded();
+  }
+}

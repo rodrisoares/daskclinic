@@ -9,6 +9,7 @@ import {
   runAsSystem,
   runAsUser,
 } from '../../common/context/request-context';
+import { Public } from '../../common/access/access.decorators';
 import { describeException } from '../../common/errors/describe-exception';
 import { resetAppVersionCache } from '../../config/app-version';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -372,6 +373,7 @@ describe('registro de erros no banco', () => {
   });
 });
 
+@Public()
 @Controller('quebra')
 class BrokenController {
   @Get(':id')

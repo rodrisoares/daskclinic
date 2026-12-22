@@ -1,5 +1,6 @@
 import { Body, Controller, HttpCode, Logger, Post, Req } from '@nestjs/common';
 import type { FastifyRequest } from 'fastify';
+import { Public } from '../../common/access/access.decorators';
 import { currentRequestContext } from '../../common/context/request-context';
 import { maskPathIds } from '../../common/logging/mask-path';
 import { requestIdOf } from '../../common/logging/request-id';
@@ -23,6 +24,7 @@ const KIND_LABELS: Record<ClientErrorKind, string> = {
  * que quebrou pode estar fora do login. O código que a pessoa vê na tela chega
  * no `X-Request-Id`, e por ele se acham o log e o registro.
  */
+@Public({ identify: true })
 @Controller('client-errors')
 export class ClientErrorsController {
   private readonly logger = new Logger('Erros');

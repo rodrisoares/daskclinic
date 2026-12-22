@@ -7,6 +7,7 @@
  */
 import { resolve } from 'node:path';
 import { loadEnvFile } from '../../config/env-file';
+import { TEST_AUTH_ENV } from '../api/test-api';
 import { resolveTestDatabaseUrl } from './test-database';
 
 loadEnvFile(resolve(__dirname, '..', '..', '..', '.env'));
@@ -15,3 +16,4 @@ const url = resolveTestDatabaseUrl(process.env);
 process.env.TEST_DATABASE_URL = url;
 process.env.DATABASE_URL = url;
 process.env.DIRECT_URL = url;
+Object.assign(process.env, TEST_AUTH_ENV);

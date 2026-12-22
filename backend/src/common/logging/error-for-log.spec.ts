@@ -41,3 +41,19 @@ describe('errorForLog', () => {
     expect(safe.message).toBe('falhou para [email], CPF [cpf], tel [phone]');
   });
 });
+
+describe('errorForLog, formas raras', () => {
+  it('o que foi lançado sem ser um erro vira texto', () => {
+    expect(errorForLog('caiu')).toEqual({ message: 'caiu' });
+  });
+
+  it('erro do Prisma sem cabeçalho ou sem pilha', () => {
+    const err = new Error('só a causa');
+    err.name = 'PrismaClientValidationError';
+    err.stack = undefined;
+    expect(errorForLog(err)).toEqual({
+      message: 'só a causa',
+      stack: 'PrismaClientValidationError: só a causa',
+    });
+  });
+});

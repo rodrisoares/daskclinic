@@ -9,6 +9,7 @@ import {
   connectionTarget,
   describeConnectionError,
 } from '../database/connection-error';
+import { missingSecrets } from '../config/secrets';
 import { databaseName, parseDatabaseUrl } from '../database/database-url';
 import { runMigrations } from '../database/run-migrations';
 
@@ -21,10 +22,10 @@ const WAIT_MS = 60_000;
 const RETRY_MS = 1_000;
 
 type Env = Record<string, string | undefined>;
-interface DatabaseUrls {
+type DatabaseUrls = {
   DATABASE_URL: string;
   DIRECT_URL: string;
-}
+};
 
 /** As URLs do banco do Docker, com a senha da API sorteada. */
 export function composeUrls(
@@ -43,14 +44,20 @@ export function composeUrls(
   };
 }
 
-/** O `.env.example` com as duas URLs preenchidas. O resto fica igual. */
-export function fillEnvExample(example: string, urls: DatabaseUrls): string {
-  return Object.entries(urls).reduce((text, [name, url]) => {
+/**
+ * O `.env.example` com as URLs e as chaves do login preenchidas. O resto fica
+ * igual.
+ */
+export function fillEnvExample(
+  example: string,
+  values: DatabaseUrls & { [name: string]: string },
+): string {
+  return Object.entries(values).reduce((text, [name, value]) => {
     const line = new RegExp(`^${name}=.*$`, 'm');
     if (!line.test(text)) {
       throw new Error(`O .env.example não tem a linha ${name}=.`);
     }
-    return text.replace(line, () => `${name}="${url}"`);
+    return text.replace(line, () => `${name}="${value}"`);
   }, example);
 }
 
@@ -128,13 +135,19 @@ export async function runSetup({
   if (existsSync(envPath)) {
     loadEnvFile(envPath, values);
     log('o backend/.env já existe e fica como está.');
+    const missing = Object.keys(missingSecrets(values));
+    if (missing.length > 0) {
+      log(
+        `atenção: falta ${missing.join(' e ')} no backend/.env, e a API não sobe sem isso. Rode "npm run secrets".`,
+      );
+    }
   } else {
     // A porta sai do mesmo lugar em que o Docker Compose a lê.
     const compose: Env = { DB_PORT: env.DB_PORT };
     loadEnvFile(resolve(backendRoot, '..', '.env'), compose);
     const urls = composeUrls(compose.DB_PORT?.trim() || COMPOSE_DEFAULT_PORT);
     const example = readFileSync(resolve(backendRoot, '.env.example'), 'utf8');
-    created = fillEnvExample(example, urls);
+    created = fillEnvExample(example, { ...urls, ...missingSecrets({}) });
     Object.assign(values, urls);
   }
 
@@ -152,7 +165,9 @@ export async function runSetup({
   // próxima tentativa.
   if (created !== null) {
     writeFileSync(envPath, created, { flag: 'wx', mode: 0o600 });
-    log('backend/.env criado, com uma senha sorteada para a API.');
+    log(
+      'backend/.env criado, com a senha do banco e as chaves do login sorteadas.',
+    );
   }
   log(await applyAppRole(values));
   runMigrations(directUrl);

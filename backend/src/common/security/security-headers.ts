@@ -55,7 +55,7 @@ export function registerCors(
     origin: corsOrigins(env),
     credentials: true,
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'X-Request-Id'],
+    allowedHeaders: ['Content-Type', 'X-Request-Id', 'X-CSRF-Token'],
     // O que o front lê de uma resposta: o ID do erro e a espera do 429.
     exposedHeaders: [REQUEST_ID_HEADER, 'retry-after'],
     // Sem isto, um OPTIONS incompleto sairia em texto, fora do formato comum.

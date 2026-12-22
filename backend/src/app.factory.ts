@@ -1,4 +1,5 @@
 import type { NestApplicationOptions, Type } from '@nestjs/common';
+import fastifyCookie from '@fastify/cookie';
 import { NestFactory } from '@nestjs/core';
 import {
   FastifyAdapter,
@@ -75,6 +76,7 @@ export function configureApp(app: NestFastifyApplication): void {
   registerRequestContext(app);
   registerSecurityHeaders(app);
   registerCors(app);
+  registerCookies(app);
   // Depois dos cabeçalhos, para o 429 sair com eles.
   const rateLimit = optionalService(app, RateLimitService);
   if (rateLimit) registerGeneralRateLimit(app, rateLimit);
@@ -83,6 +85,15 @@ export function configureApp(app: NestFastifyApplication): void {
   app.useGlobalFilters(
     new ApiExceptionFilter(optionalService(app, ErrorLogService)),
   );
+}
+
+/** Lê e grava os cookies da sessão. */
+function registerCookies(app: NestFastifyApplication): void {
+  // Os tipos do Fastify do Nest não batem com os da raiz.
+  void app
+    .getHttpAdapter()
+    .getInstance()
+    .register(fastifyCookie as unknown as Parameters<typeof app.register>[0]);
 }
 
 /** Um serviço, quando o módulo dele está na aplicação. */
@@ -104,7 +115,8 @@ export async function createApp(
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     createFastifyAdapter(),
-    { bufferLogs: true, ...options },
+    // O corpo cru confere a assinatura dos avisos do Resend.
+    { bufferLogs: true, rawBody: true, ...options },
   );
   // O log do Nest (subida, erros) passa pelo mesmo pino das requisições.
   app.useLogger(app.get(PinoLogger));

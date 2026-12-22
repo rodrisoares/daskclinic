@@ -4,7 +4,7 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '@prisma/client';
+import { type Prisma, PrismaClient } from '@prisma/client';
 import { appRoleProblem, type RoleFlags } from '../database/app-role';
 import {
   type ConnectionTarget,
@@ -34,6 +34,19 @@ export const TRANSACTION_MAX_WAIT_MS = 5_000;
  * DIRECT_URL e não entram nele.
  */
 export const DEFAULT_STATEMENT_TIMEOUT_MS = 30_000;
+
+/**
+ * Os campos secretos da conta, que não saem em consulta nenhuma, nem quando a
+ * conta vem dentro de outro registro. Quem confere a senha pede o campo por
+ * nome, no `select`.
+ */
+export const OMITTED_FIELDS = {
+  user: { passwordHash: true, passwordResetTokenHash: true },
+} as const;
+
+type ClientOptions = Prisma.PrismaClientOptions & {
+  omit: typeof OMITTED_FIELDS;
+};
 
 type Env = Record<string, string | undefined>;
 
@@ -95,7 +108,7 @@ export function requireDatabaseUrl(env: Env = process.env): string {
  */
 @Injectable()
 export class PrismaService
-  extends PrismaClient
+  extends PrismaClient<ClientOptions>
   implements OnModuleInit, OnApplicationShutdown
 {
   /** Usuário, host, porta e banco da URL, para as mensagens. Sem a senha. */
@@ -108,6 +121,7 @@ export class PrismaService
         connectionString: withUtcSession(url),
         ...poolOptions(),
       }),
+      omit: OMITTED_FIELDS,
       transactionOptions: { maxWait: TRANSACTION_MAX_WAIT_MS },
     });
     this.target = connectionTarget(new URL(url));

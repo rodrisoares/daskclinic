@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 import { loggerParams } from './common/logging/logger-options';
+import { AuthModule } from './modules/auth/auth.module';
 import { CspReportModule } from './modules/csp-report/csp-report.module';
 import { ErrorLogModule } from './modules/error-log/error-log.module';
 import { HealthModule } from './modules/health/health.module';
@@ -14,6 +15,8 @@ import { PrismaModule } from './prisma/prisma.module';
     LoggerModule.forRootAsync({ useFactory: () => loggerParams() }),
     PrismaModule,
     ErrorLogModule,
+    // Antes do limite de tentativas, que pode contar por pessoa.
+    AuthModule,
     RateLimitModule,
     HealthModule,
     CspReportModule,

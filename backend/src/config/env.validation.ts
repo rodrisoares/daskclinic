@@ -1,5 +1,6 @@
 import { requireDatabaseUrl } from '../prisma/prisma.service';
 import { corsOrigins } from './cors-origins';
+import { authConfigProblems } from './auth-config';
 import { resolvePort } from './port';
 import { timeZoneProblem } from './timezone';
 import { trustedProxies } from './trust-proxy';
@@ -104,6 +105,8 @@ export function validateEnv(env: Env = process.env): AppConfig {
       `APP_VERSION passa de ${APP_VERSION_MAX} caracteres. Use a tag ou o hash curto da versão.`,
     );
   }
+
+  problems.push(...authConfigProblems(env));
 
   const tz = timeZoneProblem(env);
   if (tz) problems.push(tz);
