@@ -79,6 +79,14 @@ O `npm run setup` faz três coisas:
 
 Ele termina com `[setup] pronto`. Se o `.env` já existir, ele não muda nada no arquivo.
 
+Depois, ponha os dados de exemplo:
+
+```powershell
+npm run seed
+```
+
+Por enquanto ele só confere o banco e avisa que `ainda não há dados de exemplo nesta versão`: está certo. Quando houver, rodar de novo volta os exemplos ao original e não mexe no que você cadastrou.
+
 ## 5. Subir a API
 
 Ainda na pasta `backend`:
@@ -121,6 +129,7 @@ docker compose up -d --wait
 cd backend
 npm ci
 npm run setup
+npm run seed
 cd ..\frontend
 npm ci
 ```
@@ -136,6 +145,7 @@ docker compose down -v
 docker compose up -d --wait
 cd backend
 npm run setup
+npm run seed
 ```
 
 ## Problemas comuns
@@ -178,6 +188,10 @@ A 3002 ou a 5173 já está ocupada, quase sempre por outra janela em que o proje
 ### A tela diz "Sem conexão com o servidor"
 
 A API não está no ar, ou ainda está subindo. Confira a janela do passo 5 e o endereço <http://localhost:3002/api/health>.
+
+### O `npm run seed` diz "Faltam migrations neste banco"
+
+O projeto foi atualizado, e o banco ainda não. Na pasta `backend`, rode `npm run setup` e depois `npm run seed` de novo.
 
 ### Outra coisa
 

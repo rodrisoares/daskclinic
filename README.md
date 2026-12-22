@@ -41,6 +41,7 @@ docker compose up -d --wait
 cd backend
 npm ci
 npm run setup
+npm run seed
 ```
 
 O `setup` cria o `backend/.env` com uma senha sorteada, cria o papel da API e aplica as migrations. Ele pode rodar de novo e nunca muda um `.env` que já existe. Se a porta 5432 estiver ocupada, ponha `DB_PORT=5434` num `.env` na raiz antes de começar.
@@ -60,6 +61,10 @@ npx prisma migrate deploy
 ```
 
 O `db:role` cria o papel `daskclinic_app`, sem superusuário, com a senha da `DATABASE_URL`. O `migrate deploy` aplica as migrations. Os dois podem rodar de novo sem problema.
+
+### Dados de exemplo
+
+O `npm run seed`, em `backend/`, põe no banco os dados fictícios para testar. Hoje ele ainda não tem dados: só confere o banco e avisa. Eles entram junto com cada funcionalidade. Rodar de novo volta os exemplos ao original e não mexe no que foi cadastrado à mão. Ele só grava num banco da própria máquina.
 
 ### Dia a dia
 
@@ -98,7 +103,7 @@ Rodam dentro de `backend/` e de `frontend/`:
 | Formatação (Prettier) | `npm run format` | `npm run format` |
 | Falhas conhecidas nas dependências | `npm run audit` | `npm run audit` |
 
-Para testar pelo navegador sem mexer no banco de desenvolvimento, suba a API de teste, em `backend/`, com `npm run start:test`. Ela usa o banco `daskclinic_test` e a porta 3012, e aceita o front em `http://localhost:5183`. Encerre-a antes de rodar o `npm run test:int`.
+Para testar pelo navegador sem mexer no banco de desenvolvimento, suba a API de teste, em `backend/`, com `npm run start:test`. Ela usa o banco `daskclinic_test`, já com os dados de exemplo, e a porta 3012, e aceita o front em `http://localhost:5183`. Encerre-a antes de rodar o `npm run test:int`.
 
 ## Documentação
 
