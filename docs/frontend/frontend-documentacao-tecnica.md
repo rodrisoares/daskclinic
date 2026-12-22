@@ -114,7 +114,10 @@ frontend/
 | `/escolher-clinica` | para quem tem mais de uma |
 
 - **`useSession()`** (`lib/session/`) traz o `status`, a sessão da API, a pessoa, a clínica e o `destination`: o passo que falta, a tela de antes ou o Início. A raiz e as telas de entrada só mandam para ele. Nas telas de dentro, `usePerson()`.
-- **Ao abrir a página,** o `SessionGate` espera o `GET /auth/session`. Com a API fora, mostra o erro com nova tentativa.
+- **Ao abrir a página,** o `SessionGate` espera o `GET /auth/session`. O que aparece até lá depende da marca `dc_signed_in`, um cookie que só diz se alguém estava conectado neste navegador (`lib/session/signed-in-mark.ts`):
+  - sem a marca, o login aparece na hora, também com a API fora. O "Entrar" espera a leitura da abertura terminar;
+  - com a marca e a API fora, o erro com nova tentativa;
+  - a marca acaba junto com a sessão: ao fechar o navegador ou, com "Manter conectado", depois de 7 dias. Quem decide o acesso é a API.
 - **Acesso vencido (15 min):** o cliente da API renova e repete o pedido, uma vez só para todos os que falharam juntos.
 - **Sessão terminada com o sistema aberto:** vai a `/entrar` com o aviso. A mesma pessoa, na mesma clínica, volta à tela em que estava. Isso fica só na memória: um F5 o apaga.
 - **Duas abas:** cada entrada, saída ou troca muda o `daskclinic:session-signal`, no `localStorage`. A outra aba confere a sessão, ou espera ficar visível, e vai ao Início se a clínica ou a pessoa mudou. De volta à aba depois de 1 minuto, também confere.
@@ -244,7 +247,7 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 570 testes em 32 arquivos.
+- **Hoje:** 577 testes em 32 arquivos.
   - `lib/session/*.test.ts(x)`: a abertura, a sessão que termina, as duas abas, os papéis e as cores.
   - `pages/entry/entry-pages.test.tsx`: cada tela de entrada, com os erros da API.
   - `pages/entry/not-me-page.test.tsx`: o "não fui eu", com o link vencido e o usado.
