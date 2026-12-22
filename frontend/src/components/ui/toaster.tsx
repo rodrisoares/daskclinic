@@ -1,7 +1,10 @@
 import { Toast } from '@base-ui/react/toast';
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/icon';
+import type { IconName } from '@/components/icon';
 import { cn } from '@/lib/utils';
+
+const ICONS: Record<string, IconName> = { error: 'alert', info: 'info' };
 
 function ToastList() {
   const { toasts } = Toast.useToastManager();
@@ -20,12 +23,11 @@ function ToastList() {
           >
             <Toast.Content className="flex items-center gap-3">
               <Icon
-                name={toast.type === 'error' ? 'alert' : 'check'}
+                name={ICONS[toast.type ?? ''] ?? 'check'}
                 strokeWidth={2}
                 className={cn(
-                  toast.type === 'error'
-                    ? 'text-toast-error'
-                    : 'text-toast-success',
+                  toast.type === 'success' && 'text-toast-success',
+                  toast.type === 'error' && 'text-toast-error',
                 )}
               />
               <Toast.Description className="min-w-0 flex-1 wrap-anywhere" />

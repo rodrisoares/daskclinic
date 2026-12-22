@@ -52,6 +52,18 @@ describe('contentSecurityPolicy', () => {
     expect(csp['frame-ancestors']).toEqual(["'none'"]);
   });
 
+  it('o captcha só é liberado quando está ligado', () => {
+    const csp = contentSecurityPolicy({ api: API, dev: false, captcha: true });
+
+    expect(csp).toContain(
+      "script-src 'self' https://challenges.cloudflare.com",
+    );
+    expect(csp).toContain('frame-src https://challenges.cloudflare.com');
+    expect(contentSecurityPolicy({ api: API, dev: false })).not.toContain(
+      'cloudflare',
+    );
+  });
+
   it('no dev, a única folga é o nonce do Vite', () => {
     const {
       'script-src': script,

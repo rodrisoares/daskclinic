@@ -7,11 +7,12 @@ import {
 } from '@/hooks/use-media-query';
 import { findCurrent } from '@/lib/navigation/menu';
 import { PROFILE_MENUS } from '@/lib/navigation/profile-menus';
-import { usePerson } from '@/lib/session/session';
+import { usePerson, useSession } from '@/lib/session/session';
 import { MobileHeader } from './mobile-header';
 import { MobileNav } from './mobile-nav';
 import { Sidebar } from './sidebar';
 import { Topbar } from './topbar';
+import { useFollowClinic } from './use-clinic-switch';
 import { useSidebarCollapsed } from './use-sidebar-collapsed';
 
 /**
@@ -21,11 +22,13 @@ import { useSidebarCollapsed } from './use-sidebar-collapsed';
  */
 export function AppShell() {
   const person = usePerson();
+  const { clinic } = useSession();
   const { pathname } = useLocation();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const isWide = useMediaQuery(WIDE_QUERY);
 
   const menu = PROFILE_MENUS[person.profile];
+  useFollowClinic(menu.home);
   const current = findCurrent(menu, pathname);
   const title = current?.label ?? 'Página não encontrada';
   const [collapsed, setCollapsed] = useSidebarCollapsed(person.id, !isWide);
@@ -62,7 +65,8 @@ export function AppShell() {
           tabIndex={-1}
           className="flex flex-1 flex-col px-3.5 pt-3 pb-[84px] outline-none md:p-6"
         >
-          <Outlet />
+          {/* Cada clínica começa com a tela limpa. */}
+          <Outlet key={clinic?.id} />
         </main>
         {!isDesktop && <MobileNav menu={menu} current={current} />}
       </div>

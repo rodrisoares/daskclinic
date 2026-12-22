@@ -92,8 +92,8 @@ export function typedDate(required?: string) {
   });
 }
 
-export function email(required?: string) {
-  return field(required, MESSAGES.email, (text) => {
+export function email(required?: string, invalid = MESSAGES.email) {
+  return field(required, invalid, (text) => {
     const result = z.email().max(254).safeParse(text.toLowerCase());
     return result.success ? result.data : null;
   });

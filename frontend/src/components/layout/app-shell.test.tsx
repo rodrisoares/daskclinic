@@ -1,5 +1,9 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
+import { apiUrl } from '@/lib/api/api-url';
+import { apiErrorResponse } from '@/test/msw/api-error-response';
+import { server } from '@/test/msw/server';
 import { renderApp } from '@/test/render-app';
 import { setViewportWidth } from '@/test/viewport';
 
@@ -154,8 +158,8 @@ describe('barra do topo', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  it('quem tem mais de uma clínica troca, e a escolha fica', async () => {
-    const { user, unmount } = renderApp('/app/inicio', { as: 'ana' });
+  it('quem tem mais de uma clínica troca, e vai ao Início da nova', async () => {
+    const { user, path, router } = renderApp('/app/vendas', { as: 'ana' });
 
     await user.click(
       screen.getByRole('button', { name: 'Clínica Modelo, trocar de clínica' }),
@@ -163,14 +167,54 @@ describe('barra do topo', () => {
     await user.click(
       await screen.findByRole('button', { name: /Clínica Modelo Jardins/ }),
     );
-    const switched = 'Clínica Modelo Jardins, trocar de clínica';
     expect(
-      await screen.findByRole('button', { name: switched }),
+      await screen.findByRole('button', {
+        name: 'Clínica Modelo Jardins, trocar de clínica',
+      }),
     ).toBeInTheDocument();
-    unmount();
+    expect(path()).toBe('/app/inicio');
+    // Um F5 aqui não repete a troca.
+    expect(router.state.location.state).toBeNull();
+  });
 
-    renderApp('/app/inicio', { as: 'ana' });
-    expect(screen.getByRole('button', { name: switched })).toBeInTheDocument();
+  it('a clínica atual só fecha a lista', async () => {
+    const { user, path } = renderApp('/app/vendas', { as: 'ana' });
+    await user.click(
+      screen.getByRole('button', { name: 'Clínica Modelo, trocar de clínica' }),
+    );
+    const panel = await screen.findByRole('dialog');
+    await user.click(within(panel).getByRole('button', { current: true }));
+    await waitFor(() => expect(panel).not.toBeInTheDocument());
+    expect(path()).toBe('/app/vendas');
+  });
+
+  it('se a troca falha, avisa e fica na mesma clínica', async () => {
+    server.use(
+      http.post(apiUrl('/auth/clinic'), () =>
+        apiErrorResponse(403, 'FORBIDDEN', 'Você não tem mais acesso.'),
+      ),
+    );
+    const { user } = renderApp('/app/inicio', { as: 'ana' });
+    await user.click(
+      screen.getByRole('button', { name: 'Clínica Modelo, trocar de clínica' }),
+    );
+    await user.click(await screen.findByRole('button', { name: /Jardins/ }));
+    // O texto aparece no aviso e no canto que o leitor de tela lê.
+    await screen.findAllByText('Você não tem mais acesso.');
+    expect(
+      screen.getByRole('button', { name: 'Clínica Modelo, trocar de clínica' }),
+    ).toBeInTheDocument();
+  });
+
+  it('"Ver todas as clínicas" abre a escolha', async () => {
+    const { user, path } = renderApp('/app/inicio', { as: 'ana' });
+    await user.click(
+      screen.getByRole('button', { name: 'Clínica Modelo, trocar de clínica' }),
+    );
+    await user.click(
+      await screen.findByRole('link', { name: 'Ver todas as clínicas' }),
+    );
+    expect(path()).toBe('/escolher-clinica');
   });
 
   it('com uma clínica só, o nome não é botão', () => {
@@ -201,8 +245,19 @@ describe('barra do topo', () => {
     );
     await user.click(await screen.findByRole('button', { name: 'Sair' }));
 
-    expect(path()).toBe('/');
-    expect(window.localStorage.getItem('daskclinic:demo-person')).toBeNull();
+    await waitFor(() => expect(path()).toBe('/entrar'));
+    expect(screen.queryByText(/sessão terminou/)).toBeNull();
+  });
+
+  it('sem conexão, o "Sair" avisa e a pessoa continua dentro', async () => {
+    server.use(http.post(apiUrl('/auth/logout'), () => HttpResponse.error()));
+    const { user, path } = renderApp('/app/inicio', { as: 'ana' });
+    await user.click(
+      screen.getByRole('button', { name: 'Sua conta, Ana Lima' }),
+    );
+    await user.click(await screen.findByRole('button', { name: 'Sair' }));
+    await screen.findAllByText(/conex/i);
+    expect(path()).toBe('/app/inicio');
   });
 
   it('a ajuda abre dentro da lista do avatar', async () => {

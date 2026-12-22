@@ -1,6 +1,9 @@
 import { Popover } from '@base-ui/react/popover';
+import { Link } from 'react-router';
+import { ClinicBadge } from '@/components/clinic-badge';
 import { Icon } from '@/components/icon';
 import { usePanelOpen } from '@/hooks/use-panel-open';
+import { ENTRY } from '@/lib/navigation/entry-paths';
 import type { Clinic } from '@/lib/session/session';
 import { cn } from '@/lib/utils';
 import { FloatingPanel } from './floating-panel';
@@ -46,16 +49,17 @@ export function ClinicSwitcher({
         />
       </Popover.Trigger>
       <FloatingPanel
-        label="Suas clínicas"
+        label="Trocar de clínica"
         side="bottom"
         align="start"
         sideOffset={8}
-        className="w-[330px]"
+        className="w-[360px]"
       >
-        <p className="px-2.5 pt-2 pb-1.5 text-xs text-muted-foreground">
-          Suas clínicas
+        <p className="mx-2.5 my-2 text-xs leading-[1.45] text-muted-foreground">
+          Troque sem sair. Cada clínica tem a própria equipe, os próprios avisos
+          e a própria assinatura.
         </p>
-        <ul>
+        <ul className="flex flex-col gap-0.5">
           {clinics.map((item) => {
             const selected = item.id === clinic.id;
             return (
@@ -64,15 +68,16 @@ export function ClinicSwitcher({
                   type="button"
                   aria-current={selected ? 'true' : undefined}
                   onClick={() => {
-                    onSelect(item.id);
                     setOpen(false);
+                    onSelect(item.id);
                   }}
                   className={cn(
                     'flex w-full items-center gap-2.5 rounded-md p-2.5 text-left -outline-offset-2',
                     selected ? 'bg-surface-active' : 'hover:bg-nav-hover',
                   )}
                 >
-                  <span className="flex min-w-0 flex-1 flex-col">
+                  <ClinicBadge clinic={item} />
+                  <span className="flex min-w-0 flex-1 flex-col gap-px">
                     <span
                       className={cn(
                         'font-medium',
@@ -96,6 +101,12 @@ export function ClinicSwitcher({
             );
           })}
         </ul>
+        <Link
+          to={ENTRY.chooseClinic}
+          className="mt-1 block border-t border-overlay-divider p-2.5 text-[13px] font-medium text-link underline -outline-offset-2 hover:no-underline"
+        >
+          Ver todas as clínicas
+        </Link>
       </FloatingPanel>
     </Popover.Root>
   );

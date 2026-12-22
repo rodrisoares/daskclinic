@@ -29,24 +29,34 @@ interface PageOptions {
   api: string;
   /** O servidor de desenvolvimento do Vite, e não o build. */
   dev: boolean;
+  /** O captcha do login está ligado (`VITE_TURNSTILE_SITE_KEY`). */
+  captcha?: boolean;
 }
+
+/** De onde vêm o script e a moldura do Turnstile, da Cloudflare. */
+const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
 
 /**
  * A CSP da página: o que o navegador pode carregar. Nada embutido na página e
  * nada de fora, além da API. Um serviço novo (captcha, mapa, fonte) entra na
  * diretiva dele. Os bloqueios são avisados à API.
  */
-export function contentSecurityPolicy({ api, dev }: PageOptions): string {
+export function contentSecurityPolicy({
+  api,
+  dev,
+  captcha,
+}: PageOptions): string {
+  const turnstile = captcha ? [TURNSTILE_ORIGIN] : [];
   const nonce = dev ? [`'nonce-${DEV_NONCE}'`] : [];
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", ...nonce],
+    'script-src': ["'self'", ...nonce, ...turnstile],
     'style-src': ["'self'", ...nonce],
     'img-src': ["'self'", 'data:', 'blob:', api],
     'font-src': ["'self'"],
     'connect-src': ["'self'", api],
     'object-src': ["'none'"],
-    'frame-src': ["'none'"],
+    'frame-src': captcha ? turnstile : ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
     'frame-ancestors': ["'none'"],

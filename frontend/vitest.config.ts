@@ -12,6 +12,8 @@ export default defineConfig((env) =>
       },
       test: {
         environment: 'jsdom',
+        // O captcha desligado, mesmo com a chave no `.env` da máquina.
+        env: { VITE_TURNSTILE_SITE_KEY: '' },
         setupFiles: ['./src/test/setup.ts'],
         include: ['{src,config}/**/*.{test,spec}.{ts,tsx}'],
         css: true,

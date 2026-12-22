@@ -1,7 +1,12 @@
 import axios, { isAxiosError, isCancel } from 'axios';
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
-import { ApiError, NETWORK_ERROR, TIMEOUT } from './api-error';
+import { ApiError, NETWORK_ERROR, TIMEOUT, isSessionOver } from './api-error';
 import { apiUrl } from './api-url';
+import {
+  getCsrfToken,
+  notifySessionEnded,
+  notifySessionStale,
+} from './session-link';
 
 export const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -41,11 +46,67 @@ const http = axios.create({
   ],
 });
 
+http.interceptors.request.use((config) => {
+  // A API confere em toda gravação que o pedido saiu do próprio front.
+  if (config.method?.toUpperCase() !== 'GET') {
+    config.headers.set('X-CSRF-Token', getCsrfToken());
+  }
+  return config;
+});
+
 http.interceptors.response.use(undefined, (error: unknown) => {
   // Um pedido cancelado (a tela fechou) não é falha.
   if (isCancel(error)) throw error;
   throw toApiError(error);
 });
+
+let renewing: Promise<void> | null = null;
+
+/** Renova a sessão. Vários pedidos juntos esperam a mesma renovação. */
+function renewSession(): Promise<void> {
+  renewing ??= http
+    .request({ method: 'POST', url: '/auth/refresh' })
+    .then(() => undefined)
+    .catch((error: unknown) => {
+      // Outra aba renovou agora mesmo: os cookies novos já valem para esta.
+      if (error instanceof ApiError && error.code === 'REFRESH_ROTATED') return;
+      throw error;
+    })
+    .finally(() => {
+      renewing = null;
+    });
+  return renewing;
+}
+
+/** As recusas de quem entrou, mas tem outro passo antes. */
+const STALE_CODES: ReadonlySet<string> = new Set([
+  'CSRF_INVALID',
+  'PASSWORD_CHANGE_REQUIRED',
+  'TWO_FACTOR_SETUP_REQUIRED',
+  'CLINIC_REQUIRED',
+]);
+
+/** Repete o pedido uma vez, quando só o acesso de 15 minutos venceu. */
+async function withSession<T>(send: () => Promise<T>): Promise<T> {
+  try {
+    try {
+      return await send();
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.code !== 'UNAUTHORIZED') {
+        throw error;
+      }
+      await renewSession();
+      return await send();
+    }
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (isSessionOver(error)) {
+        notifySessionEnded();
+      } else if (STALE_CODES.has(error.code)) notifySessionStale();
+    }
+    throw error;
+  }
+}
 
 /** Traduz a falha do axios. O que não é dele (um defeito nosso) passa igual. */
 export function toApiError(error: unknown): unknown {
@@ -112,8 +173,8 @@ function withWait(message: string, details: unknown): string {
 
 type Options = Pick<AxiosRequestConfig, 'params' | 'signal' | 'timeout'>;
 
-async function request<T>(config: AxiosRequestConfig): Promise<T> {
-  return (await http.request<T>(config)).data;
+function request<T>(config: AxiosRequestConfig): Promise<T> {
+  return withSession(async () => (await http.request<T>(config)).data);
 }
 
 /**

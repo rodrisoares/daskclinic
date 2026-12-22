@@ -5,11 +5,13 @@ import { Link } from 'react-router';
 import { Icon } from '@/components/icon';
 import { UserAvatar } from '@/components/user-avatar';
 import { usePanelOpen } from '@/hooks/use-panel-open';
+import { useSignOut } from '@/hooks/use-sign-out';
 import type { ProfileMenu } from '@/lib/navigation/menu';
 import { useSession } from '@/lib/session/session';
 import type { Person } from '@/lib/session/session';
 import { cn } from '@/lib/utils';
 import { FloatingPanel } from './floating-panel';
+import { useClinicSwitch } from './use-clinic-switch';
 
 interface SectionProps {
   label: string;
@@ -70,7 +72,9 @@ interface AccountMenuProps {
 
 /** A lista do avatar: Meu perfil, Preferências de avisos, Ajuda e Sair. */
 export function AccountMenu({ menu, person, mobile }: AccountMenuProps) {
-  const { clinic, selectClinic, signOut } = useSession();
+  const { clinic } = useSession();
+  const { signOut } = useSignOut();
+  const switchClinic = useClinicSwitch(menu.home);
   const [open, setOpen] = usePanelOpen();
 
   const item = cn(
@@ -126,8 +130,8 @@ export function AccountMenu({ menu, person, mobile }: AccountMenuProps) {
                       type="button"
                       aria-current={selected ? 'true' : undefined}
                       onClick={() => {
-                        selectClinic(option.id);
                         setOpen(false);
+                        switchClinic(option.id);
                       }}
                       className={cn(
                         subItem,

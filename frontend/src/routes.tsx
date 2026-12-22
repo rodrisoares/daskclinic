@@ -6,7 +6,16 @@ import {
 } from '@/components/errors/route-crash';
 import { InternalArea } from '@/components/layout/internal-area';
 import { CLINIC_ROOT, PLATFORM_ROOT } from '@/lib/navigation/profile-menus';
-import { EntryPage } from '@/pages/entry-page';
+import { SessionGate } from '@/components/entry/session-gate';
+import { ENTRY } from '@/lib/navigation/entry-paths';
+import { ChangePasswordPage } from '@/pages/entry/change-password-page';
+import { ChooseClinicPage } from '@/pages/entry/choose-clinic-page';
+import { CodePage } from '@/pages/entry/code-page';
+import { ForgotPasswordPage } from '@/pages/entry/forgot-password-page';
+import { HomeRedirect } from '@/pages/entry/home-redirect';
+import { LoginPage } from '@/pages/entry/login-page';
+import { ResetPasswordPage } from '@/pages/entry/reset-password-page';
+import { SetupTwoFactorPage } from '@/pages/entry/setup-two-factor-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 
 /**
@@ -30,10 +39,23 @@ function internalRoutes(root: string, platform: boolean): RouteObject {
 }
 
 const routes: RouteObject[] = [
-  { path: '/', element: <EntryPage /> },
-  internalRoutes(CLINIC_ROOT, false),
-  internalRoutes(PLATFORM_ROOT, true),
-  { path: '*', element: <Navigate to="/" replace /> },
+  // Quem esqueceu a senha não espera a API dizer se há alguém no sistema.
+  { path: ENTRY.forgotPassword, element: <ForgotPasswordPage /> },
+  { path: ENTRY.resetPassword, element: <ResetPasswordPage /> },
+  {
+    element: <SessionGate />,
+    children: [
+      { path: '/', element: <HomeRedirect /> },
+      { path: ENTRY.login, element: <LoginPage /> },
+      { path: ENTRY.code, element: <CodePage /> },
+      { path: ENTRY.changePassword, element: <ChangePasswordPage /> },
+      { path: ENTRY.setupTwoFactor, element: <SetupTwoFactorPage /> },
+      { path: ENTRY.chooseClinic, element: <ChooseClinicPage /> },
+      internalRoutes(CLINIC_ROOT, false),
+      internalRoutes(PLATFORM_ROOT, true),
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
 ];
 
 /** Todas as rotas, com as de desenvolvimento na frente. */

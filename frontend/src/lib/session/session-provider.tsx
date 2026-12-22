@@ -1,59 +1,240 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { ApiError } from '@/lib/api/api-error';
+import { listenToSession, setCsrfToken } from '@/lib/api/session-link';
+import { ENTRY, PENDING_PATHS } from '@/lib/navigation/entry-paths';
+import { PROFILE_MENUS } from '@/lib/navigation/profile-menus';
 import { readStorage, writeStorage } from '@/lib/storage';
+import { toPerson } from './person';
 import { SessionContext } from './session';
-import type { Person } from './session';
+import type { SessionStatus, SwitchedElsewhere } from './session';
+import { authApi } from './session-api';
+import type { SessionView } from './session-api';
 
-const PERSON_KEY = 'daskclinic:demo-person';
-const clinicKey = (personId: string) => `daskclinic:clinic:${personId}`;
+/** Muda a cada entrada, saída e troca de clínica, para as outras abas saberem. */
+export const SESSION_SIGNAL_KEY = 'daskclinic:session-signal';
+/** De volta à aba depois deste tempo, a sessão é conferida de novo. */
+const RECHECK_AFTER_MS = 60_000;
 
-function currentClinic(person: Person | undefined, clinicId: string | null) {
-  return (
-    person?.clinics.find((clinic) => clinic.id === clinicId) ??
-    person?.clinics[0] ??
-    null
-  );
+const signalOtherTabs = () =>
+  writeStorage(SESSION_SIGNAL_KEY, crypto.randomUUID());
+
+const hasEnded = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 401;
+
+interface State {
+  status: SessionStatus;
+  session: SessionView | null;
+  /** De quem era a sessão que terminou, e a tela em que a pessoa estava. */
+  ended: {
+    userId: string;
+    clinicId: string | null;
+    path: string | null;
+  } | null;
+  switchedElsewhere: SwitchedElsewhere | null;
 }
 
-/**
- * Quem está no sistema. Enquanto não há login, a pessoa é uma das fictícias, que
- * só existem em desenvolvimento. Sem elas, ninguém entra.
- */
-export function SessionProvider({
-  demoPeople,
-  children,
-}: {
-  demoPeople: Person[];
+const OUT: State = {
+  status: 'out',
+  session: null,
+  ended: null,
+  switchedElsewhere: null,
+};
+
+const entered = (session: SessionView, previous: State): State => ({
+  status: 'in',
+  session,
+  // Outra pessoa não herda a tela de quem estava antes.
+  ended: previous.ended?.userId === session.user.id ? previous.ended : null,
+  switchedElsewhere: null,
+});
+
+/** A sessão que a API contou agora, comparada com a que esta aba tinha. */
+function synced(session: SessionView, previous: State): State {
+  const next = entered(session, previous);
+  const before = previous.session;
+  if (!before) return next;
+  if (before.user.id !== session.user.id) {
+    return { ...next, switchedElsewhere: { clinicName: null } };
+  }
+  if (
+    before.activeClinicId === null ||
+    before.activeClinicId === session.activeClinicId
+  ) {
+    return { ...next, switchedElsewhere: previous.switchedElsewhere };
+  }
+  const clinic = session.clinics.find(
+    ({ id }) => id === session.activeClinicId,
+  );
+  return { ...next, switchedElsewhere: { clinicName: clinic?.name ?? null } };
+}
+
+function destinationOf({ session, ended }: State): string {
+  if (!session) return ENTRY.login;
+  if (session.pending) return PENDING_PATHS[session.pending];
+  if (
+    ended?.path &&
+    ended.userId === session.user.id &&
+    ended.clinicId === session.activeClinicId
+  ) {
+    return ended.path;
+  }
+  return PROFILE_MENUS[toPerson(session).profile].home;
+}
+
+interface SessionProviderProps {
+  /** Nos testes, a sessão já lida. Sem ela, a página pergunta à API ao abrir. */
+  initialSession?: SessionView | null;
   children: ReactNode;
-}) {
-  const [personId, setPersonId] = useState(() => readStorage(PERSON_KEY));
-  const person = demoPeople.find((item) => item.id === personId);
-  const [clinicId, setClinicId] = useState(() =>
-    person ? readStorage(clinicKey(person.id)) : null,
+}
+
+/** Quem está no sistema, pela sessão da API, igual em todas as abas. */
+export function SessionProvider({
+  initialSession,
+  children,
+}: SessionProviderProps) {
+  const [state, setState] = useState<State>(() => {
+    if (initialSession === undefined) return { ...OUT, status: 'loading' };
+    return initialSession ? entered(initialSession, OUT) : OUT;
+  });
+  const { session } = state;
+  const checkedAt = useRef(0);
+  /** Sobe a cada mudança feita aqui: uma leitura mais antiga é descartada. */
+  const version = useRef(0);
+
+  // Antes de qualquer pedido das telas de dentro, que rodam os efeitos primeiro.
+  setCsrfToken(session?.csrfToken ?? '');
+
+  const change = useCallback((next: (previous: State) => State) => {
+    version.current += 1;
+    setState(next);
+  }, []);
+
+  const end = useCallback(() => {
+    change((previous) => {
+      if (previous.status === 'loading' || previous.status === 'error') {
+        return OUT;
+      }
+      if (!previous.session) return previous;
+      const { user, activeClinicId } = previous.session;
+      return {
+        ...OUT,
+        ended: { userId: user.id, clinicId: activeClinicId, path: null },
+      };
+    });
+  }, [change]);
+
+  const reload = useCallback(async (required = false) => {
+    checkedAt.current = Date.now();
+    const started = version.current;
+    try {
+      const next = await authApi.session();
+      if (started !== version.current) return;
+      setState((previous) => synced(next, previous));
+    } catch (error) {
+      // O fim da sessão já chegou pelo cliente da API.
+      if (hasEnded(error)) return;
+      // Sem conexão, quem está dentro continua: só a abertura mostra o erro.
+      setState((previous) =>
+        previous.status === 'loading' || required
+          ? { ...OUT, status: 'error' }
+          : previous,
+      );
+    }
+  }, []);
+
+  useEffect(
+    () => listenToSession({ onEnded: end, onStale: () => void reload() }),
+    [end, reload],
   );
 
-  const value = useMemo(
-    () => ({
-      person: person ?? null,
-      clinic: currentClinic(person, clinicId),
-      selectClinic: (id: string) => {
-        if (!person) return;
-        writeStorage(clinicKey(person.id), id);
-        setClinicId(id);
+  const booted = useRef(initialSession !== undefined);
+  useEffect(() => {
+    if (booted.current) {
+      checkedAt.current ||= Date.now();
+      return;
+    }
+    booted.current = true;
+    void reload();
+  }, [reload]);
+
+  // A outra aba avisa pelo armazenamento. Uma aba escondida espera a pessoa
+  // voltar a ela, para o aviso não passar sem ninguém ver.
+  useEffect(() => {
+    let seen = readStorage(SESSION_SIGNAL_KEY);
+    const check = () => {
+      if (document.visibilityState === 'hidden') return;
+      const signal = readStorage(SESSION_SIGNAL_KEY);
+      const changed = signal !== seen;
+      seen = signal;
+      if (changed || Date.now() - checkedAt.current >= RECHECK_AFTER_MS) {
+        void reload();
+      }
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === SESSION_SIGNAL_KEY) check();
+    };
+    window.addEventListener('storage', onStorage);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [reload]);
+
+  const actions = useMemo(() => {
+    const signedIn = (next: SessionView) => {
+      change((previous) => entered(next, previous));
+      checkedAt.current = Date.now();
+      signalOtherTabs();
+    };
+    const forget = () => {
+      change(() => OUT);
+      signalOtherTabs();
+    };
+    return {
+      reload,
+      signedIn,
+      forget,
+      signOut: async () => {
+        await authApi.logout();
+        forget();
       },
-      demoPeople,
-      enterAs: (id: string) => {
-        writeStorage(PERSON_KEY, id);
-        setClinicId(readStorage(clinicKey(id)));
-        setPersonId(id);
+      selectClinic: async (clinicId: string) => {
+        const next = await authApi.selectClinic(clinicId);
+        signedIn(next);
+        return next;
       },
-      signOut: () => {
-        writeStorage(PERSON_KEY, null);
-        setPersonId(null);
-      },
-    }),
-    [person, clinicId, demoPeople],
-  );
+      rememberScreen: (path: string) =>
+        setState((previous) =>
+          previous.ended && !previous.ended.path
+            ? { ...previous, ended: { ...previous.ended, path } }
+            : previous,
+        ),
+      settle: () =>
+        setState((previous) =>
+          previous.ended || previous.switchedElsewhere
+            ? { ...previous, ended: null, switchedElsewhere: null }
+            : previous,
+        ),
+    };
+  }, [change, reload]);
+
+  const value = useMemo(() => {
+    const person = session && toPerson(session);
+    return {
+      ...actions,
+      status: state.status,
+      session,
+      person,
+      clinic:
+        person?.clinics.find(({ id }) => id === session?.activeClinicId) ??
+        null,
+      endedWhileOpen: state.ended !== null,
+      destination: destinationOf(state),
+      switchedElsewhere: state.switchedElsewhere,
+    };
+  }, [actions, session, state]);
 
   return <SessionContext value={value}>{children}</SessionContext>;
 }

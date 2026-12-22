@@ -1,15 +1,22 @@
 import { createContext, useContext } from 'react';
 import type { ProfileKey } from '@/lib/navigation/profile-menus';
+import type { SessionView } from './session-api';
 
 /** As cores de avatar das telas. */
 export type AvatarColor =
   'rosa' | 'azul' | 'verde' | 'lilas' | 'laranja' | 'cinza' | 'agua';
+
+/** As cores do quadrado com as iniciais da clínica. */
+export type ClinicColor = 'azul' | 'verde' | 'roxo';
 
 export interface Clinic {
   id: string;
   name: string;
   /** O papel da pessoa nesta clínica, como aparece no seletor. */
   role: string;
+  initials: string;
+  color: ClinicColor;
+  lastAccessAt: string | null;
 }
 
 export interface Person {
@@ -22,19 +29,48 @@ export interface Person {
   role: string;
   /** A linha embaixo do nome, na lista do avatar. */
   accountLine: string;
+  /** O nome, com o papel e a clínica, no topo das telas de entrada. */
+  entryLine: string;
   /** Vazia para a equipe da plataforma. */
   clinics: Clinic[];
 }
 
+/** `loading` e `error` só existem na abertura da página. */
+export type SessionStatus = 'loading' | 'error' | 'out' | 'in';
+
+export interface SwitchedElsewhere {
+  /** A clínica nova. `null` quando quem mudou foi a pessoa. */
+  clinicName: string | null;
+}
+
 export interface SessionContextValue {
-  /** Quem está usando o sistema, ou `null` fora dele. */
+  status: SessionStatus;
+  /** O que a API contou de quem entrou, ou `null` fora do sistema. */
+  session: SessionView | null;
   person: Person | null;
   clinic: Clinic | null;
-  selectClinic: (clinicId: string) => void;
-  /** As pessoas fictícias da página de entrada. Vazia fora do desenvolvimento. */
-  demoPeople: Person[];
-  enterAs: (personId: string) => void;
-  signOut: () => void;
+  /**
+   * Lê a sessão de novo na API. Com `required`, uma falha abre a tela de erro,
+   * porque a anterior já não vale.
+   */
+  reload: (required?: boolean) => Promise<void>;
+  /** Quem acabou de provar quem é. */
+  signedIn: (session: SessionView) => void;
+  /** Sai. Uma falha de conexão deixa a pessoa dentro. */
+  signOut: () => Promise<void>;
+  /** A sessão acabou por uma ação da própria pessoa, sem o aviso. */
+  forget: () => void;
+  selectClinic: (clinicId: string) => Promise<SessionView>;
+  /** A sessão terminou com o sistema aberto. */
+  endedWhileOpen: boolean;
+  /** Guarda a tela em que a pessoa estava quando a sessão terminou. */
+  rememberScreen: (path: string) => void;
+  /** Esquece o aviso e a tela guardada, já com a pessoa dentro. */
+  settle: () => void;
+  /** Para onde ir agora. */
+  destination: string;
+  /** A pessoa ou a clínica mudou em outra aba, até esta ir ao Início. */
+  switchedElsewhere: SwitchedElsewhere | null;
 }
 
 export const SessionContext = createContext<SessionContextValue | null>(null);

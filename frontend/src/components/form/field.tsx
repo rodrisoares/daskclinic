@@ -69,6 +69,8 @@ interface FieldProps {
   hint?: ReactNode;
   error?: string;
   className?: string;
+  /** Algo maior que uma linha de ajuda, embaixo do campo, como uma lista. */
+  details?: ReactNode;
   /** Recebe os atributos que ligam o campo ao rótulo, à ajuda e ao erro. */
   children: (attributes: ControlAttributes) => ReactNode;
 }
@@ -80,10 +82,15 @@ export function Field({
   hint,
   error,
   className,
+  details,
   children,
 }: FieldProps) {
   const id = useId();
-  const describedBy = [hint && `${id}-hint`, error && `${id}-error`]
+  const describedBy = [
+    hint && `${id}-hint`,
+    details && `${id}-details`,
+    error && `${id}-error`,
+  ]
     .filter(Boolean)
     .join(' ');
   return (
@@ -98,6 +105,7 @@ export function Field({
         'aria-describedby': describedBy || undefined,
       })}
       {hint && <FieldHint id={`${id}-hint`}>{hint}</FieldHint>}
+      {details && <div id={`${id}-details`}>{details}</div>}
       <FieldError id={`${id}-error`} message={error} />
     </div>
   );

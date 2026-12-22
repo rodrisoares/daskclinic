@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { ApiSection } from './api-section';
 import { ButtonsSection } from './buttons-section';
+import { EntrySection } from './entry-section';
 import { FieldsSection } from './fields-section';
 import { NoticesSection } from './notices-section';
 import { StatesSection } from './states-section';
@@ -47,6 +48,13 @@ export const CATALOG: CatalogEntry[] = [
     light: ['vf-r8b-config-servico', 'vf-r7a-meu-perfil', 'vf-r7b-login'],
     dark: ['vf-r11b-estados', 'vf-r11b-servico', 'vf-r11b-meu-perfil'],
     Component: FieldsSection,
+  },
+  {
+    id: 'entrada',
+    title: 'Telas de entrada',
+    light: ['vf-r7b-login', 'vf-r7b-dois-fatores', 'vf-r14b-exige-2fa'],
+    dark: ['vf-r11b-login'],
+    Component: EntrySection,
   },
   {
     id: 'tabela',

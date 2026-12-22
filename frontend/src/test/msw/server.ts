@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { apiUrl } from '@/lib/api/api-url';
+import { SESSIONS } from '../sessions';
 
 /**
  * A API dos testes. Aqui ficam só as respostas que servem a qualquer teste; as
@@ -14,6 +15,15 @@ export const server = setupServer(
       timestamp: '2026-12-21T12:00:00.000Z',
     }),
   ),
+  http.post(
+    apiUrl('/auth/logout'),
+    () => new HttpResponse(null, { status: 204 }),
+  ),
+  // Só a Ana tem mais de uma clínica.
+  http.post(apiUrl('/auth/clinic'), async ({ request }) => {
+    const { clinicId } = (await request.json()) as { clinicId: string };
+    return HttpResponse.json({ ...SESSIONS.ana, activeClinicId: clinicId });
+  }),
   http.post(
     apiUrl('/client-errors'),
     () => new HttpResponse(null, { status: 204 }),

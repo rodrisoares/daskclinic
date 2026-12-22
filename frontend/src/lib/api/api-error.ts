@@ -49,6 +49,11 @@ export class ApiError extends Error {
 
 const UNEXPECTED = 'Ocorreu um erro inesperado. Tente de novo em instantes.';
 
+/** A sessão acabou: a pessoa já vai para o login, que explica. */
+export const isSessionOver = (error: unknown): boolean =>
+  error instanceof ApiError &&
+  (error.code === 'SESSION_ENDED' || error.code === 'UNAUTHORIZED');
+
 /**
  * O texto de um erro para a tela. O de um erro que não veio da API é técnico e
  * fica de fora.

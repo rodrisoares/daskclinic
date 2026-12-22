@@ -3,18 +3,17 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEMO_PEOPLE } from '@/dev/demo-people';
 import { SessionProvider } from '@/lib/session/session-provider';
 import { useSession } from '@/lib/session/session';
 import { server } from '@/test/msw/server';
+import { SESSIONS } from '@/test/sessions';
 import { ApiError, NETWORK_ERROR, TIMEOUT } from './api-error';
 import { apiUrl } from './api-url';
 import { api } from './client';
 import { createQueryClient, shouldRetry } from './query-client';
 import { QueryProvider } from './query-provider';
 
-const multi = DEMO_PEOPLE.find((person) => person.clinics.length > 1)!;
-const [first, second] = multi.clinics;
+const [first, second] = SESSIONS.ana.clinics;
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -53,8 +52,8 @@ function Harness() {
   return (
     <>
       <h1>{clinic?.name ?? 'fora'}</h1>
-      <button onClick={() => selectClinic(second.id)}>trocar</button>
-      <button onClick={signOut}>sair</button>
+      <button onClick={() => void selectClinic(second.id)}>trocar</button>
+      <button onClick={() => void signOut()}>sair</button>
       <button onClick={() => setOpen(!open)}>tela</button>
       {open && <Screen />}
     </>
@@ -62,9 +61,8 @@ function Harness() {
 }
 
 function renderHarness() {
-  window.localStorage.setItem('daskclinic:demo-person', multi.id);
   return render(
-    <SessionProvider demoPeople={DEMO_PEOPLE}>
+    <SessionProvider initialSession={SESSIONS.ana}>
       <QueryProvider>
         <Harness />
       </QueryProvider>
@@ -105,6 +103,7 @@ describe('QueryProvider', () => {
     await screen.findByText(`dados de ${first.name}`);
     click('tela');
     click('sair');
+    await screen.findByText('fora');
     click('tela');
 
     expect(screen.getByText('carregando')).toBeVisible();

@@ -16,11 +16,8 @@ if (!root) {
 
 watchLooseErrors();
 
-// O import dinâmico deixa fora do build as pessoas fictícias e as páginas de
-// desenvolvimento. Com o import comum, iam junto, mesmo sem uso.
-const demoPeople = import.meta.env.DEV
-  ? (await import('./dev/demo-people')).DEMO_PEOPLE
-  : [];
+// O import dinâmico deixa fora do build as páginas de desenvolvimento. Com o
+// import comum, iam junto, mesmo sem uso.
 const devRoutes = import.meta.env.DEV
   ? (await import('./dev/dev-routes')).devRoutes
   : [];
@@ -28,7 +25,7 @@ const devRoutes = import.meta.env.DEV
 createRoot(root).render(
   <StrictMode>
     <AppCrashBoundary>
-      <App demoPeople={demoPeople}>
+      <App>
         <RouterProvider router={createBrowserRouter(appRoutes(devRoutes))} />
       </App>
     </AppCrashBoundary>

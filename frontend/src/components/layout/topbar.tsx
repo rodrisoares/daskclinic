@@ -7,6 +7,7 @@ import { AccountMenu } from './account-menu';
 import { ClinicSwitcher } from './clinic-switcher';
 import { NotificationsPopover } from './notifications';
 import { ThemeToggle } from './theme-toggle';
+import { useClinicSwitch } from './use-clinic-switch';
 
 /** A busca da barra do topo. O campo é o das telas; a procura ainda não existe. */
 function TopbarSearch({ placeholder }: { placeholder: string }) {
@@ -35,14 +36,15 @@ interface TopbarProps {
 
 /** A barra do topo do computador, à vista enquanto a página rola. */
 export function Topbar({ menu, person }: TopbarProps) {
-  const { clinic, selectClinic } = useSession();
+  const { clinic } = useSession();
+  const switchClinic = useClinicSwitch(menu.home);
   return (
     <header className="sticky top-0 z-20 flex min-h-16 flex-none items-center gap-4 border-b border-surface-border bg-surface px-6 py-3">
       {clinic ? (
         <ClinicSwitcher
           clinics={person.clinics}
           clinic={clinic}
-          onSelect={selectClinic}
+          onSelect={switchClinic}
         />
       ) : (
         <span className="inline-flex h-[38px] items-center gap-2 rounded-md bg-surface-active px-3 font-heading text-sm font-semibold whitespace-nowrap text-info-text">

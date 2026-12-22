@@ -45,6 +45,20 @@ const PATHS = {
     'M2.5 12C4 8 7.5 5 12 5s8 3 9.5 7c-1.5 4-5 7-9.5 7s-8-3-9.5-7zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM4 4l16 16',
   sort: 'M8 4v16M8 20l-3.5-3.5M8 20l3.5-3.5M16 20V4M16 4l-3.5 3.5M16 4l3.5 3.5',
   expand: 'M13 17l5-5-5-5M6 17l5-5-5-5',
+  shieldCheck:
+    'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5',
+  lock: 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11',
+  key: 'M14.5 4a5.5 5.5 0 1 1-4.3 8.9L4 19v2H2v-3l6.1-6.1A5.5 5.5 0 0 1 14.5 4zM16 8h.01',
+  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  clock: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 7v5l3 2',
+  redo: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5',
+  hourglass:
+    'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9',
+  logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
+  arrowRight: 'M5 12h14M13 6l6 6-6 6',
+  arrowLeft: 'M19 12H5M11 6l-6 6 6 6',
+  copy: 'M9 9h10v11H9zM5 15V4h10',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
 } as const;
 
 export type IconName = keyof typeof PATHS;

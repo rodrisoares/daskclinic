@@ -29,7 +29,7 @@ export function ApiSection() {
   const sendTooMuch = () =>
     api
       .post('/client-errors', { message: 'x'.repeat(MAX_BODY_BYTES) })
-      .catch((error: unknown) => notify.error(errorMessage(error)));
+      .catch((error: unknown) => notify.apiError(error));
 
   if (broken) return <BrokenScreen />;
   return (

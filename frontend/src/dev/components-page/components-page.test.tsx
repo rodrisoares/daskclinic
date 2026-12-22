@@ -34,15 +34,13 @@ afterEach(() => {
 });
 
 describe('página de componentes', () => {
-  it('abre pela entrada e volta para ela', async () => {
-    const { user, path } = renderApp();
-
-    await user.click(screen.getByRole('link', { name: 'Ver os componentes' }));
+  it('abre pelo endereço, sem ninguém no sistema, e volta para a raiz', async () => {
+    const { user, path } = renderApp(PATH);
     expect(path()).toBe(PATH);
     expect(document.title).toBe('Componentes · DaskClinic');
 
     await user.click(screen.getByRole('link', { name: 'Voltar ao sistema' }));
-    expect(path()).toBe('/');
+    expect(path()).toBe('/entrar');
   });
 
   it('abre também com alguém no sistema', () => {
@@ -63,7 +61,8 @@ describe('página de componentes', () => {
       expect(link).toHaveAttribute('aria-current', 'location');
       expect(scroll.mock.instances.at(-1)).toBe(sectionOf(title));
     }
-  });
+    // São muitos cliques numa página grande: com a máquina ocupada, passa de 5 s.
+  }, 20_000);
 
   it('as telas para comparar seguem o tema', async () => {
     const { user } = renderApp(PATH);

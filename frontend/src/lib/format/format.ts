@@ -53,11 +53,25 @@ export function formatDateTime(date: Date): string {
     month: '2-digit',
     year: 'numeric',
   });
-  const time = date.toLocaleTimeString('pt-BR', {
+  return `${day} às ${formatTime(date)}`;
+}
+
+/** Só a hora de um instante, no fuso do aparelho: "14:05". */
+export function formatTime(date: Date): string {
+  return date.toLocaleTimeString('pt-BR', {
     hour: '2-digit',
     minute: '2-digit',
   });
-  return `${day} às ${time}`;
+}
+
+/** Um instante recente: "hoje, 07:02", "ontem, 18:20" ou "03/12/2026". */
+export function formatRecent(date: Date, now = new Date()): string {
+  const day = (value: Date) => value.toLocaleDateString('pt-BR');
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (day(date) === day(now)) return `hoje, ${formatTime(date)}`;
+  if (day(date) === day(yesterday)) return `ontem, ${formatTime(date)}`;
+  return day(date);
 }
 
 /** "21/12/2026" vira "2026-12-21". Uma data que não existe devolve `null`. */

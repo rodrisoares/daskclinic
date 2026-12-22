@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { useController } from 'react-hook-form';
 import type { FieldPath, FieldValues } from 'react-hook-form';
 import { Icon } from '@/components/icon';
@@ -115,6 +115,8 @@ interface PasswordFieldProps<
   Output,
 > extends BaseFieldProps<Values, Name, Output> {
   autoComplete: 'current-password' | 'new-password';
+  /** As regras da senha nova, embaixo do campo. */
+  details?: ReactNode;
 }
 
 export function PasswordField<
@@ -130,12 +132,13 @@ export function PasswordField<
   hint,
   className,
   autoComplete,
+  details,
 }: PasswordFieldProps<Values, Name, Output>) {
   const { field, fieldState } = useController({ control, name, disabled });
   const [visible, setVisible] = useState(false);
   return (
     <Field
-      {...{ label, optional, hint, className }}
+      {...{ label, optional, hint, className, details }}
       error={fieldState.error?.message}
     >
       {(attributes) => (

@@ -14,7 +14,7 @@ export function renderInRouter(element: ReactNode) {
     { initialEntries: ['/', '/peca'] },
   );
   const view = render(
-    <App demoPeople={[]}>
+    <App initialSession={null}>
       <RouterProvider router={router} />
     </App>,
   );

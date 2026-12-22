@@ -1,5 +1,6 @@
 import { Toast } from '@base-ui/react/toast';
 import { useMemo } from 'react';
+import { errorMessage, isSessionOver } from '@/lib/api/api-error';
 
 /** O tempo do aviso de sucesso na tela. O de erro fica até o OK. */
 export const SUCCESS_TIMEOUT = 6000;
@@ -10,8 +11,17 @@ export const SUCCESS_TIMEOUT = 6000;
  */
 export function useNotify() {
   const { add } = Toast.useToastManager();
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    const error = (message: string) => {
+      add({
+        id: `error:${message}`,
+        type: 'error',
+        description: message,
+        timeout: 0,
+        priority: 'high',
+      });
+    };
+    return {
       success: (message: string) => {
         add({
           id: `success:${message}`,
@@ -20,16 +30,19 @@ export function useNotify() {
           timeout: SUCCESS_TIMEOUT,
         });
       },
-      error: (message: string) => {
+      info: (message: string) => {
         add({
-          id: `error:${message}`,
-          type: 'error',
+          id: `info:${message}`,
+          type: 'info',
           description: message,
-          timeout: 0,
-          priority: 'high',
+          timeout: SUCCESS_TIMEOUT,
         });
       },
-    }),
-    [add],
-  );
+      error,
+      /** O erro de um pedido. O do fim da sessão fica para a tela de login. */
+      apiError: (reason: unknown) => {
+        if (!isSessionOver(reason)) error(errorMessage(reason));
+      },
+    };
+  }, [add]);
 }

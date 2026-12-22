@@ -12,7 +12,8 @@ export default defineConfig(({ command, mode, isPreview }) => {
   const env = loadEnv(mode, import.meta.dirname, 'VITE_');
   const dev = command === 'serve' && !isPreview;
   const api = apiOrigin(env.VITE_API_URL);
-  const headers = securityHeaders({ api, dev });
+  const captcha = Boolean(env.VITE_TURNSTILE_SITE_KEY?.trim());
+  const headers = securityHeaders({ api, dev, captcha });
 
   return {
     plugins: [react(), tailwindcss()],

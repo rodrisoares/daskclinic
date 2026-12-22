@@ -15,6 +15,8 @@ export const buttonStyles = cva(
         link: 'text-link hover:underline',
       },
       size: {
+        /** O botão das telas de entrada, da largura do cartão. */
+        xl: 'h-[46px] w-full gap-2 rounded-lg px-4 text-[15px]',
         lg: 'h-10 gap-2 rounded-lg px-4 text-sm',
         md: 'h-[38px] gap-1.5 rounded-[9px] px-3.5 text-sm',
         sm: 'h-[34px] gap-1.5 rounded-[9px] px-3 text-[13px]',

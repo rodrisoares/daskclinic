@@ -1,44 +1,27 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { DEMO_PEOPLE } from '@/dev/demo-people';
-import { PROFILE_MENUS } from '@/lib/navigation/profile-menus';
 import { renderApp } from '@/test/render-app';
 
-describe('página de entrada', () => {
-  it('sem as pessoas fictícias, só avisa que o sistema está em construção', () => {
-    renderApp('/', { demoPeople: [] });
-
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'DaskClinic' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Sistema em construção.')).toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-  });
-
-  it('sem as pessoas fictícias, uma pessoa guardada não entra', () => {
-    const { path } = renderApp('/app/inicio', { as: 'ana', demoPeople: [] });
-
-    expect(path()).toBe('/');
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-  });
-
-  it.each(DEMO_PEOPLE)('$name entra na tela inicial do papel', async (item) => {
-    const { user, path } = renderApp();
-
-    await user.click(screen.getByRole('button', { name: RegExp(item.name) }));
-
-    expect(path()).toBe(PROFILE_MENUS[item.profile].home);
+describe('raiz', () => {
+  it.each([
+    ['ana', '/app/inicio'],
+    ['fernanda', '/app/inicio'],
+    ['carla', '/app/inicio'],
+    ['bruno', '/plataforma/visao-geral'],
+    ['julia', '/plataforma/chamados'],
+  ] as const)('%s vai para a tela inicial do papel', (as, home) => {
+    expect(renderApp('/', { as }).path()).toBe(home);
     expect(screen.getByRole('navigation')).toBeInTheDocument();
   });
 
-  it('quem já entrou vai direto para a tela inicial', () => {
-    expect(renderApp('/', { as: 'julia' }).path()).toBe('/plataforma/chamados');
+  it('sem ninguém no sistema, leva ao login', () => {
+    expect(renderApp('/').path()).toBe('/entrar');
   });
 });
 
 describe('áreas', () => {
-  it('sem ninguém no sistema, volta para a entrada', () => {
-    expect(renderApp('/app/agenda').path()).toBe('/');
+  it('sem ninguém no sistema, volta para o login', () => {
+    expect(renderApp('/app/agenda').path()).toBe('/entrar');
   });
 
   it('a clínica não abre a área da plataforma', () => {
