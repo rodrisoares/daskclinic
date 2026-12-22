@@ -20,6 +20,16 @@ As URLs ficam no `backend/.env`, que está fora do git. O modelo é o `backend/.
 | `DIRECT_URL` | `postgres` (superusuário) | as migrations (pelo `prisma.config.ts`), o `npm run db:role` e os testes de integração |
 | `TEST_DATABASE_URL` (opcional) | `postgres` | os testes de integração. Sem ela, vale a `DIRECT_URL` com o banco trocado por `daskclinic_test` |
 
+- **Dois jeitos de ter o banco:** um PostgreSQL 16 instalado na máquina, com o `.env` preenchido à mão, ou o do `docker-compose.yml` da raiz.
+- **O banco do Docker** (`docker compose up -d --wait`):
+  - imagem `postgres:16`, a mesma versão do projeto. A alpine ordena os textos com acento de outro jeito;
+  - só a própria máquina o alcança (`127.0.0.1`), porque a senha do `postgres` é fixa e está no repositório. Não serve para hospedagem;
+  - porta 5432, ou a do `DB_PORT`, num `.env` na raiz. O Compose e o `setup` leem o mesmo arquivo;
+  - os dados ficam no volume `daskclinic_db-data`. O `docker compose down -v` apaga tudo.
+- **`npm run setup`** (`src/cli/run-setup.ts`), para o banco do Docker na primeira vez e depois de cada `git pull`:
+  1. sem o `backend/.env`, monta um a partir do `.env.example`, com uma senha sorteada para o `daskclinic_app`. Se ele já existe, é usado como está e nunca muda;
+  2. espera o banco responder, por até 60 s. Uma recusa, como a da senha, para na hora;
+  3. grava o `.env` novo só depois de conectar, cria ou atualiza o papel (o mesmo código do `db:role`) e aplica as migrations.
 - **O `.env` não passa por cima do ambiente.** Uma variável já definida no terminal vale mais que a do arquivo. A API, o Prisma e os scripts carregam o `.env` pelo `loadEnvFile()` (`src/config/env-file.ts`).
 - **Senha com `@ : / # ? %`:** o caractere vira o código dele na URL (`@` = `%40`, `%` = `%25`).
 - **Sessão em UTC:** a API abre toda conexão com `-c timezone=UTC` (o `withUtcSession()`, somado ao `options` que a URL já tiver). As colunas de data são `TIMESTAMP(3)`, sem fuso, e guardam a hora em UTC.
@@ -45,7 +55,7 @@ Um papel do PostgreSQL vale para o servidor inteiro, não só para um banco. O D
   - o mesmo vale para as tabelas que as próximas migrations criarem (`ALTER DEFAULT PRIVILEGES` do dono, o `postgres`);
   - não cria tabelas, não esvazia tabelas (`TRUNCATE`) e não cria tabelas temporárias.
 - **Quem mais entra no `daskclinic`:** só o dono, os superusuários e o `daskclinic_app`. O acesso padrão de PUBLIC (`CONNECT` e `TEMPORARY`) é retirado, então o `dask_app` do DaskFinances não entra.
-- **Criação:** pelo `npm run db:role` (`src/cli/db-role.ts`).
+- **Criação:** pelo `npm run db:role` ou pelo `npm run setup`, com o mesmo `applyAppRole()` (`src/database/apply-app-role.ts`).
   - Lê o `backend/.env`. Entra pela `DIRECT_URL`, que precisa ser de um superusuário e do mesmo host, porta e banco da `DATABASE_URL`.
   - Cria o papel, ou atualiza o que já existe, com a senha da `DATABASE_URL` e os atributos fixos. Tudo numa transação.
   - Pode rodar de novo. Depois de trocar a senha no `.env`, basta rodar outra vez.
@@ -285,6 +295,7 @@ Todos rodam dentro de `backend/`.
 
 | Comando | O que faz |
 |---|---|
+| `npm run setup` | cria o `.env`, se faltar, o papel da API e as tabelas (seção 2) |
 | `npm run db:role` | cria ou atualiza o papel `daskclinic_app` com a senha da `DATABASE_URL` |
 | `npx prisma migrate deploy` | aplica as migrations pendentes no banco da `DIRECT_URL` |
 | `npx prisma migrate status` | diz se o banco está em dia com as migrations |

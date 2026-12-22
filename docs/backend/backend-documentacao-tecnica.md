@@ -31,7 +31,7 @@ As únicas tabelas são as três do registro de erros, a das recusas do limite d
 | nestjs-pino + pino + pino-http | 5.3 + 10 + 11 | log das requisições e do Nest. O `pino-pretty` 13 deixa o log legível no desenvolvimento |
 | class-validator + class-transformer | 0.15 + 0.5 | validação dos corpos (DTOs) pelo `ValidationPipe` global |
 | `@fastify/helmet` | 13 | cabeçalhos de segurança. O CORS usa o `@fastify/cors`, que vem com o adaptador do Nest |
-| tsx | 4 | roda os scripts em TypeScript (`db:role` e o preparo do banco de teste) |
+| tsx | 4 | roda os scripts em TypeScript (`setup`, `db:role` e o preparo do banco de teste) |
 | ESLint + typescript-eslint | 10 + 8 | regras com checagem de tipos |
 | Prettier | 3 | aspas simples e vírgula no fim |
 
@@ -46,7 +46,9 @@ backend/
 │   ├── app.factory.ts          # createApp(), configureApp() e createFastifyAdapter()
 │   ├── app.module.ts           # módulo raiz; cada área entra como um módulo próprio
 │   ├── cli/
-│   │   └── db-role.ts          # npm run db:role: cria ou atualiza o papel daskclinic_app
+│   │   ├── db-role.ts          # npm run db:role: cria ou atualiza o papel daskclinic_app
+│   │   ├── setup.ts            # npm run setup: a entrada do comando
+│   │   └── run-setup.ts        # runSetup(): o .env, o papel e as migrations
 │   ├── common/
 │   │   ├── context/
 │   │   │   ├── request-context.ts        # o contexto do RLS: runAs...(), setRequestIdentity()
@@ -382,6 +384,7 @@ Todos rodam dentro de `backend/`.
 | `npm run test:cov` | os unitários com a cobertura. Falha abaixo do piso (seção 11) |
 | `npm run test:int` | prepara o banco `daskclinic_test` e roda os testes de integração, em série |
 | `npm run test:int:db` | só prepara o banco `daskclinic_test` |
+| `npm run setup` | prepara a máquina: cria o `.env`, se faltar, o papel da API e as tabelas (doc do banco, seção 2) |
 | `npm run db:role` | cria ou atualiza o papel `daskclinic_app` com a senha da `DATABASE_URL` |
 | `npx prisma migrate deploy` | aplica as migrations no banco da `DIRECT_URL` |
 | `npx prisma migrate status` | diz se o banco está em dia com as migrations |

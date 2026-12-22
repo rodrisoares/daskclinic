@@ -1,0 +1,28 @@
+# O banco para rodar o projeto na própria máquina, sem instalar o PostgreSQL.
+# A API e o front rodam fora do Docker. Passo a passo em
+# docs/guia-de-instalacao.md. Não serve para hospedagem: a senha é conhecida.
+name: daskclinic
+
+services:
+  db:
+    # A versão do projeto. A imagem alpine não serve: ela ordena os textos com
+    # acento de outro jeito.
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: daskclinic
+      POSTGRES_PASSWORD: postgres
+    ports:
+      # Só esta máquina alcança o banco. Porta ocupada: DB_PORT num .env aqui
+      # na raiz, que o `npm run setup` também lê.
+      - '127.0.0.1:${DB_PORT:-5432}:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d daskclinic']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:

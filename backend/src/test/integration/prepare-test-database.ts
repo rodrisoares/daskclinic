@@ -14,7 +14,6 @@
  *
  * O banco de desenvolvimento nunca é tocado, e nenhuma URL é mostrada.
  */
-import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { Client, escapeIdentifier } from 'pg';
 import { loadEnvFile } from '../../config/env-file';
@@ -24,6 +23,7 @@ import {
   describeConnectionError,
 } from '../../database/connection-error';
 import { databaseName } from '../../database/database-url';
+import { runMigrations } from '../../database/run-migrations';
 import {
   TEST_APP_ROLE,
   TEST_DATABASE_NAME,
@@ -67,20 +67,6 @@ async function ensureDatabase(url: string): Promise<void> {
     }
   } finally {
     await client.end();
-  }
-}
-
-function migrate(url: string): void {
-  const cli = require.resolve('prisma/build/index.js', {
-    paths: [BACKEND_ROOT],
-  });
-  const result = spawnSync(process.execPath, [cli, 'migrate', 'deploy'], {
-    cwd: BACKEND_ROOT,
-    stdio: 'inherit',
-    env: { ...process.env, DATABASE_URL: url, DIRECT_URL: url },
-  });
-  if (result.status !== 0) {
-    fail(`prisma migrate deploy falhou (código ${String(result.status)})`);
   }
 }
 
@@ -136,7 +122,7 @@ async function main(): Promise<void> {
     `[test-db] destino: ${target.hostname}:${target.port || '5432'}/${databaseName(target)}`,
   );
   await ensureDatabase(url);
-  migrate(url);
+  runMigrations(url);
   await ensureTestRole(url);
   console.log('[test-db] pronto');
 }
