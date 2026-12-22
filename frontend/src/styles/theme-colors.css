@@ -134,6 +134,34 @@
   --team-cinza-text: #1f3a57;
   --team-agua-bg: #d5efec;
   --team-agua-text: #0e4a43;
+
+  /* Peças comuns: etiquetas, faixas, chave, esqueleto e aviso curto */
+  --tag-neutral-bg: #f2f4f7;
+  --tag-neutral-text: #344054;
+  --tag-success-bg: #dcfce7;
+  --tag-success-text: #166534;
+  --tag-warning-bg: #fef3c7;
+  --tag-warning-text: #92400e;
+  --tag-danger-bg: #fee4e2;
+  --tag-danger-text: #912018;
+  --tag-info-bg: #e3f2fd;
+  --tag-info-text: #1565c0;
+  --success-soft-border: #a6f4c5;
+  --error-soft-border: #fda29b;
+  --warning-soft-border: #fedf89;
+  --info-soft-border: #b2ddff;
+  --switch-off: #667085;
+  --switch-thumb: #ffffff;
+  --sort-idle: #7d8698;
+  --skeleton: #e1e4e8;
+  --sheet-close: #f0f2f5;
+  --toast-foreground: #ffffff;
+  --toast-action: #90caf9;
+  --toast-success: #66bb6a;
+  --toast-error: #ff8a80;
+  --modal-shadow: 0 24px 48px rgb(16 24 40 / 25%);
+  --side-shadow: -12px 0 40px rgb(16 24 40 / 18%);
+  --toast-shadow: 0 12px 32px rgb(16 24 40 / 30%);
 }
 
 .dark {
@@ -266,6 +294,34 @@
   --team-cinza-text: #c8daec;
   --team-agua-bg: #1a3f3b;
   --team-agua-text: #b5e6df;
+
+  /* Peças comuns: etiquetas, faixas, chave, esqueleto e aviso curto */
+  --tag-neutral-bg: #3e4148;
+  --tag-neutral-text: #d0d5dd;
+  --tag-success-bg: #1b3a2a;
+  --tag-success-text: #86e0a5;
+  --tag-warning-bg: #3a2e14;
+  --tag-warning-text: #ffc266;
+  --tag-danger-bg: #40201f;
+  --tag-danger-text: #ff8a80;
+  --tag-info-bg: #1d3150;
+  --tag-info-text: #a9ccff;
+  --success-soft-border: #2f6b47;
+  --error-soft-border: #7a3532;
+  --warning-soft-border: #7a5524;
+  --info-soft-border: rgb(0 200 255 / 30%);
+  --switch-off: #8b93a1;
+  --switch-thumb: #ffffff;
+  --sort-idle: #8b93a1;
+  --skeleton: #3e4148;
+  --sheet-close: #3e4148;
+  --toast-foreground: #ffffff;
+  --toast-action: #5fe0ff;
+  --toast-success: #66bb6a;
+  --toast-error: #ff8a80;
+  --modal-shadow: 0 24px 48px rgb(0 0 0 / 60%);
+  --side-shadow: -12px 0 40px rgb(0 0 0 / 45%);
+  --toast-shadow: 0 12px 32px rgb(0 0 0 / 60%);
 }
 
 @theme inline {
@@ -377,5 +433,41 @@
   --color-team-cinza-text: var(--team-cinza-text);
   --color-team-agua-bg: var(--team-agua-bg);
   --color-team-agua-text: var(--team-agua-text);
+  --color-tag-neutral-bg: var(--tag-neutral-bg);
+  --color-tag-neutral-text: var(--tag-neutral-text);
+  --color-tag-success-bg: var(--tag-success-bg);
+  --color-tag-success-text: var(--tag-success-text);
+  --color-tag-warning-bg: var(--tag-warning-bg);
+  --color-tag-warning-text: var(--tag-warning-text);
+  --color-tag-danger-bg: var(--tag-danger-bg);
+  --color-tag-danger-text: var(--tag-danger-text);
+  --color-tag-info-bg: var(--tag-info-bg);
+  --color-tag-info-text: var(--tag-info-text);
+  --color-success-soft-border: var(--success-soft-border);
+  --color-error-soft-border: var(--error-soft-border);
+  --color-warning-soft-border: var(--warning-soft-border);
+  --color-info-soft-border: var(--info-soft-border);
+  --color-switch-off: var(--switch-off);
+  --color-switch-thumb: var(--switch-thumb);
+  --color-sort-idle: var(--sort-idle);
+  --color-skeleton: var(--skeleton);
+  --color-sheet-close: var(--sheet-close);
+  --color-toast-foreground: var(--toast-foreground);
+  --color-toast-action: var(--toast-action);
+  --color-toast-success: var(--toast-success);
+  --color-toast-error: var(--toast-error);
+  --shadow-modal: var(--modal-shadow);
+  --shadow-side: var(--side-shadow);
+  --shadow-toast: var(--toast-shadow);
   --shadow-overlay: var(--overlay-shadow);
+}
+
+/*
+ * Dentro de uma janela, painel ou folha, o fundo do escuro é mais claro, então o
+ * campo, o botão secundário e os itens sobem um tom.
+ */
+.dark .on-overlay {
+  --button-secondary: var(--surface-raised-2);
+  --surface-input: var(--surface-raised-2);
+  --surface-raised: var(--surface-raised-2);
 }

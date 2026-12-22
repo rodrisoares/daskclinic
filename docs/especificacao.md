@@ -1510,6 +1510,11 @@ Página pública, sem login, separada do sistema (seção 8). É o primeiro cont
     - tabelas que são formulário (itens do orçamento, horários de atendimento, avisos do Meu perfil);
     - tabelas de ordem fixa (DRE, mapa de calor da ocupação, comparação de planos, permissões da equipe da plataforma, antes e depois da auditoria).
   - Nenhuma tabela pode cortar conteúdo nem rolar para o lado no computador por causa do cabeçalho.
+  - No celular, e onde a tabela não cabe, cada linha vira um cartão: o dado principal no topo, os outros em pares "título e valor" e as ações embaixo. O botão "Ordenar por" ordena por qualquer coluna de dado e inverte, como os títulos (decidido em 21/12/2026).
+- **RNF-17: estados e janelas** (decidido em 21/12/2026).
+  - Carregando: blocos cinza no formato do conteúdo. O botão que está salvando mostra um giro e "Salvando...".
+  - Fechar uma janela, um painel ou uma folha com algo preenchido pergunta "Descartar o que você preencheu?", também no Voltar do navegador. Sem mudança, fecha direto.
+  - Aviso curto: o de sucesso some em 6 segundos, com pausa enquanto o mouse ou o foco estão nele. O de erro fica até o OK.
 
 ---
 
@@ -2319,6 +2324,24 @@ Tirada do quadro da paleta escolhido na rodada 11 (versão B). Os nomes são as 
 | --sheet-handle | Alça da folha do celular | #D0D5DD | #80848D |
 | --team-cinza-bg · -text | Avatar cinza da equipe da plataforma | #DDE7F0 · #1F3A57 | #26384A · #C8DAEC |
 | --team-agua-bg · -text | Avatar verde-água da equipe da plataforma | #D5EFEC · #0E4A43 | #1A3F3B · #B5E6DF |
+
+**Peças comuns** (tiradas das telas da versão final em 21/12/2026; no escuro, as bordas das faixas de sucesso e de erro são do código, porque as telas não as mostram)
+
+| Variável | Uso | Claro | Escuro |
+|---|---|---|---|
+| --tag-neutral-bg · -text | Etiqueta neutra | #F2F4F7 · #344054 | #3E4148 · #D0D5DD |
+| --tag-success-bg · -text | Etiqueta de sucesso | #DCFCE7 · #166534 | #1B3A2A · #86E0A5 |
+| --tag-warning-bg · -text | Etiqueta de alerta | #FEF3C7 · #92400E | #3A2E14 · #FFC266 |
+| --tag-danger-bg · -text | Etiqueta de problema | #FEE4E2 · #912018 | #40201F · #FF8A80 |
+| --tag-info-bg · -text | Etiqueta informativa | #E3F2FD · #1565C0 | #1D3150 · #A9CCFF |
+| --success-soft-border · --error-soft-border | Borda das faixas de sucesso e de erro | #A6F4C5 · #FDA29B | #2F6B47 · #7A3532 |
+| --warning-soft-border · --info-soft-border | Borda das faixas de alerta e de informação | #FEDF89 · #B2DDFF | #7A5524 · ciano a 30% |
+| --switch-off · --switch-thumb | Chave desligada · bolinha da chave | #667085 · #FFFFFF | #8B93A1 · #FFFFFF |
+| --sort-idle | Seta ↕ da coluna que não ordena agora | #7D8698 | #8B93A1 |
+| --skeleton | Bloco cinza de carregando | #E1E4E8 | #3E4148 |
+| --sheet-close | Botão de fechar da janela e da folha | #F0F2F5 | #3E4148 |
+| --toast-foreground · --toast-action | Texto e OK do aviso curto | #FFFFFF · #90CAF9 | #FFFFFF · #5FE0FF |
+| --toast-success · --toast-error | Ícone do aviso curto | #66BB6A · #FF8A80 | #66BB6A · #FF8A80 |
 
 **Principal, botões e estados**
 

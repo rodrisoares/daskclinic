@@ -2,6 +2,7 @@ import { CSPProvider } from '@base-ui/react/csp-provider';
 import type { ReactNode } from 'react';
 import { SessionProvider } from '@/lib/session/session-provider';
 import type { Person } from '@/lib/session/session';
+import { ToastProvider } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/lib/theme/theme-provider';
 
 interface AppProps {
@@ -17,7 +18,9 @@ export function App({ demoPeople, children }: AppProps) {
     // A CSP bloqueia o <style> que alguns componentes do Base UI embutem.
     <CSPProvider disableStyleElements>
       <ThemeProvider>
-        <SessionProvider demoPeople={demoPeople}>{children}</SessionProvider>
+        <SessionProvider demoPeople={demoPeople}>
+          <ToastProvider>{children}</ToastProvider>
+        </SessionProvider>
       </ThemeProvider>
     </CSPProvider>
   );

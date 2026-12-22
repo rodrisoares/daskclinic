@@ -104,6 +104,15 @@ const TEXT_PAIRS: (readonly [text: string, back: string, base?: string])[] = [
   ['warning-strong-text', 'warning-strong'],
   ['info-text', 'info-soft'],
   ['info-text', 'surface-active'],
+  ...['neutral', 'success', 'warning', 'danger', 'info'].map(
+    (tone) => [`tag-${tone}-text`, `tag-${tone}-bg`] as const,
+  ),
+  ['error-text', 'surface'],
+  ['text', 'surface-raised-2'],
+  ['text-placeholder', 'surface-raised-2'],
+  ['text-label', 'surface-raised'],
+  ['toast-foreground', 'surface-inverse'],
+  ['toast-action', 'surface-inverse'],
   ...STATUSES,
   ...AVATARS,
 ];
@@ -111,6 +120,11 @@ const TEXT_PAIRS: (readonly [text: string, back: string, base?: string])[] = [
 /** Bordas de campo e anel de foco: 3:1. */
 const SHAPE_PAIRS = [
   ['input-border', 'surface'],
+  ['input-border-error', 'surface'],
+  ['switch-off', 'surface'],
+  ['switch-off', 'surface-overlay'],
+  ['toast-success', 'surface-inverse'],
+  ['toast-error', 'surface-inverse'],
   ['focus-ring', 'surface-root'],
   ['focus-ring', 'surface-nav'],
   ['focus-ring', 'surface-overlay'],

@@ -4,7 +4,7 @@
 
 ## 1. Visão geral
 
-O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. As telas de dentro mostram "Esta tela está em construção.". Ainda não há login nem chamadas à API.
+O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, os componentes comuns (tabela, campos, janelas, avisos e estados), as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. As telas de dentro mostram "Esta tela está em construção.". Ainda não há login nem chamadas à API.
 
 ## 2. Tecnologias
 
@@ -19,6 +19,7 @@ O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem 
 | `cn` | 0.5 | junta classes e resolve conflitos do Tailwind; pacote oficial do shadcn, no lugar de `clsx` + `tailwind-merge` |
 | React Router | 8 | rotas (`react-router`) |
 | @fontsource/sora e @fontsource/roboto | 5 | arquivos das fontes, servidos pelo próprio front |
+| React Hook Form + Zod | 7 + 4 | formulários e regras dos campos, ligados pelo `@hookform/resolvers` 7 |
 | lucide-react | 1 | ícones |
 | Vitest + Testing Library + jsdom | 5 + 16 + 31 | testes unitários |
 | ESLint + typescript-eslint | 10 + 8 | com React Hooks e React Refresh |
@@ -42,10 +43,15 @@ frontend/
 │   ├── index.css            # Tailwind, shadcn e os raios
 │   ├── styles/              # theme-colors.css (cores dos dois temas) e fonts.css
 │   ├── components/          # ícone, marca e avatar
-│   │   └── layout/          # a moldura: menu, barra do topo, celular e painéis
+│   │   ├── layout/          # a moldura: menu, barra do topo, celular e painéis
+│   │   ├── ui/              # botão, janela, confirmação, avisos, etiquetas e estados
+│   │   ├── form/            # o formulário e os campos
+│   │   └── data-table/      # a tabela, os cartões e a ordenação
 │   ├── pages/               # entrada provisória e tela em construção
-│   ├── hooks/               # largura da janela e painel que fecha ao mudar de tela
+│   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
+│   │   ├── format/          # dinheiro, data, máscaras, CPF e CNPJ
+│   │   ├── forms/           # as regras dos campos e o useZodForm()
 │   │   ├── navigation/      # o menu de cada perfil
 │   │   ├── session/         # quem está usando e em qual clínica
 │   │   ├── theme/           # o tema
@@ -87,6 +93,30 @@ frontend/
 - **Trocar de clínica:** só para quem tem mais de uma. No computador, na barra do topo; no celular, na lista do avatar.
 - **Sem login ainda:** em desenvolvimento, a página `/` lista uma pessoa fictícia de cada perfil, e "Sair" volta para ela. O `main.tsx` as carrega com um import dinâmico, que as deixa fora do build.
 
+### Componentes comuns
+
+| Preciso de | Uso |
+|---|---|
+| lista em tabela | `DataTable` |
+| formulário | `useZodForm(schema, valores)` com `Form` e os campos |
+| janela, painel lateral ou folha | `Modal`, com `placement="side"` no painel |
+| pergunta antes de uma ação | `useConfirm()` |
+| "Dados salvos." | `useNotify()` |
+| faixa dentro de um cartão | `Notice` |
+| situação | `StatusTag`, ou `AppointmentTag` na agenda |
+| carregando, vazio e erro | `Skeleton`, `FormSkeleton`, `TextSkeleton`, `EmptyState` e `ErrorState` |
+
+- **Tabela:**
+  - toda coluna de dado precisa do `sortValue`, e o TypeScript recusa sem ele. As de botões usam `kind: 'actions'`, `'detail'` ou `'choose'`, e o título vem pronto.
+  - abaixo de 768 px de tela, ou de `minWidth` (640) de largura própria, vira cartões. A primeira coluna de dado é o título do cartão, e um dado vazio não aparece nele.
+  - lista que vem da API em partes: passar `sort` e `onSortChange`, e a API ordena. Tabela de ordem fixa: `fixedOrder`.
+- **Campos:** `TextField` (também e-mail, data e hora), `TextareaField`, `PasswordField`, `MaskedField`, `MoneyField`, `SelectField`, `RadioField`, `CheckboxField` e `SwitchField`.
+  - As regras prontas estão em `lib/forms/schemas.ts`. O campo guarda o texto com máscara, e o que chega ao `onSubmit` já sai limpo: CPF só com números, data em "aaaa-mm-dd", dinheiro em centavos e vazio como `null`.
+  - O CNPJ aceita letras nas 12 primeiras posições, como nos emitidos desde julho de 2026.
+- **Janela:** passar `dirty={formState.isDirty}` e `busy={formState.isSubmitting}`. Com `dirty`, fechar e o Voltar perguntam antes. O botão de salvar fica no `footer`, ligado pelo `form="id"`.
+  - Para salvar e trocar de tela, chamar o `navigate()` dentro do `onSubmit`: depois dele, a proteção perguntaria.
+  - O `confirmation` do `useConfirm()` vai dentro do `Modal` quando a pergunta nasce nele.
+
 ## 4. Segurança da página
 
 O `config/security-headers.ts` monta os cabeçalhos, e o Vite os manda no `npm run dev` e no `npm run preview`. O servidor da hospedagem precisa mandar os mesmos do build.
@@ -123,11 +153,15 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **Onde ficam:** arquivos `*.test.ts(x)` ao lado do código, dentro de `src/` e de `config/`.
 - **Como escrever:** importando de `vitest` (`describe`, `it`, `expect`), sem variáveis globais, como no DaskFinances. O `src/test/setup.ts` liga os matchers do jest-dom e desmonta o que cada teste renderizou.
 - **Moldura:** o `renderApp(rota, { as: 'ana' })` monta o sistema com uma pessoa fictícia, e o `setViewportWidth(390)` muda a largura da janela.
-- **Hoje:** 177 testes em 8 arquivos.
+- **Peça solta:** o `renderInRouter(<Peca />)` a monta com os providers, numa rota própria.
+- **Hoje:** 362 testes em 16 arquivos.
   - `config/security-headers.test.ts`: o endereço da API, a CSP do build, a folga do dev e os outros cabeçalhos.
   - `App.test.tsx`: a entrada provisória, as rotas e a área de cada perfil.
   - `components/layout/*.test.tsx`: menu, painéis, celular, troca de clínica e sino.
   - `lib/navigation/menu.test.ts` e `lib/theme/theme.test.tsx`: o menu de cada perfil e o tema.
+  - `components/ui/*.test.tsx`: a janela, a pergunta de descarte, a confirmação, os avisos e os estados.
+  - `components/form/form.test.tsx` e `components/data-table/*.test.ts(x)`: os campos, o envio, a ordenação e os cartões.
+  - `lib/format/*.test.ts` e `lib/forms/schemas.test.ts`: os formatos, as máscaras e as regras dos campos.
   - `styles/theme-colors.test.ts`: o contraste AA dos pares de cor, nos dois temas.
   - `lib/utils.test.ts`: o `cn` com valores falsos, objetos e classes do Tailwind que conflitam.
 
