@@ -5,7 +5,7 @@ import { App } from '@/App';
 import { DEMO_PEOPLE } from '@/dev/demo-people';
 import { devRoutes } from '@/dev/dev-routes';
 import type { Person } from '@/lib/session/session';
-import { routes } from '@/routes';
+import { appRoutes } from '@/routes';
 
 interface RenderAppOptions {
   /** O id da pessoa fictícia que já está no sistema. */
@@ -19,7 +19,7 @@ export function renderApp(
   { as, demoPeople = DEMO_PEOPLE }: RenderAppOptions = {},
 ) {
   if (as) window.localStorage.setItem('daskclinic:demo-person', as);
-  const router = createMemoryRouter([...devRoutes, ...routes], {
+  const router = createMemoryRouter(appRoutes(devRoutes), {
     initialEntries: [path],
   });
   const view = render(

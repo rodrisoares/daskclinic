@@ -46,6 +46,20 @@ export function formatDate(iso: string): string {
   return `${day}/${month}/${year}`;
 }
 
+/** Um instante, no fuso do aparelho: "21/12/2026 às 14:05". */
+export function formatDateTime(date: Date): string {
+  const day = date.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+  const time = date.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  return `${day} às ${time}`;
+}
+
 /** "21/12/2026" vira "2026-12-21". Uma data que não existe devolve `null`. */
 export function parseDate(text: string): string | null {
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text.trim());

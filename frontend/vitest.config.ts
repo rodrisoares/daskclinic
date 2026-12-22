@@ -5,6 +5,11 @@ export default defineConfig((env) =>
   mergeConfig(
     viteConfig(env),
     defineConfig({
+      // A origem da página no jsdom, que aplica o CORS nos pedidos. Assim também
+      // o `.env` da máquina não muda os testes.
+      define: {
+        'import.meta.env.VITE_API_URL': JSON.stringify('http://localhost:3000'),
+      },
       test: {
         environment: 'jsdom',
         setupFiles: ['./src/test/setup.ts'],

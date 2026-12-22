@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/icon';
 import type { IconName } from '@/components/icon';
+import { formatDateTime } from '@/lib/format/format';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
 
@@ -97,6 +98,47 @@ export function ErrorState({
             Tentar de novo
           </Button>
         )
+      }
+    />
+  );
+}
+
+interface CrashStateProps {
+  /** O código do erro no registro da API. `null` quando ele não foi mandado. */
+  code: string | null;
+  at: Date;
+  /** Os botões. */
+  children: ReactNode;
+}
+
+/** Quando a própria tela quebra. O código e o horário ajudam o suporte. */
+export function CrashState({ code, at, children }: CrashStateProps) {
+  return (
+    <ScreenState
+      role="alert"
+      icon="alert"
+      iconClassName="bg-tag-danger-bg text-tag-danger-text"
+      title="Algo deu errado"
+      description={
+        code
+          ? 'Esta tela teve um problema e não pôde continuar. Se acontecer de novo, passe o código abaixo ao suporte.'
+          : 'Esta tela teve um problema e não pôde continuar. Se acontecer de novo, fale com o suporte.'
+      }
+      action={
+        <>
+          <div className="flex flex-wrap justify-center gap-2.5">
+            {children}
+          </div>
+          <p className="text-[13px] text-muted-foreground">
+            {code && (
+              <>
+                Código <span className="font-medium select-all">{code}</span>
+                {' · '}
+              </>
+            )}
+            {formatDateTime(at)}
+          </p>
+        </>
       }
     />
   );

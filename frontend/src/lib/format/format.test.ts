@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatCents,
   formatDate,
+  formatDateTime,
   formatMoney,
   parseDate,
   parseMoney,
@@ -66,4 +67,12 @@ describe('data', () => {
       expect(parseDate(text)).toBeNull();
     },
   );
+});
+
+describe('formatDateTime', () => {
+  it('mostra o dia e a hora no padrão brasileiro', () => {
+    expect(formatDateTime(new Date(2026, 0, 5, 9, 7))).toBe(
+      '05/01/2026 às 09:07',
+    );
+  });
 });

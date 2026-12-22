@@ -1,5 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { apiUrl } from '@/lib/api/api-url';
+import { server } from '@/test/msw/server';
 import { renderApp } from '@/test/render-app';
 import { setViewportWidth } from '@/test/viewport';
 import { CATALOG } from './catalog';
@@ -192,6 +195,42 @@ describe('peças da página', () => {
 });
 
 describe('fora do build', () => {
+  it('a conversa com a API busca, recusa o envio grande e mostra a falha', async () => {
+    const { user } = renderApp(PATH);
+    const section = within(sectionOf('Conversa com a API'));
+    expect(await section.findByText(/com o banco no ar/)).toBeVisible();
+
+    await user.click(
+      section.getByRole('button', { name: 'Mandar mais de 1 MB' }),
+    );
+    expect(
+      await screen.findAllByText('O envio passou do tamanho máximo permitido.'),
+    ).not.toHaveLength(0);
+  });
+
+  it('sem conexão, a busca diz isso e volta ao tentar de novo', async () => {
+    server.use(http.get(apiUrl('/ping'), () => HttpResponse.error()));
+    const { user } = renderApp(PATH);
+    const section = within(sectionOf('Conversa com a API'));
+    expect(
+      await section.findByText(/^Sem conexão com o servidor/, {}, WAIT),
+    ).toBeVisible();
+
+    server.resetHandlers();
+    await user.click(section.getByRole('button', { name: 'Tentar de novo' }));
+    expect(await section.findByText(/com o banco no ar/)).toBeVisible();
+  });
+
+  it('a página quebrada de propósito mostra o aviso', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { user } = renderApp(PATH);
+    await user.click(screen.getByRole('button', { name: 'Quebrar a página' }));
+    expect(
+      screen.getByRole('heading', { name: 'Algo deu errado' }),
+    ).toBeVisible();
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
+
   it('só os testes e o import dinâmico do main.tsx usam a pasta dev', () => {
     const files = import.meta.glob<string>('/src/**/*.{ts,tsx}', {
       query: '?raw',

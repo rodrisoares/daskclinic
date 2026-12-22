@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { ApiSection } from './api-section';
 import { ButtonsSection } from './buttons-section';
 import { FieldsSection } from './fields-section';
 import { NoticesSection } from './notices-section';
@@ -11,7 +12,7 @@ interface CatalogEntry {
   /** O endereço da seção na página, depois do `#`. */
   id: string;
   title: string;
-  /** As telas da versão final para comparar, no claro e no escuro. */
+  /** As telas da versão final para comparar, no claro e no escuro. Vazias sem tela no canvas. */
   light: string[];
   dark: string[];
   Component: ComponentType;
@@ -67,5 +68,12 @@ export const CATALOG: CatalogEntry[] = [
     light: ['vf-r10b-chamados'],
     dark: ['vf-r11b-estados'],
     Component: StatesSection,
+  },
+  {
+    id: 'api',
+    title: 'Conversa com a API',
+    light: [],
+    dark: [],
+    Component: ApiSection,
   },
 ];

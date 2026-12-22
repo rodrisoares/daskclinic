@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { EmptyState, ErrorState } from '@/components/ui/screen-state';
+import {
+  CrashState,
+  EmptyState,
+  ErrorState,
+} from '@/components/ui/screen-state';
+import { Button } from '@/components/ui/button';
 import { FormSkeleton, TextSkeleton } from '@/components/ui/skeleton';
 import { Card } from './section';
 
@@ -29,6 +34,12 @@ export function StatesSection() {
       </Titled>
       <Titled title="Erro ao carregar">
         <ErrorState onRetry={retry} retrying={retrying} />
+      </Titled>
+      <Titled title="Tela que quebrou">
+        <CrashState code="K7M2-9QXA" at={new Date(2026, 11, 21, 14, 5)}>
+          <Button>Tentar de novo</Button>
+          <Button variant="secondary">Ir para o início</Button>
+        </CrashState>
       </Titled>
       <Titled title="Formulário carregando">
         <FormSkeleton fields={3} />

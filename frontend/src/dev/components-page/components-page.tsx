@@ -84,7 +84,9 @@ export function ComponentsPage() {
                   {title}
                 </h2>
                 <p className="text-[13px] wrap-anywhere text-muted-foreground">
-                  Comparar com: {(theme === 'dark' ? dark : light).join(', ')}
+                  {light.length > 0
+                    ? `Comparar com: ${(theme === 'dark' ? dark : light).join(', ')}`
+                    : 'Sem tela para comparar no canvas.'}
                 </p>
               </div>
               <Component />

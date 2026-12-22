@@ -2,6 +2,7 @@ import { CSPProvider } from '@base-ui/react/csp-provider';
 import type { ReactNode } from 'react';
 import { SessionProvider } from '@/lib/session/session-provider';
 import type { Person } from '@/lib/session/session';
+import { QueryProvider } from '@/lib/api/query-provider';
 import { ToastProvider } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/lib/theme/theme-provider';
 
@@ -19,7 +20,9 @@ export function App({ demoPeople, children }: AppProps) {
     <CSPProvider disableStyleElements>
       <ThemeProvider>
         <SessionProvider demoPeople={demoPeople}>
-          <ToastProvider>{children}</ToastProvider>
+          <QueryProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </QueryProvider>
         </SessionProvider>
       </ThemeProvider>
     </CSPProvider>

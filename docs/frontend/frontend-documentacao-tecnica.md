@@ -4,7 +4,7 @@
 
 ## 1. Visão geral
 
-O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, os componentes comuns (tabela, campos, janelas, avisos e estados), as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. As telas de dentro mostram "Esta tela está em construção.". Ainda não há login nem chamadas à API.
+O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, os componentes comuns (tabela, campos, janelas, avisos e estados), as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. As telas de dentro mostram "Esta tela está em construção.". O cliente da API, os dados em cache e as telas de erro estão prontos, mas nenhuma tela do sistema os usa ainda: só a página de componentes. Ainda não há login.
 
 ## 2. Tecnologias
 
@@ -20,8 +20,10 @@ O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem 
 | React Router | 8 | rotas (`react-router`) |
 | @fontsource/sora e @fontsource/roboto | 5 | arquivos das fontes, servidos pelo próprio front |
 | React Hook Form + Zod | 7 + 4 | formulários e regras dos campos, ligados pelo `@hookform/resolvers` 7 |
+| axios + TanStack Query | 1 + 5 | pedidos à API e os dados em cache |
 | lucide-react | 1 | ícones |
 | Vitest + Testing Library + jsdom | 5 + 16 + 31 | testes unitários |
+| MSW | 3 | a API de mentira dos testes. No 3, a opção de pedido sem resposta é `onUnhandledFrame` |
 | ESLint + typescript-eslint | 10 + 8 | com React Hooks e React Refresh |
 | Prettier | 3 | aspas simples e vírgula no fim, como no backend |
 
@@ -38,27 +40,30 @@ frontend/
 │   └── theme-init.js        # aplica o tema guardado antes de a página aparecer
 ├── src/
 │   ├── main.tsx             # monta o React no #root
-│   ├── App.tsx              # providers: CSP do Base UI, tema e sessão
+│   ├── App.tsx              # providers: CSP do Base UI, tema, sessão, dados da API e avisos
 │   ├── routes.tsx           # as rotas
 │   ├── index.css            # Tailwind, shadcn e os raios
 │   ├── styles/              # theme-colors.css (cores dos dois temas) e fonts.css
 │   ├── components/          # ícone, marca e avatar
 │   │   ├── layout/          # a moldura: menu, barra do topo, celular e painéis
 │   │   ├── ui/              # botão, janela, confirmação, avisos, etiquetas e estados
+│   │   ├── errors/          # o aviso de tela quebrada, na moldura e na página inteira
 │   │   ├── form/            # o formulário e os campos
 │   │   └── data-table/      # a tabela, os cartões e a ordenação
 │   ├── pages/               # entrada provisória e tela em construção
 │   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
+│   │   ├── api/             # o cliente da API, os erros dela e o cache
+│   │   ├── errors/          # o envio dos erros do front à API
 │   │   ├── format/          # dinheiro, data, máscaras, CPF e CNPJ
-│   │   ├── forms/           # as regras dos campos e o useZodForm()
+│   │   ├── forms/           # as regras dos campos, o useZodForm() e o setFormApiError()
 │   │   ├── navigation/      # o menu de cada perfil
 │   │   ├── session/         # quem está usando e em qual clínica
 │   │   ├── theme/           # o tema
 │   │   ├── storage.ts       # localStorage que não derruba a tela
 │   │   └── utils.ts         # cn()
 │   ├── dev/                 # pessoas fictícias e página de componentes, só em desenvolvimento
-│   └── test/                # setup, largura da janela e renderApp()
+│   └── test/                # setup, largura da janela, renderApp() e msw/ (a API dos testes)
 ├── components.json          # configuração do shadcn
 ├── eslint.config.js
 ├── vite.config.ts           # plugins, alias @/, porta 5173 e cabeçalhos
@@ -123,8 +128,45 @@ frontend/
 Em `/dev/componentes`, com um link na página de entrada: todas as peças comuns, em todos os estados, para comparar com as telas do canvas nos dois temas e no celular.
 
 - Cada seção diz com quais telas comparar, no tema que está na tela.
+- A seção "Conversa com a API" faz uma busca de verdade e tem botões para cada tipo de erro.
 - **Peça nova:** um arquivo em `src/dev/components-page/` e uma entrada no `catalog.ts`, que monta o índice.
 - **Outra página de desenvolvimento:** entra em `src/dev/dev-routes.ts`. O `main.tsx` carrega esse arquivo com um import dinâmico, que o deixa fora do build, e um teste acusa quem importar `src/dev/` do jeito comum.
+
+### Conversa com a API
+
+- **Pedidos:** `api.get<Tipo>('/rota', { signal })`, `api.post`, `put`, `patch` e `delete`, de `lib/api/client.ts`. Devolvem só os dados. Nenhuma tela usa o axios direto.
+- **Falha:** chega sempre como `ApiError`, com `code`, `status`, `message` em português, `details` e `requestId`.
+  - Sem conexão: `NETWORK_ERROR`. Demora acima de 15 s: `TIMEOUT`. O `isConnectivity` cobre as duas.
+  - O 429 diz quanto esperar ("Tente de novo em 42 segundos.").
+  - Uma resposta que não veio da API (um proxy) tem código `UNKNOWN` e texto próprio.
+  - Um pedido cancelado não vira `ApiError`.
+- **Envio acima de 1 MB:** recusado antes de sair, com a mensagem do 413. A API fecharia a conexão no meio, e o Chrome mostraria só a queda. O `FormData` fica de fora: cada rota de arquivo tem o seu limite.
+- **Buscar numa tela:**
+
+```tsx
+const rooms = useQuery({
+  queryKey: ['rooms'],
+  queryFn: ({ signal }) => api.get<Room[]>('/rooms', { signal }),
+});
+```
+
+  - Os dados valem por 1 minuto. Depois, abrir a tela, voltar à aba ou recuperar a internet busca de novo. Uma tela com outro ritmo passa o próprio `staleTime`.
+  - Só a queda de conexão e o 5xx têm uma segunda tentativa sozinha.
+  - **Conferir `data` antes de `isError`:** uma nova busca que falha deixa os dois, e o erro não pode tomar o lugar do dado.
+  - Sem internet, buscar e salvar falham na hora. No padrão da biblioteca, um salvar ficaria guardado e sairia sozinho depois.
+- **Trocar de clínica ou de pessoa:** o `QueryProvider` apaga tudo e larga as buscas em andamento.
+- **Mostrar a falha:** `errorMessage(error)` no `ErrorState` e no `notify.error()`. No formulário, `setFormApiError(form, error)` põe cada recusa no campo dela, e o resto em cima.
+
+### Erros do front
+
+- **Uma tela quebra:** o aviso "Algo deu errado" entra no lugar dela (`ScreenCrash`), e o menu e o topo continuam. Traz "Tentar de novo", "Ir para o início", o código e o horário.
+- **A moldura, ou uma tela sem ela, quebra:** o mesmo aviso ocupa a página (`PageCrash`). O `AppCrashBoundary` cobre o que quebra por fora do roteador.
+- **Rota nova:** entra dentro do grupo com `errorElement`, em `routes.tsx`.
+- **Erro solto,** como um botão que falha sem avisar: o `watchLooseErrors()` o manda também. Ficam de fora os de extensões e antivírus, os sem origem conhecida, os pedidos cancelados e a falta de conexão.
+- **Envio:** `POST /api/client-errors`, com o `fetch` puro. O código da tela vai no `X-Request-Id`, e por ele se acham o log e o registro.
+  - O mesmo erro na mesma tela vai uma vez só, com o mesmo código. São até 10 erros diferentes de cada tipo por abertura da página. Passado o teto, a tela aparece sem código.
+  - Sem internet, o envio se perde, e o código da tela não existe na API.
+- **Em desenvolvimento** os erros também vão, para a API do `VITE_API_URL`.
 
 ## 4. Segurança da página
 
@@ -135,8 +177,9 @@ O `config/security-headers.ts` monta os cabeçalhos, e o Vite os manda no `npm r
   - Uma biblioteca que injeta `<style>` precisa de outro caminho. No Base UI, é o `CSPProvider` com `disableStyleElements`.
   - Um serviço de fora (captcha, mapa) entra na diretiva dele, no `contentSecurityPolicy()`.
 - **No `npm run dev`,** a única folga é o nonce fixo `vite-dev`, que o Vite põe nos scripts e estilos que ele embute. Um bloqueio aparece já no desenvolvimento.
+- **zod:** ao montar um schema, ele testa o `eval`, e cada teste viraria um aviso. O `lib/forms/zod-setup.ts` desliga isso e precisa ser o primeiro import do `main.tsx`.
 - **Avisos:** o navegador manda cada bloqueio para `POST /api/csp-report`, na API.
-- **`VITE_API_URL`:** o endereço da API, sem caminho. Sem ela, vale `http://localhost:3002`. Um valor inválido derruba a subida. O endereço do front precisa estar no `CORS_ORIGIN` da API.
+- **`VITE_API_URL`:** o endereço da API, sem caminho. Sem ela, vale `http://localhost:3002`. Um valor inválido derruba a subida. O código recebe o valor já conferido, em `import.meta.env.VITE_API_URL`. No `npm run preview`, usar o mesmo valor do build, senão a CSP bloqueia a API. O endereço do front precisa estar no `CORS_ORIGIN` da API.
 - **Outros cabeçalhos:** `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy` e `Permissions-Policy`, que libera a câmera só para o próprio sistema.
 - **Antivírus:** o Kaspersky injeta um script na página, e a CSP bloqueia os estilos dele. Aparecem 4 erros no console dessas máquinas, sem efeito na tela.
 
@@ -163,7 +206,13 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **Como escrever:** importando de `vitest` (`describe`, `it`, `expect`), sem variáveis globais, como no DaskFinances. O `src/test/setup.ts` liga os matchers do jest-dom e desmonta o que cada teste renderizou.
 - **Moldura:** o `renderApp(rota, { as: 'ana' })` monta o sistema com uma pessoa fictícia e as rotas de desenvolvimento, e o `setViewportWidth(390)` muda a largura da janela.
 - **Peça solta:** o `renderInRouter(<Peca />)` a monta com os providers, numa rota própria.
-- **Hoje:** 379 testes em 17 arquivos.
+- **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
+  - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
+  - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
+- **Hoje:** 439 testes em 23 arquivos.
+  - `lib/api/*.test.ts(x)`: os pedidos, cada tipo de falha, o envio grande, o tempo dos dados e a troca de clínica.
+  - `lib/errors/errors.test.ts` e `components/errors/crash.test.tsx`: o envio dos erros e as telas quebradas.
+  - `lib/forms/set-form-api-error.test.tsx` e `lib/forms/zod-setup.test.ts`: a recusa da API no formulário e o zod sem `eval`.
   - `config/security-headers.test.ts`: o endereço da API, a CSP do build, a folga do dev e os outros cabeçalhos.
   - `App.test.tsx`: a entrada provisória, as rotas e a área de cada perfil.
   - `components/layout/*.test.tsx`: menu, painéis, celular, troca de clínica e sino.

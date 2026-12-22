@@ -11,10 +11,13 @@ import {
 export default defineConfig(({ command, mode, isPreview }) => {
   const env = loadEnv(mode, import.meta.dirname, 'VITE_');
   const dev = command === 'serve' && !isPreview;
-  const headers = securityHeaders({ api: apiOrigin(env.VITE_API_URL), dev });
+  const api = apiOrigin(env.VITE_API_URL);
+  const headers = securityHeaders({ api, dev });
 
   return {
     plugins: [react(), tailwindcss()],
+    // O código recebe o endereço já conferido, o mesmo da CSP.
+    define: { 'import.meta.env.VITE_API_URL': JSON.stringify(api) },
     resolve: {
       // `@/` aponta para `src/`, como no tsconfig e no components.json do shadcn.
       alias: { '@': path.resolve(import.meta.dirname, './src') },
