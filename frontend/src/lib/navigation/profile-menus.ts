@@ -31,7 +31,6 @@ const CLINIC_COMMON = {
   help: HELP,
   pages: [
     { label: 'Meu perfil', to: '/app/meu-perfil' },
-    { label: 'Preferências de avisos', to: '/app/meu-perfil/avisos' },
     { label: 'Central de avisos', to: '/app/avisos' },
     ...HELP,
   ],
@@ -44,7 +43,6 @@ const PLATFORM_COMMON = {
   help: [],
   pages: [
     { label: 'Meu perfil', to: '/plataforma/meu-perfil' },
-    { label: 'Preferências de avisos', to: '/plataforma/meu-perfil/avisos' },
     { label: 'Central de avisos', to: '/plataforma/meus-avisos' },
   ],
 };

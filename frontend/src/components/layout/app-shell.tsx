@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router';
+import { Outlet } from 'react-router';
 import {
   DESKTOP_QUERY,
   useMediaQuery,
   WIDE_QUERY,
 } from '@/hooks/use-media-query';
-import { findCurrent } from '@/lib/navigation/menu';
-import { PROFILE_MENUS } from '@/lib/navigation/profile-menus';
+import { useFollowAccountTheme } from '@/lib/account/use-account-theme';
+import { useCurrentPage } from '@/lib/navigation/use-current-page';
 import { useLiveNotifications } from '@/lib/notifications/use-live-notifications';
 import { usePerson, useSession } from '@/lib/session/session';
 import { MobileHeader } from './mobile-header';
@@ -24,16 +24,15 @@ import { useSidebarCollapsed } from './use-sidebar-collapsed';
 export function AppShell() {
   const person = usePerson();
   const { clinic } = useSession();
-  const { pathname } = useLocation();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const isWide = useMediaQuery(WIDE_QUERY);
 
-  const menu = PROFILE_MENUS[person.profile];
+  const { menu, current } = useCurrentPage();
   useFollowClinic(menu.home);
   useLiveNotifications();
-  const current = findCurrent(menu, pathname);
+  useFollowAccountTheme();
   const title = current?.label ?? 'Página não encontrada';
-  const [collapsed, setCollapsed] = useSidebarCollapsed(person.id, !isWide);
+  const [collapsed, setCollapsed] = useSidebarCollapsed(!isWide);
 
   useEffect(() => {
     document.title = `${title} · DaskClinic`;

@@ -1,20 +1,15 @@
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
-import { findCurrent } from '@/lib/navigation/menu';
-import { PROFILE_MENUS } from '@/lib/navigation/profile-menus';
-import { usePerson } from '@/lib/session/session';
+import { useCurrentPage } from '@/lib/navigation/use-current-page';
 
 /**
  * O lugar de cada tela que ainda não existe. Um endereço fora do menu da pessoa
  * mostra "Página não encontrada".
  */
 export function PlaceholderPage() {
-  const person = usePerson();
-  const { pathname } = useLocation();
   // No celular, o título já está no topo.
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
-  const menu = PROFILE_MENUS[person.profile];
-  const current = findCurrent(menu, pathname);
+  const { menu, current } = useCurrentPage();
 
   return (
     <>

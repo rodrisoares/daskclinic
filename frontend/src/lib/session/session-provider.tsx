@@ -200,6 +200,11 @@ export function SessionProvider({
       checkedAt.current = Date.now();
       signalOtherTabs();
     };
+    const refreshed = (next: SessionView) => {
+      change((previous) => synced(next, previous));
+      checkedAt.current = Date.now();
+      signalOtherTabs();
+    };
     const forget = () => {
       change(() => OUT);
       signalOtherTabs();
@@ -208,6 +213,19 @@ export function SessionProvider({
       reload,
       opened: () => opening.current,
       signedIn,
+      refreshed,
+      patchUser: (changes: Partial<SessionView['user']>) =>
+        change((previous) =>
+          previous.session
+            ? {
+                ...previous,
+                session: {
+                  ...previous.session,
+                  user: { ...previous.session.user, ...changes },
+                },
+              }
+            : previous,
+        ),
       forget,
       signOut: async () => {
         await authApi.logout();

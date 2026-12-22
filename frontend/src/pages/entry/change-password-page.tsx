@@ -18,7 +18,7 @@ import { checkConfirmation, newPasswordFields } from '@/lib/forms/new-password';
 import { setFormApiError } from '@/lib/forms/set-form-api-error';
 import { useZodForm } from '@/lib/forms/use-zod-form';
 import { ENTRY } from '@/lib/navigation/entry-paths';
-import { initialsOf, personColor } from '@/lib/session/person';
+import { initialsOf, ofClinic, personColor } from '@/lib/session/person';
 import { useSession } from '@/lib/session/session';
 import type { Person } from '@/lib/session/session';
 import { authApi } from '@/lib/session/session-api';
@@ -51,10 +51,6 @@ interface Expired {
 /** "09/12/2026, às 08:30" */
 const deadline = (iso: string) =>
   formatDateTime(new Date(iso)).replace(' às ', ', às ');
-
-/** "da Clínica Modelo", mas "de Instituto Aurora". */
-const ofClinic = (name: string) =>
-  /^cl[ií]nica\b/i.test(name) ? `da ${name}` : `de ${name}`;
 
 function TempPasswordExpired({ expired }: { expired: Expired }) {
   const { setById, setByName, clinicName } = expired;

@@ -1,29 +1,24 @@
+import { useSavePreference } from '@/lib/account/use-save-preference';
+import { useSession } from '@/lib/session/session';
 import { useState } from 'react';
-import { readStorage, writeStorage } from '@/lib/storage';
-
-function storageKey(personId: string): string {
-  return `daskclinic:menu:${personId}`;
-}
 
 /**
- * Se o menu lateral está recolhido. Vale a escolha da pessoa, guardada neste
- * aparelho. Antes dela, vale a largura da janela. Mudar de tela não o abre nem
- * o recolhe.
+ * Se o menu lateral está recolhido. Vale a escolha da pessoa, guardada na conta.
+ * Antes dela, vale a largura da janela. Mudar de tela não o abre nem o recolhe.
  */
 export function useSidebarCollapsed(
-  personId: string,
   startsCollapsed: boolean,
 ): [collapsed: boolean, setCollapsed: (collapsed: boolean) => void] {
-  const [choice, setChoice] = useState(() => readStorage(storageKey(personId)));
-  const collapsed =
-    choice === 'collapsed' || (choice !== 'open' && startsCollapsed);
+  const { session } = useSession();
+  /** A escolha que a API ainda não confirmou. */
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const save = useSavePreference('sidebarCollapsed', () => setChoice(null));
 
   return [
-    collapsed,
+    choice ?? session?.user.sidebarCollapsed ?? startsCollapsed,
     (next) => {
-      const value = next ? 'collapsed' : 'open';
-      writeStorage(storageKey(personId), value);
-      setChoice(value);
+      setChoice(next);
+      save(next);
     },
   ];
 }

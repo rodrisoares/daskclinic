@@ -9,6 +9,7 @@ const clinic = (over: Partial<SessionClinic> = {}): SessionClinic => ({
   isHolder: false,
   alsoAttends: false,
   lastAccessAt: null,
+  joinedAt: '2026-03-02T15:00:00.000Z',
   ...over,
 });
 
@@ -17,12 +18,23 @@ function session(
   name: string,
   over: Partial<Omit<SessionView, 'user'>> & {
     platformRole?: SessionView['user']['platformRole'];
+    user?: Partial<SessionView['user']>;
   } = {},
 ): SessionView {
-  const { platformRole = null, ...rest } = over;
+  const { platformRole = null, user, ...rest } = over;
   const clinics = rest.clinics ?? [];
   return {
-    user: { id, name, email: `${id}@exemplo.com`, platformRole },
+    user: {
+      id,
+      name,
+      email: `${id}@exemplo.com`,
+      phone: null,
+      platformRole,
+      theme: 'LIGHT',
+      sidebarCollapsed: null,
+      passwordChangedAt: null,
+      ...user,
+    },
     twoFactorEnabled: platformRole !== null,
     pending: null,
     tempPassword: null,
@@ -37,12 +49,17 @@ function session(
 /** Uma sessão por papel, com os nomes das telas, como a API as conta. */
 export const SESSIONS = {
   ana: session('ana', 'Ana Lima', {
+    user: {
+      phone: '11984027716',
+      passwordChangedAt: '2026-11-14T15:00:00.000Z',
+    },
     clinics: [
       clinic({ isHolder: true, alsoAttends: true }),
       clinic({
         id: 'clinica-modelo-jardins',
         name: 'Clínica Modelo Jardins',
         isHolder: true,
+        joinedAt: '2026-12-04T15:00:00.000Z',
       }),
     ],
   }),

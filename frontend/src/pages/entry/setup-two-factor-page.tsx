@@ -1,186 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Navigate, useBeforeUnload, useBlocker } from 'react-router';
-import { z } from 'zod';
+import { Navigate } from 'react-router';
 import { EntryPage } from '@/components/entry/entry-page';
 import { EntryHeading } from '@/components/entry/entry-heading';
 import { EntryNote } from '@/components/entry/entry-note';
 import { EntryPerson } from '@/components/entry/entry-person';
-import { CodeField } from '@/components/form/code-field';
-import { Form } from '@/components/form/form';
 import { Icon } from '@/components/icon';
+import { CodesLeaveGuard } from '@/components/two-factor/codes-leave-guard';
+import { ReadQrCode } from '@/components/two-factor/read-qr-code';
 import { RecoveryCodes } from '@/components/two-factor/recovery-codes';
 import { SetupSteps } from '@/components/two-factor/setup-steps';
 import type { SetupStep } from '@/components/two-factor/setup-steps';
-import { Button } from '@/components/ui/button';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { TypeAppCode } from '@/components/two-factor/type-app-code';
 import { ErrorState } from '@/components/ui/screen-state';
 import { Spinner } from '@/components/ui/spinner';
 import { useNotify } from '@/hooks/use-notify';
 import { useSignOut } from '@/hooks/use-sign-out';
 import { ApiError, errorMessage } from '@/lib/api/api-error';
-import { copyText } from '@/lib/copy-text';
-import { useZodForm } from '@/lib/forms/use-zod-form';
 import { useSession } from '@/lib/session/session';
 import { authApi } from '@/lib/session/session-api';
-import {
-  APP_CODE_HINT,
-  APP_CODE_INCOMPLETE,
-} from '@/lib/session/two-factor-messages';
-
-const codeSchema = z.object({
-  code: z.string().length(6, APP_CODE_INCOMPLETE),
-});
-
-/** Etapa 1: o QR code e a chave para digitar. */
-function ReadQrCode({
-  secret,
-  qrCodeDataUrl,
-  onNext,
-}: {
-  secret: string;
-  qrCodeDataUrl: string;
-  onNext: () => void;
-}) {
-  const notify = useNotify();
-  return (
-    <div className="flex flex-col items-center gap-3.5">
-      <img
-        src={qrCodeDataUrl}
-        alt="QR code para ler no aplicativo"
-        width={184}
-        height={184}
-        className="rounded-xl border border-surface-border bg-white p-2"
-      />
-      <p className="text-center text-sm leading-normal text-nav-text">
-        Use o Google Authenticator, o Microsoft Authenticator, o 1Password ou
-        outro aplicativo de códigos.
-      </p>
-      <div className="flex flex-col items-center gap-2">
-        <span className="text-[13px] text-subtle">
-          Não consegue ler? Digite esta chave no aplicativo:
-        </span>
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <code className="rounded-md bg-tag-neutral-bg px-3 py-2 text-center text-[15px] font-semibold tracking-[.08em] text-foreground">
-            {secret}
-          </code>
-          <Button
-            variant="secondary"
-            size="md"
-            className="px-3"
-            onClick={() =>
-              void copyText(secret.replaceAll(' ', '')).then((copied) =>
-                copied
-                  ? notify.success('Chave copiada.')
-                  : notify.error(
-                      'Não foi possível copiar. Selecione a chave e copie.',
-                    ),
-              )
-            }
-          >
-            <Icon name="copy" size={16} />
-            Copiar a chave
-          </Button>
-        </div>
-      </div>
-      <Button size="xl" onClick={onNext}>
-        Já li o QR code
-        <Icon name="arrowRight" strokeWidth={2} />
-      </Button>
-    </div>
-  );
-}
-
-/** Etapa 2: o primeiro código prova que o aplicativo guardou a chave. */
-function TypeCode({
-  onBack,
-  onEnabled,
-  onRestart,
-}: {
-  onBack: () => void;
-  onEnabled: (codes: string[]) => void;
-  onRestart: (message: string) => void;
-}) {
-  const { reload } = useSession();
-  const form = useZodForm(codeSchema, { code: '' });
-  return (
-    <Form
-      form={form}
-      onSubmit={async ({ code }) => {
-        try {
-          onEnabled((await authApi.enableTwoFactor(code)).recoveryCodes);
-        } catch (error) {
-          const reason = error instanceof ApiError ? error.code : '';
-          if (reason === 'TWO_FACTOR_SETUP_MISSING') {
-            onRestart(errorMessage(error));
-            return;
-          }
-          if (reason === 'TWO_FACTOR_ALREADY_ENABLED') {
-            await reload(true);
-            return;
-          }
-          form.setError(
-            'code',
-            {
-              type: 'api',
-              message:
-                reason === 'TWO_FACTOR_CODE_INVALID'
-                  ? 'Código incorreto. Digite o código que o app mostra agora; ele muda a cada 30 segundos.'
-                  : errorMessage(error),
-            },
-            { shouldFocus: true },
-          );
-        }
-      }}
-    >
-      <CodeField
-        control={form.control}
-        name="code"
-        kind="app"
-        label="Código de 6 números do app"
-        hint={APP_CODE_HINT}
-      />
-      <div className="flex gap-2.5">
-        <Button
-          variant="secondary"
-          size="xl"
-          className="w-auto"
-          onClick={onBack}
-        >
-          <Icon name="arrowLeft" strokeWidth={2} />
-          Voltar
-        </Button>
-        <Button
-          type="submit"
-          size="xl"
-          className="w-auto flex-1"
-          loading={form.formState.isSubmitting}
-          loadingText="Verificando..."
-        >
-          Verificar o código
-        </Button>
-      </div>
-    </Form>
-  );
-}
-
-/** Pergunta antes de perder os códigos, que só aparecem uma vez. */
-function LeaveGuard() {
-  const blocker = useBlocker(true);
-  useBeforeUnload((event) => event.preventDefault());
-  return (
-    <ConfirmDialog
-      title="Sair sem guardar os códigos?"
-      description="Os 10 códigos de recuperação não aparecem de novo."
-      confirmLabel="Sair mesmo assim"
-      cancelLabel="Voltar aos códigos"
-      danger
-      open={blocker.state === 'blocked'}
-      onConfirm={() => blocker.proceed?.()}
-      onCancel={() => blocker.reset?.()}
-    />
-  );
-}
 
 /** A verificação em duas etapas obrigatória da equipe da plataforma. */
 export function SetupTwoFactorPage() {
@@ -194,7 +32,7 @@ export function SetupTwoFactorPage() {
   const setup = useQuery({
     queryKey: ['two-factor-setup'],
     // Cada pedido troca a chave: só um, até a pessoa sair da tela.
-    queryFn: authApi.startTwoFactor,
+    queryFn: () => authApi.startTwoFactor(),
     enabled: required && !codes,
     staleTime: Infinity,
     gcTime: 0,
@@ -243,7 +81,7 @@ export function SetupTwoFactorPage() {
           onFinish={() => void finish()}
         />
       ) : setup.data && step === 'code' ? (
-        <TypeCode
+        <TypeAppCode
           onBack={() => setStep('qr')}
           onEnabled={(next) => {
             setCodes(next);
@@ -254,6 +92,7 @@ export function SetupTwoFactorPage() {
             setStep('qr');
             void setup.refetch();
           }}
+          onAlreadyEnabled={() => reload(true)}
         />
       ) : setup.data ? (
         <ReadQrCode {...setup.data} onNext={() => setStep('code')} />
@@ -270,7 +109,7 @@ export function SetupTwoFactorPage() {
         </div>
       )}
       {codes ? (
-        !finishing && <LeaveGuard />
+        !finishing && <CodesLeaveGuard />
       ) : (
         <>
           <EntryNote>

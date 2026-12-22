@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from 'react';
 import type { ReactNode } from 'react';
 import { writeStorage } from '@/lib/storage';
 import { applyTheme, readTheme, THEME_STORAGE_KEY } from './theme';
@@ -22,16 +28,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  const value = useMemo(
-    () => ({
-      theme,
-      setTheme: (next: Theme) => {
-        writeStorage(THEME_STORAGE_KEY, next);
-        setThemeState(next);
-      },
-    }),
-    [theme],
-  );
+  const setTheme = useCallback((next: Theme) => {
+    writeStorage(THEME_STORAGE_KEY, next);
+    setThemeState(next);
+  }, []);
+  const value = useMemo(() => ({ theme, setTheme }), [theme, setTheme]);
 
   return <ThemeContext value={value}>{children}</ThemeContext>;
 }

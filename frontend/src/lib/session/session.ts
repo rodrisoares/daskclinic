@@ -63,6 +63,10 @@ export interface SessionContextValue {
   opened: () => Promise<void>;
   /** Quem acabou de provar quem é. */
   signedIn: (session: SessionView) => void;
+  /** A própria pessoa mudou a conta, e a API devolveu a sessão já mudada. */
+  refreshed: (session: SessionView) => void;
+  /** Uma preferência que a API já guardou, sem ler a sessão de novo. */
+  patchUser: (changes: Partial<SessionView['user']>) => void;
   /** Sai. Uma falha de conexão deixa a pessoa dentro. */
   signOut: () => Promise<void>;
   /** A sessão acabou por uma ação da própria pessoa, sem o aviso. */

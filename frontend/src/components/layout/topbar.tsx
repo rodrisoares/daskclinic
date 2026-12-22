@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { Icon } from '@/components/icon';
 import type { ProfileMenu } from '@/lib/navigation/menu';
+import { useAccountTheme } from '@/lib/account/use-account-theme';
 import { useSession } from '@/lib/session/session';
 import type { Person } from '@/lib/session/session';
 import { AccountMenu } from './account-menu';
@@ -37,6 +38,7 @@ interface TopbarProps {
 /** A barra do topo do computador, à vista enquanto a página rola. */
 export function Topbar({ menu, person }: TopbarProps) {
   const { clinic } = useSession();
+  const saveTheme = useAccountTheme();
   const switchClinic = useClinicSwitch(menu.home);
   return (
     <header className="sticky top-0 z-20 flex min-h-16 flex-none items-center gap-4 border-b border-surface-border bg-surface px-6 py-3">
@@ -60,7 +62,10 @@ export function Topbar({ menu, person }: TopbarProps) {
         }
       />
       <div className="ml-auto flex items-center gap-3">
-        <ThemeToggle className="flex size-10 flex-none items-center justify-center rounded-full border border-control-border bg-control text-foreground" />
+        <ThemeToggle
+          className="flex size-10 flex-none items-center justify-center rounded-full border border-control-border bg-control text-foreground"
+          onChange={saveTheme}
+        />
         <NotificationsPopover menu={menu} />
         <AccountMenu menu={menu} person={person} />
       </div>

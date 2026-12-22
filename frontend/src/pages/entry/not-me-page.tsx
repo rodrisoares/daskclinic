@@ -11,6 +11,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { ApiError, errorMessage } from '@/lib/api/api-error';
 import { formatDateTime } from '@/lib/format/format';
 import { ENTRY } from '@/lib/navigation/entry-paths';
+import { deviceText } from '@/lib/session/device-text';
 import { useSession } from '@/lib/session/session';
 import { authApi } from '@/lib/session/session-api';
 import type { AccessPreview } from '@/lib/session/session-api';
@@ -32,11 +33,10 @@ function DeadLink() {
   );
 }
 
-const deviceText = ({ browser, os }: AccessPreview) =>
-  [browser, os].filter(Boolean).join(' no ') || 'Aparelho desconhecido';
-
 function AccessDetails({ access }: { access: AccessPreview }) {
   const rows = [
+    ['E-mail antigo', access.oldEmail],
+    ['E-mail novo', access.newEmail],
     ['Aparelho', deviceText(access)],
     ['Endereço (IP)', access.ip],
     ['Quando', formatDateTime(new Date(access.createdAt))],
@@ -72,6 +72,7 @@ function NotMeWithToken({ token }: { token: string }) {
 
   if (dead || isDead(preview.error)) return <DeadLink />;
   if (preview.data) {
+    const isEmail = preview.data.kind === 'email';
     const confirm = async () => {
       setWorking(true);
       setFailure('');
@@ -93,11 +94,16 @@ function NotMeWithToken({ token }: { token: string }) {
         <EntryHeading
           icon="shield"
           tone="warning"
-          title="Não reconhece este acesso?"
+          title={
+            isEmail
+              ? 'Não reconhece esta troca de e-mail?'
+              : 'Não reconhece este acesso?'
+          }
         >
-          Ao confirmar, encerramos todas as sessões da sua conta, inclusive as
-          suas, e bloqueamos a senha atual. Em seguida, você cria uma senha
-          nova.
+          {isEmail
+            ? 'Ao confirmar, o e-mail de acesso volta a ser o antigo, encerramos todas as sessões da sua conta, inclusive as suas, e bloqueamos a senha atual.'
+            : 'Ao confirmar, encerramos todas as sessões da sua conta, inclusive as suas, e bloqueamos a senha atual.'}{' '}
+          Em seguida, você cria uma senha nova.
         </EntryHeading>
         <AccessDetails access={preview.data} />
         {failure && <Notice tone="error">{failure}</Notice>}
@@ -107,7 +113,9 @@ function NotMeWithToken({ token }: { token: string }) {
           loading={working}
           onClick={() => void confirm()}
         >
-          Não fui eu, encerrar tudo
+          {isEmail
+            ? 'Não fui eu, desfazer e encerrar tudo'
+            : 'Não fui eu, encerrar tudo'}
         </Button>
         <Link
           to={ENTRY.login}
@@ -136,14 +144,15 @@ function NotMeWithToken({ token }: { token: string }) {
 }
 
 /**
- * A tela do link "Não fui eu", do e-mail de aparelho novo. Abrir não muda nada:
+ * A tela do link "Não fui eu", dos e-mails de aparelho novo e de troca do
+ * e-mail de acesso. Abrir não muda nada:
  * um antivírus também abre os links. Só o botão age.
  */
 export function NotMePage() {
   const { hash } = useLocation();
   const token = new URLSearchParams(hash.slice(1)).get('token') ?? '';
   return (
-    <EntryPage title="Não reconhece este acesso?" width="md">
+    <EntryPage title="Não fui eu" width="md">
       {token ? <NotMeWithToken key={token} token={token} /> : <DeadLink />}
     </EntryPage>
   );

@@ -5,10 +5,29 @@ import { apiUrl } from '@/lib/api/api-url';
 import { apiErrorResponse } from '@/test/msw/api-error-response';
 import { server } from '@/test/msw/server';
 import { renderApp } from '@/test/render-app';
+import { SESSIONS } from '@/test/sessions';
+import type { SessionName } from '@/test/sessions';
 import { setViewportWidth } from '@/test/viewport';
 
 const nav = () => screen.getByRole('navigation', { name: 'Menu principal' });
 const inNav = () => within(nav());
+
+/** Aceita as preferências e guarda o que foi mandado. */
+function onPreferences() {
+  const saved: unknown[] = [];
+  server.use(
+    http.patch(apiUrl('/account/preferences'), async ({ request }) => {
+      saved.push(await request.json());
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  return saved;
+}
+
+const withSidebar = (name: SessionName, sidebarCollapsed: boolean) => ({
+  ...SESSIONS[name],
+  user: { ...SESSIONS[name].user, sidebarCollapsed },
+});
 
 describe('menu lateral aberto', () => {
   it('marca a tela atual e navega', async () => {
@@ -84,28 +103,44 @@ describe('menu lateral aberto', () => {
 });
 
 describe('menu lateral recolhido', () => {
-  it('recolhe, leva o foco junto e lembra a escolha da pessoa', async () => {
-    const { user, unmount } = renderApp('/app/inicio', { as: 'ana' });
+  it('recolhe, leva o foco junto e guarda a escolha na conta', async () => {
+    const saved = onPreferences();
+    const { user } = renderApp('/app/inicio', { as: 'ana' });
 
     await user.click(inNav().getByRole('button', { name: 'Recolher menu' }));
     expect(inNav().getByRole('button', { name: 'Abrir menu' })).toHaveFocus();
-    unmount();
-
-    const again = renderApp('/app/inicio', { as: 'ana' });
+    await waitFor(() => expect(saved).toEqual([{ sidebarCollapsed: true }]));
+    await user.click(inNav().getByRole('link', { name: 'Vendas' }));
     expect(inNav().getByRole('button', { name: 'Abrir menu' })).toBeVisible();
-    again.unmount();
+  });
 
-    // Outra pessoa, no mesmo aparelho, tem a escolha dela.
-    renderApp('/app/inicio', { as: 'fernanda' });
+  it('a escolha da conta vale mais que a largura', () => {
+    setViewportWidth(800);
+    renderApp('/app/inicio', { session: withSidebar('ana', false) });
+    expect(
+      inNav().getByRole('button', { name: 'Recolher menu' }),
+    ).toBeVisible();
+  });
+
+  it('se a API não guarda, volta e avisa', async () => {
+    server.use(
+      http.patch(apiUrl('/account/preferences'), () =>
+        apiErrorResponse(500, 'INTERNAL_ERROR', 'Não deu para guardar.'),
+      ),
+    );
+    const { user } = renderApp('/app/inicio', { as: 'ana' });
+    await user.click(inNav().getByRole('button', { name: 'Recolher menu' }));
+    expect(
+      await screen.findByText('Não deu para guardar.', { selector: 'p' }),
+    ).toBeVisible();
     expect(
       inNav().getByRole('button', { name: 'Recolher menu' }),
     ).toBeVisible();
   });
 
   it('o ícone do grupo abre a lista flutuante, que fecha ao escolher', async () => {
-    window.localStorage.setItem('daskclinic:menu:bruno', 'collapsed');
     const { user, path } = renderApp('/plataforma/visao-geral', {
-      as: 'bruno',
+      session: withSidebar('bruno', true),
     });
 
     await user.click(inNav().getByRole('button', { name: 'Financeiro' }));
@@ -120,6 +155,7 @@ describe('menu lateral recolhido', () => {
   });
 
   it('começa recolhido no tablet, até a pessoa abrir', async () => {
+    onPreferences();
     setViewportWidth(800);
     const { user } = renderApp('/app/pacientes', { as: 'ana' });
     await user.click(inNav().getByRole('button', { name: 'Abrir menu' }));

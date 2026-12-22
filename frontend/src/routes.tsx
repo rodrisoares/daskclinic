@@ -18,6 +18,7 @@ import { NotMePage } from '@/pages/entry/not-me-page';
 import { ResetPasswordPage } from '@/pages/entry/reset-password-page';
 import { SetupTwoFactorPage } from '@/pages/entry/setup-two-factor-page';
 import { NotificationsPage } from '@/pages/notifications/notifications-page';
+import { ProfilePage } from '@/pages/profile/profile-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 
 /**
@@ -45,6 +46,9 @@ function internalRoutes(
   };
 }
 
+/** Cada seção tem o seu endereço, e o F5 volta a ela. */
+const PROFILE_ROUTE = 'meu-perfil/:section?';
+
 const routes: RouteObject[] = [
   // Quem esqueceu a senha não espera a API dizer se há alguém no sistema.
   { path: ENTRY.forgotPassword, element: <ForgotPasswordPage /> },
@@ -61,9 +65,11 @@ const routes: RouteObject[] = [
       { path: ENTRY.chooseClinic, element: <ChooseClinicPage /> },
       internalRoutes(CLINIC_ROOT, false, [
         { path: 'avisos', element: <NotificationsPage /> },
+        { path: PROFILE_ROUTE, element: <ProfilePage /> },
       ]),
       internalRoutes(PLATFORM_ROOT, true, [
         { path: 'meus-avisos', element: <NotificationsPage /> },
+        { path: PROFILE_ROUTE, element: <ProfilePage /> },
       ]),
       { path: '*', element: <Navigate to="/" replace /> },
     ],

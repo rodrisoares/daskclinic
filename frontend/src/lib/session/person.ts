@@ -48,7 +48,7 @@ const TEAM_ROLES: Record<PlatformRole, string> = {
 };
 
 /** O papel na clínica. O sistema não guarda o gênero de ninguém. */
-function roleOf({ role, isHolder }: SessionClinic): string {
+export function roleOf({ role, isHolder }: SessionClinic): string {
   if (role === 'RECEPTION') return 'Recepção';
   if (role === 'PROFESSIONAL') return 'Profissional';
   return isHolder ? 'Dono(a) titular' : 'Dono(a)';
@@ -73,6 +73,10 @@ const toClinic = (clinic: SessionClinic): Clinic => ({
 /** "na Clínica Modelo", mas "em Instituto Aurora": o nome pode ser de qualquer gênero. */
 export const inClinic = (name: string): string =>
   /^cl[ií]nica\b/i.test(name) ? `na ${name}` : `em ${name}`;
+
+/** "da Clínica Modelo", mas "de Instituto Aurora". */
+export const ofClinic = (name: string): string =>
+  /^cl[ií]nica\b/i.test(name) ? `da ${name}` : `de ${name}`;
 
 /** A pessoa das telas, a partir do que a API contou. */
 export function toPerson(session: SessionView): Person {

@@ -10,11 +10,27 @@ import { useZodForm } from '@/lib/forms/use-zod-form';
 
 const FILE_NAME = 'codigos-recuperacao-daskclinic.txt';
 
-const schema = z.object({
-  saved: z
-    .boolean()
-    .refine(Boolean, 'Marque que guardou os códigos para entrar.'),
-});
+/** Como a pessoa chegou aos códigos. */
+const VARIANTS = {
+  entry: {
+    status: 'Código confirmado: o app já está ligado à sua conta.',
+    missing: 'Marque que guardou os códigos para entrar.',
+    finish: 'Concluir e entrar',
+    finishing: 'Entrando...',
+  },
+  activation: {
+    status: '',
+    missing: 'Marque que guardou os códigos para concluir.',
+    finish: 'Concluir e ligar a verificação',
+    finishing: 'Concluindo...',
+  },
+  renewal: {
+    status: 'Os códigos antigos deixaram de valer.',
+    missing: 'Marque que guardou os códigos para concluir.',
+    finish: 'Concluir',
+    finishing: 'Concluindo...',
+  },
+};
 
 function download(codes: string[], email: string): void {
   const text = [
@@ -38,7 +54,8 @@ function download(codes: string[], email: string): void {
 interface RecoveryCodesProps {
   codes: string[];
   email: string;
-  finishing: boolean;
+  variant?: keyof typeof VARIANTS;
+  finishing?: boolean;
   onFinish: () => void;
 }
 
@@ -46,20 +63,27 @@ interface RecoveryCodesProps {
 export function RecoveryCodes({
   codes,
   email,
-  finishing,
+  variant = 'entry',
+  finishing = false,
   onFinish,
 }: RecoveryCodesProps) {
+  const texts = VARIANTS[variant];
+  const schema = z.object({
+    saved: z.boolean().refine(Boolean, texts.missing),
+  });
   const form = useZodForm(schema, { saved: false });
   const [message, setMessage] = useState('');
   return (
     <div className="flex flex-col gap-3.5">
-      <p
-        role="status"
-        className="flex items-center gap-2 text-sm font-medium text-success-text"
-      >
-        <Icon name="check" strokeWidth={2} />
-        Código confirmado: o app já está ligado à sua conta.
-      </p>
+      {texts.status && (
+        <p
+          role="status"
+          className="flex items-center gap-2 text-sm font-medium text-success-text"
+        >
+          <Icon name="check" strokeWidth={2} />
+          {texts.status}
+        </p>
+      )}
       <Notice tone="warning" className="rounded-xl px-3.5 py-3 text-sm">
         <strong className="block font-semibold">
           Guarde estes 10 códigos de recuperação
@@ -129,12 +153,13 @@ export function RecoveryCodes({
         />
         <Button
           type="submit"
-          size="xl"
+          size={variant === 'entry' ? 'xl' : 'lg'}
+          className={variant === 'entry' ? undefined : 'self-start'}
           loading={finishing}
-          loadingText="Entrando..."
+          loadingText={texts.finishing}
         >
-          Concluir e entrar
-          <Icon name="arrowRight" strokeWidth={2} />
+          {texts.finish}
+          {variant === 'entry' && <Icon name="arrowRight" strokeWidth={2} />}
         </Button>
       </Form>
     </div>

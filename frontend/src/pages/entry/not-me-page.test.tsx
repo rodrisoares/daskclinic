@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { apiUrl } from '@/lib/api/api-url';
@@ -16,10 +16,13 @@ beforeEach(() => {
   server.use(
     http.post(apiUrl('/auth/password/not-me/preview'), () =>
       HttpResponse.json({
+        kind: 'device',
         browser: 'Chrome',
         os: 'Windows 10 ou 11',
         ip: '203.0.113.7',
         createdAt: '2026-12-22T17:05:00.000Z',
+        oldEmail: null,
+        newEmail: null,
       }),
     ),
     http.post(apiUrl('/auth/password/not-me'), () => {
@@ -49,6 +52,38 @@ describe('não fui eu', () => {
     ).toBeVisible();
     expect(path()).toBe('/redefinir-senha');
     expect(router.state.location.hash).toBe('#token=xyz');
+    expect(confirmed).toBe(1);
+  });
+
+  it('na troca de e-mail, mostra os dois endereços e o que volta', async () => {
+    server.use(
+      http.post(apiUrl('/auth/password/not-me/preview'), () =>
+        HttpResponse.json({
+          kind: 'email',
+          browser: 'Chrome',
+          os: 'Windows',
+          ip: null,
+          createdAt: '2026-12-22T17:05:00.000Z',
+          oldEmail: 'ana@exemplo.com',
+          newEmail: 'outra@exemplo.com',
+        }),
+      ),
+    );
+    const { user, path } = renderApp(LINK);
+    await screen.findByRole('heading', {
+      name: 'Não reconhece esta troca de e-mail?',
+    });
+    expect(screen.getByText('ana@exemplo.com')).toBeVisible();
+    expect(screen.getByText('outra@exemplo.com')).toBeVisible();
+    expect(screen.getByText(/volta a ser o antigo/)).toBeVisible();
+    expect(screen.queryByText('Endereço (IP)')).toBeNull();
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Não fui eu, desfazer e encerrar tudo',
+      }),
+    );
+    await waitFor(() => expect(path()).toBe('/redefinir-senha'));
     expect(confirmed).toBe(1);
   });
 

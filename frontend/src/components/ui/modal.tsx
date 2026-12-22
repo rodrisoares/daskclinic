@@ -15,6 +15,8 @@ interface ModalProps {
   /** Chamado só quando a janela pode mesmo fechar. */
   onClose: () => void;
   title: string;
+  /** Uma linha curta em cima do título, como "Passo 1 de 2". */
+  eyebrow?: string;
   /** Uma linha menor embaixo do título. */
   subtitle?: ReactNode;
   /** `side` é o painel que entra pela direita. No celular, os dois viram folha. */
@@ -25,6 +27,8 @@ interface ModalProps {
   dirty?: boolean;
   /** Está salvando: não fecha até terminar. */
   busy?: boolean;
+  /** O nome do X, quando "Fechar" não diz o que acontece. */
+  closeLabel?: string;
   /** Os botões do fim. */
   footer?: ReactNode;
   children: ReactNode;
@@ -39,11 +43,13 @@ export function Modal({
   open,
   onClose,
   title,
+  eyebrow,
   subtitle,
   placement = 'center',
   width = placement === 'side' ? 520 : 560,
   dirty = false,
   busy = false,
+  closeLabel = 'Fechar',
   footer,
   children,
 }: ModalProps) {
@@ -95,6 +101,11 @@ export function Modal({
               )}
             >
               <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                {eyebrow && (
+                  <p className="text-xs font-semibold tracking-[.04em] text-link uppercase">
+                    {eyebrow}
+                  </p>
+                )}
                 <Dialog.Title className="font-heading text-lg leading-[1.3] font-semibold wrap-anywhere md:text-[19px]">
                   {title}
                 </Dialog.Title>
@@ -105,6 +116,7 @@ export function Modal({
                 )}
               </div>
               <Dialog.Close
+                aria-label={closeLabel}
                 aria-disabled={busy || undefined}
                 render={<CloseButton placement={placement} />}
               />

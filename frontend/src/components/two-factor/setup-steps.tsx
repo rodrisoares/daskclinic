@@ -2,21 +2,36 @@ import { cn } from '@/lib/utils';
 
 export type SetupStep = 'qr' | 'code' | 'codes';
 
-const STEPS: { id: SetupStep; label: string }[] = [
-  { id: 'qr', label: 'Ler o QR code' },
-  { id: 'code', label: 'Digitar o código' },
-  { id: 'codes', label: 'Guardar os códigos' },
-];
+const STEPS: SetupStep[] = ['qr', 'code', 'codes'];
+
+/** Os textos mudam entre a configuração da entrada e a do Meu perfil. */
+const VARIANTS = {
+  entry: {
+    label: 'Etapas da configuração',
+    code: 'Digitar o código',
+    className: 'justify-center',
+  },
+  profile: {
+    label: 'Etapas da ativação',
+    code: 'Confirmar o código',
+    className: '',
+  },
+};
 
 /** As três etapas de ativar a verificação, com a atual marcada. */
-export function SetupSteps({ current }: { current: SetupStep }) {
-  const at = STEPS.findIndex(({ id }) => id === current);
+export function SetupSteps({
+  current,
+  variant = 'entry',
+}: {
+  current: SetupStep;
+  variant?: keyof typeof VARIANTS;
+}) {
+  const at = STEPS.indexOf(current);
+  const { label, code, className } = VARIANTS[variant];
+  const names = { qr: 'Ler o QR code', code, codes: 'Guardar os códigos' };
   return (
-    <ol
-      aria-label="Etapas da configuração"
-      className="flex flex-wrap justify-center gap-1.5"
-    >
-      {STEPS.map(({ id, label }, index) => (
+    <ol aria-label={label} className={cn('flex flex-wrap gap-1.5', className)}>
+      {STEPS.map((id, index) => (
         <li
           key={id}
           aria-current={index === at ? 'step' : undefined}
@@ -36,7 +51,7 @@ export function SetupSteps({ current }: { current: SetupStep }) {
           >
             {index + 1}
           </span>
-          {label}
+          {names[id]}
           {index < at && <span className="sr-only">, feita</span>}
         </li>
       ))}

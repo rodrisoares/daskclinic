@@ -16,6 +16,9 @@ import { authApi } from '@/lib/session/session-api';
 import {
   APP_CODE_HINT,
   APP_CODE_INCOMPLETE,
+  RECOVERY_CODE_INCOMPLETE,
+  USE_APP_CODE,
+  USE_RECOVERY_CODE,
 } from '@/lib/session/two-factor-messages';
 
 const TEXTS = {
@@ -24,7 +27,7 @@ const TEXTS = {
       'Abra o app autenticador no celular e digite o código de 6 números da DaskClinic.',
     label: 'Código do app',
     hint: APP_CODE_HINT,
-    other: 'Sem o celular? Use um código de recuperação',
+    other: USE_RECOVERY_CODE,
     schema: z.object({ code: z.string().length(6, APP_CODE_INCOMPLETE) }),
   },
   recovery: {
@@ -32,14 +35,9 @@ const TEXTS = {
       'Digite um dos 10 códigos de recuperação que você guardou ao ativar a verificação. Cada código vale uma vez só.',
     label: 'Código de recuperação',
     hint: 'O código usado deixa de valer. Depois de entrar, você vê em Meu perfil quantos ainda restam e pode gerar 10 novos.',
-    other: 'Usar o código do app',
+    other: USE_APP_CODE,
     schema: z.object({
-      code: z
-        .string()
-        .length(
-          9,
-          'Confira o código: são 8 letras ou números, no formato XXXX-XXXX.',
-        ),
+      code: z.string().length(9, RECOVERY_CODE_INCOMPLETE),
     }),
   },
 };

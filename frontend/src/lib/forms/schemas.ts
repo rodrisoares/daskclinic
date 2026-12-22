@@ -16,6 +16,7 @@ const MESSAGES = {
   cpf: 'CPF inválido. Confira os números.',
   cnpj: 'CNPJ inválido. Confira o que foi digitado.',
   phone: 'Telefone inválido. Use o DDD e o número.',
+  cellPhone: 'Celular inválido. Use o DDD e o número.',
   cep: 'CEP inválido. São 8 números.',
   date: 'Data inválida. Use dia, mês e ano, como 05/03/1990.',
   email: 'E-mail inválido. Confira o endereço.',
@@ -74,6 +75,14 @@ export function phone(required?: string) {
     const digits = removeMask('phone', text);
     // DDD sem zero; com 11 números é celular, e o terceiro é sempre 9.
     return /^[1-9]{2}(9\d{8}|[2-5]\d{7})$/.test(digits) ? digits : null;
+  });
+}
+
+/** Só celular, com o 9 depois do DDD. */
+export function cellPhone(required?: string) {
+  return field(required, MESSAGES.cellPhone, (text) => {
+    const digits = removeMask('phone', text);
+    return /^[1-9]{2}9\d{8}$/.test(digits) ? digits : null;
   });
 }
 

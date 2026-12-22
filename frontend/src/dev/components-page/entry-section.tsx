@@ -7,6 +7,8 @@ import { CodeField } from '@/components/form/code-field';
 import { Form } from '@/components/form/form';
 import { NewPasswordFields } from '@/components/form/password-rules';
 import { SoonLink } from '@/components/soon-link';
+import { ConfirmIdentityDialog } from '@/components/two-factor/confirm-identity-dialog';
+import { ReadQrCode } from '@/components/two-factor/read-qr-code';
 import { RecoveryCodes } from '@/components/two-factor/recovery-codes';
 import { SetupSteps } from '@/components/two-factor/setup-steps';
 import type { SetupStep } from '@/components/two-factor/setup-steps';
@@ -25,6 +27,55 @@ const CODES = Array.from(
   { length: 10 },
   (_, index) => `ABCD-EFG${(index + 1) % 10}`,
 );
+
+/** As mesmas etapas como ficam no Meu perfil, com a confirmação da senha. */
+function ProfileVariants() {
+  const notify = useNotify();
+  const [open, setOpen] = useState(false);
+  const form = useZodForm(schema, {
+    app: '',
+    recovery: '',
+    newPassword: '',
+    confirmation: '',
+  });
+  return (
+    <Card className="md:col-span-2">
+      <SetupSteps current="qr" variant="profile" />
+      <ReadQrCode
+        secret="ABCD EFGH IJKL MNOP"
+        qrCodeDataUrl="data:image/gif;base64,R0lGODlhAQABAAAAACw="
+        onNext={() => notify.success('Próxima etapa.')}
+        onCancel={() => notify.info('Cancelado.')}
+      />
+      <Form
+        form={form}
+        className="max-w-[460px]"
+        onSubmit={() => notify.success('Dados salvos.')}
+      >
+        <NewPasswordFields control={form.control} boxed />
+      </Form>
+      <Button
+        variant="secondary"
+        className="self-start"
+        onClick={() => setOpen(true)}
+      >
+        Confirmar com a senha e o código
+      </Button>
+      <ConfirmIdentityDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Confirmar que é você"
+        description="A recusa da senha ou do código volta para o campo."
+        confirmLabel="Confirmar"
+        withCode
+        onConfirm={() => {
+          setOpen(false);
+          return Promise.resolve();
+        }}
+      />
+    </Card>
+  );
+}
 
 /** As peças das telas de entrada: o alto do cartão, os códigos e a senha nova. */
 export function EntrySection() {
@@ -100,6 +151,7 @@ export function EntrySection() {
           onFinish={() => notify.success('Códigos guardados.')}
         />
       </Card>
+      <ProfileVariants />
     </div>
   );
 }

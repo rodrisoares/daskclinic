@@ -5,8 +5,15 @@ import { PASSWORD_RULES } from '@/lib/forms/new-password';
 import { cn } from '@/lib/utils';
 import { PasswordField } from './text-fields';
 
-function PasswordRules({ password }: { password: string }) {
-  return (
+function PasswordRules({
+  password,
+  boxed,
+}: {
+  password: string;
+  boxed: boolean;
+}) {
+  const missing = PASSWORD_RULES.filter(({ test }) => !test(password)).length;
+  const list = (
     <ul
       aria-label="Regras da senha"
       className="mt-0.5 grid grid-cols-2 gap-x-3 gap-y-1.5"
@@ -41,17 +48,33 @@ function PasswordRules({ password }: { password: string }) {
       })}
     </ul>
   );
+  if (!boxed) return list;
+  return (
+    <div className="mt-1 flex flex-col gap-1.5 rounded-lg border border-surface-border bg-surface-raised px-3 py-2.5">
+      <p className="text-[13px] font-semibold text-label">
+        A senha precisa ter:
+      </p>
+      {list}
+      <p className="text-xs text-subtle">
+        {missing === 0
+          ? 'A senha cumpre todas as regras.'
+          : `${missing === 1 ? 'Falta' : 'Faltam'} ${missing} de ${PASSWORD_RULES.length} regras.`}
+      </p>
+    </div>
+  );
 }
 
 interface NewPasswordFieldsProps<Values extends FieldValues, Output> {
   control: Control<Values, unknown, Output>;
+  /** As regras numa caixa, com a conta do que falta. */
+  boxed?: boolean;
 }
 
 /** "Senha nova", com as regras à vista, e a repetição dela. */
 export function NewPasswordFields<
   Values extends FieldValues & { newPassword: string; confirmation: string },
   Output,
->({ control }: NewPasswordFieldsProps<Values, Output>) {
+>({ control, boxed = false }: NewPasswordFieldsProps<Values, Output>) {
   const name = 'newPassword' as FieldPath<Values>;
   const password = useWatch({ control, name }) as string;
   return (
@@ -61,7 +84,7 @@ export function NewPasswordFields<
         name={name}
         label="Senha nova"
         autoComplete="new-password"
-        details={<PasswordRules password={password} />}
+        details={<PasswordRules password={password} boxed={boxed} />}
       />
       <PasswordField
         control={control}

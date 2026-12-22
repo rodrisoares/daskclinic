@@ -1,6 +1,7 @@
 import { api } from '@/lib/api/client';
 
 export type ClinicRole = 'OWNER' | 'RECEPTION' | 'PROFESSIONAL';
+export type AccountTheme = 'LIGHT' | 'DARK';
 export type PlatformRole = 'SUPER_ADMIN' | 'ATTENDANT';
 export type PendingStep =
   'CHANGE_PASSWORD' | 'SETUP_TWO_FACTOR' | 'CHOOSE_CLINIC';
@@ -14,6 +15,8 @@ export interface SessionClinic {
   isHolder: boolean;
   alsoAttends: boolean;
   lastAccessAt: string | null;
+  /** Desde quando a pessoa está nela. */
+  joinedAt: string;
 }
 
 /** Quem entrou, como a API conta. */
@@ -22,7 +25,13 @@ export interface SessionView {
     id: string;
     name: string;
     email: string;
+    /** Só os 11 números, com o DDD. */
+    phone: string | null;
     platformRole: PlatformRole | null;
+    theme: AccountTheme;
+    /** `null` até a pessoa escolher: vale a largura da janela. */
+    sidebarCollapsed: boolean | null;
+    passwordChangedAt: string | null;
   };
   twoFactorEnabled: boolean;
   /** O passo que falta antes de usar o sistema. */
@@ -45,11 +54,21 @@ export interface LoginInput {
   captchaToken?: string;
 }
 
+/** O que o link "não fui eu" desfaz: um acesso novo ou a troca do e-mail. */
 export interface AccessPreview {
+  kind: 'device' | 'email';
   browser: string | null;
   os: string | null;
   ip: string | null;
   createdAt: string;
+  oldEmail: string | null;
+  newEmail: string | null;
+}
+
+/** A chave nova do aplicativo, ainda sem valer. */
+export interface TwoFactorSetup {
+  secret: string;
+  qrCodeDataUrl: string;
 }
 
 /** As rotas de entrada da API. */
@@ -76,13 +95,19 @@ export const authApi = {
   /** Encerra tudo, bloqueia a senha e devolve o link para criar outra. */
   confirmNotMe: (token: string) =>
     api.post<{ resetToken: string }>('/auth/password/not-me', { token }),
-  changePassword: (currentPassword: string, newPassword: string) =>
-    api.post('/auth/password/change', { currentPassword, newPassword }),
-  startTwoFactor: () =>
-    api.post<{ secret: string; qrCodeDataUrl: string }>(
-      '/auth/two-factor/setup',
-      {},
-    ),
+  changePassword: (
+    currentPassword: string,
+    newPassword: string,
+    signOutOthers?: boolean,
+  ) =>
+    api.post('/auth/password/change', {
+      currentPassword,
+      newPassword,
+      signOutOthers,
+    }),
+  /** Fora do primeiro acesso, a API pede a senha. */
+  startTwoFactor: (password?: string) =>
+    api.post<TwoFactorSetup>('/auth/two-factor/setup', { password }),
   enableTwoFactor: (code: string) =>
     api.post<{ recoveryCodes: string[] }>('/auth/two-factor/enable', { code }),
 };
