@@ -31,7 +31,8 @@ describe('API de teste', () => {
     RATE_LIMIT_PER_MINUTE: String(LIMIT),
     ...extra,
   });
-  const clean = () => admin.query('TRUNCATE "RateLimitHit", "CspViolation"');
+  const clean = () =>
+    admin.query('TRUNCATE "RateLimitHit", "CspViolation", "ErrorLog" CASCADE');
   const call = (path: string, init?: RequestInit) =>
     fetch(`${api?.url}${path}`, init);
   const count = async (sql: string) =>
@@ -84,6 +85,36 @@ describe('API de teste', () => {
         error: { code: 'NOT_FOUND' },
         requestId: 'teste-pela-rede-1',
       });
+    });
+
+    it('grava o erro de tela, com o código que a pessoa vê', async () => {
+      const send = (code: string) =>
+        call('/api/client-errors', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Request-Id': code },
+          body: JSON.stringify({
+            message: 'quebrou para ana@clinica.com',
+            path: '/app/agenda',
+            kind: 'screen',
+          }),
+        });
+
+      expect((await send('K7M2-9QXA')).status).toBe(204);
+      expect((await send('B3TR-W5HN')).status).toBe(204);
+      const { rows } = await admin.query(
+        `SELECT method, endpoint, "statusCode", message, count,
+          "lastRequestId" FROM "ErrorLog"`,
+      );
+      expect(rows).toEqual([
+        {
+          method: 'FRONT',
+          endpoint: '/app/agenda',
+          statusCode: 0,
+          message: 'quebrou para [email]',
+          count: 2,
+          lastRequestId: 'B3TR-W5HN',
+        },
+      ]);
     });
 
     it('recusa um corpo quebrado e segue no ar', async () => {

@@ -1,3 +1,5 @@
+import { maskPathIds } from '../../common/logging/mask-path';
+
 /** Um aviso de CSP pronto para gravar, sem dados da pessoa. */
 export interface CspViolationRecord {
   documentUri: string;
@@ -19,16 +21,6 @@ const DIRECTIVE = /^[a-z][a-z-]*$/;
 const KEYWORD = /^[a-z][a-z-]*$/;
 const EXTENSION = /^[a-z-]*extension:?(\/\/|$)/i;
 
-/** Um trecho do caminho que parece um id ou um token, e não um nome. */
-function looksLikeId(segment: string): boolean {
-  if (/^\d+$/.test(segment)) return true;
-  if (segment.includes('.')) return false;
-  return (
-    (segment.length >= 8 && /\d/.test(segment)) ||
-    (segment.length >= 20 && !segment.includes('-'))
-  );
-}
-
 /**
  * O endereço sem query nem `#`, com os ids e tokens trocados por `:id`. Um
  * endereço que não é http fica só com o esquema (`data`, `blob`).
@@ -43,11 +35,10 @@ function normalizeUrl(value: string): string | null {
   if (!['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol)) {
     return url.protocol.slice(0, -1);
   }
-  const path = url.pathname
-    .split('/')
-    .map((segment) => (looksLikeId(segment) ? ':id' : segment))
-    .join('/');
-  return `${url.protocol}//${url.host}${path}`.slice(0, URI_MAX);
+  return `${url.protocol}//${url.host}${maskPathIds(url.pathname)}`.slice(
+    0,
+    URI_MAX,
+  );
 }
 
 /** Um arquivo que veio de um endereço que não é nosso. */

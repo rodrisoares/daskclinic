@@ -81,7 +81,7 @@ backend/
 │   ├── modules/
 │   │   ├── csp-report/         # POST /api/csp-report: os bloqueios da CSP do front
 │   │   ├── rate-limit/         # o limite geral, o @RateLimit() e o registro das recusas
-│   │   ├── error-log/          # ErrorLogService: grava as falhas inesperadas no banco
+│   │   ├── error-log/          # ErrorLogService e POST /api/client-errors: as falhas da API e do front no banco
 │   │   └── health/             # /api/health, /api/health/live e /api/ping
 │   ├── prisma/
 │   │   ├── schema.prisma       # esquema do banco (registro de erros e segurança HTTP)
@@ -277,7 +277,15 @@ São os 5xx, menos o 503 `SERVICE_UNAVAILABLE`, que é uma recusa esperada (como
 - **Uma instrução só:** as três gravações vão num único SQL, com `ON CONFLICT`, rodado como o sistema (`runAsSystem`). As tabelas são do tipo PO.
 - **Tetos:** método 8, rota 300, mensagem 500, stack 8000 e ID 64 caracteres, os das colunas.
 - **Nunca lança:** uma falha ao gravar vira só um aviso no log ("Não foi possível gravar o erro no registro de erros: ..."). O erro original segue respondido.
-- A tela que lê o registro (RF-ADM-09) vem com o painel da plataforma. O erro de tela do front (`client-errors`) entra com o cliente da API do front.
+- A tela que lê o registro (RF-ADM-09) vem com o painel da plataforma.
+
+### Erros do front (`POST /api/client-errors`)
+
+- **Corpo:** `{ message, stack?, path, kind }`. O `kind` é `screen` (a moldura ficou de pé), `page` (a página inteira) ou `loose` (não derrubou nada). Responde 204.
+- **Pública,** porque a tela que quebrou pode estar fora do login, e com limite de 30 por minuto de cada IP.
+- **No registro:** método `FRONT` e status 0, com a pessoa e a clínica do contexto. Vai também uma linha de erro para o log.
+- **Código:** o que a pessoa vê na tela chega no `X-Request-Id`. O registro guarda só o último de cada erro (`lastRequestId`); os anteriores se acham no log.
+- **Sem dados pessoais:** mensagem e pilha passam pelo `scrubPii()`, e o caminho troca ids e tokens por `:id` (`maskPathIds()`, em `common/logging/mask-path.ts`, também usado no aviso de CSP).
 
 ### Validação
 
@@ -386,7 +394,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 506 testes em 37 arquivos.
+- **Hoje:** 525 testes em 39 arquivos.
   - `config/port.spec.ts`: a porta padrão, os valores válidos e os recusados.
   - `config/env-file.spec.ts`: a leitura do `.env`, o ambiente que vale mais, o arquivo ausente.
   - `config/env.validation.spec.ts`: cada variável recusada, a lista com todos os problemas e as mensagens sem URL.
@@ -401,6 +409,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
   - `common/errors/api-exception.filter.spec.ts`: o formato comum numa API de verdade, com rotas que falham. Cobre a recusa de negócio, a falha inesperada (log e registro sem dados pessoais, com a pessoa e a clínica do contexto), o Prisma, o 404, o UUID, o JSON quebrado e vazio, o 415, o 413 (e a API seguindo no ar) e a URL inválida.
   - `common/logging/*.spec.ts`: o `X-Request-Id` (aceito, recusado, no 404), as opções do pino (formato, redação, query, rotas quietas, nível) e a limpeza dos dados pessoais.
   - `common/validation/validation-messages.spec.ts`: a tradução das mensagens e o `ValidationPipe` global numa rota de verdade.
+  - `modules/error-log/client-errors.spec.ts` e `common/logging/mask-path.spec.ts`: a rota dos erros do front (gravação, recusas, banco fora e limite) e os endereços sem ids nem tokens.
   - `modules/error-log/error-log.service.spec.ts`: a gravação como o sistema, numa instrução, sem dados pessoais, com os tetos e sem lançar.
   - `modules/health/*.spec.ts`: o banco no ar, fora e lento, o cache e a consulta única, a memória e as três rotas.
   - `prisma/prisma.service.spec.ts`: o pool, a `DATABASE_URL` ausente ou inválida, as recusas da subida (com o `$queryRaw` falso) e o cliente entregue pelo proxy.
@@ -427,7 +436,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 112 testes em 10 arquivos.
+- **Hoje:** 113 testes em 10 arquivos.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.
   - `prisma/prisma.service.int-spec.ts`: a subida com o papel dos testes e as recusas (superusuário, BYPASSRLS, senha errada, banco fora do ar, banco que não existe).
@@ -457,7 +466,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
   - `modules/rate-limit/rate-limit-hits.int-spec.ts`: as recusas gravadas no desligamento e somadas na mesma linha, e o aviso de CSP agrupado, que só a plataforma lê.
   - `test/integration/test-prisma.int-spec.ts`: os clientes do Prisma dos testes no `daskclinic_test`, em UTC, e o papel dos testes.
   - `test/api/test-api.int-spec.ts`: a API como ela roda de verdade, num processo à parte, com pedidos pela rede:
-    - a saúde, os erros, os cabeçalhos, o CORS e a gravação no banco de teste;
+    - a saúde, os erros, o erro do front, os cabeçalhos, o CORS e a gravação no banco de teste;
     - o limite de tentativas, as recusas gravadas no desligamento e a porta solta;
     - a subida recusada por um ambiente errado, pelo superusuário e pelo banco fora do ar, sem mostrar a senha.
 - A configuração está no `jest.int.config.mjs`: a mesma dos unitários, com o `setup-env.ts` e até 60 s por teste.
