@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { LoggedIn } from '../../../common/access/access.decorators';
 import { RateLimit } from '../../rate-limit/rate-limit.guard';
-import { CodeDto, StartTwoFactorDto } from '../auth.dto';
+import { CodeDto, ConfirmTwoFactorDto, StartTwoFactorDto } from '../auth.dto';
 import type { AuthSession, ClientInfo } from '../auth-types';
 import { Client, CurrentAuth } from '../current-auth.decorator';
 import {
@@ -48,21 +48,21 @@ export class TwoFactorController {
   @HttpCode(204)
   @LoggedIn()
   async disable(
-    @Body() { code }: CodeDto,
+    @Body() proof: ConfirmTwoFactorDto,
     @CurrentAuth() auth: AuthSession,
     @Client() client: ClientInfo,
   ): Promise<void> {
-    await this.twoFactor.disable(auth, code, client);
+    await this.twoFactor.disable(auth, proof, client);
   }
 
   @Post('recovery-codes')
   @HttpCode(200)
   @LoggedIn()
   recoveryCodes(
-    @Body() { code }: CodeDto,
+    @Body() proof: ConfirmTwoFactorDto,
     @CurrentAuth() auth: AuthSession,
     @Client() client: ClientInfo,
   ): Promise<{ recoveryCodes: string[] }> {
-    return this.twoFactor.regenerateRecoveryCodes(auth, code, client);
+    return this.twoFactor.regenerateRecoveryCodes(auth, proof, client);
   }
 }

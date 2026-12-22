@@ -10,12 +10,12 @@ import {
 } from 'class-validator';
 import { IsStrongPassword } from './strong-password';
 
-const Email = () =>
+export const Email = () =>
   Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim().toLowerCase() : value,
   );
 /** Teto de uma senha digitada, para não mandar um texto enorme ao hash. */
-const MAX_TYPED = 200;
+export const MAX_TYPED = 200;
 
 export class LoginDto {
   @Email()
@@ -86,6 +86,19 @@ export class ChangePasswordDto {
 
   @IsStrongPassword()
   newPassword: string;
+
+  /** "Sair dos outros aparelhos". Sem dizer, sai. */
+  @IsOptional()
+  @IsBoolean()
+  signOutOthers?: boolean;
+}
+
+/** Desligar o 2FA e trocar os códigos: a senha e um código. */
+export class ConfirmTwoFactorDto extends CodeDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(MAX_TYPED)
+  password: string;
 }
 
 export class StartTwoFactorDto {

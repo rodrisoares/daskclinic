@@ -86,6 +86,10 @@ export async function createAuthApp(
     prisma.user.put({
       name: 'Ana Lima',
       email: `${randomUUID()}@exemplo.com`,
+      phone: null,
+      theme: 'LIGHT',
+      sidebarCollapsed: null,
+      passwordChangedAt: null,
       passwordHash: PASSWORD_HASH,
       platformRole: null,
       isActive: true,
@@ -100,6 +104,7 @@ export async function createAuthApp(
       role,
       isHolder: role === 'OWNER',
       alsoAttends: false,
+      joinedAt: new Date(),
       isActive: true,
     });
   const owner = (options: PersonOptions = {}) => {

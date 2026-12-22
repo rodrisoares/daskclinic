@@ -66,6 +66,22 @@ describe('aparelho novo', () => {
     ]);
   });
 
+  it('um aparelho sem identificação também avisa', async () => {
+    const { email } = t.owner();
+    await known.login(email, PASSWORD);
+    await other().send(
+      'POST',
+      '/auth/login',
+      { email, password: PASSWORD },
+      { 'user-agent': undefined },
+    );
+    await t.settle();
+    expect(bodies()).toEqual([
+      'Novo acesso por um aparelho desconhecido, em 22/12, 09:00.',
+    ]);
+    expect(t.sent[0].text).toContain('Aparelho: desconhecido');
+  });
+
   it('um cookie mal formado não vale como navegador conhecido', async () => {
     const { email } = t.owner();
     await known.login(email, PASSWORD);
@@ -122,6 +138,9 @@ describe('não fui eu', () => {
     const { stranger, token } = await strangeAccess();
 
     expect((await preview(token)).body).toEqual({
+      kind: 'device',
+      oldEmail: null,
+      newEmail: null,
       browser: 'Chrome',
       os: 'Windows 10/11',
       ip: '198.51.100.9',

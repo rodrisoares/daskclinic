@@ -162,39 +162,80 @@ enum ClinicRole {
 /// regra própria: os colegas da clínica ativa também leem. O hash da senha e
 /// o do link de redefinição ficam fora das consultas, a não ser quando pedidos
 /// (o `omit` do `PrismaService`).
+/// O tema das telas. O claro é o padrão.
+enum Theme {
+  LIGHT
+  DARK
+}
+
 model User {
-  id                     String             @id @default(uuid())
-  name                   String             @db.VarChar(120)
+  id                     String               @id @default(uuid())
+  name                   String               @db.VarChar(120)
   /// Sempre em minúsculas. O banco confere.
-  email                  String             @unique @db.VarChar(254)
-  phone                  String?            @db.VarChar(20)
-  passwordHash           String             @db.VarChar(100)
+  email                  String               @unique @db.VarChar(254)
+  phone                  String?              @db.VarChar(20)
+  passwordHash           String               @db.VarChar(100)
   platformRole           PlatformRole?
-  isActive               Boolean            @default(true)
+  theme                  Theme                @default(LIGHT)
+  /// Vazio: a pessoa ainda não escolheu, e vale a largura da janela.
+  sidebarCollapsed       Boolean?
+  isActive               Boolean              @default(true)
   emailVerifiedAt        DateTime?
   passwordChangedAt      DateTime?
   /// A senha atual foi criada por outra pessoa: a troca é obrigatória.
-  mustChangePassword     Boolean            @default(false)
+  mustChangePassword     Boolean              @default(false)
   tempPasswordExpiresAt  DateTime?
   tempPasswordSetById    String?
   /// SHA-256 do link de redefinição, que vale 1 hora e uma vez só.
-  passwordResetTokenHash String?            @unique @db.VarChar(64)
+  passwordResetTokenHash String?              @unique @db.VarChar(64)
   passwordResetExpiresAt DateTime?
   /// Bloqueada pelo "não fui eu": só entra depois de criar outra.
   passwordLockedAt       DateTime?
   lastLoginAt            DateTime?
   lastSeenAt             DateTime?
-  createdAt              DateTime           @default(now())
-  updatedAt              DateTime           @updatedAt
-  tempPasswordSetBy      User?              @relation("TempPassword", fields: [tempPasswordSetById], references: [id], onDelete: SetNull)
-  tempPasswordsSet       User[]             @relation("TempPassword")
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+  tempPasswordSetBy      User?                @relation("TempPassword", fields: [tempPasswordSetById], references: [id], onDelete: SetNull)
+  tempPasswordsSet       User[]               @relation("TempPassword")
   twoFactor              UserTwoFactor?
   sessions               Session[]
-  memberships            ClinicMember[]     @relation("Member")
-  deactivatedMembers     ClinicMember[]     @relation("Deactivator")
+  memberships            ClinicMember[]       @relation("Member")
+  deactivatedMembers     ClinicMember[]       @relation("Deactivator")
   auditLogs              AuditLog[]
   platformAuditLogs      PlatformAuditLog[]
   notifications          Notification[]
+  emailChanges           EmailChangeRequest[]
+}
+
+/// A troca do e-mail de acesso, confirmada pelo código mandado ao novo. Tipo U.
+/// O banco aceita uma aberta por pessoa.
+model EmailChangeRequest {
+  id               String    @id @default(uuid())
+  userId           String
+  previousEmail    String    @db.VarChar(254)
+  newEmail         String    @db.VarChar(254)
+  /// HMAC do código de 6 números, que vale 15 minutos e 5 tentativas.
+  codeHash         String    @db.VarChar(64)
+  attempts         Int       @default(0)
+  expiresAt        DateTime
+  sendCount        Int       @default(1)
+  lastSentAt       DateTime
+  confirmedAt      DateTime?
+  canceledAt       DateTime?
+  /// Desfeita pelo "não fui eu".
+  undoneAt         DateTime?
+  /// De onde a troca foi confirmada, para a página do "não fui eu".
+  confirmedIp      String?   @db.VarChar(45)
+  confirmedBrowser String?   @db.VarChar(60)
+  confirmedOs      String?   @db.VarChar(60)
+  /// SHA-256 do link "não fui eu", que vale 24 horas e uma vez só.
+  notMeTokenHash   String?   @unique @db.VarChar(64)
+  notMeExpiresAt   DateTime?
+  createdAt        DateTime  @default(now())
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([previousEmail])
 }
 
 /// A verificação em duas etapas de uma conta. Tipo U. Sem `enabledAt`, a

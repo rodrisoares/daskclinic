@@ -127,6 +127,9 @@ describe('describeConnectionError', () => {
         prismaError({ kind: 'TlsConnectionError', reason: 'certificado' }),
       ),
     ).toBe('falha na conexão segura (TLS): certificado.');
+    expect(
+      describeConnectionError(prismaError({ kind: 'TlsConnectionError' })),
+    ).toBe('falha na conexão segura (TLS).');
   });
 
   it('caso desconhecido: o texto original, sem o cabeçalho do Prisma', () => {

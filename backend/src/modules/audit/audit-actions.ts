@@ -18,6 +18,11 @@ export const AUDIT_ACTIONS = {
   'access.token_reused': 'access',
   /** O "não fui eu": todas as sessões encerradas e a senha bloqueada. */
   'access.not_recognized': 'access',
+  /** Nome ou celular. `details.fields` diz qual, sem os valores. */
+  'account.profile_updated': 'access',
+  'account.email_changed': 'access',
+  /** O "não fui eu" da troca de e-mail: voltou o antigo. */
+  'account.email_restored': 'access',
   'account.password_changed': 'access',
   'account.password_reset': 'access',
   'account.two_factor_enabled': 'access',

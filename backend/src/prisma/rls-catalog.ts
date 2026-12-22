@@ -32,6 +32,7 @@ export const RLS_CATALOG = {
   User: 'U',
   UserTwoFactor: 'U',
   Session: 'U',
+  EmailChangeRequest: 'U',
   Clinic: 'CP',
   ClinicMember: 'CP',
   EmailLog: 'PO',

@@ -29,7 +29,7 @@ export class Browser {
   ) {}
 
   async send(
-    method: 'GET' | 'POST' | 'DELETE',
+    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
     path: string,
     payload?: object,
     headers: Record<string, string | undefined> = {},
@@ -67,6 +67,7 @@ export class Browser {
 
   get = (path: string) => this.send('GET', path);
   post = (path: string, payload?: object) => this.send('POST', path, payload);
+  patch = (path: string, payload: object) => this.send('PATCH', path, payload);
   del = (path: string) => this.send('DELETE', path);
   login = (email: string, password: string, extra: object = {}) =>
     this.post('/auth/login', { email, password, ...extra });

@@ -33,6 +33,12 @@ const newPasswordData = (passwordHash: string) => ({
   passwordLockedAt: null,
 });
 
+interface PasswordChange {
+  currentPassword: string;
+  newPassword: string;
+  signOutOthers: boolean;
+}
+
 /** Trocar a senha por dentro e criar outra pelo link do e-mail. */
 @Injectable()
 export class PasswordService {
@@ -50,11 +56,10 @@ export class PasswordService {
     private readonly audit: AuditService,
   ) {}
 
-  /** Troca com a senha atual, e encerra as outras sessões. */
+  /** Troca com a senha atual. As outras sessões acabam, se a pessoa pedir. */
   async change(
     auth: AuthSession,
-    currentPassword: string,
-    newPassword: string,
+    { currentPassword, newPassword, signOutOthers }: PasswordChange,
     client: ClientInfo,
   ): Promise<void> {
     const { id: userId, tempPasswordExpiresAt } = auth.user;
@@ -104,9 +109,11 @@ export class PasswordService {
         });
       }),
     );
-    await this.sessions.revokeAll(userId, 'password_changed', {
-      except: auth.sessionId,
-    });
+    if (signOutOthers) {
+      await this.sessions.revokeAll(userId, 'password_changed', {
+        except: auth.sessionId,
+      });
+    }
     this.notifier.notify('password-changed', accountPerson(auth), client);
   }
 

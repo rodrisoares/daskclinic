@@ -76,10 +76,10 @@ export class PasswordController {
   @HttpCode(204)
   @LoggedIn('CHANGE_PASSWORD')
   async change(
-    @Body() { currentPassword, newPassword }: ChangePasswordDto,
+    @Body() { signOutOthers = true, ...body }: ChangePasswordDto,
     @CurrentAuth() auth: AuthSession,
     @Client() client: ClientInfo,
   ): Promise<void> {
-    await this.passwords.change(auth, currentPassword, newPassword, client);
+    await this.passwords.change(auth, { ...body, signOutOthers }, client);
   }
 }

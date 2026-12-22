@@ -43,6 +43,12 @@ export interface TwoFactorSetup {
   qrCodeDataUrl: string;
 }
 
+/** O que confirma quem é, dentro do sistema. */
+export interface TwoFactorProof {
+  password: string;
+  code: string;
+}
+
 export type CodeKind = 'app' | 'recovery';
 
 export const codeInvalid = (details?: { attemptsLeft: number }) =>
@@ -110,16 +116,11 @@ export class TwoFactorService {
     const userId = auth.user.id;
     if (auth.twoFactorEnabled) throw alreadyEnabled();
     if (auth.pending !== 'SETUP_TWO_FACTOR') {
-      const user = await runAsUser(userId, () =>
-        this.prisma.user.findUniqueOrThrow({
-          where: { id: userId },
-          select: { passwordHash: true },
-        }),
-      );
+      const passwordHash = await this.passwordHashOf(userId);
       await this.confirmation.confirm(
         auth,
         client,
-        () => this.hasher.matches(password ?? '', user.passwordHash),
+        () => this.hasher.matches(password ?? '', passwordHash),
         invalidPassword,
       );
     }
@@ -187,10 +188,10 @@ export class TwoFactorService {
     return { recoveryCodes };
   }
 
-  /** Desliga com um código. A equipe da plataforma não pode desligar. */
+  /** Desliga com a senha e um código. A equipe da plataforma não pode desligar. */
   async disable(
     auth: AuthSession,
-    code: string,
+    proof: TwoFactorProof,
     client: ClientInfo,
   ): Promise<void> {
     if (auth.user.platformRole) {
@@ -200,7 +201,7 @@ export class TwoFactorService {
           'A verificação em duas etapas é obrigatória para a equipe da plataforma.',
       });
     }
-    await this.confirmCode(auth, code, client);
+    await this.confirmIdentity(auth, proof, client);
     await this.change(
       auth,
       client,
@@ -218,10 +219,10 @@ export class TwoFactorService {
   /** Dez códigos de recuperação novos. Os anteriores deixam de valer. */
   async regenerateRecoveryCodes(
     auth: AuthSession,
-    code: string,
+    proof: TwoFactorProof,
     client: ClientInfo,
   ): Promise<{ recoveryCodes: string[] }> {
-    await this.confirmCode(auth, code, client);
+    await this.confirmIdentity(auth, proof, client);
     const recoveryCodes = generateRecoveryCodes();
     await this.change(
       auth,
@@ -314,18 +315,38 @@ export class TwoFactorService {
     );
   }
 
-  private async confirmCode(
+  /**
+   * A senha e um código, numa confirmação só: acertar a senha não zera a
+   * contagem de quem está chutando o código.
+   */
+  private async confirmIdentity(
     auth: AuthSession,
-    code: string,
+    { password, code }: TwoFactorProof,
     client: ClientInfo,
   ): Promise<void> {
     if (!auth.twoFactorEnabled) throw notEnabled();
+    const passwordHash = await this.passwordHashOf(auth.user.id);
+    let refused: () => Error = invalidPassword;
     await this.confirmation.confirm(
       auth,
       client,
-      () => this.consumeCode(accountPerson(auth), code, client),
-      codeInvalid,
+      async () => {
+        if (!(await this.hasher.matches(password, passwordHash))) return null;
+        refused = codeInvalid;
+        return this.consumeCode(accountPerson(auth), code, client);
+      },
+      () => refused(),
     );
+  }
+
+  private async passwordHashOf(userId: string): Promise<string> {
+    const { passwordHash } = await runAsUser(userId, () =>
+      this.prisma.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { passwordHash: true },
+      }),
+    );
+    return passwordHash;
   }
 
   private find(userId: string): Promise<UserTwoFactor | null> {

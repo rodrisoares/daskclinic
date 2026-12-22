@@ -250,9 +250,15 @@ describe('conta', () => {
     await browser.login(email, PASSWORD);
     forget();
     const { code } = await turnOnTwoFactor();
-    await browser.post('/auth/two-factor/recovery-codes', { code: code() });
+    await browser.post('/auth/two-factor/recovery-codes', {
+      password: PASSWORD,
+      code: code(),
+    });
     advance(30_000);
-    await browser.post('/auth/two-factor/disable', { code: code() });
+    await browser.post('/auth/two-factor/disable', {
+      password: PASSWORD,
+      code: code(),
+    });
 
     expect((await clinicLog()).map((line) => line.split(': ')[1])).toEqual([
       'account.two_factor_enabled',

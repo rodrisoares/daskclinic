@@ -113,7 +113,10 @@ describe('ligar', () => {
     await browser.login(email, PASSWORD);
     expect(
       outcome(
-        await browser.post('/auth/two-factor/recovery-codes', { code: '1' }),
+        await browser.post('/auth/two-factor/recovery-codes', {
+          password: PASSWORD,
+          code: '1',
+        }),
       ),
     ).toBe('409 TWO_FACTOR_NOT_ENABLED');
     expect((await browser.get('/auth/two-factor')).body).toEqual({
@@ -251,13 +254,16 @@ describe('entrar com o código', () => {
 });
 
 describe('desligar e trocar os códigos', () => {
-  it('pedem um código, e não a senha', async () => {
+  it('pedem a senha e um código', async () => {
     const { user, secret, recoveryCodes } = await withTwoFactor();
-    const renew = (code: string) =>
-      browser.post('/auth/two-factor/recovery-codes', { code });
+    const renew = (code: string, password = PASSWORD) =>
+      browser.post('/auth/two-factor/recovery-codes', { password, code });
     const disable = (code: string) =>
-      browser.post('/auth/two-factor/disable', { code });
+      browser.post('/auth/two-factor/disable', { password: PASSWORD, code });
 
+    expect(outcome(await renew(codeOf(secret), 'Errada-1'))).toBe(
+      '400 INVALID_PASSWORD',
+    );
     expect(outcome(await renew('000000'))).toBe('400 TWO_FACTOR_CODE_INVALID');
     const { body } = await renew(codeOf(secret));
     expect(body.recoveryCodes).toHaveLength(10);
@@ -276,6 +282,22 @@ describe('desligar e trocar os códigos', () => {
       `${user.email}: Verificação em duas etapas desligada na DaskClinic`,
     ]);
   });
+});
+
+it('acertar a senha não zera a contagem de quem chuta o código', async () => {
+  const { user } = await withTwoFactor();
+  const disable = () =>
+    browser.post('/auth/two-factor/disable', {
+      password: PASSWORD,
+      code: '000000',
+    });
+  for (let i = 0; i < 4; i += 1) {
+    expect(outcome(await disable())).toBe('400 TWO_FACTOR_CODE_INVALID');
+  }
+  expect(outcome(await disable())).toBe('401 SESSION_ENDED');
+  expect(await t.mails()).toEqual([
+    `${user.email}: Uma sessão da sua conta da DaskClinic foi encerrada`,
+  ]);
 });
 
 describe('equipe da plataforma', () => {
@@ -297,7 +319,12 @@ describe('equipe da plataforma', () => {
 
     expect((await browser.get('/auth/session')).body.pending).toBeNull();
     expect(
-      outcome(await browser.post('/auth/two-factor/disable', { code: '1' })),
+      outcome(
+        await browser.post('/auth/two-factor/disable', {
+          password: PASSWORD,
+          code: '1',
+        }),
+      ),
     ).toBe('403 TWO_FACTOR_MANDATORY');
   });
 });

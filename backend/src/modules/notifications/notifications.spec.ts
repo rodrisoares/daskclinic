@@ -146,6 +146,9 @@ describe('central', () => {
     expect(sales.categories).toEqual({ sales: 1, stock: 2 });
     expect(titles(await list('?to=2026-12-21'))).toEqual(['véspera']);
     expect(titles(await list('?from=2026-12-22'))).toHaveLength(2);
+    // O campo de data manda o ano pela metade enquanto a pessoa digita.
+    expect(titles(await list('?to=0002-12-31'))).toHaveLength(0);
+    expect(titles(await list('?from=9999-12-31'))).toHaveLength(0);
     expect((await list('?category=money')).total).toBe(0);
   });
 

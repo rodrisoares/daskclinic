@@ -10,6 +10,7 @@ import type { NewNotification } from '../notifications/notification-types';
 import { NotificationsService } from '../notifications/notifications.service';
 import type { AccountPerson, ClientInfo } from './auth-types';
 import {
+  emailChangedEmail,
   newDeviceEmail,
   securityEmail,
   type SecurityNotice,
@@ -42,6 +43,12 @@ export class SecurityNotifier {
   newDevice(person: AccountPerson, client: ClientInfo, token: string): void {
     this.send(newDeviceEmail(person.email, client, token));
     this.ring('new-device', person, client);
+  }
+
+  /** O e-mail vai para o endereço antigo, que é o da `person`. */
+  emailChanged(person: AccountPerson, client: ClientInfo, token: string): void {
+    this.send(emailChangedEmail(person.email, client, token));
+    this.ring('email-changed', person, client);
   }
 
   send(email: EmailToSend): void {

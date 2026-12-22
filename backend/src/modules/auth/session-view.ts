@@ -1,4 +1,4 @@
-import type { ClinicRole } from '@prisma/client';
+import type { ClinicRole, Theme } from '@prisma/client';
 import type { PendingStep } from '../../common/access/access.decorators';
 import type { StaffRole } from '../../common/context/request-context';
 import type { PermissionMap } from '../permissions/permissions';
@@ -12,6 +12,7 @@ interface ClinicView {
   role: ClinicRole;
   isHolder: boolean;
   alsoAttends: boolean;
+  joinedAt: Date;
   lastAccessAt: Date | null;
 }
 
@@ -21,7 +22,13 @@ export interface SessionView {
     id: string;
     name: string;
     email: string;
+    /** Só os números, com o DDD. */
+    phone: string | null;
     platformRole: StaffRole | null;
+    theme: Theme;
+    /** `null`: ainda não escolheu, e vale a largura da janela. */
+    sidebarCollapsed: boolean | null;
+    passwordChangedAt: Date | null;
   };
   twoFactorEnabled: boolean;
   /** O passo que falta, com a tela dele, antes de usar o sistema. */
@@ -45,16 +52,25 @@ const clinicView = ({
 });
 
 export function sessionView(auth: AuthSession, csrfToken: string): SessionView {
-  const { id, name, email, platformRole } = auth.user;
+  const { user } = auth;
   return {
-    user: { id, name, email, platformRole },
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      platformRole: user.platformRole,
+      theme: user.theme,
+      sidebarCollapsed: user.sidebarCollapsed,
+      passwordChangedAt: user.passwordChangedAt,
+    },
     twoFactorEnabled: auth.twoFactorEnabled,
     pending: auth.pending,
     tempPassword:
       auth.pending === 'CHANGE_PASSWORD'
         ? {
-            expiresAt: auth.user.tempPasswordExpiresAt,
-            setByName: auth.user.tempPasswordSetBy?.name ?? null,
+            expiresAt: user.tempPasswordExpiresAt,
+            setByName: user.tempPasswordSetBy?.name ?? null,
           }
         : null,
     clinics: auth.memberships.map(clinicView),

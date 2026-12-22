@@ -151,6 +151,12 @@ describe('describeException', () => {
     });
   });
 
+  it('uma resposta do Nest sem mensagem fica com o texto do status', () => {
+    expect(
+      describeException(new HttpException({ motivo: 1 }, 400)),
+    ).toMatchObject({ status: 400, code: 'VALIDATION_ERROR' });
+  });
+
   it('um status fora da lista cai no código genérico', () => {
     expect(describeException(new HttpException('teapot', 418))).toMatchObject({
       status: 418,
@@ -373,6 +379,7 @@ describe('fieldsFromIndexName', () => {
     expect(fieldsFromIndexName('User_email_key', 'Patient')).toEqual([]);
     expect(fieldsFromIndexName('User__key', 'User')).toEqual([]);
     expect(fieldsFromIndexName('User_key', 'User')).toEqual([]);
+    expect(fieldsFromIndexName('User_1a_key', 'User')).toEqual([]);
     expect(fieldsFromIndexName('meu_indice_proprio', 'User')).toEqual([]);
     expect(fieldsFromIndexName(`User_${'a'.repeat(54)}_key`, 'User')).toEqual(
       [],

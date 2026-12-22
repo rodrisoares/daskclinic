@@ -159,6 +159,22 @@ describe('trocar a senha', () => {
     ]);
   });
 
+  it('sem "sair dos outros aparelhos", eles continuam', async () => {
+    const { email } = t.owner();
+    const phone = new Browser(t.app, '198.51.100.1');
+    await phone.login(email, PASSWORD);
+    await browser.login(email, PASSWORD);
+
+    const res = await browser.post('/auth/password/change', {
+      currentPassword: PASSWORD,
+      newPassword: NEW,
+      signOutOthers: false,
+    });
+
+    expect(outcome(res)).toBe('204');
+    expect(outcome(await phone.get('/auth/session'))).toBe('200');
+  });
+
   it('duas trocas juntas: vale uma', async () => {
     const { email } = t.owner();
     await browser.login(email, PASSWORD);

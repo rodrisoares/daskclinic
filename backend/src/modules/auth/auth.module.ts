@@ -3,6 +3,9 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { EmailModule } from '../email/email.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { AccountController } from './account/account.controller';
+import { EmailChangeService } from './account/email-change.service';
+import { ProfileService } from './account/profile.service';
 import { AccessGuard } from './access.guard';
 import { AuthController } from './auth.controller';
 import { ConfirmationService } from './confirmation.service';
@@ -27,7 +30,12 @@ import { TwoFactorService } from './two-factor/two-factor.service';
  */
 @Module({
   imports: [JwtModule.register({}), EmailModule, NotificationsModule],
-  controllers: [AuthController, PasswordController, TwoFactorController],
+  controllers: [
+    AuthController,
+    PasswordController,
+    TwoFactorController,
+    AccountController,
+  ],
   providers: [
     TokenService,
     SessionService,
@@ -41,6 +49,8 @@ import { TwoFactorService } from './two-factor/two-factor.service';
     LoginService,
     PasswordService,
     NotMeService,
+    ProfileService,
+    EmailChangeService,
     { provide: APP_GUARD, useClass: AccessGuard },
   ],
 })

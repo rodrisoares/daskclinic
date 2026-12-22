@@ -54,7 +54,66 @@ export function passwordResetEmail(to: string, token: string): EmailToSend {
   };
 }
 
-/** O único aviso com o "não fui eu": o link também vai depois do `#`. */
+/** O código vai só no corpo: o assunto fica guardado no registro. */
+export function emailChangeCodeEmail(to: string, code: string): EmailToSend {
+  return {
+    to,
+    template: 'email-change-code',
+    content: {
+      subject: 'Confirme o seu e-mail novo na DaskClinic',
+      headline: 'Confirme o seu e-mail novo',
+      paragraphs: [
+        'Para passar a entrar na DaskClinic com este e-mail, digite este código no Meu perfil:',
+        code,
+        'O código vale 15 minutos, com 5 tentativas.',
+      ],
+      footnote: 'Se não foi você, ignore este e-mail: nada muda sem o código.',
+    },
+  };
+}
+
+/** Para a conta que já usa o e-mail que outra pessoa pediu. */
+export function emailInUseEmail(to: string): EmailToSend {
+  return {
+    to,
+    template: 'email-in-use',
+    content: {
+      subject: 'Tentaram usar o seu e-mail na DaskClinic',
+      headline: 'Tentaram usar o seu e-mail em outra conta',
+      paragraphs: [
+        'Alguém pediu para usar este e-mail como acesso de outra conta da DaskClinic. Como ele já é o da sua, nada mudou, e a pessoa não ficou sabendo.',
+        'Se foi você, escolha outro e-mail para a outra conta. Se não foi, não é preciso fazer nada.',
+      ],
+    },
+  };
+}
+
+/** Vai para o e-mail antigo, com o link que desfaz a troca. */
+export function emailChangedEmail(
+  to: string,
+  client: ClientInfo,
+  token: string,
+): EmailToSend {
+  return {
+    to,
+    template: 'email-changed',
+    content: {
+      subject: 'O e-mail da sua conta da DaskClinic foi trocado',
+      headline: 'O seu e-mail de acesso foi trocado',
+      paragraphs: [
+        'A sua conta passou a usar outro e-mail para entrar, e este não serve mais. Se foi você, não é preciso fazer nada.',
+        'Se não foi, clique em "Não fui eu": voltamos para este e-mail, encerramos todas as sessões, bloqueamos a senha atual e você cria uma nova. O link vale 24 horas e funciona uma vez só.',
+      ],
+      button: {
+        label: 'Não fui eu',
+        url: `${url(NOT_ME_PATH)}#token=${token}`,
+      },
+      facts: facts(client),
+    },
+  };
+}
+
+/** O aviso com o "não fui eu": o link também vai depois do `#`. */
 export function newDeviceEmail(
   to: string,
   client: ClientInfo,

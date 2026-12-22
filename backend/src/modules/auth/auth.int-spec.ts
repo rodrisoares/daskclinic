@@ -272,6 +272,97 @@ describe('login no banco', () => {
     expect(JSON.stringify(colleagues)).not.toContain('$2b$');
   });
 
+  describe('troca de e-mail', () => {
+    const start = (newEmail: string) =>
+      browser.post('/account/email-change', { newEmail, password: PASSWORD });
+    const lastText = async () => {
+      await backgroundDone();
+      return sent.at(-1)?.text ?? '';
+    };
+    const lastCode = async () => /^\d{6}$/m.exec(await lastText())?.[0];
+    const confirm = (code?: string) =>
+      browser.post('/account/email-change/confirm', { code });
+    const emailOf = async (userId: string) =>
+      (await rows(`SELECT email FROM "User" WHERE id = '${userId}'`))[0].email;
+
+    it('confirma uma vez, guarda os dados e o "não fui eu" desfaz', async () => {
+      await browser.login('fernanda@exemplo.com', PASSWORD);
+      const saved = await browser.patch('/account/profile', {
+        name: 'Fernanda Lopes',
+        phone: '(11) 97654-3310',
+      });
+      expect(saved.body).toMatchObject({
+        user: {
+          name: 'Fernanda Lopes',
+          phone: '11976543310',
+          theme: 'LIGHT',
+          sidebarCollapsed: null,
+          passwordChangedAt: null,
+        },
+        clinics: [{ joinedAt: expect.any(String) as string }],
+      });
+      expect(JSON.stringify(saved.body)).not.toContain('$2b$');
+
+      await start('nova@exemplo.com');
+      const code = await lastCode();
+      const results = await Promise.all([confirm(code), confirm(code)]);
+      expect(results.filter(({ status }) => status === 200)).toHaveLength(1);
+      expect(await emailOf(FER)).toBe('nova@exemplo.com');
+      expect((await browser.get('/account/email-change')).body).toEqual({
+        pending: null,
+      });
+
+      const token = /#token=([\w-]+)/.exec(await lastText())?.[1];
+      const undone = await browser.post('/auth/password/not-me', { token });
+      expect(outcome(undone)).toBe('200');
+      expect(await emailOf(FER)).toBe('fernanda@exemplo.com');
+      const actions = await rows(
+        `SELECT action FROM "AuditLog" WHERE "actorUserId" = '${FER}' ORDER BY "createdAt"`,
+      );
+      expect(actions.map(({ action }) => action)).toEqual([
+        'access.signed_in',
+        'account.profile_updated',
+        'account.email_changed',
+        'account.email_restored',
+      ]);
+    });
+
+    // O limite de envios é de cada pessoa, e fica na memória da API.
+    it('o e-mail que virou de outra conta no meio é recusado, e nada muda', async () => {
+      await browser.login('ana@exemplo.com', PASSWORD);
+      await start('nova@exemplo.com');
+      const code = await lastCode();
+      await admin.query(
+        `UPDATE "User" SET email = 'nova@exemplo.com' WHERE id = '${CARLA}'`,
+      );
+
+      expect(outcome(await confirm(code))).toBe('409 ALREADY_EXISTS');
+      expect(await emailOf(ANA)).toBe('ana@exemplo.com');
+      expect(outcome(await browser.get('/auth/session'))).toBe('200');
+    });
+
+    it('uma aberta por pessoa, que ninguém mais lê nem grava', async () => {
+      await browser.login('carla@exemplo.com', PASSWORD);
+      await start('nova@exemplo.com');
+      await expect(
+        admin.query(
+          `INSERT INTO "EmailChangeRequest" (id, "userId", "previousEmail", "newEmail", "codeHash", "expiresAt", "lastSentAt")
+           VALUES ('x', '${CARLA}', 'a@b.com', 'c@d.com', 'x', now(), now())`,
+        ),
+      ).rejects.toMatchObject({ constraint: 'EmailChangeRequest_open_key' });
+      for (const run of [
+        <T>(read: () => Promise<T>) => runAsUser(ANA, read),
+        <T>(read: () => Promise<T>) => runAsClinic(MODELO, read),
+      ]) {
+        expect(await run(() => prisma.emailChangeRequest.count())).toBe(0);
+        const { count } = await run(() =>
+          prisma.emailChangeRequest.updateMany({ data: { attempts: 0 } }),
+        );
+        expect(count).toBe(0);
+      }
+    });
+  });
+
   it('ninguém grava a conta, a sessão nem o 2FA de outra pessoa', async () => {
     await browser.login('fernanda@exemplo.com', PASSWORD);
     const attack = () =>

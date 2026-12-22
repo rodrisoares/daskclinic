@@ -149,11 +149,25 @@ export function createFakePrisma() {
         role: item.role,
         isHolder: item.isHolder,
         alsoAttends: item.alsoAttends,
+        joinedAt: item.joinedAt,
         lastAccessAt: item.lastAccessAt ?? null,
         clinic: clinic.rows.find(({ id }) => id === item.clinicId),
       })),
   }));
   const session = table();
+  const emailChangeRequest = table();
+  const findChange = emailChangeRequest.findFirst;
+  emailChangeRequest.findFirst = async ({
+    where: { user: _user, ...where } = {},
+  }) => {
+    const row = await findChange({ where });
+    return (
+      row && {
+        ...row,
+        user: await user.findUnique({ where: { id: row.userId } }),
+      }
+    );
+  };
   const findSession = session.findUnique;
   const withUser: typeof findSession = async (args) => {
     const row = await findSession(args);
@@ -186,6 +200,7 @@ export function createFakePrisma() {
     platformAuditLog,
     user,
     session,
+    emailChangeRequest,
     notification,
     /** A troca de clínica da auditoria: aqui não há RLS. */
     $queryRaw: () => Promise.resolve([]),

@@ -30,6 +30,7 @@ export const EXAMPLE_RECOVERY_CODES = [
 ];
 
 const HOUR_MS = 60 * 60_000;
+const DAY_MS = 24 * HOUR_MS;
 const TEMP_PASSWORD_MS = 24 * HOUR_MS;
 
 export type ClinicKey = 'modelo' | 'jardins' | 'aurora';
@@ -45,6 +46,8 @@ interface ExampleMember {
   role: ClinicRole;
   isHolder?: boolean;
   alsoAttends?: boolean;
+  /** Há quantos dias entrou na clínica. */
+  joinedDaysAgo: number;
   /** O último acesso, em horas antes do seed. */
   accessedHoursAgo?: number;
 }
@@ -53,6 +56,7 @@ interface ExamplePerson {
   key: string;
   name: string;
   email: string;
+  phone?: string;
   platformRole?: PlatformRole;
   twoFactor?: boolean;
   /** Quem criou a senha temporária desta pessoa. */
@@ -66,18 +70,21 @@ export const EXAMPLE_PEOPLE: readonly ExamplePerson[] = [
     key: 'ana',
     name: 'Ana Lima',
     email: 'ana.lima@exemplo.com',
+    phone: '11984027716',
     members: [
       {
         clinic: 'modelo',
         role: 'OWNER',
         isHolder: true,
         alsoAttends: true,
+        joinedDaysAgo: 295,
         accessedHoursAgo: 2,
       },
       {
         clinic: 'jardins',
         role: 'OWNER',
         isHolder: true,
+        joinedDaysAgo: 18,
         accessedHoursAgo: 24,
       },
     ],
@@ -86,15 +93,33 @@ export const EXAMPLE_PEOPLE: readonly ExamplePerson[] = [
     key: 'fernanda',
     name: 'Fernanda Lopes',
     email: 'fernanda.lopes@exemplo.com',
-    members: [{ clinic: 'modelo', role: 'RECEPTION', accessedHoursAgo: 1 }],
+    phone: '11976543310',
+    members: [
+      {
+        clinic: 'modelo',
+        role: 'RECEPTION',
+        joinedDaysAgo: 294,
+        accessedHoursAgo: 1,
+      },
+    ],
   },
   {
     key: 'carla',
     name: 'Carla Souza',
     email: 'carla.souza@exemplo.com',
     members: [
-      { clinic: 'modelo', role: 'PROFESSIONAL', accessedHoursAgo: 3 },
-      { clinic: 'jardins', role: 'PROFESSIONAL', accessedHoursAgo: 6 * 24 },
+      {
+        clinic: 'modelo',
+        role: 'PROFESSIONAL',
+        joinedDaysAgo: 287,
+        accessedHoursAgo: 3,
+      },
+      {
+        clinic: 'jardins',
+        role: 'PROFESSIONAL',
+        joinedDaysAgo: 12,
+        accessedHoursAgo: 6 * 24,
+      },
     ],
   },
   {
@@ -102,13 +127,15 @@ export const EXAMPLE_PEOPLE: readonly ExamplePerson[] = [
     name: 'Lucas Pereira',
     email: 'lucas.pereira@exemplo.com',
     tempPasswordFrom: 'ana',
-    members: [{ clinic: 'modelo', role: 'RECEPTION' }],
+    members: [{ clinic: 'modelo', role: 'RECEPTION', joinedDaysAgo: 0 }],
   },
   {
     key: 'marina',
     name: 'Marina Castro',
     email: 'marina.castro@exemplo.com',
-    members: [{ clinic: 'aurora', role: 'OWNER', isHolder: true }],
+    members: [
+      { clinic: 'aurora', role: 'OWNER', isHolder: true, joinedDaysAgo: 0 },
+    ],
   },
   {
     key: 'bruno',
@@ -157,6 +184,10 @@ export const accounts: SeedPart = {
     for (const person of EXAMPLE_PEOPLE) {
       await savePerson(tx, person, passwordHash, now);
       await saveTwoFactor(tx, person, now);
+      // Uma troca de e-mail de antes não vale para a conta restaurada.
+      await tx.emailChangeRequest.deleteMany({
+        where: { userId: userId(person.key) },
+      });
       for (const member of person.members ?? []) {
         await saveMember(tx, person.key, member, now);
       }
@@ -167,7 +198,7 @@ export const accounts: SeedPart = {
 
 async function savePerson(
   tx: Prisma.TransactionClient,
-  { key, name, email, platformRole, tempPasswordFrom }: ExamplePerson,
+  { key, name, email, phone, platformRole, tempPasswordFrom }: ExamplePerson,
   passwordHash: string,
   now: Date,
 ): Promise<void> {
@@ -175,7 +206,13 @@ async function savePerson(
   const data = {
     name,
     email,
+    phone: phone ?? null,
+    theme: 'LIGHT' as const,
+    sidebarCollapsed: null,
     passwordHash,
+    passwordChangedAt: tempPasswordFrom
+      ? null
+      : new Date(now.getTime() - 38 * DAY_MS),
     platformRole: platformRole ?? null,
     isActive: true,
     emailVerifiedAt: now,
@@ -222,7 +259,14 @@ async function saveTwoFactor(
 async function saveMember(
   tx: Prisma.TransactionClient,
   personKey: string,
-  { clinic, role, isHolder, alsoAttends, accessedHoursAgo }: ExampleMember,
+  {
+    clinic,
+    role,
+    isHolder,
+    alsoAttends,
+    joinedDaysAgo,
+    accessedHoursAgo,
+  }: ExampleMember,
   now: Date,
 ): Promise<void> {
   const id = seedId(`member:${clinic}:${personKey}`);
@@ -233,6 +277,7 @@ async function saveMember(
     isActive: true,
     deactivatedAt: null,
     deactivatedById: null,
+    joinedAt: new Date(now.getTime() - joinedDaysAgo * DAY_MS),
     lastAccessAt:
       accessedHoursAgo === undefined
         ? null

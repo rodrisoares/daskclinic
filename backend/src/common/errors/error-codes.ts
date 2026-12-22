@@ -57,6 +57,14 @@ export const ErrorCode = {
   RESET_LINK_INVALID: 'RESET_LINK_INVALID',
   /** O link "não fui eu" venceu ou já foi usado. */
   NOT_ME_LINK_INVALID: 'NOT_ME_LINK_INVALID',
+  /** O e-mail novo é igual ao atual. */
+  EMAIL_UNCHANGED: 'EMAIL_UNCHANGED',
+  /** A troca de e-mail foi cancelada ou concluída em outra aba. */
+  EMAIL_CHANGE_MISSING: 'EMAIL_CHANGE_MISSING',
+  /** Código do e-mail novo errado. `details.attemptsLeft`. */
+  EMAIL_CODE_INVALID: 'EMAIL_CODE_INVALID',
+  /** O código do e-mail novo venceu ou gastou as tentativas: falta outro. */
+  EMAIL_CODE_EXPIRED: 'EMAIL_CODE_EXPIRED',
   /** A etapa do código acabou: volta para a senha. */
   TWO_FACTOR_TICKET_INVALID: 'TWO_FACTOR_TICKET_INVALID',
   /** Código errado ou já usado. No login, `details.attemptsLeft`. */
@@ -100,6 +108,10 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   PASSWORD_REUSED: HttpStatus.BAD_REQUEST,
   RESET_LINK_INVALID: HttpStatus.BAD_REQUEST,
   NOT_ME_LINK_INVALID: HttpStatus.BAD_REQUEST,
+  EMAIL_UNCHANGED: HttpStatus.BAD_REQUEST,
+  EMAIL_CHANGE_MISSING: HttpStatus.CONFLICT,
+  EMAIL_CODE_INVALID: HttpStatus.BAD_REQUEST,
+  EMAIL_CODE_EXPIRED: HttpStatus.BAD_REQUEST,
   TWO_FACTOR_TICKET_INVALID: HttpStatus.UNAUTHORIZED,
   TWO_FACTOR_CODE_INVALID: HttpStatus.BAD_REQUEST,
   TWO_FACTOR_SETUP_MISSING: HttpStatus.CONFLICT,

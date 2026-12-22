@@ -1,4 +1,4 @@
-import type { ClinicRole } from '@prisma/client';
+import type { ClinicRole, Theme } from '@prisma/client';
 import type { FastifyRequest } from 'fastify';
 import type { PendingStep } from '../../common/access/access.decorators';
 import type { StaffRole } from '../../common/context/request-context';
@@ -22,6 +22,7 @@ export interface Membership {
   role: ClinicRole;
   isHolder: boolean;
   alsoAttends: boolean;
+  joinedAt: Date;
   lastAccessAt: Date | null;
   clinic: { id: string; name: string; slug: string; timezone: string };
 }
@@ -41,7 +42,11 @@ export interface AuthSession {
     id: string;
     name: string;
     email: string;
+    phone: string | null;
     platformRole: StaffRole | null;
+    theme: Theme;
+    sidebarCollapsed: boolean | null;
+    passwordChangedAt: Date | null;
     tempPasswordExpiresAt: Date | null;
     tempPasswordSetBy: { name: string } | null;
   };

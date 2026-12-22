@@ -10,6 +10,7 @@ import { generateTotpSecret, totpCodeAt } from './totp';
 import { TwoFactorService } from './two-factor.service';
 
 const USER = '00000001-0000-4000-8000-000000000000';
+const proof = { password: 'x', code: '1' };
 const client = {
   ip: '203.0.113.7',
   network: '203.0.113.7',
@@ -35,6 +36,9 @@ describe('2FA mudado em outra aba no meio do pedido', () => {
       `two-factor:${USER}`,
     );
     const prisma = {
+      user: {
+        findUniqueOrThrow: () => Promise.resolve({ passwordHash: 'x' }),
+      },
       userTwoFactor: {
         findUnique: () => Promise.resolve({ ...row, secretEncrypted }),
         updateMany: () => Promise.resolve({ count: 0 }),
@@ -69,10 +73,10 @@ describe('2FA mudado em outra aba no meio do pedido', () => {
 
   it('não gera códigos para um 2FA que foi desligado', async () => {
     await expect(
-      service.regenerateRecoveryCodes(auth(true), '1', client),
+      service.regenerateRecoveryCodes(auth(true), proof, client),
     ).rejects.toMatchObject({ code: 'TWO_FACTOR_NOT_ENABLED' });
     await expect(
-      service.disable(auth(true), '1', client),
+      service.disable(auth(true), proof, client),
     ).rejects.toMatchObject({ code: 'TWO_FACTOR_NOT_ENABLED' });
     expect(notify).not.toHaveBeenCalled();
     expect(recordAccount).not.toHaveBeenCalled();

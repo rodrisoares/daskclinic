@@ -18,6 +18,7 @@ function recorder() {
     clinic: table('clinic'),
     user: table('user'),
     userTwoFactor: table('userTwoFactor'),
+    emailChangeRequest: table('emailChangeRequest'),
     clinicMember: table('clinicMember'),
   };
   return { saved, tx };
