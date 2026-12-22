@@ -15,6 +15,7 @@ import { email } from '@/lib/forms/schemas';
 import { useZodForm } from '@/lib/forms/use-zod-form';
 import { ENTRY } from '@/lib/navigation/entry-paths';
 import { useSession } from '@/lib/session/session';
+import { rememberKeepSignedIn } from '@/lib/session/signed-in-mark';
 import { authApi } from '@/lib/session/session-api';
 import { turnstileSiteKey } from '@/lib/session/turnstile-key';
 import { LoginLocked } from './login-locked';
@@ -52,7 +53,8 @@ const attemptsText = (left: number) =>
   `${left === 1 ? 'Resta 1 tentativa' : `Restam ${left} tentativas`} antes de a entrada ficar bloqueada por 30 minutos.`;
 
 export function LoginPage() {
-  const { status, destination, endedWhileOpen, signedIn } = useSession();
+  const { status, destination, endedWhileOpen, opened, signedIn } =
+    useSession();
   const navigate = useNavigate();
   const location = useLocation();
   const given = (location.state as EntryState | null)?.email ?? '';
@@ -167,6 +169,8 @@ export function LoginPage() {
             return;
           }
           try {
+            await opened();
+            rememberKeepSignedIn(values.rememberMe);
             const answer = await authApi.login({
               email: typedEmail,
               password: values.password,

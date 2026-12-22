@@ -9,6 +9,11 @@ import { renderApp } from '@/test/render-app';
 import { SESSIONS } from '@/test/sessions';
 import type { SessionView } from './session-api';
 import { SESSION_SIGNAL_KEY } from './session-provider';
+import {
+  hasSignedInMark,
+  rememberKeepSignedIn,
+  setSignedInMark,
+} from './signed-in-mark';
 
 const ENDED = 'A sua sessão terminou. Entre de novo.';
 
@@ -79,7 +84,78 @@ describe('ao abrir a página', () => {
     expect(screen.queryByText(ENDED)).toBeNull();
   });
 
-  it('com a API fora, mostra o erro e tenta de novo', async () => {
+  it.each(['/', '/entrar', '/app/vendas'])(
+    'com a API fora e ninguém conectado, %s abre o login',
+    async (address) => {
+      const down = () => HttpResponse.error();
+      server.use(
+        http.get(apiUrl('/auth/session'), down),
+        http.post(apiUrl('/auth/login'), down),
+      );
+      const { user, path } = renderApp(address, { session: undefined });
+      await screen.findByRole('heading', { name: 'Entrar' });
+      expect(path()).toBe('/entrar');
+      await login(user);
+      expect(
+        await screen.findByText(/^Sem conexão com o servidor/),
+      ).toBeVisible();
+    },
+  );
+
+  it('o login aparece antes da resposta, e entrar espera por ela', async () => {
+    let answer = () => {};
+    const waiting = new Promise<void>((resolve) => (answer = resolve));
+    const order: string[] = [];
+    server.use(
+      http.get(apiUrl('/auth/session'), async () => {
+        await waiting;
+        order.push('abertura');
+        return unauthorized();
+      }),
+      http.post(apiUrl('/auth/refresh'), unauthorized),
+      http.post(apiUrl('/auth/login'), () => {
+        order.push('login');
+        return HttpResponse.json({
+          status: 'SIGNED_IN',
+          session: SESSIONS.ana,
+        });
+      }),
+    );
+    const { user, path } = renderApp('/', { session: undefined });
+    await login(user);
+    expect(order).toEqual([]);
+    answer();
+    await waitFor(() => expect(path()).toBe('/app/inicio'));
+    expect(order).toEqual(['abertura', 'login']);
+    expect(screen.queryByText(ENDED)).toBeNull();
+  });
+
+  it('sem a marca, quem ainda tem sessão entra mesmo assim', async () => {
+    serveSession(SESSIONS.ana);
+    const { path } = renderApp('/', { session: undefined });
+    await waitFor(() => expect(path()).toBe('/app/inicio'));
+    expect(hasSignedInMark()).toBe(true);
+  });
+
+  it('a marca acompanha a entrada e a saída', async () => {
+    renderApp('/app/vendas', { as: 'ana' });
+    expect(hasSignedInMark()).toBe(true);
+    await endSession();
+    expect(hasSignedInMark()).toBe(false);
+  });
+
+  it('a marca dura 7 dias só com "Manter conectado"', () => {
+    const write = vi.spyOn(document, 'cookie', 'set');
+    rememberKeepSignedIn(true);
+    setSignedInMark(true);
+    expect(write.mock.lastCall?.[0]).toContain('Max-Age=604800');
+    rememberKeepSignedIn(false);
+    setSignedInMark(true);
+    expect(write.mock.lastCall?.[0]).not.toContain('Max-Age');
+  });
+
+  it('com a API fora, quem estava conectado vê o erro e tenta de novo', async () => {
+    setSignedInMark(true);
     server.use(http.get(apiUrl('/auth/session'), () => HttpResponse.error()));
     const { user } = renderApp('/app/vendas', { session: undefined });
     const retry = await screen.findByRole('button', { name: 'Tentar de novo' });

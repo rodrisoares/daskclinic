@@ -1,18 +1,24 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { ErrorState } from '@/components/ui/screen-state';
+import { ENTRY } from '@/lib/navigation/entry-paths';
 import { useSession } from '@/lib/session/session';
+import { hasSignedInMark } from '@/lib/session/signed-in-mark';
 
 /**
- * Espera a API dizer quem está no sistema, ao abrir a página. Sem resposta, uma
- * tela de erro com nova tentativa: mandar para o login pareceria que a sessão
- * acabou.
+ * Espera a API dizer quem está no sistema, ao abrir a página. Se ninguém estava
+ * conectado neste navegador, o login aparece sem esperar. Para quem estava, a
+ * falta de resposta mostra o erro com nova tentativa: mandar para o login
+ * pareceria que a sessão acabou.
  */
 export function SessionGate() {
   const { status, reload } = useSession();
+  const { pathname } = useLocation();
   const [retrying, setRetrying] = useState(false);
+  const showsLogin =
+    (pathname === '/' || pathname === ENTRY.login) && !hasSignedInMark();
 
-  if (status === 'loading') {
+  if (status === 'loading' && !showsLogin) {
     return (
       <div role="status" className="min-h-svh bg-surface-root">
         <span className="sr-only">Carregando...</span>

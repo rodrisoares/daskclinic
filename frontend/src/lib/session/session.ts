@@ -56,6 +56,11 @@ export interface SessionContextValue {
    * porque a anterior já não vale.
    */
   reload: (required?: boolean) => Promise<void>;
+  /**
+   * Espera a leitura da abertura. O login já aparece durante ela, e a recusa que
+   * chegasse depois de entrar apagaria a sessão nova.
+   */
+  opened: () => Promise<void>;
   /** Quem acabou de provar quem é. */
   signedIn: (session: SessionView) => void;
   /** Sai. Uma falha de conexão deixa a pessoa dentro. */

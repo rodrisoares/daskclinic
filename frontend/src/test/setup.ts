@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 import { resetClientErrors } from '@/lib/errors/client-errors';
+import { setSignedInMark } from '@/lib/session/signed-in-mark';
 import { server } from './msw/server';
 import { installMatchMedia } from './viewport';
 
@@ -45,5 +46,6 @@ afterEach(() => {
   // Desmonta o que cada teste renderizou, para um não vazar no próximo.
   cleanup();
   window.localStorage.clear();
+  setSignedInMark(false);
   document.documentElement.className = '';
 });

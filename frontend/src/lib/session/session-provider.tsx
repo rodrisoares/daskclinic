@@ -7,6 +7,7 @@ import { PROFILE_MENUS } from '@/lib/navigation/profile-menus';
 import { readStorage, writeStorage } from '@/lib/storage';
 import { toPerson } from './person';
 import { SessionContext } from './session';
+import { hasSignedInMark, setSignedInMark } from './signed-in-mark';
 import type { SessionStatus, SwitchedElsewhere } from './session';
 import { authApi } from './session-api';
 import type { SessionView } from './session-api';
@@ -134,10 +135,14 @@ export function SessionProvider({
     } catch (error) {
       // O fim da sessão já chegou pelo cliente da API.
       if (hasEnded(error)) return;
-      // Sem conexão, quem está dentro continua: só a abertura mostra o erro.
+      // Sem conexão, quem está dentro continua: só a abertura mostra o erro, e
+      // só a quem estava conectado. Os outros vão ao login.
+      const isExpected = required || hasSignedInMark();
       setState((previous) =>
         previous.status === 'loading' || required
-          ? { ...OUT, status: 'error' }
+          ? isExpected
+            ? { ...OUT, status: 'error' }
+            : OUT
           : previous,
       );
     }
@@ -149,14 +154,21 @@ export function SessionProvider({
   );
 
   const booted = useRef(initialSession !== undefined);
+  const opening = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => {
     if (booted.current) {
       checkedAt.current ||= Date.now();
       return;
     }
     booted.current = true;
-    void reload();
+    opening.current = reload();
   }, [reload]);
+
+  // A cada leitura da sessão, a marca se renova junto com ela.
+  useEffect(() => {
+    if (state.status === 'in') setSignedInMark(true);
+    if (state.status === 'out') setSignedInMark(false);
+  }, [state.status, session]);
 
   // A outra aba avisa pelo armazenamento. Uma aba escondida espera a pessoa
   // voltar a ela, para o aviso não passar sem ninguém ver.
@@ -194,6 +206,7 @@ export function SessionProvider({
     };
     return {
       reload,
+      opened: () => opening.current,
       signedIn,
       forget,
       signOut: async () => {
