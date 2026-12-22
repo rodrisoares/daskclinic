@@ -114,7 +114,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 **`User`** · tipo U. Os colegas de clínica e a plataforma também leem nome, e-mail e celular. É a conta: um login (e-mail) para todas as clínicas da pessoa (RN-ACE-01). A equipe da plataforma fica nesta mesma tabela (decidido em 17/12/2026).
 - `name`, `email` (único, em minúsculas), `phone` (celular; é da conta e vale em todas as clínicas, RN-ACE-16), `passwordHash`
 - `platformRole` (`SUPER_ADMIN` | `ATTENDANT` | vazio). A equipe da plataforma não tem vínculo com clínicas (RN-ACE-09).
-- `theme` (`LIGHT` padrão | `DARK`, RF-ACE-12) e `sidebarCollapsed` (o menu lembra a escolha)
+- `theme` (`LIGHT` padrão | `DARK`, RF-ACE-12) e `sidebarCollapsed` (o menu lembra a escolha; vazio enquanto a pessoa não escolhe)
 - Segurança, como no DaskFinances:
   - `emailVerifiedAt`;
   - `mustChangePassword` e `tempPasswordExpiresAt` (senha temporária de 24 h, RF-ACE-05);
@@ -131,9 +131,9 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 - `signInMethod`, `passwordFailures` e `codeFailures`: como a pessoa entrou e quantas vezes errou, para a auditoria da clínica que ela abrir.
 
 **`EmailChangeRequest`** · tipo U. Troca de e-mail com código (RN-ACE-12 e RN-ACE-16).
-- `userId`, `newEmail`, `codeHash`, `attempts`, `expiresAt` (15 min), `sendCount`, `lastSentAt`
-- `source` (`SELF` | `CLINIC_OWNER` | `PLATFORM`), `requestedById`, `clinicId` (quando um dono pediu), `reason` (quando foi a plataforma)
-- `confirmedAt`, `canceledAt`, `notMeTokenHash`. Até a confirmação, a pessoa continua entrando com o e-mail antigo.
+- `userId`, `previousEmail`, `newEmail`, `codeHash`, `attempts`, `expiresAt` (15 min), `sendCount`, `lastSentAt`
+- `source` (`SELF` | `CLINIC_OWNER` | `PLATFORM`), `requestedById`, `clinicId` (quando um dono pediu), `reason` (quando foi a plataforma): entram junto com a troca feita por outra pessoa
+- `confirmedAt`, `canceledAt`, `undoneAt`, `confirmedIp`, `confirmedBrowser`, `confirmedOs`, `notMeTokenHash`, `notMeExpiresAt`. Até a confirmação, a pessoa continua entrando com o e-mail antigo.
 
 **`PendingSignup`** · tipo T. O cadastro pelo site antes da confirmação do e-mail (RF-PLT-01), numa tabela própria (decidido em 17/12/2026).
 - `email`, `name`, `passwordHash`, `clinicName`, `seats`, `couponCode`, `referralCode`, `acceptedVersionIds` (os 3 documentos aceitos), `ip`

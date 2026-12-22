@@ -246,7 +246,8 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 
 | Tabela | Tipo | O que guarda |
 |---|---|---|
-| `User` | própria | a conta: nome, e-mail (único, em minúsculas), hash da senha, papel na plataforma, senha temporária e o link de redefinição (só o hash) |
+| `User` | própria | a conta: nome, e-mail (único, em minúsculas), hash da senha, papel na plataforma, senha temporária, o link de redefinição (só o hash), o celular, o tema e o menu recolhido |
+| `EmailChangeRequest` | U | uma troca do e-mail de acesso: o antigo, o novo, o hash do código, as tentativas, de onde foi confirmada e o link "não fui eu" |
 | `UserTwoFactor` | U | o segredo do 2FA cifrado, o último código usado e os hashes dos códigos de recuperação |
 | `Session` | U | um aparelho conectado: o hash do token de renovação, a validade, a clínica ativa e como terminou |
 | `Clinic` | CP | a clínica. A coluna do dono é o próprio `id` |
@@ -255,7 +256,9 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `EmailSuppression` | PO | os endereços que não recebem mais e-mail, com o motivo |
 
 - **Regra própria da `User`:** lê a própria pessoa, a plataforma e os colegas da clínica ativa (`EXISTS` no `ClinicMember`). Grava só a própria pessoa. As políticas ficam à mão na migration e no `RLS_OWN_RULES`.
-- **Campos que a API nunca devolve:** `passwordHash`, `passwordResetTokenHash`, `secretEncrypted`, `recoveryCodeHashes` e `tokenHash` saem das consultas pelo `omit` global do Prisma (`OMITTED_FIELDS`). Quem precisa de um deles pede com `omit: { campo: false }` ou no `select`.
+- **Campos que a API nunca devolve:** `passwordHash` e `passwordResetTokenHash` saem das consultas pelo `omit` global do Prisma (`OMITTED_FIELDS`). Quem precisa de um deles pede com `omit: { campo: false }` ou no `select`. Os outros segredos (`secretEncrypted`, `recoveryCodeHashes`, `tokenHash`, `codeHash` e `notMeTokenHash`) ficam nas tabelas do tipo U, que só os serviços da conta leem, e a resposta é montada campo a campo.
+- **`EmailChangeRequest`:** uma aberta por pessoa (índice parcial `EmailChangeRequest_open_key`) e o e-mail novo em minúsculas (`CHECK`). A linha fica depois de confirmada, cancelada ou desfeita.
+- **`sidebarCollapsed` vazio:** a pessoa ainda não escolheu, e vale a largura da janela.
 - **Regras no banco:** e-mail em minúsculas; um titular por clínica (índice parcial `ClinicMember_holder_key`); o titular é um dono ativo; o "Eu também atendo" é só de dono; uma pessoa tem um vínculo por clínica.
 
 ### Auditoria
@@ -306,6 +309,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261222180000_accounts_and_clinics` | as contas, sessões, clínicas, vínculos e e-mails (seção 7) |
 | `20261222230000_audit_log` | a `AuditLog` (tipo C) e a `PlatformAuditLog` (tipo PO), só de inclusão, a `anonymize_audit_log()` e as colunas da entrada na `Session` (seção 7) |
 | `20261223000000_notifications` | a `Notification` (tipo U), com os dois gatilhos, e as colunas do aparelho novo na `Session` e na `User` (seção 7) |
+| `20261223120000_account_profile` | o tipo `Theme`, as colunas `theme` e `sidebarCollapsed` na `User` e a `EmailChangeRequest` (tipo U) (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;

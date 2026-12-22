@@ -435,12 +435,15 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `POST /auth/refresh` e `/auth/logout` | renova e sai |
 | `GET /auth/session` e `POST /auth/clinic` | quem está logado, as clínicas e as permissões; escolhe ou troca de clínica |
 | `GET` e `DELETE /auth/sessions`, `DELETE /auth/sessions/:id` | os aparelhos conectados |
-| `POST /auth/password/forgot`, `/reset/preview`, `/reset` e `/change` | redefinir e trocar a senha |
-| `POST /auth/password/not-me/preview` e `/not-me` | o link "não fui eu": mostra o acesso; encerra tudo, bloqueia a senha e devolve o token para criar outra |
+| `POST /auth/password/forgot`, `/reset/preview`, `/reset` e `/change` | redefinir e trocar a senha. Na troca, `signOutOthers: false` deixa os outros aparelhos conectados |
+| `POST /auth/password/not-me/preview` e `/not-me` | o link "não fui eu": mostra o acesso (`kind: 'device'`) ou a troca de e-mail (`kind: 'email'`); encerra tudo, bloqueia a senha e devolve o token para criar outra |
+| `PATCH /account/profile` | o nome e o celular (opcional). Devolve a sessão |
+| `PATCH /account/preferences` | o tema e o menu recolhido, cada um por si |
+| `GET`, `POST` e `DELETE /account/email-change`, `POST .../resend` e `.../confirm` | a troca do e-mail de acesso |
 | `GET /notifications` e `/notifications/bell` | a central, em páginas de 20, e o sino, com os 20 mais recentes |
 | `POST /notifications/read`, `/read-all`, `/snooze`, `/cancel-snooze`, `/remove`, `/clear-read` e `/undo` | mudam os avisos. Cada resposta traz o `undo`, que o "Desfazer" manda de volta |
 | `GET /notifications/stream` | o tempo real (SSE) |
-| `GET /auth/two-factor`, `POST /setup`, `/enable`, `/disable` e `/recovery-codes` | o 2FA |
+| `GET /auth/two-factor`, `POST /setup`, `/enable`, `/disable` e `/recovery-codes` | o 2FA. Desligar e gerar códigos pedem a senha e um código |
 | `POST /webhooks/resend` | os avisos de entrega, com a assinatura conferida |
 
 ### O que as telas recebem
@@ -450,13 +453,20 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 - **Pedir o link de senha:** `retryInSeconds` são 60 segundos ou, no último pedido, o que falta para a hora acabar.
 - **Códigos de recuperação:** 10, no formato `XXXX-XXXX`, sem as letras e os números que se confundem. O banco guarda só o HMAC de cada um.
 
+### Troca do e-mail (`modules/auth/account/`)
+
+- **Só vale com o código:** 6 números, 15 minutos e 5 tentativas. Com 5 erros, o código morre e a pessoa pede outro; a sessão continua. Entre os envios, 60 segundos, e no máximo 3 por hora por pessoa. Cancelar e recomeçar não zera a contagem.
+- **E-mail de outra conta:** a resposta é a mesma, e nenhum código sai. Quem recebe uma mensagem é a outra conta. O e-mail antigo de uma troca conta como em uso por 24 horas, enquanto o "não fui eu" vale.
+- **Depois da troca:** os outros aparelhos saem, um link de senha pendente deixa de valer, e o e-mail antigo recebe o aviso.
+- **"Não fui eu" da troca:** volta o e-mail antigo, além do que o de aparelho já faz. Numa sequência de trocas, desfazer uma derruba os links das seguintes, e o de uma anterior continua valendo.
+
 ### Limites do login
 
 - **Bloqueio:** 5 senhas erradas da mesma conta no mesmo IP, por 30 minutos. A resposta e o log trazem um código `BLQ-XXXX-XX`.
 - **Captcha:** a partir da 3ª falha do IP; um login certo zera. Com a Cloudflare fora do ar, o login segue; uma resposta de recusa dela, não.
 - **Aviso à pessoa:** e-mail na 20ª falha da conta em 1 hora, somando todos os IPs.
 - **2FA:** 5 tentativas por vale e 10 códigos errados por conta em 15 minutos. Cada código vale uma vez.
-- **Confirmar com a senha:** 5 erros em 15 minutos encerram a sessão. A contagem é da sessão: quem entra de novo começa do zero.
+- **Confirmar com a senha** (ou com a senha e o código, no 2FA): 5 erros em 15 minutos encerram a sessão. A contagem é da sessão: quem entra de novo começa do zero.
 - **Por IP, por minuto:** login 30, renovação 120, pedir o link de senha 10.
 - Tudo fica na memória do processo. Reiniciar a API zera os contadores e os vales.
 
@@ -480,7 +490,7 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `access.sessions_ended` | a pessoa encerrou outros aparelhos | em todas |
 | `access.not_recognized` | o "não fui eu": todas as sessões encerradas e a senha bloqueada | em todas |
 | `access.confirmation_failed` e `access.token_reused` | o sistema encerrou por 5 confirmações erradas ou por um token copiado | em todas |
-| `account.*` | senha trocada ou redefinida; 2FA ligado ou desligado; códigos de recuperação renovados ou usados | em todas |
+| `account.*` | senha trocada ou redefinida; 2FA ligado ou desligado; códigos de recuperação renovados ou usados; nome ou celular mudado (`details.fields`, sem os valores); e-mail trocado (`email_changed`) ou devolvido pelo "não fui eu" (`email_restored`) | em todas |
 
 - **Não são registrados:** o "Sair", o pedido do link de senha e menos de 5 senhas erradas sem entrada.
 - **O bloqueio é gravado depois da resposta:** a demora diria a quem tenta que a conta existe. Uma falha nele vai para o log, e o bloqueio continua valendo.
@@ -544,8 +554,9 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 793 testes em 62 arquivos.
+- **Hoje:** 828 testes em 64 arquivos.
   - `modules/auth/*.spec.ts` e `modules/auth/two-factor/*.spec.ts`: o login inteiro pela API, com um banco falso em memória (`src/test/auth/`).
+  - `modules/auth/account/*.spec.ts`: os dados pessoais, o tema e a troca de e-mail, com o que muda em outra aba no meio do pedido.
   - `modules/auth/access.guard.spec.ts`: quem entra em cada tipo de rota, e a conferência de que toda rota diz quem entra.
   - `modules/permissions/permissions.spec.ts`: a matriz, comparada com a especificação.
   - `modules/email/email.spec.ts`: o conteúdo, o envio, os bloqueios e a assinatura dos avisos.
@@ -598,7 +609,7 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 157 testes em 16 arquivos.
+- **Hoje:** 160 testes em 16 arquivos.
   - `modules/auth/auth.int-spec.ts`: o login no banco, com o papel da API: a sessão inteira, renovações e códigos do 2FA ao mesmo tempo, o link de senha, o isolamento das contas e as regras das tabelas.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.

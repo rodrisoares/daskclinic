@@ -53,14 +53,15 @@ frontend/
 │   │   ├── notifications/   # as peças do sino e da central de avisos
 │   │   ├── two-factor/      # as etapas e os códigos de recuperação do 2FA
 │   │   └── data-table/      # a tabela, os cartões e a ordenação
-│   ├── pages/               # entry/ (as telas de entrada), notifications/ (a central) e a tela em construção
+│   ├── pages/               # entry/ (as telas de entrada), notifications/ (a central), profile/ (o Meu perfil) e a tela em construção
 │   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
+│   │   ├── account/         # a conta: pedidos, tema, menu recolhido e textos dos aparelhos
 │   │   ├── api/             # o cliente da API, os erros dela e o cache
 │   │   ├── errors/          # o envio dos erros do front à API
 │   │   ├── format/          # dinheiro, data, máscaras, CPF e CNPJ
 │   │   ├── forms/           # as regras dos campos, o useZodForm() e o setFormApiError()
-│   │   ├── navigation/      # o menu de cada perfil
+│   │   ├── navigation/      # o menu de cada perfil e as seções do Meu perfil
 │   │   ├── notifications/   # os avisos: pedidos, datas, tipos, ações e tempo real
 │   │   ├── session/         # a sessão da API: quem está usando e em qual clínica
 │   │   ├── theme/           # o tema
@@ -83,7 +84,9 @@ frontend/
 ### Temas e fontes
 
 - **Cores:** `src/styles/theme-colors.css`, com as variáveis da seção 8 da especificação em `:root` (claro) e `.dark` (escuro). Cada uma vira classe do Tailwind, como `bg-surface-nav`. As variáveis do shadcn, no `index.css`, apontam para elas.
-- **Tema:** claro por padrão. A escolha fica no aparelho, em `daskclinic:theme`, e o `theme-init.js` a aplica antes da primeira pintura.
+- **Tema:** claro por padrão, e guardado na conta.
+  - Dentro do sistema vale sempre o da conta: o `useFollowAccountTheme()`, na moldura, o aplica. O último também fica no aparelho, em `daskclinic:theme`, para as telas de entrada e para o `theme-init.js`, que o põe antes da primeira pintura.
+  - O botão do topo e a seção Tema usam o `useAccountTheme()`: muda na hora e grava. Se a API recusar, volta e avisa.
 - **Fontes:** Sora nos títulos e Roboto no texto, declaradas em `src/styles/fonts.css`. Nada vem de fora.
 - **Raios:** fixos no `index.css`: sm 6, md 8, lg 10, xl 12, 2xl 14, 3xl 20 e 4xl 24 px.
 
@@ -97,7 +100,7 @@ frontend/
 
 - **Menu de cada perfil:** `src/lib/navigation/profile-menus.ts`. Um item novo entra ali e aparece no computador e no celular.
 - **Rotas:** `/app/...` para a clínica e `/plataforma/...` para a plataforma, para não colidirem com o endereço público `/nome-da-clinica`. Quem abre a área errada volta para o seu início. Uma tela nova entra em `src/routes.tsx`, na lista de telas da área dela.
-- **Menu recolhido:** a escolha fica no aparelho, por pessoa, em `daskclinic:menu:<id>`. Só o botão muda o menu: trocar de tela não o abre nem o recolhe. Numa janela baixa, a lista rola até a tela atual.
+- **Menu recolhido:** a escolha fica na conta (`sidebarCollapsed`). Sem ela, vale a largura. Se a API recusar, volta e avisa. Só o botão muda o menu: trocar de tela não o abre nem o recolhe. Numa janela baixa, a lista rola até a tela atual.
 - **Painéis** (sino, conta, clínica, ajuda e "Mais"): usam o `usePanelOpen()`, que deixa só um aberto por vez e os fecha quando a tela muda.
 - **Trocar de clínica:** só para quem tem mais de uma. No computador, na barra do topo; no celular, na lista do avatar. O `useClinicSwitch()` vai ao Início antes de trocar, para uma janela preenchida perguntar primeiro.
 
@@ -108,12 +111,13 @@ frontend/
 | `/entrar` | o login e o aviso de bloqueio |
 | `/verificacao` | o código do 2FA. O vale fica no estado da navegação; sem ele, volta ao login |
 | `/esqueci-a-senha` e `/redefinir-senha#token=...` | pedir o link e criar a senha nova. Abrem sem esperar a sessão |
-| `/nao-fui-eu#token=...` | o link do e-mail de aparelho novo. Só o botão age, porque um antivírus também abre os links |
+| `/nao-fui-eu#token=...` | o link dos e-mails de aparelho novo e de troca do e-mail de acesso. Só o botão age, porque um antivírus também abre os links |
 | `/trocar-senha` | a senha temporária, e o aviso de que ela venceu |
 | `/configurar-verificacao` | o 2FA obrigatório da equipe da plataforma |
 | `/escolher-clinica` | para quem tem mais de uma |
 
 - **`useSession()`** (`lib/session/`) traz o `status`, a sessão da API, a pessoa, a clínica e o `destination`: o passo que falta, a tela de antes ou o Início. A raiz e as telas de entrada só mandam para ele. Nas telas de dentro, `usePerson()`.
+- **A conta mudou aqui:** `refreshed(sessão)`, quando a API devolve a sessão inteira (nome, e-mail), que avisa as outras abas; `patchUser({ ... })`, para uma preferência já gravada.
 - **Ao abrir a página,** o `SessionGate` espera o `GET /auth/session`. O que aparece até lá depende da marca `dc_signed_in`, um cookie que só diz se alguém estava conectado neste navegador (`lib/session/signed-in-mark.ts`):
   - sem a marca, o login aparece na hora, também com a API fora. O "Entrar" espera a leitura da abertura terminar;
   - com a marca e a API fora, o erro com nova tentativa;
@@ -132,7 +136,7 @@ frontend/
 |---|---|
 | lista em tabela | `DataTable` |
 | formulário | `useZodForm(schema, valores)` com `Form` e os campos |
-| janela, painel lateral ou folha | `Modal`, com `placement="side"` no painel, e `ModalCancel` no botão "Cancelar" |
+| janela, painel lateral ou folha | `Modal`, com `placement="side"` no painel, e `ModalCancel` no botão "Cancelar". `eyebrow` põe "Passo 1 de 2" em cima do título, e `closeLabel` muda o nome do X |
 | pergunta antes de uma ação | `useConfirm()` |
 | "Dados salvos." | `useNotify()`. O segundo argumento põe um botão, como "Desfazer" |
 | barra presa embaixo da tela | `useToastLift()`, para os avisos curtos aparecerem acima dela |
@@ -151,6 +155,16 @@ frontend/
 - **Janela:** passar `dirty={formState.isDirty}` e `busy={formState.isSubmitting}`. Com `dirty`, fechar e o Voltar perguntam antes. O botão de salvar fica no `footer`, ligado pelo `form="id"`.
   - Para salvar e trocar de tela, chamar o `navigate()` dentro do `onSubmit`: depois dele, a proteção perguntaria.
   - O `confirmation` do `useConfirm()` vai dentro do `Modal` quando a pergunta nasce nele.
+
+### Meu perfil
+
+- **Endereço:** `/app/meu-perfil/<seção>` e `/plataforma/meu-perfil/<seção>`. Sem seção, o computador vai a Dados pessoais, e o celular mostra a lista. Uma seção que não existe, ou que não é do papel, mostra "Página não encontrada" (`useCurrentPage()`).
+- **Seções de cada papel:** `lib/navigation/profile-sections.ts`. As que têm `soon` mostram "Em breve". Para abrir uma: tirar o `soon` e pôr o componente no `READY` de `pages/profile/profile-page.tsx`.
+- **Pedidos da conta:** `lib/account/account-api.ts`.
+- **Preferência nova:** `useSavePreference(nome, aoTerminar)`. Os cliques seguidos vão em ordem, um de cada vez, e a sessão só muda quando a API confirma.
+- **Troca do e-mail:** o `useEmailChange()` guarda a troca que aguarda. A janela abre no passo 2 quando já há uma.
+- **Verificação em duas etapas:** as etapas são as mesmas da entrada (`components/two-factor/`), com outra disposição. O `ConfirmIdentityDialog` pede a senha e, se preciso, o código do aplicativo ou um de recuperação.
+- **Dados sem salvar:** sair da seção pergunta antes. Com a janela do e-mail aberta e preenchida, quem pergunta é ela, porque só cabe um `useBlocker` por vez.
 
 ### Avisos do sino
 
@@ -247,10 +261,12 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 577 testes em 32 arquivos.
+- **Hoje:** 623 testes em 35 arquivos.
+  - `pages/profile/profile-page.test.tsx`: as seções de cada papel, o celular, os dados, a troca do e-mail, a senha, o 2FA, as sessões e o tema.
+  - `lib/account/*.test.ts(x)`: o tema da conta, com a falha e os cliques seguidos, e os textos dos aparelhos.
   - `lib/session/*.test.ts(x)`: a abertura, a sessão que termina, as duas abas, os papéis e as cores.
   - `pages/entry/entry-pages.test.tsx`: cada tela de entrada, com os erros da API.
-  - `pages/entry/not-me-page.test.tsx`: o "não fui eu", com o link vencido e o usado.
+  - `pages/entry/not-me-page.test.tsx`: o "não fui eu" do aparelho e do e-mail, com o link vencido e o usado.
   - `pages/notifications/notifications-page.test.tsx`: a central de cada papel, com filtros, adiamento, seleção e páginas.
   - `lib/notifications/*.test.ts(x)`: as datas, o adiamento e o tempo real, com um `EventSource` falso.
   - `lib/api/session-renewal.test.ts`: a renovação do acesso e o CSRF.
