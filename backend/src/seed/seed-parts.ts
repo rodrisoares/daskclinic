@@ -1,3 +1,4 @@
+import { accounts, clinics } from './parts/accounts';
 import type { SeedPart } from './seed-part';
 
 /**
@@ -5,4 +6,4 @@ import type { SeedPart } from './seed-part';
  * usa. Cada funcionalidade nova acrescenta a sua, com os nomes e os números
  * fictícios das telas.
  */
-export const SEED_PARTS: readonly SeedPart[] = [];
+export const SEED_PARTS: readonly SeedPart[] = [clinics, accounts];

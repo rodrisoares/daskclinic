@@ -1,0 +1,250 @@
+import type { ClinicRole, PlatformRole, Prisma } from '@prisma/client';
+import { hash } from 'bcrypt';
+import { authConfig } from '../../config/auth-config';
+import { hashRecoveryCode } from '../../modules/auth/two-factor/recovery-codes';
+import { sealTotpSecret } from '../../modules/auth/two-factor/totp-secret';
+import { seedId } from '../seed-id';
+import type { SeedPart } from '../seed-part';
+
+/*
+ * As contas de exemplo. A senha, a chave e os códigos daqui são públicos e estão
+ * no guia de instalação: o seed só grava num banco desta máquina.
+ */
+
+/** A senha de todas as contas de exemplo. */
+export const EXAMPLE_PASSWORD = 'Modelo#2026';
+
+/** O 2FA de quem já o tem configurado: a chave do aplicativo e os códigos. */
+export const EXAMPLE_TOTP_SECRET = 'K5QWG3DJNZUWGZLYMFWXA3DFOJSXG5DF';
+export const EXAMPLE_RECOVERY_CODES = [
+  'X7PM-4QXB',
+  '9TFB-2KWC',
+  'H5NV-8RZA',
+  'Q63D-5MYF',
+  'W2XK-7PGN',
+  'R8B7-3HQN',
+  'M4TC-6WJS',
+  'C9KQ-2DXW',
+  'T5GH-8VBX',
+  'B3WY-7CFP',
+];
+
+const HOUR_MS = 60 * 60_000;
+const TEMP_PASSWORD_MS = 24 * HOUR_MS;
+
+type ClinicKey = 'modelo' | 'jardins' | 'aurora';
+
+const CLINICS: Record<ClinicKey, { name: string; slug: string }> = {
+  modelo: { name: 'Clínica Modelo', slug: 'clinica-modelo' },
+  jardins: { name: 'Clínica Modelo Jardins', slug: 'clinica-modelo-jardins' },
+  aurora: { name: 'Instituto Aurora', slug: 'instituto-aurora' },
+};
+
+interface ExampleMember {
+  clinic: ClinicKey;
+  role: ClinicRole;
+  isHolder?: boolean;
+  alsoAttends?: boolean;
+  /** O último acesso, em horas antes do seed. */
+  accessedHoursAgo?: number;
+}
+
+interface ExamplePerson {
+  key: string;
+  name: string;
+  email: string;
+  platformRole?: PlatformRole;
+  twoFactor?: boolean;
+  /** Quem criou a senha temporária desta pessoa. */
+  tempPasswordFrom?: string;
+  members?: ExampleMember[];
+}
+
+/** Quem cria uma senha temporária vem antes de quem a recebe. */
+export const EXAMPLE_PEOPLE: readonly ExamplePerson[] = [
+  {
+    key: 'ana',
+    name: 'Ana Lima',
+    email: 'ana.lima@exemplo.com',
+    members: [
+      {
+        clinic: 'modelo',
+        role: 'OWNER',
+        isHolder: true,
+        alsoAttends: true,
+        accessedHoursAgo: 2,
+      },
+      {
+        clinic: 'jardins',
+        role: 'OWNER',
+        isHolder: true,
+        accessedHoursAgo: 24,
+      },
+    ],
+  },
+  {
+    key: 'fernanda',
+    name: 'Fernanda Lopes',
+    email: 'fernanda.lopes@exemplo.com',
+    members: [{ clinic: 'modelo', role: 'RECEPTION', accessedHoursAgo: 1 }],
+  },
+  {
+    key: 'carla',
+    name: 'Carla Souza',
+    email: 'carla.souza@exemplo.com',
+    members: [
+      { clinic: 'modelo', role: 'PROFESSIONAL', accessedHoursAgo: 3 },
+      { clinic: 'jardins', role: 'PROFESSIONAL', accessedHoursAgo: 6 * 24 },
+    ],
+  },
+  {
+    key: 'lucas',
+    name: 'Lucas Pereira',
+    email: 'lucas.pereira@exemplo.com',
+    tempPasswordFrom: 'ana',
+    members: [{ clinic: 'modelo', role: 'RECEPTION' }],
+  },
+  {
+    key: 'marina',
+    name: 'Marina Castro',
+    email: 'marina.castro@exemplo.com',
+    members: [{ clinic: 'aurora', role: 'OWNER', isHolder: true }],
+  },
+  {
+    key: 'bruno',
+    name: 'Bruno Teixeira',
+    email: 'bruno.teixeira@daskclinic.com.br',
+    platformRole: 'SUPER_ADMIN',
+  },
+  {
+    key: 'julia',
+    name: 'Júlia Ramos',
+    email: 'julia.ramos@daskclinic.com.br',
+    platformRole: 'ATTENDANT',
+    twoFactor: true,
+  },
+];
+
+const clinicId = (key: ClinicKey) => seedId(`clinic:${key}`);
+const userId = (key: string) => seedId(`user:${key}`);
+
+export const clinics: SeedPart = {
+  name: 'clínicas',
+  async run({ tx }) {
+    const entries = Object.entries(CLINICS) as [
+      ClinicKey,
+      (typeof CLINICS)[ClinicKey],
+    ][];
+    for (const [key, data] of entries) {
+      const id = clinicId(key);
+      await tx.clinic.upsert({
+        where: { id },
+        create: { id, ...data },
+        update: { ...data, timezone: 'America/Sao_Paulo' },
+      });
+    }
+    return entries.length;
+  },
+};
+
+export const accounts: SeedPart = {
+  name: 'contas',
+  async run({ tx, now }) {
+    const passwordHash = await hash(
+      EXAMPLE_PASSWORD,
+      authConfig().bcryptRounds,
+    );
+    for (const person of EXAMPLE_PEOPLE) {
+      await savePerson(tx, person, passwordHash, now);
+      await saveTwoFactor(tx, person, now);
+      for (const member of person.members ?? []) {
+        await saveMember(tx, person.key, member, now);
+      }
+    }
+    return EXAMPLE_PEOPLE.length;
+  },
+};
+
+async function savePerson(
+  tx: Prisma.TransactionClient,
+  { key, name, email, platformRole, tempPasswordFrom }: ExamplePerson,
+  passwordHash: string,
+  now: Date,
+): Promise<void> {
+  const id = userId(key);
+  const data = {
+    name,
+    email,
+    passwordHash,
+    platformRole: platformRole ?? null,
+    isActive: true,
+    emailVerifiedAt: now,
+    passwordResetTokenHash: null,
+    passwordResetExpiresAt: null,
+    mustChangePassword: Boolean(tempPasswordFrom),
+    tempPasswordExpiresAt: tempPasswordFrom
+      ? new Date(now.getTime() + TEMP_PASSWORD_MS)
+      : null,
+    tempPasswordSetById: tempPasswordFrom ? userId(tempPasswordFrom) : null,
+  };
+  await tx.user.upsert({
+    where: { id },
+    create: { id, ...data },
+    update: data,
+  });
+}
+
+async function saveTwoFactor(
+  tx: Prisma.TransactionClient,
+  { key, twoFactor }: ExamplePerson,
+  now: Date,
+): Promise<void> {
+  const id = userId(key);
+  if (!twoFactor) {
+    await tx.userTwoFactor.deleteMany({ where: { userId: id } });
+    return;
+  }
+  const data = {
+    secretEncrypted: sealTotpSecret(id, EXAMPLE_TOTP_SECRET),
+    enabledAt: now,
+    lastUsedStep: null,
+    recoveryCodeHashes: EXAMPLE_RECOVERY_CODES.map(hashRecoveryCode),
+    recoveryCodesGeneratedAt: now,
+  };
+  await tx.userTwoFactor.upsert({
+    where: { userId: id },
+    create: { userId: id, ...data },
+    update: data,
+  });
+}
+
+async function saveMember(
+  tx: Prisma.TransactionClient,
+  personKey: string,
+  { clinic, role, isHolder, alsoAttends, accessedHoursAgo }: ExampleMember,
+  now: Date,
+): Promise<void> {
+  const id = seedId(`member:${clinic}:${personKey}`);
+  const data = {
+    role,
+    isHolder: isHolder ?? false,
+    alsoAttends: alsoAttends ?? false,
+    isActive: true,
+    deactivatedAt: null,
+    deactivatedById: null,
+    lastAccessAt:
+      accessedHoursAgo === undefined
+        ? null
+        : new Date(now.getTime() - accessedHoursAgo * HOUR_MS),
+  };
+  await tx.clinicMember.upsert({
+    where: { id },
+    create: {
+      id,
+      clinicId: clinicId(clinic),
+      userId: userId(personKey),
+      ...data,
+    },
+    update: data,
+  });
+}

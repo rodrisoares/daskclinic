@@ -75,6 +75,9 @@ describe('ligar', () => {
     expect(await status()).toMatchObject({ enabled: false });
     const done = await enable(codeOf(String(body.secret)));
     expect(done.body.recoveryCodes).toHaveLength(10);
+    for (const code of done.body.recoveryCodes as string[]) {
+      expect(code).toMatch(/^[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/);
+    }
     expect(await status()).toMatchObject({
       enabled: true,
       recoveryCodesLeft: 10,

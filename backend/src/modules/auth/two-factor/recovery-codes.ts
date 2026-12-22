@@ -1,24 +1,25 @@
-import { createHash, randomInt } from 'node:crypto';
+import { createHmac, randomInt } from 'node:crypto';
+import { authConfig } from '../../../config/auth-config';
 
 /**
  * Códigos de recuperação da verificação em duas etapas: para
  * entrar sem o celular. Dez, de uso único, mostrados uma vez só (na ativação
- * ou ao gerar outros); o banco guarda só o sha256.
+ * ou ao gerar outros); o banco guarda só o hash.
  *
- * Dez caracteres de um alfabeto sem os parecidos (0/o, 1/l/i) — cerca de 50
- * bits cada —, no formato `abcde-fghjk`. Aceitos com ou sem o traço, em
- * maiúsculas ou minúsculas.
+ * Oito caracteres de um alfabeto sem os parecidos (0/O, 1/I/L), no formato
+ * `XXXX-XXXX` das telas. Aceitos com ou sem o traço, em maiúsculas ou
+ * minúsculas.
  */
 export const RECOVERY_CODE_COUNT = 10;
-const RECOVERY_CODE_LENGTH = 10;
-const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+const RECOVERY_CODE_LENGTH = 8;
+const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function randomCode(): string {
   let code = '';
   for (let i = 0; i < RECOVERY_CODE_LENGTH; i++) {
     code += ALPHABET[randomInt(ALPHABET.length)];
   }
-  return `${code.slice(0, 5)}-${code.slice(5)}`;
+  return `${code.slice(0, 4)}-${code.slice(4)}`;
 }
 
 /** Códigos novos, sem repetição, no formato de exibição. */
@@ -28,9 +29,9 @@ export function generateRecoveryCodes(): string[] {
   return [...codes];
 }
 
-/** Só letras e números, em minúsculas (o que foi colado com traço ou espaço). */
+/** Só letras e números, em maiúsculas (o que foi colado com traço ou espaço). */
 export function normalizeRecoveryCode(input: string): string {
-  return input.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return input.toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
 /** O que o usuário digitou tem a forma de um código de recuperação. */
@@ -41,8 +42,12 @@ export function looksLikeRecoveryCode(input: string): boolean {
   );
 }
 
+/**
+ * O hash leva a chave do servidor: são códigos curtos, e com um hash comum quem
+ * copiasse o banco descobriria todos por tentativa.
+ */
 export function hashRecoveryCode(input: string): string {
-  return createHash('sha256')
+  return createHmac('sha256', authConfig().twoFactorKey)
     .update(normalizeRecoveryCode(input))
     .digest('hex');
 }

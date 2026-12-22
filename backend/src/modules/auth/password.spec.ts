@@ -99,7 +99,10 @@ describe('esqueci a senha', () => {
 
     for (const left of [1, 0]) {
       advance(MINUTE);
-      expect((await forgot(email)).body.requestsLeft).toBe(left);
+      const { body } = await forgot(email);
+      expect(body.requestsLeft).toBe(left);
+      // Depois do último, a espera é até a hora acabar.
+      expect(body.retryInSeconds).toBe(left === 0 ? 58 * 60 : 60);
     }
     advance(MINUTE);
     const fourth = await forgot(email);
@@ -182,6 +185,16 @@ describe('trocar a senha', () => {
     expect(await t.mails()).toEqual([
       `${email}: Uma sessão da sua conta da DaskClinic foi encerrada`,
     ]);
+  });
+
+  it('encerrada por 5 erros, quem entra de novo começa do zero', async () => {
+    const { email } = t.owner();
+    await browser.login(email, PASSWORD);
+    for (let i = 0; i < 5; i += 1) await change('Errada-1');
+
+    await browser.login(email, PASSWORD);
+    expect(outcome(await change('Errada-1'))).toBe('400 INVALID_PASSWORD');
+    expect(outcome(await change(PASSWORD))).toBe('204');
   });
 
   it('erros juntos não passam do limite, e o aviso sai uma vez', async () => {

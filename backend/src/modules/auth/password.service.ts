@@ -123,11 +123,16 @@ export class PasswordService {
       });
     }
     this.waits.hit(email, RESEND_WAIT_MS, now);
-    const { count } = this.requests.hit(email, 60 * 60_000, now);
+    const { count, resetAt } = this.requests.hit(email, 60 * 60_000, now);
     inBackground(this.logger, 'link de senha', () => this.sendLink(email));
+    const requestsLeft = MAX_REQUESTS_PER_HOUR - count;
     return {
-      retryInSeconds: RESEND_WAIT_MS / 1000,
-      requestsLeft: MAX_REQUESTS_PER_HOUR - count,
+      // No último pedido da hora, a espera é até a hora acabar.
+      retryInSeconds:
+        requestsLeft > 0
+          ? RESEND_WAIT_MS / 1000
+          : Math.ceil((resetAt - now) / 1000),
+      requestsLeft,
     };
   }
 

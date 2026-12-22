@@ -11,7 +11,8 @@ export const CONFIRMATION_WINDOW_MS = 15 * 60_000;
 /**
  * A senha ou o código pedidos de novo, dentro do sistema, para uma ação
  * sensível. Cinco erros em 15 minutos encerram a sessão: quem achou um
- * computador aberto não fica tentando.
+ * computador aberto não fica tentando. A contagem é da sessão: quem entra de
+ * novo, já com a senha, começa do zero.
  */
 @Injectable()
 export class ConfirmationService {
@@ -30,13 +31,13 @@ export class ConfirmationService {
   ): Promise<T> {
     // Conta antes de conferir, para tentativas juntas não passarem do limite.
     const { count } = this.failures.hit(
-      auth.user.id,
+      auth.sessionId,
       CONFIRMATION_WINDOW_MS,
       Date.now(),
     );
     const result = count <= CONFIRMATION_MAX_FAILURES && (await check());
     if (result) {
-      this.failures.reset(auth.user.id);
+      this.failures.reset(auth.sessionId);
       return result;
     }
     if (count < CONFIRMATION_MAX_FAILURES) throw refused();

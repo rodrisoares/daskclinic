@@ -11,6 +11,7 @@ import {
   resolveTestDatabaseUrl,
 } from '../integration/test-database';
 import {
+  TEST_AUTH_ENV,
   assertPortFree,
   buildTestApi,
   startTestApi,
@@ -26,6 +27,8 @@ async function main(): Promise<void> {
   // Antes do seed e de compilar, para não mexer nos dados nem nos arquivos de
   // uma API no ar.
   await assertPortFree(testApiPort());
+  // O segredo do 2FA dos exemplos é cifrado com a chave que a API vai usar.
+  Object.assign(process.env, TEST_AUTH_ENV);
   await runSeed({ url, log: (message) => console.log(`[seed] ${message}`) });
   console.log('[test-api] compilando');
   buildTestApi();

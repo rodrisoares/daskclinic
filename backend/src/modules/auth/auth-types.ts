@@ -29,6 +29,7 @@ export interface AuthSession {
     email: string;
     platformRole: StaffRole | null;
     tempPasswordExpiresAt: Date | null;
+    tempPasswordSetBy: { name: string } | null;
   };
   twoFactorEnabled: boolean;
   memberships: Membership[];

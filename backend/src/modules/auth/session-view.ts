@@ -26,7 +26,8 @@ export interface SessionView {
   twoFactorEnabled: boolean;
   /** O passo que falta, com a tela dele, antes de usar o sistema. */
   pending: PendingStep | null;
-  tempPasswordExpiresAt: Date | null;
+  /** A senha temporária que falta trocar. */
+  tempPassword: { expiresAt: Date | null; setByName: string | null } | null;
   clinics: ClinicView[];
   activeClinicId: string | null;
   permissions: PermissionMap | null;
@@ -44,13 +45,18 @@ const clinicView = ({
 });
 
 export function sessionView(auth: AuthSession, csrfToken: string): SessionView {
-  const { id, name, email, platformRole, tempPasswordExpiresAt } = auth.user;
+  const { id, name, email, platformRole } = auth.user;
   return {
     user: { id, name, email, platformRole },
     twoFactorEnabled: auth.twoFactorEnabled,
     pending: auth.pending,
-    tempPasswordExpiresAt:
-      auth.pending === 'CHANGE_PASSWORD' ? tempPasswordExpiresAt : null,
+    tempPassword:
+      auth.pending === 'CHANGE_PASSWORD'
+        ? {
+            expiresAt: auth.user.tempPasswordExpiresAt,
+            setByName: auth.user.tempPasswordSetBy?.name ?? null,
+          }
+        : null,
     clinics: auth.memberships.map(clinicView),
     activeClinicId: auth.active?.clinic.id ?? null,
     permissions: auth.permissions,

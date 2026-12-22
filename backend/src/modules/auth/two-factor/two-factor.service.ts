@@ -2,10 +2,8 @@ import { Injectable } from '@nestjs/common';
 import type { UserTwoFactor } from '@prisma/client';
 import { toDataURL } from 'qrcode';
 import { runAsUser } from '../../../common/context/request-context';
-import { openSecret, sealSecret } from '../../../common/crypto/secret-box';
 import { DomainException } from '../../../common/errors/domain.exception';
 import { ErrorCode } from '../../../common/errors/error-codes';
-import { authConfig } from '../../../config/auth-config';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { invalidPassword } from '../auth-messages';
 import type { AuthSession, ClientInfo } from '../auth-types';
@@ -23,6 +21,7 @@ import {
   matchTotp,
   totpUri,
 } from './totp';
+import { openTotpSecret, sealTotpSecret } from './totp-secret';
 
 export interface TwoFactorStatus {
   enabled: boolean;
@@ -39,8 +38,6 @@ export interface TwoFactorSetup {
 }
 
 export type CodeKind = 'app' | 'recovery';
-
-const secretContext = (userId: string) => `two-factor:${userId}`;
 
 export const codeInvalid = (details?: { attemptsLeft: number }) =>
   new DomainException({
@@ -121,11 +118,7 @@ export class TwoFactorService {
     }
 
     const secret = generateTotpSecret();
-    const secretEncrypted = sealSecret(
-      secret,
-      authConfig().twoFactorKey,
-      secretContext(userId),
-    );
+    const secretEncrypted = sealTotpSecret(userId, secret);
     await runAsUser(userId, () =>
       this.prisma.$transaction([
         this.prisma.userTwoFactor.createMany({
@@ -282,11 +275,7 @@ export class TwoFactorService {
   }
 
   private secretOf(row: UserTwoFactor): string {
-    return openSecret(
-      row.secretEncrypted,
-      authConfig().twoFactorKey,
-      secretContext(row.userId),
-    );
+    return openTotpSecret(row.userId, row.secretEncrypted);
   }
 }
 

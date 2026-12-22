@@ -10,6 +10,7 @@ import type { ClientInfo } from './auth-types';
 import {
   ALERT_AFTER_FAILURES,
   LoginAttemptsService,
+  MAX_FAILURES,
 } from './login-attempts.service';
 import { PasswordHasher } from './password-hasher';
 import { SecurityNotifier } from './security-notifier';
@@ -48,7 +49,7 @@ const LOGIN_SELECT = {
   isActive: true,
   mustChangePassword: true,
   tempPasswordExpiresAt: true,
-  tempPasswordSetBy: { select: { name: true } },
+  tempPasswordSetBy: { select: { id: true, name: true } },
   twoFactor: { select: { enabledAt: true } },
   memberships: {
     where: { isActive: true },
@@ -85,7 +86,10 @@ export class LoginService {
       throw new DomainException({
         code: ErrorCode.INVALID_CREDENTIALS,
         message: 'E-mail ou senha incorretos.',
-        details: { captchaRequired: this.needsCaptcha(client.ip) },
+        details: {
+          captchaRequired: this.needsCaptcha(client.ip),
+          attemptsLeft: MAX_FAILURES - attempt,
+        },
       });
     }
     this.attempts.succeeded(email, client.ip);
@@ -209,6 +213,7 @@ function assertCanEnter(user: LoginUser): void {
       message: 'A senha temporária venceu. Peça uma nova a quem a criou.',
       details: {
         expiredAt: tempPasswordExpiresAt.toISOString(),
+        setById: user.tempPasswordSetBy?.id ?? null,
         setByName: user.tempPasswordSetBy?.name ?? null,
         clinicName: user.memberships[0]?.clinic.name ?? null,
       },

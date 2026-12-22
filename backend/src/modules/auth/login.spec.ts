@@ -142,6 +142,16 @@ describe('bloqueio', () => {
     return last;
   };
 
+  it('cada senha errada diz quantas tentativas restam', async () => {
+    const { email } = t.owner();
+    const left: unknown[] = [];
+    for (let i = 0; i < 4; i += 1) {
+      const { body } = await browser.login(email, WRONG);
+      left.push(body.error?.details.attemptsLeft);
+    }
+    expect(left).toEqual([4, 3, 2, 1]);
+  });
+
   it('a 5ª senha errada bloqueia por 30 minutos, com um código', async () => {
     const { email } = t.owner();
 
@@ -286,17 +296,20 @@ describe('captcha', () => {
 
 describe('senha temporária', () => {
   it('a troca é obrigatória, e o resto fica fechado até lá', async () => {
+    const boss = t.person();
     const { email } = t.owner({
       mustChangePassword: true,
       tempPasswordExpiresAt: new Date(Date.now() + 60 * MINUTE),
+      tempPasswordSetById: boss.id,
     });
 
     const { body } = await browser.login(email, PASSWORD);
 
     expect(body.session?.pending).toBe('CHANGE_PASSWORD');
-    expect(body.session?.tempPasswordExpiresAt).toBe(
-      '2026-12-22T13:00:00.000Z',
-    );
+    expect(body.session?.tempPassword).toEqual({
+      expiresAt: '2026-12-22T13:00:00.000Z',
+      setByName: 'Ana Lima',
+    });
     expect(outcome(await browser.get('/auth/sessions'))).toBe(
       '403 PASSWORD_CHANGE_REQUIRED',
     );
@@ -324,6 +337,7 @@ describe('senha temporária', () => {
     expect(outcome(res)).toBe('403 TEMP_PASSWORD_EXPIRED');
     expect(res.body.error?.details).toEqual({
       expiredAt: '2026-12-22T11:59:59.999Z',
+      setById: boss.id,
       setByName: 'Ana Lima',
       clinicName: t.prisma.clinic.rows[0].name,
     });

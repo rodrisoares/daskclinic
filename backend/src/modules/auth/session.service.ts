@@ -51,6 +51,7 @@ const SESSION_SELECT = {
       isActive: true,
       mustChangePassword: true,
       tempPasswordExpiresAt: true,
+      tempPasswordSetBy: { select: { name: true } },
       twoFactor: { select: { enabledAt: true } },
       memberships: {
         where: { isActive: true },
