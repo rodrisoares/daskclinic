@@ -1,0 +1,184 @@
+# Guia de instalação
+
+Como rodar a DaskClinic numa máquina com Windows, do zero. Na primeira vez, leva perto de uma hora, quase toda de downloads.
+
+O banco roda no Docker. A API e o front rodam no Node. Tudo fica só na sua máquina.
+
+## 1. Instalar os programas
+
+Abra o **PowerShell** (menu Iniciar, digite "PowerShell") e rode um comando de cada vez:
+
+```powershell
+winget install --id Git.Git -e
+```
+
+```powershell
+winget install --id OpenJS.NodeJS.22 -e
+```
+
+```powershell
+winget install --id Docker.DockerDesktop -e
+```
+
+Já tem algum deles? Pule o comando. O Node precisa ser o 22.22.2 ou mais novo.
+
+Depois:
+
+1. **Reinicie o computador.** O Docker precisa disso.
+2. Abra o **Docker Desktop** e aceite os termos. Não é preciso criar conta. Espere aparecer "Engine running" no canto de baixo.
+3. Abra um **PowerShell novo** e confira:
+
+```powershell
+git --version
+node --version
+npm --version
+docker compose version
+```
+
+Cada linha responde com um número de versão. Se alguma der erro, veja os [problemas comuns](#problemas-comuns).
+
+## 2. Baixar o projeto
+
+O repositório é privado: aceite antes o convite que chegou por e-mail do GitHub. No PowerShell, vá até a pasta onde quer guardar o projeto e baixe:
+
+```powershell
+cd $HOME\Documents
+git clone https://github.com/rodrisoares/daskclinic.git
+cd daskclinic
+```
+
+Na primeira vez, o Git abre o navegador para você entrar no GitHub.
+
+## 3. Subir o banco
+
+Com o Docker Desktop aberto, na pasta `daskclinic`:
+
+```powershell
+docker compose up -d --wait
+```
+
+Na primeira vez ele baixa o PostgreSQL. No fim, aparece `Healthy`. O banco volta sozinho sempre que o Docker Desktop abrir.
+
+Se aparecer que a porta 5432 está ocupada, veja [Porta 5432 ocupada](#porta-5432-ocupada).
+
+## 4. Preparar a API
+
+```powershell
+cd backend
+npm ci
+npm run setup
+```
+
+O `npm ci` pode terminar falando em `vulnerabilities` e sugerir um `npm audit fix`. Não rode: não impede nada, e o comando mudaria as versões do projeto.
+
+O `npm run setup` faz três coisas:
+
+- cria o arquivo `backend/.env`, com uma senha sorteada para a API;
+- cria no banco o usuário que a API usa;
+- cria as tabelas.
+
+Ele termina com `[setup] pronto`. Se o `.env` já existir, ele não muda nada no arquivo.
+
+## 5. Subir a API
+
+Ainda na pasta `backend`:
+
+```powershell
+npm run start:dev
+```
+
+Espere aparecer `Nest application successfully started`: na primeira vez pode levar um minuto. Deixe esta janela aberta, porque fechar a janela desliga a API. Para conferir, abra <http://localhost:3002/api/health> no navegador. A resposta começa com `{"status":"ok"`.
+
+## 6. Subir as telas
+
+Abra **outra** janela do PowerShell:
+
+```powershell
+cd $HOME\Documents\daskclinic\frontend
+npm ci
+npm run dev
+```
+
+Deixe esta janela aberta também e abra <http://localhost:5173> no navegador.
+
+**Deu certo se** aparecer "DaskClinic", com uma lista de pessoas. Escolha uma para ver o menu dela. As telas ainda dizem "em construção". Em "Ver os componentes", a seção "Conversa com a API" deve dizer que o banco está no ar.
+
+## No dia a dia
+
+1. Abra o Docker Desktop.
+2. Numa janela, na pasta `backend`: `npm run start:dev`.
+3. Em outra, na pasta `frontend`: `npm run dev`.
+
+Para desligar, aperte `Ctrl + C` em cada janela.
+
+## Pegar uma versão nova
+
+Desligue a API e as telas com `Ctrl + C`. Depois, na pasta `daskclinic`:
+
+```powershell
+git pull
+docker compose up -d --wait
+cd backend
+npm ci
+npm run setup
+cd ..\frontend
+npm ci
+```
+
+E suba a API e as telas de novo.
+
+## Recomeçar com o banco vazio
+
+**Isto apaga todos os dados do banco do Docker, sem volta.** Com a API desligada, na pasta `daskclinic`:
+
+```powershell
+docker compose down -v
+docker compose up -d --wait
+cd backend
+npm run setup
+```
+
+## Problemas comuns
+
+### "A execução de scripts foi desabilitada neste sistema"
+
+O Windows bloqueou o `npm`. Rode uma vez, responda `S` e tente de novo:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+### O comando não é reconhecido (`git`, `node`, `docker`)
+
+Feche o PowerShell e abra outro: a janela antiga não conhece os programas novos. Se continuar, reinicie o computador.
+
+### "error during connect" ou "Cannot connect to the Docker daemon"
+
+O Docker Desktop está fechado ou ainda abrindo. Abra e espere "Engine running". Se ele reclamar do WSL, rode `wsl --update` e reinicie o computador.
+
+### Porta 5432 ocupada
+
+Aparece como `ports are not available` ou `port is already allocated` no passo 3, ou como `senha recusada para o papel "postgres"` no passo 4. Já há outro PostgreSQL na máquina. Ponha o do projeto em outra porta, na pasta `daskclinic`:
+
+```powershell
+Set-Content -Path .env -Value "DB_PORT=5434" -Encoding ascii
+docker compose up -d --wait
+```
+
+E siga do passo 4. Se o `backend/.env` já existia, troque nele o `5432` por `5434` nas duas URLs antes.
+
+### "o Postgres não respondeu"
+
+O banco está desligado. Abra o Docker Desktop e, na pasta `daskclinic`, rode `docker compose up -d --wait`.
+
+### A API ou as telas dizem que a porta está em uso
+
+A 3002 ou a 5173 já está ocupada, quase sempre por outra janela em que o projeto ficou aberto. Procure a janela e aperte `Ctrl + C` nela.
+
+### A tela diz "Sem conexão com o servidor"
+
+A API não está no ar, ou ainda está subindo. Confira a janela do passo 5 e o endereço <http://localhost:3002/api/health>.
+
+### Outra coisa
+
+Mande uma foto da janela do PowerShell inteira, com o comando e a mensagem. **Não mande o arquivo `.env`:** ele tem senhas.

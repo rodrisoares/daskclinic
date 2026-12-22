@@ -2,7 +2,7 @@
 
 Sistema online (SaaS) de gestão para clínicas de estética: agenda, pacientes, atendimento, financeiro e vendas. Cada clínica tem os seus dados isolados das demais, e o paciente não tem login: ele usa só os links públicos da clínica.
 
-> **Situação:** em construção. Hoje o repositório tem a estrutura da API e do front, com as checagens e os testes, e a API já conecta no banco. O front já tem a moldura das telas (menu, barra do topo, celular e os dois temas). Ainda não há login, e as telas aparecem como "em construção".
+> **Situação:** em construção. Hoje o repositório tem a estrutura da API e do front, com as checagens e os testes, e as duas partes já conversam entre si e com o banco. O front já tem a moldura das telas (menu, barra do topo, celular e os dois temas) e os componentes comuns. Ainda não há login, e as telas aparecem como "em construção".
 
 ## Tecnologias
 
@@ -20,17 +20,32 @@ docs/             especificação, modelo do banco e documentação técnica
 mockup-registro/  cópia das telas do mockup que não foram escolhidas
 ```
 
+Vai só testar, numa máquina com Windows? Siga o [guia de instalação](docs/guia-de-instalacao.md), que explica cada passo. O resto deste arquivo é para quem já programa.
+
 ## O que instalar
 
 - **Node.js 22.22.2** ou mais novo, com o npm 10.
 - **Git.**
-- **PostgreSQL 16,** com um banco vazio chamado `daskclinic` e a senha do usuário `postgres` em mãos. As extensões que o sistema usa (`unaccent` e `pg_trgm`) já vêm com ele.
+- **PostgreSQL 16,** de um destes jeitos:
+  - pelo **Docker**, com o `docker-compose.yml` da raiz;
+  - ou **instalado na máquina**, com um banco vazio chamado `daskclinic` e a senha do usuário `postgres` em mãos. As extensões que o sistema usa (`unaccent` e `pg_trgm`) já vêm com ele.
 
 ## Como rodar
 
 ### Primeira vez: o banco
 
-Dentro de `backend/`:
+**Com o Docker,** na raiz:
+
+```
+docker compose up -d --wait
+cd backend
+npm ci
+npm run setup
+```
+
+O `setup` cria o `backend/.env` com uma senha sorteada, cria o papel da API e aplica as migrations. Ele pode rodar de novo e nunca muda um `.env` que já existe. Se a porta 5432 estiver ocupada, ponha `DB_PORT=5434` num `.env` na raiz antes de começar.
+
+**Com o PostgreSQL instalado na máquina,** dentro de `backend/`:
 
 1. Copie o `.env.example` para `.env` e preencha as duas senhas.
    - Na `DATABASE_URL`, escolha uma senha forte para o papel `daskclinic_app`, que a API usa.
@@ -87,6 +102,7 @@ Para testar pelo navegador sem mexer no banco de desenvolvimento, suba a API de 
 
 ## Documentação
 
+- [`docs/guia-de-instalacao.md`](docs/guia-de-instalacao.md): como rodar o projeto do zero, passo a passo, no Windows.
 - [`docs/especificacao.md`](docs/especificacao.md): o que o sistema faz e como deve se comportar.
 - [`docs/database/modelo-geral.md`](docs/database/modelo-geral.md): as tabelas, as ligações e o isolamento entre clínicas.
 - [`docs/backend/backend-documentacao-tecnica.md`](docs/backend/backend-documentacao-tecnica.md) e [`docs/frontend/frontend-documentacao-tecnica.md`](docs/frontend/frontend-documentacao-tecnica.md): como cada pasta é montada, os comandos e os testes.
