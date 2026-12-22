@@ -119,7 +119,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
   - `emailVerifiedAt`;
   - `mustChangePassword` e `tempPasswordExpiresAt` (senha temporária de 24 h, RF-ACE-05);
   - `passwordChangedAt`;
-  - `failedLoginAttempts`, `lastFailedLoginAt` e `lockedUntil` (5 falhas, 30 min);
+  - o bloqueio por 5 falhas (30 min) não fica nesta tabela: ele é por conta e IP, na memória da API (decidido em 22/12/2026);
   - `passwordResetTokenHash` e `passwordResetExpiresAt` (1 h, uso único).
 - `isActive` (usado na equipe da plataforma; na clínica, quem é desativado é o vínculo), `lastLoginAt`, `lastSeenAt`
 

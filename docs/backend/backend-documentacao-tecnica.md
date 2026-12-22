@@ -13,10 +13,11 @@ A API da DaskClinic serve o front (`frontend/`) e, mais tarde, o link público d
 - escreve o log pelo pino, sem cookies, senhas nem a query string (seção 7);
 - tem a conferência de saúde e o ping (seção 8);
 - manda os cabeçalhos de segurança, só libera o front no CORS, limita as tentativas e recebe os avisos de CSP (seção 9);
-- tem o comando dos dados de exemplo, ainda sem dados (seção 10);
+- tem o login, com 2FA, sessões, recuperação de senha, troca de clínica e a guarda de permissões (seção 10);
+- tem o comando dos dados de exemplo, ainda sem dados (seção 11);
 - tem a checagem e os testes prontos, unitários e de integração.
 
-As únicas tabelas são as três do registro de erros, a das recusas do limite de tentativas e a dos avisos de CSP. Ainda não há rotas de negócio nem autenticação.
+As tabelas estão na doc do banco, seção 7. Ainda não há rotas de negócio, e a auditoria dos acessos ainda não existe.
 
 ## 2. Tecnologias
 
@@ -32,7 +33,11 @@ As únicas tabelas são as três do registro de erros, a das recusas do limite d
 | nestjs-pino + pino + pino-http | 5.3 + 10 + 11 | log das requisições e do Nest. O `pino-pretty` 13 deixa o log legível no desenvolvimento |
 | class-validator + class-transformer | 0.15 + 0.5 | validação dos corpos (DTOs) pelo `ValidationPipe` global |
 | `@fastify/helmet` | 13 | cabeçalhos de segurança. O CORS usa o `@fastify/cors`, que vem com o adaptador do Nest |
-| tsx | 4 | roda os scripts em TypeScript (`setup`, `seed`, `db:role` e o preparo do banco de teste) |
+| `@nestjs/jwt` | 11 | assina e confere os tokens de acesso (HS256) |
+| `@fastify/cookie` | 11 | lê e grava os cookies da sessão |
+| bcrypt | 6 | o hash das senhas |
+| otpauth + qrcode | 9 + 1 | os códigos do 2FA e o QR code |
+| tsx | 4 | roda os scripts em TypeScript (`setup`, `seed`, `secrets`, `db:role` e o preparo do banco de teste) |
 | ESLint + typescript-eslint | 10 + 8 | regras com checagem de tipos |
 | Prettier | 3 | aspas simples e vírgula no fim |
 
@@ -50,6 +55,7 @@ backend/
 │   │   ├── db-role.ts          # npm run db:role: cria ou atualiza o papel daskclinic_app
 │   │   ├── setup.ts            # npm run setup: a entrada do comando
 │   │   ├── run-setup.ts        # runSetup(): o .env, o papel e as migrations
+│   │   ├── secrets.ts          # npm run secrets: mostra as chaves que faltam no .env
 │   │   └── seed.ts             # npm run seed: a entrada do comando
 │   ├── common/
 │   │   ├── context/
@@ -65,6 +71,9 @@ backend/
 │   │   │   ├── request-id.ts             # o X-Request-Id de cada requisição
 │   │   │   ├── scrub-pii.ts              # tira e-mail, CPF, telefone e tokens de um texto
 │   │   │   └── error-for-log.ts          # a mensagem e o stack de um erro, sem dados pessoais
+│   │   ├── access/             # as marcas de quem entra em cada rota
+│   │   ├── crypto/             # a cifra do segredo do 2FA e os hashes
+│   │   ├── utils/              # o aparelho pelo user-agent e as tarefas em segundo plano
 │   │   ├── security/
 │   │   │   └── security-headers.ts       # o helmet e o CORS
 │   │   └── validation/
@@ -72,6 +81,8 @@ backend/
 │   │       └── validation-messages.ts    # as mensagens do class-validator em português
 │   ├── config/
 │   │   ├── env-file.ts         # loadEnvFile(): lê o .env sem passar por cima do ambiente
+│   │   ├── auth-config.ts      # as chaves e os opcionais do login e dos e-mails
+│   │   ├── secrets.ts          # missingSecrets(): sorteia as chaves que faltam
 │   │   ├── env.validation.ts   # validateEnv(): confere o ambiente inteiro na subida
 │   │   ├── cors-origins.ts     # corsOrigins(): lê e confere o CORS_ORIGIN
 │   │   ├── trust-proxy.ts      # trustedProxies(): lê e confere o TRUST_PROXY
@@ -85,12 +96,15 @@ backend/
 │   │   ├── database-url.ts     # leitura e comparação das URLs do Postgres
 │   │   └── run-migrations.ts   # runMigrations(): o prisma migrate deploy
 │   ├── modules/
+│   │   ├── auth/               # login, sessões, senha e 2FA (seção 10)
+│   │   ├── permissions/        # a matriz de permissões
+│   │   ├── email/              # envio pelo Resend, registro e avisos de entrega
 │   │   ├── csp-report/         # POST /api/csp-report: os bloqueios da CSP do front
 │   │   ├── rate-limit/         # o limite geral, o @RateLimit() e o registro das recusas
 │   │   ├── error-log/          # ErrorLogService e POST /api/client-errors: as falhas da API e do front no banco
 │   │   └── health/             # /api/health, /api/health/live e /api/ping
 │   ├── prisma/
-│   │   ├── schema.prisma       # esquema do banco (registro de erros e segurança HTTP)
+│   │   ├── schema.prisma       # esquema do banco (contas, clínicas, e-mails, registro de erros e segurança HTTP)
 │   │   ├── migrations/         # migrations em SQL
 │   │   ├── prisma.module.ts    # PrismaModule global
 │   │   ├── prisma.service.ts   # PrismaService: pool, conferência na subida, desligamento e o proxy
@@ -105,11 +119,12 @@ backend/
 │   │   ├── seed-target.ts      # assertSeedTarget(): só banco local, fora de produção
 │   │   └── run-seed.ts         # runSeed(): confere o banco e roda as partes
 │   └── test/
+│       ├── auth/               # o banco falso e o navegador dos testes do login
 │       ├── api/                # a API de teste: npm run start:test e os testes pela rede
 │       └── integration/        # preparo e ajudantes dos testes de integração
 ├── .env.example                # modelo do .env (o .env fica fora do git)
 ├── prisma.config.ts            # configuração do CLI do Prisma (usa a DIRECT_URL)
-├── jest.config.mjs             # Jest dos testes unitários (ver seção 11)
+├── jest.config.mjs             # Jest dos testes unitários (ver seção 12)
 ├── jest.global-setup.mjs       # põe os testes em UTC, como a API
 ├── jest.int.config.mjs         # Jest dos testes de integração
 ├── eslint.config.mjs
@@ -347,8 +362,8 @@ O `@fastify/helmet` põe os cabeçalhos em toda resposta, também nos erros e no
 ### CORS
 
 - Lista fechada, do `CORS_ORIGIN`, com cookie (`credentials`). Uma origem de fora recebe a resposta sem a liberação, e o navegador não a entrega à página. Isso não vira erro 500.
-- O front pode mandar `Content-Type` e `X-Request-Id`, e lê `X-Request-Id` e `Retry-After`. Um cabeçalho novo do front entra no `allowedHeaders`.
-- O CORS não impede que o pedido de fora chegue à rota. Quem protege as gravações é o CSRF, que vem com o login.
+- O front pode mandar `Content-Type`, `X-Request-Id` e `X-CSRF-Token`, e lê `X-Request-Id` e `Retry-After`. Um cabeçalho novo do front entra no `allowedHeaders`.
+- O CORS não impede que o pedido de fora chegue à rota. Quem protege as gravações é o CSRF (seção 10).
 - O navegador guarda o preflight por 10 minutos.
 
 ### Limite de tentativas (`modules/rate-limit/`)
@@ -377,25 +392,86 @@ O `@fastify/helmet` põe os cabeçalhos em toda resposta, também nos erros e no
 
 As duas tabelas ainda não têm limpeza automática nem tela.
 
-## 10. Comandos
+## 10. Login, sessões e permissões
+
+### Quem entra em cada rota (`common/access/access.decorators.ts`)
+
+Toda rota diz quem entra. Uma rota sem marca responde 500, e um teste confere todas.
+
+| Marca | Quem entra |
+|---|---|
+| `@Public()` | qualquer um. Com `identify`, a rota sabe quem está logado, sem exigir; com `anyOrigin`, aceita gravação sem a origem do front |
+| `@LoggedIn()` | quem tem sessão. As pendências aceitas (`CHANGE_PASSWORD`, `SETUP_TWO_FACTOR`, `CHOOSE_CLINIC`) são ditas na rota |
+| `@RequirePermission(chave, mínimo)` | quem tem a permissão na clínica ativa. O mínimo padrão é `OWN`: "só consulta" e "pede ao dono" não passam |
+| `@PlatformOnly(papel)` | a equipe da plataforma |
+
+O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sessão no banco e grava quem pede no contexto do RLS. Com uma pendência, o banco também nega os dados da clínica.
+
+### Permissões (`modules/permissions/`)
+
+- `permission-catalog.ts` tem as 59 linhas da matriz 3.3 da especificação, cada uma com a chave e o nível de cada papel. Um teste lê a especificação e compara linha a linha.
+- Níveis, em ordem: `NONE`, `VIEW`, `ASK`, `OWN`, `LIMITED` e `ALL`. O `permissionsOf()` devolve o nível de cada chave para um vínculo.
+
+### Sessão
+
+- **Cookies:** `dc_access` (`/api`) e `dc_refresh` (`/api/auth`), os dois `HttpOnly` e `SameSite=Strict`, e `Secure` quando o front usa HTTPS. O JavaScript não os lê.
+- **Validade:** com "manter conectado", 7 dias a contar do último uso. Sem ele, o cookie some ao fechar o navegador, e a sessão vence com 12 horas sem uso.
+- **Renovação:** o token de renovação troca a cada uso. Duas abas juntas: uma troca, e a outra recebe `REFRESH_ROTATED` (409) e só repete o pedido.
+- **CSRF:** as gravações exigem a origem do front e, com login, o cabeçalho `X-CSRF-Token`. O valor vem no corpo do login e do `GET /auth/session`, e não em cookie.
+- **Clínica ativa:** fica na sessão. Duas abas do mesmo navegador dividem a mesma clínica.
+
+### Rotas
+
+| Rota | O que faz |
+|---|---|
+| `POST /auth/login` e `/auth/login/code` | entra; com 2FA, a primeira devolve um vale de 5 minutos |
+| `POST /auth/refresh` e `/auth/logout` | renova e sai |
+| `GET /auth/session` e `POST /auth/clinic` | quem está logado, as clínicas e as permissões; escolhe ou troca de clínica |
+| `GET` e `DELETE /auth/sessions`, `DELETE /auth/sessions/:id` | os aparelhos conectados |
+| `POST /auth/password/forgot`, `/reset/preview`, `/reset` e `/change` | redefinir e trocar a senha |
+| `GET /auth/two-factor`, `POST /setup`, `/enable`, `/disable` e `/recovery-codes` | o 2FA |
+| `POST /webhooks/resend` | os avisos de entrega, com a assinatura conferida |
+
+### Limites do login
+
+- **Bloqueio:** 5 senhas erradas da mesma conta no mesmo IP, por 30 minutos. A resposta e o log trazem um código `BLQ-XXXX-XX`.
+- **Captcha:** a partir da 3ª falha do IP; um login certo zera. Com a Cloudflare fora do ar, o login segue; uma resposta de recusa dela, não.
+- **Aviso à pessoa:** e-mail na 20ª falha da conta em 1 hora, somando todos os IPs.
+- **2FA:** 5 tentativas por vale e 10 códigos errados por conta em 15 minutos. Cada código vale uma vez.
+- **Confirmar com a senha:** 5 erros em 15 minutos encerram a sessão.
+- **Por IP, por minuto:** login 30, renovação 120, pedir o link de senha 10.
+- Tudo fica na memória do processo. Reiniciar a API zera os contadores e os vales.
+
+### E-mails (`modules/email/`)
+
+- Sem `RESEND_API_KEY`, o e-mail sai no terminal da API, com os links.
+- Cada envio fica no `EmailLog`, sem o conteúdo. Uma falha de envio não derruba o pedido.
+- Devolução definitiva e bloqueio manual param os envios ao endereço. Marcar como spam é registrado, mas não para os e-mails de acesso.
+
+### Chaves
+
+`JWT_SECRET` assina as sessões: trocá-la encerra todas, a não ser que a antiga fique em `JWT_SECRET_PREVIOUS`. `TWO_FACTOR_ENCRYPTION_KEY` cifra o 2FA: sem ela, quem tem o 2FA ligado não entra. As duas são obrigatórias.
+
+## 11. Comandos
 
 Todos rodam dentro de `backend/`.
 
 | Comando | O que faz |
 |---|---|
 | `npm run start:dev` | sobe a API em modo de observação, na porta 3002 |
-| `npm run start:test` | prepara o banco `daskclinic_test`, põe os dados de exemplo e sobe a API de teste, na porta 3012 (seção 11) |
+| `npm run start:test` | prepara o banco `daskclinic_test`, põe os dados de exemplo e sobe a API de teste, na porta 3012 (seção 12) |
 | `npm run build` | gera o cliente do Prisma e compila para `dist/` |
 | `npm run start:prod` | roda o que está em `dist/` |
 | `npm run typecheck` | checa os tipos (`tsc --noEmit`) |
 | `npm run lint` | ESLint em `src/` (`lint:fix` corrige o que der) |
 | `npm run format` | Prettier em `src/` |
 | `npm test` | testes unitários (`test:watch` também existe) |
-| `npm run test:cov` | os unitários com a cobertura. Falha abaixo do piso (seção 11) |
+| `npm run test:cov` | os unitários com a cobertura. Falha abaixo do piso (seção 12) |
 | `npm run test:int` | prepara o banco `daskclinic_test` e roda os testes de integração, em série |
 | `npm run test:int:db` | só prepara o banco `daskclinic_test` |
 | `npm run setup` | prepara a máquina: cria o `.env`, se faltar, o papel da API e as tabelas (doc do banco, seção 2) |
 | `npm run seed` | grava os dados de exemplo no banco da `DIRECT_URL` (abaixo) |
+| `npm run secrets` | sorteia as chaves do login que faltam no `.env` e mostra as linhas para colar. Não muda o arquivo |
 | `npm run db:role` | cria ou atualiza o papel `daskclinic_app` com a senha da `DATABASE_URL` |
 | `npx prisma migrate deploy` | aplica as migrations no banco da `DIRECT_URL` |
 | `npx prisma migrate status` | diz se o banco está em dia com as migrations |
@@ -416,12 +492,16 @@ O código está em `src/seed/`. Hoje a lista `SEED_PARTS` está vazia: o comando
   - As datas saem do `now`, nunca de uma data fixa.
   - O seed entra como o superusuário e passa por cima do RLS: o `clinicId` de cada linha vai à mão.
 
-## 11. Testes
+## 12. Testes
 
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 569 testes em 42 arquivos.
+- **Hoje:** 701 testes em 53 arquivos.
+  - `modules/auth/*.spec.ts` e `modules/auth/two-factor/*.spec.ts`: o login inteiro pela API, com um banco falso em memória (`src/test/auth/`).
+  - `modules/auth/access.guard.spec.ts`: quem entra em cada tipo de rota, e a conferência de que toda rota diz quem entra.
+  - `modules/permissions/permissions.spec.ts`: a matriz, comparada com a especificação.
+  - `modules/email/email.spec.ts`: o conteúdo, o envio, os bloqueios e a assinatura dos avisos.
   - `config/port.spec.ts`: a porta padrão, os valores válidos e os recusados.
   - `config/env-file.spec.ts`: a leitura do `.env`, o ambiente que vale mais, o arquivo ausente.
   - `config/env.validation.spec.ts`: cada variável recusada, a lista com todos os problemas e as mensagens sem URL.
@@ -465,7 +545,8 @@ O código está em `src/seed/`. Hoje a lista `SEED_PARTS` está vazia: o comando
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 118 testes em 11 arquivos.
+- **Hoje:** 131 testes em 12 arquivos.
+  - `modules/auth/auth.int-spec.ts`: o login no banco, com o papel da API: a sessão inteira, renovações e códigos do 2FA ao mesmo tempo, o link de senha, o isolamento das contas e as regras das tabelas.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.
   - `prisma/prisma.service.int-spec.ts`: a subida com o papel dos testes e as recusas (superusuário, BYPASSRLS, senha errada, banco fora do ar, banco que não existe).
@@ -512,7 +593,7 @@ A API de verdade, num processo à parte, para testar pelo navegador sem tocar no
 - **Desligamento:** o Ctrl+C desliga a API normalmente. Se o processo que a subiu morrer, ela também desliga e solta a porta. No Windows, um sinal de outro processo mataria a API sem o desligamento do Nest. Por isso o pedido vai por mensagem e vira um SIGTERM dentro dela.
 - **Junto com o `npm run test:int`:** não. Os testes sobem a API na mesma porta e apagam dados do mesmo banco. Encerre a API de teste antes.
 
-## 12. Convenções
+## 13. Convenções
 
 - TypeScript estrito (`strict: true`). A exceção é `strictPropertyInitialization: false`, como no padrão do NestJS, porque os DTOs são preenchidos pelo `class-transformer`.
 - Nomes em inglês; comentários e mensagens em português.

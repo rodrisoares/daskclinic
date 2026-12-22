@@ -73,7 +73,7 @@ O `npm ci` pode terminar falando em `vulnerabilities` e sugerir um `npm audit fi
 
 O `npm run setup` faz três coisas:
 
-- cria o arquivo `backend/.env`, com uma senha sorteada para a API;
+- cria o arquivo `backend/.env`, com uma senha e as chaves do login, tudo sorteado;
 - cria no banco o usuário que a API usa;
 - cria as tabelas.
 
@@ -135,6 +135,8 @@ npm run seed
 cd ..\frontend
 npm ci
 ```
+
+Se o `npm run setup` disser que faltam chaves no `backend/.env`, rode `npm run secrets` na pasta `backend`, cole no fim desse arquivo as linhas que ele mostrar e rode o `npm run setup` de novo.
 
 E suba a API e as telas de novo.
 

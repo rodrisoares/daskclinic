@@ -363,8 +363,8 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
 **Requisitos**
 - **RF-ACE-01 [E]** Login com e-mail e senha (números herdados do DaskFinances):
   - opção "manter conectado": com ela, a sessão dura 7 dias; sem ela, termina ao fechar o navegador ou depois de 12 horas sem uso;
-  - captcha Turnstile a partir da 3ª falha seguida;
-  - bloqueio temporário de 30 minutos depois de 5 falhas;
+  - captcha Turnstile a partir da 3ª falha seguida. Com o serviço da Cloudflare fora do ar, o login segue sem ele (decidido em 22/12/2026);
+  - bloqueio temporário de 30 minutos depois de 5 falhas. O bloqueio é da conta naquele endereço de rede (IP), e não da conta inteira: ninguém consegue trancar o dono fora errando a senha dele de outro lugar (decidido em 22/12/2026);
   - a mensagem de senha errada não diz se o e-mail existe.
 - **RF-ACE-02 [E]** Recuperação de senha por e-mail. A resposta é sempre a mesma, exista a conta ou não. O link vale 1 hora e só pode ser usado uma vez; o reenvio espera 60 segundos, com no máximo 3 por hora. Redefinir a senha encerra todas as sessões abertas.
 - **RF-ACE-03 [E]** Quem tem mais de uma clínica escolhe a clínica depois do login e pode trocar a qualquer momento, sem sair. No computador, a troca fica na barra do topo; no celular, na lista do avatar, em "Trocar de clínica". Quem tem uma clínica só vê o nome dela na barra do topo, sem botão, e não vê a troca no celular (escolhas do usuário em 21/12/2026).

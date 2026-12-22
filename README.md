@@ -44,18 +44,20 @@ npm run setup
 npm run seed
 ```
 
-O `setup` cria o `backend/.env` com uma senha sorteada, cria o papel da API e aplica as migrations. Ele pode rodar de novo e nunca muda um `.env` que já existe. Se a porta 5432 estiver ocupada, ponha `DB_PORT=5434` num `.env` na raiz antes de começar.
+O `setup` cria o `backend/.env` com a senha e as chaves do login sorteadas, cria o papel da API e aplica as migrations. Ele pode rodar de novo e nunca muda um `.env` que já existe. Se a porta 5432 estiver ocupada, ponha `DB_PORT=5434` num `.env` na raiz antes de começar.
 
 **Com o PostgreSQL instalado na máquina,** dentro de `backend/`:
 
-1. Copie o `.env.example` para `.env` e preencha as duas senhas.
+1. Copie o `.env.example` para `.env` e preencha as duas senhas e as duas chaves do login.
    - Na `DATABASE_URL`, escolha uma senha forte para o papel `daskclinic_app`, que a API usa.
    - Na `DIRECT_URL`, ponha a senha do `postgres`.
+   - Depois do `npm ci`, rode `npm run secrets` e troque as linhas `JWT_SECRET` e `TWO_FACTOR_ENCRYPTION_KEY` pelas que ele mostrar.
    - O `.env` fica fora do git.
 2. Instale as dependências e prepare o banco:
 
 ```
 npm ci
+npm run secrets
 npm run db:role
 npx prisma migrate deploy
 ```

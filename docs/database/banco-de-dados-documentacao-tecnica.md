@@ -239,6 +239,22 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **Índices:** `lastSeenAt` (decrescente), `status` e `assigneeId` no `ErrorLog`; `hour` no `ErrorLogHourly`; pessoa e clínica, cada uma com a última vez decrescente, no `ErrorLogUser`.
 - **Tetos das colunas:** método 8, rota 300, mensagem 500, hash 64, versões 40 e ID da requisição 64 caracteres. A API corta antes de gravar.
 
+### Contas, sessões e clínicas
+
+| Tabela | Tipo | O que guarda |
+|---|---|---|
+| `User` | própria | a conta: nome, e-mail (único, em minúsculas), hash da senha, papel na plataforma, senha temporária e o link de redefinição (só o hash) |
+| `UserTwoFactor` | U | o segredo do 2FA cifrado, o último código usado e os hashes dos códigos de recuperação |
+| `Session` | U | um aparelho conectado: o hash do token de renovação, a validade, a clínica ativa e como terminou |
+| `Clinic` | CP | a clínica. A coluna do dono é o próprio `id` |
+| `ClinicMember` | CP | o vínculo de uma pessoa com uma clínica: papel, titular, "Eu também atendo" e se está ativo |
+| `EmailLog` | PO | cada e-mail enviado, sem o conteúdo: para quem, modelo, situação e as datas de entrega |
+| `EmailSuppression` | PO | os endereços que não recebem mais e-mail, com o motivo |
+
+- **Regra própria da `User`:** lê a própria pessoa, a plataforma e os colegas da clínica ativa (`EXISTS` no `ClinicMember`). Grava só a própria pessoa. As políticas ficam à mão na migration e no `RLS_OWN_RULES`.
+- **Campos que a API nunca devolve:** `passwordHash`, `passwordResetTokenHash`, `secretEncrypted`, `recoveryCodeHashes` e `tokenHash` saem das consultas pelo `omit` global do Prisma (`OMITTED_FIELDS`). Quem precisa de um deles pede com `omit: { campo: false }` ou no `select`.
+- **Regras no banco:** e-mail em minúsculas; um titular por clínica (índice parcial `ClinicMember_holder_key`); o titular é um dono ativo; o "Eu também atendo" é só de dono; uma pessoa tem um vínculo por clínica.
+
 ### Segurança HTTP
 
 | Tabela | Tipo | O que guarda | Chave |
@@ -283,7 +299,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
   2. aplica as migrations;
   3. garante o papel `daskclinic_test_app`;
   4. tira a entrada de PUBLIC no banco.
-- **Dados de exemplo:** só o `npm run start:test` os põe aqui, com o mesmo seed do `daskclinic` (doc do backend, seção 10).
+- **Dados de exemplo:** só o `npm run start:test` os põe aqui, com o mesmo seed do `daskclinic` (doc do backend, seção 11).
 - **Ajudantes dos testes** (`src/test/integration/`):
   - `setup-env.ts` troca a `DATABASE_URL` e a `DIRECT_URL` pela URL do banco de teste antes de qualquer import;
   - `test-prisma.ts` tem o `createTestPrisma()` (superusuário) e o `createAppRolePrisma()` (papel dos testes);
@@ -297,7 +313,7 @@ Todos rodam dentro de `backend/`.
 | Comando | O que faz |
 |---|---|
 | `npm run setup` | cria o `.env`, se faltar, o papel da API e as tabelas (seção 2) |
-| `npm run seed` | grava os dados de exemplo no banco da `DIRECT_URL` (doc do backend, seção 10) |
+| `npm run seed` | grava os dados de exemplo no banco da `DIRECT_URL` (doc do backend, seção 11) |
 | `npm run db:role` | cria ou atualiza o papel `daskclinic_app` com a senha da `DATABASE_URL` |
 | `npx prisma migrate deploy` | aplica as migrations pendentes no banco da `DIRECT_URL` |
 | `npx prisma migrate status` | diz se o banco está em dia com as migrations |
