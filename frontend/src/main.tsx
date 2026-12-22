@@ -11,16 +11,19 @@ if (!root) {
   throw new Error('Elemento #root não encontrado no index.html.');
 }
 
-// O import dinâmico deixa as pessoas fictícias fora do build. Com o import
-// comum, a lista ia junto, mesmo sem uso.
+// O import dinâmico deixa fora do build as pessoas fictícias e as páginas de
+// desenvolvimento. Com o import comum, iam junto, mesmo sem uso.
 const demoPeople = import.meta.env.DEV
   ? (await import('./dev/demo-people')).DEMO_PEOPLE
+  : [];
+const devRoutes = import.meta.env.DEV
+  ? (await import('./dev/dev-routes')).devRoutes
   : [];
 
 createRoot(root).render(
   <StrictMode>
     <App demoPeople={demoPeople}>
-      <RouterProvider router={createBrowserRouter(routes)} />
+      <RouterProvider router={createBrowserRouter([...devRoutes, ...routes])} />
     </App>
   </StrictMode>,
 );

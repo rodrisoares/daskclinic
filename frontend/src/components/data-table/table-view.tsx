@@ -33,7 +33,7 @@ function HeaderCell<Row>({ column, sort, onSort }: HeaderProps<Row>) {
       }
       style={{ width: column.width }}
       className={cn(
-        'h-10 border-b border-surface-border bg-surface-raised px-3 text-[13px] font-medium whitespace-nowrap text-label',
+        'h-10 border-b border-surface-border bg-surface-raised px-3 text-[13px] font-semibold whitespace-nowrap text-label',
         alignment(column),
       )}
     >

@@ -2,10 +2,10 @@ import { Dialog } from '@base-ui/react/dialog';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router';
-import { Icon } from '@/components/icon';
 import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
-import { SheetHandle, SurfaceFooter } from './surface-parts';
+import { Button } from './button';
+import { CloseButton, SheetHandle, SurfaceFooter } from './surface-parts';
 import { BACKDROP, surfaceStyles, viewportStyles } from './surface-styles';
 import type { Placement } from './surface-styles';
 import { UnsavedGuard } from './unsaved-guard';
@@ -105,12 +105,9 @@ export function Modal({
                 )}
               </div>
               <Dialog.Close
-                aria-label="Fechar"
                 aria-disabled={busy || undefined}
-                className="flex size-10 flex-none items-center justify-center rounded-lg bg-sheet-close text-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-(--button-disabled-opacity) md:size-9"
-              >
-                <Icon name="close" strokeWidth={2} />
-              </Dialog.Close>
+                render={<CloseButton placement={placement} />}
+              />
             </div>
             <div
               className={cn(
@@ -144,5 +141,27 @@ export function Modal({
         </Dialog.Viewport>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+/**
+ * O "Cancelar" do fim da janela. Fecha pelo mesmo caminho do X: com algo
+ * preenchido, pergunta antes.
+ */
+export function ModalCancel({
+  busy = false,
+  children = 'Cancelar',
+}: {
+  /** O mesmo da janela: salvando, ela não fecha. */
+  busy?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <Dialog.Close
+      aria-disabled={busy || undefined}
+      render={<Button variant="secondary" />}
+    >
+      {children}
+    </Dialog.Close>
   );
 }

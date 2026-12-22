@@ -28,6 +28,7 @@
   --text-muted: #616161;
   --text-muted-raised: #616161;
   --text-placeholder: #667085;
+  --input-disabled: #f2f4f7;
   --input-border: #7d8696;
   --input-border-error: #b42318;
 
@@ -152,6 +153,7 @@
   --info-soft-border: #b2ddff;
   --switch-off: #667085;
   --switch-thumb: #ffffff;
+  --switch-shadow: 0 1px 2px rgb(16 24 40 / 30%);
   --sort-idle: #7d8698;
   --skeleton: #e1e4e8;
   --sheet-close: #f0f2f5;
@@ -188,6 +190,7 @@
   --text-muted: #aaaaaa;
   --text-muted-raised: #bdbdbd;
   --text-placeholder: #aeb2ba;
+  --input-disabled: #2a2c31;
   --input-border: #80848d;
   --input-border-error: #ff5252;
 
@@ -312,6 +315,7 @@
   --info-soft-border: rgb(0 200 255 / 30%);
   --switch-off: #8b93a1;
   --switch-thumb: #ffffff;
+  --switch-shadow: 0 1px 2px rgb(16 24 40 / 30%);
   --sort-idle: #8b93a1;
   --skeleton: #3e4148;
   --sheet-close: #3e4148;
@@ -341,6 +345,7 @@
   --color-subtle: var(--text-subtle);
   --color-muted-raised: var(--text-muted-raised);
   --color-placeholder: var(--text-placeholder);
+  --color-input-disabled: var(--input-disabled);
   --color-input-border: var(--input-border);
   --color-input-border-error: var(--input-border-error);
   --color-nav-text: var(--nav-text);
@@ -456,6 +461,7 @@
   --color-toast-action: var(--toast-action);
   --color-toast-success: var(--toast-success);
   --color-toast-error: var(--toast-error);
+  --shadow-switch: var(--switch-shadow);
   --shadow-modal: var(--modal-shadow);
   --shadow-side: var(--side-shadow);
   --shadow-toast: var(--toast-shadow);

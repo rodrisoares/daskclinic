@@ -86,6 +86,7 @@ const TEXT_PAIRS: (readonly [text: string, back: string, base?: string])[] = [
   ['text-muted', 'surface-root'],
   ['text-muted', 'search'],
   ['text-placeholder', 'surface-input'],
+  ['text-subtle', 'input-disabled'],
   ['nav-text', 'surface-nav'],
   ['nav-text', 'nav-hover', 'surface-nav'],
   ['nav-bar-text', 'surface-nav'],

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { Icon } from '@/components/icon';
 import { UserAvatar } from '@/components/user-avatar';
 import { PROFILE_MENUS } from '@/lib/navigation/profile-menus';
@@ -7,7 +7,7 @@ import { useSession } from '@/lib/session/session';
 
 /**
  * A página provisória da raiz, até existir o login. Em desenvolvimento, ela
- * lista as pessoas fictícias, uma por papel.
+ * lista as pessoas fictícias, uma por papel, e leva à página de componentes.
  */
 export function EntryPage() {
   const { person, demoPeople, enterAs } = useSession();
@@ -54,6 +54,12 @@ export function EntryPage() {
               </li>
             ))}
           </ul>
+          <Link
+            to="/dev/componentes"
+            className="mt-1 flex min-h-11 items-center gap-3 rounded-md border-t border-surface-border px-2.5 text-sm font-medium text-link -outline-offset-2 hover:underline"
+          >
+            Ver os componentes
+          </Link>
         </section>
       )}
     </main>

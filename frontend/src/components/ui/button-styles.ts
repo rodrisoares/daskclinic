@@ -20,7 +20,11 @@ export const buttonStyles = cva(
         sm: 'h-[34px] gap-1.5 rounded-[9px] px-3 text-[13px]',
       },
     },
-    compoundVariants: [{ variant: 'link', className: 'px-1' }],
+    compoundVariants: [
+      { variant: 'primary', size: 'md', className: 'rounded-lg px-4' },
+      { variant: 'secondary', size: 'lg', className: 'px-3.5' },
+      { variant: 'link', className: 'px-1' },
+    ],
     defaultVariants: { variant: 'primary', size: 'lg' },
   },
 );

@@ -1,0 +1,71 @@
+import type { ComponentType } from 'react';
+import { ButtonsSection } from './buttons-section';
+import { FieldsSection } from './fields-section';
+import { NoticesSection } from './notices-section';
+import { StatesSection } from './states-section';
+import { TableSection } from './table-section';
+import { TagsSection } from './tags-section';
+import { WindowsSection } from './windows-section';
+
+interface CatalogEntry {
+  /** O endereço da seção na página, depois do `#`. */
+  id: string;
+  title: string;
+  /** As telas da versão final para comparar, no claro e no escuro. */
+  light: string[];
+  dark: string[];
+  Component: ComponentType;
+}
+
+/** As peças da página, na ordem. Uma peça nova entra aqui e aparece no índice. */
+export const CATALOG: CatalogEntry[] = [
+  {
+    id: 'botoes',
+    title: 'Botões',
+    light: ['vf-r8b-adm-usuarios', 'vf-r10b-atendimento'],
+    dark: ['vf-r11b-usuarios', 'vf-r11b-chamado'],
+    Component: ButtonsSection,
+  },
+  {
+    id: 'etiquetas',
+    title: 'Etiquetas',
+    light: ['vf-r1b-agenda-dia', 'vf-r8b-adm-usuarios'],
+    dark: ['vf-r11b-agenda-dia', 'vf-r11b-usuarios'],
+    Component: TagsSection,
+  },
+  {
+    id: 'avisos',
+    title: 'Faixas e avisos curtos',
+    light: ['vf-r8b-adm-usuarios'],
+    dark: ['vf-r11b-estados'],
+    Component: NoticesSection,
+  },
+  {
+    id: 'campos',
+    title: 'Campos',
+    light: ['vf-r8b-config-servico', 'vf-r7a-meu-perfil', 'vf-r7b-login'],
+    dark: ['vf-r11b-estados', 'vf-r11b-servico', 'vf-r11b-meu-perfil'],
+    Component: FieldsSection,
+  },
+  {
+    id: 'tabela',
+    title: 'Tabela e cartões',
+    light: ['vf-r8b-adm-usuarios', 'vf-r10b-chamados'],
+    dark: ['vf-r11b-usuarios'],
+    Component: TableSection,
+  },
+  {
+    id: 'janelas',
+    title: 'Janela, painel, folha e confirmação',
+    light: ['vf-r8b-adm-usuarios', 'vf-r4b-caixa', 'vf-r1b-cel-agenda'],
+    dark: ['vf-r11b-estados', 'vf-r11b-caixa', 'vf-r11b-cel-agenda'],
+    Component: WindowsSection,
+  },
+  {
+    id: 'estados',
+    title: 'Carregando, vazio e erro',
+    light: ['vf-r10b-chamados'],
+    dark: ['vf-r11b-estados'],
+    Component: StatesSection,
+  },
+];

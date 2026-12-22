@@ -154,7 +154,7 @@ export function PasswordField<
             aria-label={visible ? 'Ocultar a senha' : 'Mostrar a senha'}
             disabled={field.disabled}
             onClick={() => setVisible(!visible)}
-            className="absolute inset-y-[3px] right-[5px] flex items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium text-link"
+            className="absolute inset-y-[3px] right-[5px] flex items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium text-link disabled:cursor-not-allowed disabled:opacity-(--button-disabled-opacity)"
           >
             <Icon name={visible ? 'eyeOff' : 'eye'} strokeWidth={2} />
             {visible ? 'Ocultar' : 'Mostrar'}

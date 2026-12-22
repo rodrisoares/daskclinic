@@ -5,7 +5,7 @@ import { useConfirm } from '@/hooks/use-confirm';
 import { renderInRouter } from '@/test/render-in-router';
 import { setViewportWidth } from '@/test/viewport';
 import { Button } from './button';
-import { Modal } from './modal';
+import { Modal, ModalCancel } from './modal';
 import type { Placement } from './surface-styles';
 
 const closed = vi.fn();
@@ -34,17 +34,20 @@ function Screen({ dirty, busy, placement }: ScreenProps) {
         subtitle="Clínica Modelo"
         {...{ dirty, busy, placement }}
         footer={
-          <Button
-            onClick={() =>
-              void confirm({
-                title: 'Apagar?',
-                description: 'Não tem volta.',
-                confirmLabel: 'Apagar',
-              }).then(answered)
-            }
-          >
-            Apagar
-          </Button>
+          <>
+            <ModalCancel busy={busy} />
+            <Button
+              onClick={() =>
+                void confirm({
+                  title: 'Apagar?',
+                  description: 'Não tem volta.',
+                  confirmLabel: 'Apagar',
+                }).then(answered)
+              }
+            >
+              Apagar
+            </Button>
+          </>
         }
       >
         <input aria-label="Nome" />
@@ -75,6 +78,13 @@ describe('sem nada preenchido', () => {
     expect(press('abrir')).toHaveFocus();
   });
 
+  it('o "Cancelar" fecha direto', async () => {
+    const { user } = await openModal();
+    await user.click(press('Cancelar'));
+    expect(modal()).toBeNull();
+    expect(question()).toBeNull();
+  });
+
   it('o Esc fecha direto', async () => {
     const { user } = await openModal();
     await user.keyboard('{Escape}');
@@ -100,6 +110,13 @@ describe('com algo preenchido', () => {
     await user.click(press('Continuar editando'));
     expect(question()).toBeNull();
     expect(screen.getByLabelText('Nome')).toHaveValue('Ana');
+    expect(closed).not.toHaveBeenCalled();
+  });
+
+  it('o "Cancelar" também pergunta', async () => {
+    const { user } = await openModal({ dirty: true });
+    await user.click(press('Cancelar'));
+    expect(question()).toHaveAccessibleName('Descartar o que você preencheu?');
     expect(closed).not.toHaveBeenCalled();
   });
 
@@ -148,9 +165,10 @@ describe('com algo preenchido', () => {
 });
 
 describe('salvando', () => {
-  it('nem o X, nem o Esc, nem o Voltar fecham, e nada é perguntado', async () => {
+  it('nem o X, nem o "Cancelar", nem o Esc, nem o Voltar fecham, e nada é perguntado', async () => {
     const { user, router } = await openModal({ dirty: true, busy: true });
     await user.click(press('Fechar'));
+    await user.click(press('Cancelar'));
     await user.keyboard('{Escape}');
     await act(() => router.navigate(-1));
     expect(router.state.location.pathname).toBe('/peca');
@@ -190,6 +208,15 @@ describe('useConfirm', () => {
     );
     await user.click(dialog.getByRole('button', { name: 'Apagar' }));
     await waitFor(() => expect(answered).toHaveBeenCalledWith(true));
+  });
+
+  it('o X é "não"', async () => {
+    const { user } = await openModal();
+    await user.click(press('Apagar'));
+    const dialog = within(screen.getByRole('alertdialog', { name: 'Apagar?' }));
+    await user.click(dialog.getByRole('button', { name: 'Fechar' }));
+    await waitFor(() => expect(answered).toHaveBeenCalledWith(false));
+    expect(modal()).toBeInTheDocument();
   });
 
   it('o Esc é "não"', async () => {

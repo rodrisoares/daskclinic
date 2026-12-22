@@ -248,7 +248,7 @@ export function SwitchField<
           <span
             aria-hidden="true"
             className={cn(
-              'absolute top-[3px] left-[3px] size-[18px] rounded-full bg-switch-thumb transition-transform motion-reduce:transition-none',
+              'absolute top-0.5 left-0.5 size-5 rounded-full bg-switch-thumb shadow-switch transition-transform motion-reduce:transition-none',
               on && 'translate-x-[18px]',
             )}
           />

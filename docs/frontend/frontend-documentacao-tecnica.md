@@ -57,7 +57,7 @@ frontend/
 │   │   ├── theme/           # o tema
 │   │   ├── storage.ts       # localStorage que não derruba a tela
 │   │   └── utils.ts         # cn()
-│   ├── dev/                 # pessoas fictícias, só em desenvolvimento
+│   ├── dev/                 # pessoas fictícias e página de componentes, só em desenvolvimento
 │   └── test/                # setup, largura da janela e renderApp()
 ├── components.json          # configuração do shadcn
 ├── eslint.config.js
@@ -99,7 +99,7 @@ frontend/
 |---|---|
 | lista em tabela | `DataTable` |
 | formulário | `useZodForm(schema, valores)` com `Form` e os campos |
-| janela, painel lateral ou folha | `Modal`, com `placement="side"` no painel |
+| janela, painel lateral ou folha | `Modal`, com `placement="side"` no painel, e `ModalCancel` no botão "Cancelar" |
 | pergunta antes de uma ação | `useConfirm()` |
 | "Dados salvos." | `useNotify()` |
 | faixa dentro de um cartão | `Notice` |
@@ -113,9 +113,18 @@ frontend/
 - **Campos:** `TextField` (também e-mail, data e hora), `TextareaField`, `PasswordField`, `MaskedField`, `MoneyField`, `SelectField`, `RadioField`, `CheckboxField` e `SwitchField`.
   - As regras prontas estão em `lib/forms/schemas.ts`. O campo guarda o texto com máscara, e o que chega ao `onSubmit` já sai limpo: CPF só com números, data em "aaaa-mm-dd", dinheiro em centavos e vazio como `null`.
   - O CNPJ aceita letras nas 12 primeiras posições, como nos emitidos desde julho de 2026.
+- **"Cancelar" da janela:** usar o `ModalCancel`, com o mesmo `busy`. Um botão comum que chama o `onClose` fecharia sem perguntar.
 - **Janela:** passar `dirty={formState.isDirty}` e `busy={formState.isSubmitting}`. Com `dirty`, fechar e o Voltar perguntam antes. O botão de salvar fica no `footer`, ligado pelo `form="id"`.
   - Para salvar e trocar de tela, chamar o `navigate()` dentro do `onSubmit`: depois dele, a proteção perguntaria.
   - O `confirmation` do `useConfirm()` vai dentro do `Modal` quando a pergunta nasce nele.
+
+### Página de componentes
+
+Em `/dev/componentes`, com um link na página de entrada: todas as peças comuns, em todos os estados, para comparar com as telas do canvas nos dois temas e no celular.
+
+- Cada seção diz com quais telas comparar, no tema que está na tela.
+- **Peça nova:** um arquivo em `src/dev/components-page/` e uma entrada no `catalog.ts`, que monta o índice.
+- **Outra página de desenvolvimento:** entra em `src/dev/dev-routes.ts`. O `main.tsx` carrega esse arquivo com um import dinâmico, que o deixa fora do build, e um teste acusa quem importar `src/dev/` do jeito comum.
 
 ## 4. Segurança da página
 
@@ -152,15 +161,16 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 
 - **Onde ficam:** arquivos `*.test.ts(x)` ao lado do código, dentro de `src/` e de `config/`.
 - **Como escrever:** importando de `vitest` (`describe`, `it`, `expect`), sem variáveis globais, como no DaskFinances. O `src/test/setup.ts` liga os matchers do jest-dom e desmonta o que cada teste renderizou.
-- **Moldura:** o `renderApp(rota, { as: 'ana' })` monta o sistema com uma pessoa fictícia, e o `setViewportWidth(390)` muda a largura da janela.
+- **Moldura:** o `renderApp(rota, { as: 'ana' })` monta o sistema com uma pessoa fictícia e as rotas de desenvolvimento, e o `setViewportWidth(390)` muda a largura da janela.
 - **Peça solta:** o `renderInRouter(<Peca />)` a monta com os providers, numa rota própria.
-- **Hoje:** 362 testes em 16 arquivos.
+- **Hoje:** 379 testes em 17 arquivos.
   - `config/security-headers.test.ts`: o endereço da API, a CSP do build, a folga do dev e os outros cabeçalhos.
   - `App.test.tsx`: a entrada provisória, as rotas e a área de cada perfil.
   - `components/layout/*.test.tsx`: menu, painéis, celular, troca de clínica e sino.
   - `lib/navigation/menu.test.ts` e `lib/theme/theme.test.tsx`: o menu de cada perfil e o tema.
   - `components/ui/*.test.tsx`: a janela, a pergunta de descarte, a confirmação, os avisos e os estados.
   - `components/form/form.test.tsx` e `components/data-table/*.test.ts(x)`: os campos, o envio, a ordenação e os cartões.
+  - `dev/components-page/components-page.test.tsx`: a página de componentes, e a pasta `dev/` fora do build.
   - `lib/format/*.test.ts` e `lib/forms/schemas.test.ts`: os formatos, as máscaras e as regras dos campos.
   - `styles/theme-colors.test.ts`: o contraste AA dos pares de cor, nos dois temas.
   - `lib/utils.test.ts`: o `cn` com valores falsos, objetos e classes do Tailwind que conflitam.

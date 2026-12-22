@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
-import { SheetHandle, SurfaceFooter } from './surface-parts';
+import { CloseButton, SheetHandle, SurfaceFooter } from './surface-parts';
 import { BACKDROP, surfaceStyles, viewportStyles } from './surface-styles';
 
 export interface ConfirmOptions {
@@ -25,8 +25,8 @@ interface ConfirmDialogProps extends ConfirmOptions {
 }
 
 /**
- * A pergunta antes de uma ação. Não fecha com o clique fora, e o foco começa em
- * "Cancelar", para o Enter de quem estava digitando não confirmar nada.
+ * A pergunta antes de uma ação. Não fecha com o clique fora, o X vale como
+ * "Cancelar", e o foco começa nele, para o Enter de quem estava digitando não confirmar nada.
  */
 export function ConfirmDialog({
   open,
@@ -50,9 +50,14 @@ export function ConfirmDialog({
           >
             <SheetHandle />
             <div className="flex min-h-0 flex-col gap-3.5 overflow-y-auto px-4 pt-4 md:px-6 md:pt-[22px]">
-              <AlertDialog.Title className="font-heading text-lg leading-[1.3] font-semibold md:text-[19px]">
-                {title}
-              </AlertDialog.Title>
+              <div className="flex items-start gap-3">
+                <AlertDialog.Title className="min-w-0 flex-1 font-heading text-lg leading-[1.3] font-semibold wrap-anywhere md:text-[19px]">
+                  {title}
+                </AlertDialog.Title>
+                <AlertDialog.Close
+                  render={<CloseButton placement="center" />}
+                />
+              </div>
               {description && (
                 <AlertDialog.Description
                   render={<div />}
