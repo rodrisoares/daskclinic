@@ -420,6 +420,13 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - o titular escolhe um dono que já existe e confirma com a senha. Para passar a alguém de fora, primeiro ele convida essa pessoa como dono;
   - o escolhido recebe o pedido por e-mail e no sino e precisa aceitar ou recusar. O pedido não vence: até a resposta, nada muda, e o titular pode cancelar o pedido;
   - depois do aceite, o antigo titular continua dono, e os dados de cobrança seguem os mesmos até o novo titular mudar.
+  - Decidido em 23/12/2026:
+    - quem recebe o pedido responde na mesma tela, Administração › Transferir a titularidade. Aceitar pede a senha; recusar não pede, mas pergunta antes. Sem pedido aberto, os outros donos só veem quem é titular;
+    - são 60 segundos entre dois pedidos à mesma pessoa, e no máximo 3 por hora;
+    - se o escolhido for desativado ou deixar de ser dono, o pedido é cancelado sozinho e fica na auditoria. A janela de desativar ou de mudar o papel avisa antes;
+    - o pedido, o aceite e a recusa avisam no sino e por e-mail. O cancelamento, só no sino;
+    - o quadro "Pronto: Paulo é titular" fica para quem passou a titularidade até a próxima transferência;
+    - a lista do que fica igual mostra o ciclo e o valor por mês. O CNPJ, o e-mail de cobrança e a fatura entram nela com o Meu plano completo.
 - **RF-ACE-11 [D]** Permissões personalizadas por usuário (decidido em 17/12/2026):
   - a pessoa continua com o papel, e o dono liga ou desliga permissões só para ela. O que não foi ajustado segue o papel;
   - em Usuários, a coluna Ações ganha "Permissões", que abre a página das permissões daquela pessoa. A coluna Papel mostra a etiqueta "Ajustado", com o número de linhas mudadas;
@@ -437,7 +444,8 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - em Administração › Usuários, o dono marca os papéis que precisam do 2FA: donos, recepção e profissionais. Por padrão, nenhum;
   - qualquer dono liga e desliga, confirmando com a senha, e a mudança vai para a auditoria;
   - antes de salvar, o dono vê quem dos papéis marcados ainda não tem o 2FA. A lista de usuários mostra quem tem;
-  - quem não tem precisa configurar já no próximo login: depois da senha, a tela "A clínica exige o 2FA" leva à configuração (RF-ACE-07), e a pessoa só entra depois de concluir (RN-ACE-17).
+  - quem não tem precisa configurar já no próximo login, ou ao reabrir a página: a tela "A clínica exige o 2FA" leva à configuração (RF-ACE-07), e a pessoa só entra depois de concluir (RN-ACE-17);
+  - ao ligar a exigência, quem é daquele papel e não tem o 2FA recebe um aviso no sino (decidido em 23/12/2026).
 
 **Regras**
 - **RN-ACE-10:** a senha segue a política herdada do DaskFinances: no mínimo 8 caracteres, com maiúscula, minúscula, número e símbolo.
@@ -477,7 +485,8 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - o 2FA é da conta. Por isso, quem tem um papel exigido em qualquer uma das suas clínicas passa a usar o 2FA no login, e ele vale em todas elas;
   - enquanto alguma clínica exigir, a pessoa não consegue desligar o próprio 2FA em "Meu perfil";
   - quem perde o aparelho segue a RF-ACE-07 e configura o 2FA de novo no próximo login;
-  - quem já está com o sistema aberto continua até o próximo login.
+  - quem já está com o sistema aberto continua até reabrir a página ou entrar de novo (decidido em 23/12/2026);
+  - ao reabrir a página, a configuração pede a senha antes do QR code, para ninguém ligar o 2FA de outra pessoa num aparelho deixado aberto. Logo depois do login, não pede (decidido em 23/12/2026).
 - **RN-ACE-18:** permissões personalizadas (RF-ACE-11, decidido em 17/12/2026):
   - **Quem ajusta:** qualquer dono, só de recepção e profissionais. Os donos não têm ajuste: têm tudo do papel de dono.
   - **Linhas fixas,** que nunca mudam:
@@ -1248,6 +1257,8 @@ Legenda: **Sim** = ligado por padrão · **Opcional** = desligado por padrão, a
 | Lista de espera: vaga aberta que combina com alguém, entrada pelo link e linha perto de vencer (RN-AGE-17) | Opcional | Sim | Opcional, só da própria agenda |
 | As suas permissões foram ajustadas (RN-ACE-18) | Não | Sim, fixo | Sim, fixo |
 | Atendimento finalizado, pronto para cobrar | Opcional | Sim | Não |
+| Titularidade: pedido, resposta e cancelamento (RF-ACE-10) | Sim, só quem está no pedido | Não | Não |
+| A clínica passou a exigir o 2FA (RF-ACE-13) | Sim, fixo, só quem não tem | Sim, fixo, só quem não tem | Sim, fixo, só quem não tem |
 | Pagamento recebido | Sim | Não | Opcional, dos próprios atendimentos |
 | Pedido de desconto acima do limite (RN-FIN-01) | Sim | Sim, a resposta ao pedido | Sim, a resposta ao pedido |
 | Estorno feito, com valor e motivo | Sim | Não | Não |

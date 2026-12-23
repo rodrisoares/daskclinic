@@ -94,6 +94,7 @@ erDiagram
   Clinic ||--o{ ClinicMember : "equipe"
   Clinic ||--o{ ClinicInvite : "convites"
   Clinic ||--o{ OwnershipTransfer : "titularidade"
+  Clinic ||--o{ TwoFactorRequirement : "exige o 2FA"
   Clinic ||--|| Subscription : "assinatura"
   PriceTable ||--o{ Subscription : "preço aplicado"
   Clinic ||--o{ SeatChange : "mudanças de vagas"
@@ -129,6 +130,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 **`Session`** · tipo U. Igual à do DaskFinances (`tokenHash` com rotação, `persistent` para o "manter conectado", `expiresAt`, `lastActivity`, `revokedAt`, aparelho, IP e `notMeTokenHash`), mais:
 - `activeClinicId`: a clínica escolhida depois do login, trocada sem sair (RF-ACE-03);
 - `supportAccessId`: preenchido quando a sessão é de um "ver como" (Grupo 5);
+- `twoFactorDue`: a clínica já exigia o 2FA quando a pessoa entrou ou abriu a página (RN-ACE-17);
 - `signInMethod`, `passwordFailures` e `codeFailures`: como a pessoa entrou e quantas vezes errou, para a auditoria da clínica que ela abrir.
 
 **`EmailChangeRequest`** · tipo U. Troca de e-mail com código (RN-ACE-12 e RN-ACE-16).
@@ -149,7 +151,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 - `name`, `slug` (o nome no link, único), `type` (`ClinicType`: harmonização facial, estética facial e corporal, micropigmentação e sobrancelhas, depilação a laser, dermatologia estética, outro)
 - `documentType` (`CPF` | `CNPJ`), `document`, `phone`, `whatsapp`, endereço (`zipCode`, `street`, `number`, `complement`, `district`, `city`, `state`), `timezone` (padrão `America/Sao_Paulo`)
 - `brandColor`, `logoFileId` (vai para `StoredFile`)
-- `twoFactorRequiredRoles` (lista de papéis, RF-ACE-13), `referralCode` (único, RF-PLT-20), `onboardingCompletedAt` (passo a passo inicial, RF-PLT-03)
+- `referralCode` (único, RF-PLT-20), `onboardingCompletedAt` (passo a passo inicial, RF-PLT-03)
 - `isDemo` (RF-ADM-10 e RN-ADM-01)
 - `blockedAt`, `blockedReason`, `blockedById`. O bloqueio fica aqui, fora da assinatura, porque ao desbloquear a clínica volta à situação em que estava (RN-ADM-02).
 - `storageUsedBytes` (somado a cada envio), `storageExtraBytes` (espaço dado pelo super admin, sem cobrança, RN-PLT-15). A cota é a das vagas, mais os blocos contratados (`Subscription.storageBlocks`), mais o `storageExtraBytes`.
@@ -182,6 +184,10 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 
 **`OwnershipTransfer`** · tipo C. O pedido de transferência da titularidade (RF-ACE-10), que não vence.
 - `fromUserId`, `toUserId`, `status` (`PENDING` | `ACCEPTED` | `DECLINED` | `CANCELED`), `createdAt`, `respondedAt`
+- Um pedido aberto por clínica (índice parcial). O último aceito diz desde quando a pessoa é titular.
+
+**`TwoFactorRequirement`** · tipo CP. Um papel que precisa do 2FA para entrar na clínica (RF-ACE-13): `role`, `requiredById`, `createdAt`. Único por (`clinicId`, `role`).
+- É uma tabela, e não uma lista na `Clinic`, porque a tela mostra desde quando e quem ligou (23/12/2026). Deixar de exigir apaga a linha, e o histórico fica na auditoria.
 
 ### Assinatura e cobrança
 

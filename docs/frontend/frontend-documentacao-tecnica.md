@@ -53,7 +53,7 @@ frontend/
 │   │   ├── notifications/   # as peças do sino e da central de avisos
 │   │   ├── two-factor/      # as etapas e os códigos de recuperação do 2FA
 │   │   └── data-table/      # a tabela, os cartões e a ordenação
-│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil), team/ (Usuários) e a tela em construção
+│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil), team/ (Usuários), ownership/ (a titularidade) e a tela em construção
 │   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
 │   │   ├── account/         # a conta: pedidos, tema, menu recolhido e textos dos aparelhos
@@ -134,7 +134,7 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 | `/nao-fui-eu#token=...` | o link dos e-mails de aparelho novo e de troca do e-mail de acesso. Só o botão age, porque um antivírus também abre os links |
 | `/convite#token=...` | o convite da clínica: criar a conta, ou entrar com a que já existe. Abre sem esperar a sessão |
 | `/trocar-senha` | a senha temporária, e o aviso de que ela venceu |
-| `/configurar-verificacao` | o 2FA obrigatório da equipe da plataforma |
+| `/configurar-verificacao` | o 2FA obrigatório: da equipe da plataforma, ou exigido pela clínica. Quem reabriu a página digita a senha antes do QR code |
 | `/escolher-clinica` | para quem tem mais de uma |
 | `/aceitar-termos` | "Os termos mudaram" e o primeiro aceite, um documento por vez |
 | `/termos-de-uso`, `/politica-de-privacidade` e `/contrato-de-tratamento-de-dados` | os textos em vigor, abertos a todos, sem esperar a sessão |
@@ -206,7 +206,14 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 - **Dados:** `useTeam()` busca a equipe. Cada ação passa pelo `useTeamAction()`, que troca a lista pela resposta da API e busca de novo quando ela mudou em outro lugar.
 - **Vagas:** o `SeatBlock` mostra a conta e o "Aumentar para N vagas" dentro das janelas. Sem vaga, quem não é titular vê "Peça ao titular".
 - **Convite:** a página lê o link uma vez e mostra a tela certa: conta nova, conta que já existe, vencido ou sem valor. As etapas da senha e do código usam as peças do login (`CodeStep` e `LoginFailureNotice`).
-- **Em breve:** "Exigir a verificação em duas etapas" e "Permissões" aparecem desligados.
+- **Exigir o 2FA:** a chave de cada papel abre o `RequireTwoFactorDialog`, em dois passos. Os textos e as contas estão em `lib/team/two-factor-rules.ts`, usados também pela entrada e pelo Meu perfil.
+- **Em breve:** "Permissões" aparece desligado.
+
+### Titularidade
+
+- **Endereço:** `/app/administracao/titularidade`, só para donos. A API diz o que cada um vê, e o `stageOf()` escolhe o quadro: escolher, aguardando, recebido, passado ou só quem é titular.
+- **Ações:** `useOwnershipAction()` põe na tela a resposta da API e busca de novo quando o pedido mudou do outro lado. A tela também se atualiza ao voltar para a aba.
+- **Depois do aceite,** a tela percebe que a titularidade mudou e recarrega a sessão, de onde vêm o menu e as permissões.
 
 ### Avisos do sino
 
@@ -303,9 +310,10 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 767 testes em 44 arquivos.
+- **Hoje:** 787 testes em 46 arquivos.
   - `pages/team/team-page.test.tsx` e `lib/team/people.test.ts`: a equipe em cartões e em tabela, cada ação, as vagas e quem pode o quê.
   - `pages/entry/invite-page.test.tsx`: o convite com conta nova, com a que já existe, com o 2FA, vencido e recusado.
+  - `pages/ownership/ownership-page.test.tsx` e `lib/team/two-factor-rules.test.ts`: a titularidade para cada pessoa, e os textos de quem precisa do 2FA.
   - `pages/site/site-page.test.tsx`: o site com e sem alguém conectado, o tema, as abas, o simulador, as perguntas e os preços com cada falha.
   - `lib/plan/*.test.ts`: os preços de cada ciclo e as vagas da equipe.
   - `pages/profile/profile-page.test.tsx`: as seções de cada papel, o celular, os dados, a troca do e-mail, a senha, o 2FA, as sessões e o tema.

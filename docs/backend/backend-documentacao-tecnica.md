@@ -455,6 +455,8 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `POST /team/invites`, `POST .../:id/resend`, `PATCH` e `DELETE /team/invites/:id` | convida, reenvia, corrige e cancela |
 | `POST` e `PATCH /team/members`, `POST .../:id/temp-password`, `/role`, `/deactivate`, `/reactivate` e `/two-factor/disable`, `DELETE .../:id/email-change` | cria com senha temporária, edita, define outra senha, muda o papel, desativa, reativa, desliga o 2FA e cancela a troca de e-mail |
 | `POST /team/attendance` e `/team/seats` | o "Eu também atendo" e a quantidade de vagas |
+| `POST /team/two-factor-requirement` | liga ou desliga a exigência do 2FA de um papel, com a senha |
+| `GET /ownership`, `POST /ownership/requests` e `.../:id/cancel`, `/accept` e `/decline` | a titularidade: quem é titular, o pedido aberto e a resposta. Todas devolvem a tela inteira |
 | `POST /auth/invite/preview`, `/accept`, `/accept-with-account`, `/accept-with-code`, `/decline` e `/request-new` | pelo link do convite: de quem é, aceitar com conta nova, com a senha ou com o código do 2FA, recusar e pedir outro |
 | `POST /webhooks/resend` | os avisos de entrega, com a assinatura conferida |
 
@@ -506,6 +508,20 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 - **Dados da conta:** nome, celular e e-mail valem em todas as clínicas da pessoa. A auditoria das outras registra a mudança sem dizer quem fez.
 - **Avisos e e-mails:** os textos estão em `team-texts.ts`.
 
+### Titularidade (`modules/team/ownership*.ts`)
+
+- **Quem pode:** todo dono vê a tela. Pedir é só de quem é titular, e cancelar, de quem pediu. Aceitar e recusar, de quem recebeu.
+- **Um pedido por vez:** o banco garante. As mudanças passam pela mesma trava das vagas, então aceitar e cancelar ao mesmo tempo não se atropelam: o segundo recebe `CONFLICT` ("Este pedido não está mais aberto.").
+- **Aceite:** o titular antigo sai e o novo entra na mesma transação. As permissões mudam no pedido seguinte de cada um.
+- **Limites:** 60 segundos entre dois pedidos à mesma pessoa, e 3 por hora, na memória do processo.
+- **Desativar ou mudar o papel** de quem ia receber cancela o pedido, com `automatic: true` na auditoria.
+
+### 2FA exigido pela clínica (`two-factor-requirement.service.ts`)
+
+- **Quando é pedido:** no login e ao abrir a página. O `Session.twoFactorDue` guarda isso, como o `openedAt` faz com os termos: quem está com o sistema aberto não é interrompido. Se a clínica deixa de exigir, a pendência some na hora.
+- **Senha antes do QR code:** a sessão traz `setupNeedsPassword` quando a página foi reaberta. Vale também para a equipe da plataforma. Sem a senha, a resposta é `INVALID_PASSWORD` e não conta como erro.
+- **Desligar o próprio 2FA** é recusado com `TWO_FACTOR_MANDATORY` enquanto alguma clínica da pessoa exigir.
+
 ### Limites do login
 
 - **Bloqueio:** 5 senhas erradas da mesma conta no mesmo IP, por 30 minutos. A resposta e o log trazem um código `BLQ-XXXX-XX`.
@@ -539,7 +555,8 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `account.*` | senha trocada ou redefinida; 2FA ligado ou desligado; códigos de recuperação renovados ou usados; nome ou celular mudado (`details.fields`, sem os valores); e-mail trocado (`email_changed`) ou devolvido pelo "não fui eu" (`email_restored`) | em todas |
 
 - **`legal.accepted`:** o aceite de um documento, com o tipo e a versão nos detalhes. Vai só para a clínica aberta.
-- **`team.*`:** convites, contas criadas, dados, papel, desativação, "Eu também atendo" e 2FA desligado, só na clínica aberta. O `clinic.seats_changed` traz as vagas de antes e de depois.
+- **`team.*`:** convites, contas criadas, dados, papel, desativação, "Eu também atendo", 2FA desligado e a exigência do 2FA de um papel, só na clínica aberta.
+- **`ownership.*`:** o pedido, o cancelamento, a recusa e o aceite da titularidade. O `clinic.seats_changed` traz as vagas de antes e de depois.
 - **`clinic.created`:** a clínica criada pelo cadastro, com as vagas e o fim do teste. Vai para a clínica e para a plataforma.
 - **Não são registrados:** o "Sair", o pedido do link de senha e menos de 5 senhas erradas sem entrada.
 - **O bloqueio é gravado depois da resposta:** a demora diria a quem tenta que a conta existe. Uma falha nele vai para o log, e o bloqueio continua valendo.
@@ -603,8 +620,8 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 997 testes em 78 arquivos.
-  - `modules/team/*.spec.ts`: cada ação da equipe e do convite pela API, com quem pode, as vagas, os limites, os avisos e a auditoria.
+- **Hoje:** 1033 testes em 83 arquivos.
+  - `modules/team/*.spec.ts`: cada ação da equipe e do convite pela API, com quem pode, as vagas, os limites, os avisos e a auditoria. A titularidade e a exigência do 2FA estão no `ownership.spec.ts`.
   - `modules/auth/*.spec.ts` e `modules/auth/two-factor/*.spec.ts`: o login inteiro pela API, com um banco falso em memória (`src/test/auth/`).
   - `modules/auth/account/*.spec.ts`: os dados pessoais, o tema e a troca de e-mail, com o que muda em outra aba no meio do pedido.
   - `modules/auth/signup/*.spec.ts`: o cadastro inteiro pela API, os limites, o e-mail que já tem conta e as regras do endereço e do fim do teste. O `signup.int-spec.ts` confere no banco duas confirmações ao mesmo tempo.
@@ -660,8 +677,8 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 185 testes em 22 arquivos.
-  - `modules/team/team.int-spec.ts`: o isolamento, as regras das tabelas e duas pessoas disputando a última vaga.
+- **Hoje:** 190 testes em 22 arquivos.
+  - `modules/team/team.int-spec.ts`: o isolamento, as regras das tabelas, duas pessoas disputando a última vaga e a titularidade aceita e cancelada ao mesmo tempo.
   - `modules/auth/auth.int-spec.ts`: o login no banco, com o papel da API: a sessão inteira, renovações e códigos do 2FA ao mesmo tempo, o link de senha, o isolamento das contas e as regras das tabelas.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.

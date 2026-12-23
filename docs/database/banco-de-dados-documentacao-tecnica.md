@@ -1,6 +1,6 @@
 # DaskClinic · documentação técnica do banco de dados
 
-> Atualizada em 22/12/2026. Cobre o PostgreSQL da DaskClinic: as conexões, os papéis, as extensões, as funções de apoio, as migrations e o banco de teste. O mapa das tabelas, das ligações e dos tipos de RLS continua no [`modelo-geral.md`](modelo-geral.md). Esta doc cresce com cada migration.
+> Atualizada em 23/12/2026. Cobre o PostgreSQL da DaskClinic: as conexões, os papéis, as extensões, as funções de apoio, as migrations e o banco de teste. O mapa das tabelas, das ligações e dos tipos de RLS continua no [`modelo-geral.md`](modelo-geral.md). Esta doc cresce com cada migration.
 
 ## 1. Visão geral
 
@@ -289,6 +289,8 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | Tabela | Tipo | O que guarda |
 |---|---|---|
 | `ClinicInvite` | C | um convite: o e-mail, o nome, o papel, o hash do link, a validade, os envios, quem convidou e como terminou |
+| `OwnershipTransfer` | C | um pedido de titularidade: de quem, para quem, a situação e as datas. Um aberto por clínica (índice parcial `OwnershipTransfer_one_open_per_clinic`) |
+| `TwoFactorRequirement` | CP | um papel que precisa do 2FA para entrar na clínica, quem ligou e quando |
 | `SeatChange` | CP | cada mudança na quantidade de vagas: de quanto para quanto, quem mudou e, quando foi a plataforma, o motivo |
 
 - **Vencido é calculado** pelo `expiresAt`: o `status` continua `PENDING`. Um convite recusado fica `CANCELED`, e a auditoria diz que foi recusa.
@@ -349,6 +351,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261225120000_signup_and_subscriptions` | a `PendingSignup` (tipo T), a `PriceTable` (tipo P), com a primeira tabela de preços, e a `Subscription` (tipo CP) (seção 7) |
 | `20261226120000_team_invites_and_seats` | a `ClinicInvite` (tipo C), a `SeatChange` (tipo CP) e quem pediu a troca na `EmailChangeRequest` (seção 7) |
 | `20261226130000_team_view_preference` | o tipo `ListView` e a coluna `teamView` na `User` |
+| `20261227120000_ownership_and_required_two_factor` | a `OwnershipTransfer` (tipo C), a `TwoFactorRequirement` (tipo CP) e o `Session.twoFactorDue` (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;
