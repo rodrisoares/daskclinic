@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Icon } from '@/components/icon';
-import { Button } from '@/components/ui/button';
+import { WriteButton } from '@/components/subscription/write-button';
 import { ErrorState } from '@/components/ui/screen-state';
 import { Segmented } from '@/components/ui/segmented';
 import { LoadingLabel, Skeleton } from '@/components/ui/skeleton';
@@ -204,15 +203,15 @@ function Team({ team, viewer }: { team: TeamView; viewer: TeamViewer }) {
             ? 'Você é titular da clínica: convida, cria, edita os dados e muda o papel de qualquer pessoa, inclusive de outros donos, e ajusta as permissões da recepção e dos profissionais.'
             : `Você é dono(a): convida, edita os dados, muda o papel, ajusta as permissões e desativa recepção e profissionais. Mexer em donos é só com quem é titular${viewer.holderName ? `, ${viewer.holderName}` : ''}.`}
         </p>
-        <Button
+        <WriteButton
+          icon="plus"
           className="max-md:h-12 max-md:w-full"
           onClick={() =>
             setAdding(({ round }) => ({ open: true, round: round + 1 }))
           }
         >
-          <Icon name="plus" strokeWidth={2} />
           Adicionar pessoa
-        </Button>
+        </WriteButton>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
         <span className="text-[13px] leading-[1.4] text-subtle">

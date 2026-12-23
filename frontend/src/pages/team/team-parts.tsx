@@ -1,14 +1,18 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { Icon } from '@/components/icon';
 import type { IconName } from '@/components/icon';
 import { SoonLink } from '@/components/soon-link';
-import { Button } from '@/components/ui/button';
+import {
+  WriteButton,
+  WriteSwitch,
+} from '@/components/subscription/write-button';
 import { Notice } from '@/components/ui/notice';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatusTag } from '@/components/ui/status-tag';
-import { Switch } from '@/components/ui/switch';
 import { formatMoney } from '@/lib/format/format';
+import { PLAN_PATH } from '@/lib/navigation/profile-menus';
 import type { ClinicRole } from '@/lib/session/session-api';
 import { lastAccessText, ROLE_IN_TEXT, shortDay } from '@/lib/team/people';
 import type { TeamPerson } from '@/lib/team/people';
@@ -143,9 +147,12 @@ export function TeamSummary({
           </dd>
           {link && (
             <dd>
-              <SoonLink className="text-[13px] font-medium max-md:inline-block max-md:py-1.5">
+              <Link
+                to={PLAN_PATH}
+                className="text-[13px] font-medium text-link underline hover:no-underline max-md:inline-block max-md:py-1.5"
+              >
                 {link}
-              </SoonLink>
+              </Link>
             </dd>
           )}
         </div>
@@ -196,7 +203,7 @@ export function TeamAttention({
                 : `de ${ROLE_IN_TEXT[person.role]}`}{' '}
               venceu em {shortDay(person.invite?.expiresAt ?? '', timeZone)}.
             </span>
-            <Button
+            <WriteButton
               variant="secondary"
               size="sm"
               className="max-md:h-11"
@@ -206,7 +213,7 @@ export function TeamAttention({
             >
               Enviar convite novo
               <span className="sr-only"> ({person.name})</span>
-            </Button>
+            </WriteButton>
           </li>
         ))}
       </ul>
@@ -268,7 +275,7 @@ export function RequireTwoFactor({
                     {rule ? 'Exigido' : 'Não exigido'}
                   </StatusTag>
                 </div>
-                <Switch
+                <WriteSwitch
                   on={rule !== undefined}
                   aria-label={`Exigir o 2FA: ${label}`}
                   onClick={() => onChange(role)}
@@ -385,7 +392,7 @@ export function AttendancePanel({
       description="Um dono que atende ganha agenda, grade e serviços, e ocupa uma vaga."
     >
       <div className="flex items-start gap-4">
-        <Switch
+        <WriteSwitch
           on={on}
           aria-label="Eu também atendo"
           onClick={onChange}

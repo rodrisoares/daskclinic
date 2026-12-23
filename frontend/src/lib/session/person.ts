@@ -96,6 +96,12 @@ export const joinNames = (names: readonly string[]): string =>
     ? names.join('')
     : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
 
+/** A clínica aberta, como a API a contou. */
+export const activeClinicOf = (
+  session: SessionView | null,
+): SessionClinic | undefined =>
+  session?.clinics.find(({ id }) => id === session.activeClinicId);
+
 /** A pessoa das telas, a partir do que a API contou. */
 export function toPerson(session: SessionView): Person {
   const { id, name, platformRole } = session.user;

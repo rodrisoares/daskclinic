@@ -13,6 +13,9 @@ export const buttonStyles = cva(
         danger:
           'bg-button-danger text-button-danger-foreground hover:brightness-90',
         link: 'text-link hover:underline',
+        /** Com cadeado: o clique explica por que não dá. */
+        locked:
+          'border border-surface-border bg-surface-raised-2 text-subtle aria-disabled:cursor-pointer aria-disabled:opacity-100',
       },
       size: {
         /** O botão das telas de entrada, da largura do cartão. */

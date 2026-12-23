@@ -5,8 +5,7 @@ import { z } from 'zod';
 import { FieldError } from '@/components/form/field';
 import { Form } from '@/components/form/form';
 import { PasswordField } from '@/components/form/text-fields';
-import { Icon } from '@/components/icon';
-import { Button } from '@/components/ui/button';
+import { WriteButton } from '@/components/subscription/write-button';
 import { Notice } from '@/components/ui/notice';
 import { UserAvatar } from '@/components/user-avatar';
 import { useNotify } from '@/hooks/use-notify';
@@ -16,6 +15,7 @@ import { ownershipApi } from '@/lib/ownership/ownership-api';
 import type { OwnershipCandidate } from '@/lib/ownership/ownership-api';
 import { useOwnershipAction } from '@/lib/ownership/use-ownership';
 import { firstNameOf, initialsOf } from '@/lib/session/person';
+import { useReadOnly } from '@/lib/subscription/read-only';
 import { StageCard } from './ownership-parts';
 
 const TEAM_PATH = '/app/administracao/usuarios';
@@ -30,6 +30,7 @@ export function ChooseOwner({ owners }: { owners: OwnershipCandidate[] }) {
   const id = useId();
   const run = useOwnershipAction();
   const notify = useNotify();
+  const { isReadOnly } = useReadOnly();
   const form = useZodForm(schema, {
     memberId: owners.length === 1 ? owners[0].id : '',
     password: '',
@@ -81,6 +82,7 @@ export function ChooseOwner({ owners }: { owners: OwnershipCandidate[] }) {
         >
           <fieldset
             role="radiogroup"
+            disabled={isReadOnly}
             aria-invalid={fieldState.error ? true : undefined}
             aria-describedby={fieldState.error ? `${id}-error` : undefined}
             className="flex min-w-0 flex-col gap-2"
@@ -133,7 +135,7 @@ export function ChooseOwner({ owners }: { owners: OwnershipCandidate[] }) {
               donos, vale ligar o 2FA em Meu perfil antes de aceitar.
             </Notice>
           )}
-          <fieldset className="flex min-w-0 flex-col">
+          <fieldset disabled={isReadOnly} className="flex min-w-0 flex-col">
             <legend className="mb-2 text-sm font-medium">
               2. Confirme que é você
             </legend>
@@ -145,16 +147,16 @@ export function ChooseOwner({ owners }: { owners: OwnershipCandidate[] }) {
               className="md:max-w-[360px]"
             />
           </fieldset>
-          <Button
+          <WriteButton
             type="submit"
+            icon="mail"
             loading={form.formState.isSubmitting}
             className="self-start max-md:h-auto max-md:min-h-12 max-md:w-full max-md:py-2 max-md:whitespace-normal"
           >
-            <Icon name="mail" strokeWidth={2} />
             {chosen
               ? `Enviar o pedido a ${firstNameOf(chosen.name)}`
               : 'Enviar o pedido'}
-          </Button>
+          </WriteButton>
         </Form>
       )}
     </StageCard>

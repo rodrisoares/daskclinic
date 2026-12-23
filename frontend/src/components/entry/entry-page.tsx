@@ -12,6 +12,7 @@ const WIDTHS = {
   md: 'max-w-[460px]',
   lg: 'max-w-[520px]',
   xl: 'max-w-[560px]',
+  blocked: 'max-w-[620px]',
   '2xl': 'max-w-[760px]',
 };
 

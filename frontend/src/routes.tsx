@@ -13,6 +13,7 @@ import { AcceptLegalPage } from '@/pages/entry/accept-legal-page';
 import { ChangePasswordPage } from '@/pages/entry/change-password-page';
 import { ChooseClinicPage } from '@/pages/entry/choose-clinic-page';
 import { CodePage } from '@/pages/entry/code-page';
+import { ClinicBlockedPage } from '@/pages/entry/clinic-blocked-page';
 import { ConfirmEmailPage } from '@/pages/entry/confirm-email-page';
 import { ForgotPasswordPage } from '@/pages/entry/forgot-password-page';
 import { HomeRedirect } from '@/pages/entry/home-redirect';
@@ -22,10 +23,12 @@ import { NotMePage } from '@/pages/entry/not-me-page';
 import { ResetPasswordPage } from '@/pages/entry/reset-password-page';
 import { SetupTwoFactorPage } from '@/pages/entry/setup-two-factor-page';
 import { SignupPage } from '@/pages/entry/signup-page';
+import { HomePage } from '@/pages/home/home-page';
 import { LegalDocumentPage } from '@/pages/legal/legal-document-page';
 import { NotificationsPage } from '@/pages/notifications/notifications-page';
 import { ProfilePage } from '@/pages/profile/profile-page';
 import { OwnershipPage } from '@/pages/ownership/ownership-page';
+import { PlanPage } from '@/pages/plan/plan-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { SiteRoute } from '@/pages/site/site-route';
 import { TeamPage } from '@/pages/team/team-page';
@@ -81,10 +84,13 @@ const routes: RouteObject[] = [
       { path: ENTRY.setupTwoFactor, element: <SetupTwoFactorPage /> },
       { path: ENTRY.chooseClinic, element: <ChooseClinicPage /> },
       { path: ENTRY.acceptLegal, element: <AcceptLegalPage /> },
+      { path: ENTRY.clinicBlocked, element: <ClinicBlockedPage /> },
       internalRoutes(CLINIC_ROOT, false, [
+        { path: 'inicio', element: <HomePage /> },
         { path: 'avisos', element: <NotificationsPage /> },
         { path: PROFILE_ROUTE, element: <ProfilePage /> },
         { path: 'administracao/usuarios', element: <TeamPage /> },
+        { path: 'administracao/plano', element: <PlanPage /> },
         { path: 'administracao/titularidade', element: <OwnershipPage /> },
       ]),
       internalRoutes(PLATFORM_ROOT, true, [

@@ -1,10 +1,12 @@
 import { useId } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '@/components/icon';
-import { Button } from '@/components/ui/button';
+import {
+  WriteButton,
+  WriteSwitch,
+} from '@/components/subscription/write-button';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { StatusTag } from '@/components/ui/status-tag';
-import { Switch } from '@/components/ui/switch';
 import {
   deactivatedText,
   inviteText,
@@ -116,7 +118,7 @@ function CardAction({
     );
   }
   return (
-    <Button
+    <WriteButton
       variant={tone === 'primary' ? 'primary' : 'secondary'}
       size="sm"
       className={tone === 'danger' ? 'text-error-text' : undefined}
@@ -129,7 +131,7 @@ function CardAction({
         <StatusTag className="px-1.5 py-0 text-[11px]">Em breve</StatusTag>
       )}
       <span className="sr-only"> ({person.name})</span>
-    </Button>
+    </WriteButton>
   );
 }
 
@@ -191,7 +193,7 @@ function PersonCard({
       </dl>
       {isMe && situation === 'active' && (
         <div className="flex items-start gap-2.5 rounded-lg border border-info-soft-border bg-info-soft px-3 py-2.5">
-          <Switch
+          <WriteSwitch
             on={person.alsoAttends}
             aria-label="Eu também atendo"
             onClick={onAttendance}

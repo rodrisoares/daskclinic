@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { z } from 'zod';
 import { Form } from '@/components/form/form';
 import { PasswordField } from '@/components/form/text-fields';
-import { Button } from '@/components/ui/button';
+import { WriteButton } from '@/components/subscription/write-button';
 import { StatusTag } from '@/components/ui/status-tag';
 import { useConfirm } from '@/hooks/use-confirm';
 import { useNotify } from '@/hooks/use-notify';
@@ -12,6 +12,7 @@ import { ownershipApi } from '@/lib/ownership/ownership-api';
 import type { OwnershipRequest } from '@/lib/ownership/ownership-api';
 import { useOwnershipAction } from '@/lib/ownership/use-ownership';
 import { ofClinic } from '@/lib/session/person';
+import { useReadOnly } from '@/lib/subscription/read-only';
 import { StageCard } from './ownership-parts';
 
 const schema = z.object({
@@ -28,6 +29,7 @@ export function ReceivedRequest({
 }) {
   const run = useOwnershipAction();
   const notify = useNotify();
+  const { isReadOnly } = useReadOnly();
   const { confirm, confirmation } = useConfirm();
   const [declining, setDeclining] = useState(false);
   const form = useZodForm(schema, { password: '' });
@@ -76,18 +78,24 @@ export function ReceivedRequest({
           }
         }}
       >
-        <PasswordField
-          control={form.control}
-          name="password"
-          label="Sua senha"
-          autoComplete="current-password"
-          className="md:max-w-[360px]"
-        />
+        <fieldset disabled={isReadOnly} className="min-w-0">
+          <PasswordField
+            control={form.control}
+            name="password"
+            label="Sua senha"
+            autoComplete="current-password"
+            className="md:max-w-[360px]"
+          />
+        </fieldset>
         <div className="flex flex-wrap gap-2.5 max-md:[&>button]:h-12 max-md:[&>button]:flex-1">
-          <Button type="submit" loading={isSubmitting} disabled={declining}>
+          <WriteButton
+            type="submit"
+            loading={isSubmitting}
+            disabled={declining}
+          >
             Aceitar a titularidade
-          </Button>
-          <Button
+          </WriteButton>
+          <WriteButton
             variant="secondary"
             className="text-error-text"
             loading={declining}
@@ -95,7 +103,7 @@ export function ReceivedRequest({
             onClick={() => void decline()}
           >
             Recusar
-          </Button>
+          </WriteButton>
         </div>
       </Form>
       {confirmation}

@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
-import { SoonLink } from '@/components/soon-link';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { Notice } from '@/components/ui/notice';
 import { StatusTag } from '@/components/ui/status-tag';
 import { useNow } from '@/hooks/use-now';
+import { PLAN_PATH } from '@/lib/navigation/profile-menus';
 import type { OwnershipView } from '@/lib/ownership/ownership-api';
 import { firstNameOf } from '@/lib/session/person';
 import { useSession } from '@/lib/session/session';
@@ -44,7 +44,9 @@ export function PassedOn({
         transferir a titularidade de novo.
       </p>
       <div className="flex flex-wrap gap-2.5">
-        <SoonLink className={link}>Ver Meu plano</SoonLink>
+        <Link to={PLAN_PATH} className={link}>
+          Ver Meu plano
+        </Link>
         <Link to="/app/administracao/usuarios" className={link}>
           Ver Usuários
         </Link>

@@ -11,6 +11,9 @@ export type ProfileKey =
 export const CLINIC_ROOT = '/app';
 export const PLATFORM_ROOT = '/plataforma';
 
+/** Administração › Meu plano. */
+export const PLAN_PATH = '/app/administracao/plano';
+
 const HELP: HelpLink[] = [
   { label: 'Central de ajuda', to: '/app/ajuda', icon: 'book' },
   { label: 'Meus chamados', to: '/app/ajuda/chamados', icon: 'message' },
@@ -97,7 +100,7 @@ export const PROFILE_MENUS: Record<ProfileKey, ProfileMenu> = {
         children: [
           { label: 'Usuários', to: '/app/administracao/usuarios' },
           { label: 'Auditoria', to: '/app/administracao/auditoria' },
-          { label: 'Meu plano', to: '/app/administracao/plano' },
+          { label: 'Meu plano', to: PLAN_PATH },
           {
             label: 'Transferir a titularidade',
             to: '/app/administracao/titularidade',

@@ -36,6 +36,9 @@ export function ChooseClinicPage() {
   const [required] = useState(pending === 'CHOOSE_CLINIC');
   const [choosing, setChoosing] = useState<string | null>(null);
   const [chosen, setChosen] = useState(false);
+  // Quem está numa clínica bloqueada vem aqui trocar.
+  const canChoose =
+    !pending || pending === 'CHOOSE_CLINIC' || pending === 'CLINIC_BLOCKED';
 
   if (
     !person ||
@@ -43,7 +46,7 @@ export function ChooseClinicPage() {
     // Quem entrou de novo em outra aba ainda precisa escolher, e é aqui.
     (switchedElsewhere && pending !== 'CHOOSE_CLINIC') ||
     person.clinics.length < 2 ||
-    (pending && pending !== 'CHOOSE_CLINIC') ||
+    !canChoose ||
     // A clínica foi escolhida em outra aba.
     (required && !pending && !choosing)
   ) {

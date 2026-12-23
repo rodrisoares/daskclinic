@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/icon';
-import { Button } from '@/components/ui/button';
+import { WriteButton } from '@/components/subscription/write-button';
 import { Notice } from '@/components/ui/notice';
 import { StatusTag } from '@/components/ui/status-tag';
 import { useNotify } from '@/hooks/use-notify';
@@ -106,14 +106,14 @@ export function SentRequest({
         <strong className="font-semibold">Até o aceite, nada muda.</strong> Você
         continua titular, com o plano e os donos nas suas mãos.
       </Notice>
-      <Button
+      <WriteButton
         variant="secondary"
         className="self-start text-error-text max-md:h-12 max-md:w-full"
         loading={canceling}
         onClick={() => void cancel()}
       >
         Cancelar o pedido
-      </Button>
+      </WriteButton>
       <div className="flex flex-col gap-2 rounded-xl border border-surface-border bg-surface-raised px-3.5 py-3">
         <h3 className="text-[13px] font-semibold">
           O que {first} recebe no sino

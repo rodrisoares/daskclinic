@@ -50,6 +50,13 @@ import type { Lock } from './login-locked';
 const codeOf = (error: unknown) =>
   error instanceof ApiError ? error.code : '';
 
+/** O convite mudou com a página aberta: a tela confere de novo. */
+const STALE_CODES = new Set([
+  'INVITE_EXPIRED',
+  'EMAIL_HAS_ACCOUNT',
+  'CLINIC_READ_ONLY',
+]);
+
 const isDead = (error: unknown) =>
   codeOf(error) === 'INVITE_INVALID' || codeOf(error) === 'VALIDATION_ERROR';
 
@@ -162,11 +169,25 @@ interface StepProps {
   decline: ReactNode;
 }
 
+/** A clínica está em somente leitura: por enquanto, só dá para recusar. */
+function LockedInvite() {
+  return (
+    <EntryHeading
+      icon="lock"
+      tone="warning"
+      title="A clínica não está aceitando convites agora"
+    >
+      Fale com quem convidou você.
+    </EntryHeading>
+  );
+}
+
 function ExpiredInvite({
   token,
   invite: { clinicName, inviterName, email, expiresAt, hasRequestedNew },
+  onStale,
   onDead,
-}: Pick<StepProps, 'token' | 'invite' | 'onDead'>) {
+}: Pick<StepProps, 'token' | 'invite' | 'onStale' | 'onDead'>) {
   const [asked, setAsked] = useState(hasRequestedNew);
   const [working, setWorking] = useState(false);
   const [failure, setFailure] = useState('');
@@ -178,6 +199,7 @@ function ExpiredInvite({
       setAsked(true);
     } catch (error) {
       if (isDead(error)) onDead();
+      else if (STALE_CODES.has(codeOf(error))) onStale();
       else setFailure(errorMessage(error));
     } finally {
       setWorking(false);
@@ -249,8 +271,7 @@ function CreateAccount({
             const code = codeOf(error);
             if (code === 'INVITE_INVALID') onDead();
             // Venceu com a página aberta, ou a conta nasceu em outra aba.
-            else if (code === 'INVITE_EXPIRED' || code === 'EMAIL_HAS_ACCOUNT')
-              onStale();
+            else if (STALE_CODES.has(code)) onStale();
             else if (code === 'LEGAL_VERSION_OUTDATED') {
               form.setValue('accepted', false);
               form.setError(
@@ -351,7 +372,7 @@ function UseAccount({
     const code = codeOf(error);
     const details = loginDetails(error);
     if (code === 'INVITE_INVALID') return onDead();
-    if (code === 'INVITE_EXPIRED') return onStale();
+    if (STALE_CODES.has(code)) return onStale();
     if (code === 'LEGAL_VERSION_OUTDATED') {
       form.setValue('accepted', false);
       form.setError(
@@ -583,7 +604,7 @@ function InviteWithToken({ token }: { token: string }) {
             } catch (error) {
               if (codeOf(error) === 'INVITE_INVALID') return onDead();
               if (
-                codeOf(error) === 'INVITE_EXPIRED' ||
+                STALE_CODES.has(codeOf(error)) ||
                 codeOf(error) === 'LEGAL_VERSION_OUTDATED'
               ) {
                 setTicket(null);
@@ -617,8 +638,13 @@ function InviteWithToken({ token }: { token: string }) {
     return (
       <>
         <InviteBox invite={invite} />
-        {invite.isExpired ? (
-          <ExpiredInvite {...{ token, invite, onDead }} />
+        {invite.isClinicLocked ? (
+          <>
+            <LockedInvite />
+            {props.decline}
+          </>
+        ) : invite.isExpired ? (
+          <ExpiredInvite {...{ token, invite, onStale, onDead }} />
         ) : invite.hasAccount ? (
           <UseAccount {...props} onTicket={setTicket} />
         ) : (

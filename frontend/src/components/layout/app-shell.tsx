@@ -9,6 +9,8 @@ import { useFollowAccountTheme } from '@/lib/account/use-account-theme';
 import { useCurrentPage } from '@/lib/navigation/use-current-page';
 import { useLiveNotifications } from '@/lib/notifications/use-live-notifications';
 import { usePerson, useSession } from '@/lib/session/session';
+import { ReadOnlyBanner } from '@/components/subscription/read-only-banner';
+import { ReadOnlyProvider } from '@/components/subscription/read-only-provider';
 import { MobileHeader } from './mobile-header';
 import { MobileNav } from './mobile-nav';
 import { Sidebar } from './sidebar';
@@ -61,13 +63,16 @@ export function AppShell() {
         ) : (
           <MobileHeader title={title} menu={menu} person={person} />
         )}
+        <ReadOnlyBanner />
         <main
           id="conteudo"
           tabIndex={-1}
           className="flex flex-1 flex-col px-3.5 pt-3 pb-[84px] outline-none md:p-6"
         >
           {/* Cada clínica começa com a tela limpa. */}
-          <Outlet key={clinic?.id} />
+          <ReadOnlyProvider key={clinic?.id}>
+            <Outlet />
+          </ReadOnlyProvider>
         </main>
         {!isDesktop && <MobileNav menu={menu} current={current} />}
       </div>

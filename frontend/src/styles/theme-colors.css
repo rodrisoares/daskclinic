@@ -171,6 +171,8 @@
   --toast-action: #90caf9;
   --toast-success: #66bb6a;
   --toast-error: #ff8a80;
+  --banner-readonly-bg: #fde7c8;
+  --banner-readonly-text: #7a3e00;
   --promo-start: #0b3c8c;
   --promo-middle: #0d47a1;
   --promo-end: #1565c0;
@@ -348,6 +350,8 @@
   --toast-action: #5fe0ff;
   --toast-success: #66bb6a;
   --toast-error: #ff8a80;
+  --banner-readonly-bg: #4a3216;
+  --banner-readonly-text: #fdddb0;
   --promo-start: #0b3c8c;
   --promo-middle: #0d47a1;
   --promo-end: #1565c0;
@@ -500,6 +504,8 @@
   --color-toast-success: var(--toast-success);
   --color-toast-error: var(--toast-error);
   --shadow-switch: var(--switch-shadow);
+  --color-banner-readonly-bg: var(--banner-readonly-bg);
+  --color-banner-readonly-text: var(--banner-readonly-text);
   --color-promo-start: var(--promo-start);
   --color-promo-middle: var(--promo-middle);
   --color-promo-end: var(--promo-end);

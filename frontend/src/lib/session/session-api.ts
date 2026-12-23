@@ -7,7 +7,15 @@ export type AccountTheme = 'LIGHT' | 'DARK';
 export type ListView = 'CARDS' | 'TABLE';
 export type PlatformRole = 'SUPER_ADMIN' | 'ATTENDANT';
 export type PendingStep =
-  'CHANGE_PASSWORD' | 'SETUP_TWO_FACTOR' | 'CHOOSE_CLINIC' | 'ACCEPT_LEGAL';
+  | 'CHANGE_PASSWORD'
+  | 'SETUP_TWO_FACTOR'
+  | 'CHOOSE_CLINIC'
+  | 'CLINIC_BLOCKED'
+  | 'ACCEPT_LEGAL';
+
+/** A situação da assinatura da clínica, ou o bloqueio, que vale mais. */
+export type ClinicSituation =
+  'TRIAL' | 'ACTIVE' | 'PAST_DUE' | 'READ_ONLY' | 'CANCELED' | 'BLOCKED';
 
 export interface SessionClinic {
   id: string;
@@ -22,6 +30,7 @@ export interface SessionClinic {
   joinedAt: string;
   /** Desde quando ela exige o 2FA do papel da pessoa. */
   twoFactorRequiredSince: string | null;
+  situation: ClinicSituation;
 }
 
 /** Quem entrou, como a API conta. */
@@ -45,6 +54,8 @@ export interface SessionView {
   /** Falta o 2FA, e a página foi aberta de novo: a API pede a senha. */
   setupNeedsPassword: boolean;
   tempPassword: { expiresAt: string | null; setByName: string | null } | null;
+  /** Só com a clínica aberta bloqueada. */
+  blocked: { since: string; holderName: string | null } | null;
   clinics: SessionClinic[];
   activeClinicId: string | null;
   permissions: Record<string, string> | null;
@@ -149,6 +160,8 @@ export interface InvitePreview {
   expiresAt: string;
   isExpired: boolean;
   hasRequestedNew: boolean;
+  /** A clínica está parada: dá para recusar, mas não para aceitar. */
+  isClinicLocked: boolean;
   /** Já há uma conta com este e-mail. */
   hasAccount: boolean;
   /** As versões em vigor dos Termos e da Política. */

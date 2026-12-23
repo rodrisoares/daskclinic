@@ -40,6 +40,7 @@ beforeEach(() => {
     expiresAt: '2026-12-15T15:00:00.000Z',
     isExpired: false,
     hasRequestedNew: false,
+    isClinicLocked: false,
     hasAccount: false,
     legalVersionIds: ['v1', 'v2'],
   };
@@ -267,5 +268,41 @@ describe('o link', () => {
     server.use(http.post(apiUrl('/auth/invite/preview'), invalid));
     renderApp(LINK);
     expect(await heading('Este convite não vale mais')).toBeVisible();
+  });
+});
+
+describe('a clínica em somente leitura', () => {
+  const LOCKED = 'A clínica não está aceitando convites agora';
+
+  it('só deixa recusar, mesmo com o convite vencido', async () => {
+    invite = { ...invite, isClinicLocked: true, isExpired: true };
+    answer('decline', done);
+    const { user } = renderApp(LINK);
+    await heading(LOCKED);
+    expect(screen.getByText('Fale com quem convidou você.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Criar|Pedir/ })).toBeNull();
+    await click(user, 'button', /recusar o convite/);
+    expect(await heading('Convite recusado')).toBeVisible();
+  });
+
+  it('parou com a página aberta', async () => {
+    answer('accept', () => {
+      invite = { ...invite, isClinicLocked: true };
+      return apiErrorResponse(403, 'CLINIC_READ_ONLY', 'Só leitura.');
+    });
+    // A recusa faz a página conferir se há alguém no sistema.
+    server.use(
+      http.get(apiUrl('/auth/session'), () =>
+        apiErrorResponse(401, 'UNAUTHORIZED', 'Entre de novo.'),
+      ),
+      http.post(apiUrl('/auth/refresh'), () =>
+        apiErrorResponse(401, 'SESSION_ENDED', 'Entre de novo.'),
+      ),
+    );
+    const { user } = renderApp(LINK, { session: null });
+    await user.type(await screen.findByLabelText('Crie uma senha'), PASSWORD);
+    await click(user, 'checkbox', /Li e aceito/);
+    await click(user, 'button', /Criar conta e entrar/);
+    expect(await heading(LOCKED)).toBeVisible();
   });
 });

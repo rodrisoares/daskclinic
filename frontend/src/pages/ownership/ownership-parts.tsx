@@ -7,6 +7,7 @@ import { StatusTag } from '@/components/ui/status-tag';
 import { UserAvatar } from '@/components/user-avatar';
 import { useNow } from '@/hooks/use-now';
 import { formatMoney } from '@/lib/format/format';
+import { CYCLE_NAMES } from '@/lib/plan/plan-prices';
 import type { OwnershipView } from '@/lib/ownership/ownership-api';
 import { firstNameOf, initialsOf, ofClinic } from '@/lib/session/person';
 import { dateText } from '@/lib/team/people';
@@ -103,12 +104,6 @@ export function NotHolder() {
   return <Notice>Só quem é titular passa a titularidade.</Notice>;
 }
 
-const CYCLES = {
-  MONTHLY: 'mensal',
-  SEMIANNUAL: 'semestral',
-  ANNUAL: 'anual',
-};
-
 function List({
   title,
   className,
@@ -167,7 +162,7 @@ export function WhatChanges({
         </li>
         <li>Os dados de cobrança seguem os mesmos até o novo titular mudar.</li>
         <li>
-          O ciclo {CYCLES[plan.cycle]} e o valor de{' '}
+          O ciclo {CYCLE_NAMES[plan.cycle]} e o valor de{' '}
           {formatMoney(plan.monthlyCents)} por mês.
         </li>
         <li>Pacientes, agenda, configurações, equipe e todo o histórico.</li>

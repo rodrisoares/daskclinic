@@ -17,6 +17,7 @@ export const ENTRY = {
   setupTwoFactor: '/configurar-verificacao',
   chooseClinic: '/escolher-clinica',
   acceptLegal: '/aceitar-termos',
+  clinicBlocked: '/clinica-bloqueada',
 } as const;
 
 /** As vagas escolhidas no simulador do site, no endereço do cadastro. */
@@ -31,4 +32,5 @@ export const PENDING_PATHS: Record<PendingStep, string> = {
   SETUP_TWO_FACTOR: ENTRY.setupTwoFactor,
   CHOOSE_CLINIC: ENTRY.chooseClinic,
   ACCEPT_LEGAL: ENTRY.acceptLegal,
+  CLINIC_BLOCKED: ENTRY.clinicBlocked,
 };

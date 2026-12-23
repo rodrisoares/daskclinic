@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { DataTable } from '@/components/data-table/data-table';
 import type { Column } from '@/components/data-table/columns';
 import { Icon } from '@/components/icon';
-import { Button } from '@/components/ui/button';
+import { WriteButton } from '@/components/subscription/write-button';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { Segmented } from '@/components/ui/segmented';
 import {
@@ -182,7 +182,7 @@ export function TeamTable({
                     {label}
                   </Link>
                 ) : (
-                  <Button
+                  <WriteButton
                     key={id}
                     variant="link"
                     size="sm"
@@ -196,7 +196,7 @@ export function TeamTable({
                     {label}
                     {soon && ' (em breve)'}
                     <span className="sr-only"> ({person.name})</span>
-                  </Button>
+                  </WriteButton>
                 ),
               )}
             {lock && (

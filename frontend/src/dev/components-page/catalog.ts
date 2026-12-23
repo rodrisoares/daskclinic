@@ -7,6 +7,7 @@ import { FieldsSection } from './fields-section';
 import { NoticesSection } from './notices-section';
 import { NotificationsSection } from './notifications-section';
 import { StatesSection } from './states-section';
+import { SubscriptionSection } from './subscription-section';
 import { TableSection } from './table-section';
 import { TagsSection } from './tags-section';
 import { WindowsSection } from './windows-section';
@@ -76,6 +77,13 @@ export const CATALOG: CatalogEntry[] = [
     ],
     dark: ['vf-r11b-login'],
     Component: EntrySection,
+  },
+  {
+    id: 'assinatura',
+    title: 'Assinatura e cadeados',
+    light: ['vf-r7b-avisos-assinatura'],
+    dark: [],
+    Component: SubscriptionSection,
   },
   {
     id: 'tabela',

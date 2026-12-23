@@ -53,5 +53,14 @@ export function cyclePrices(table: PriceTable, seats: number): CyclePrice[] {
   ];
 }
 
+export type BillingCycle = CyclePrice['cycle'];
+
+/** O ciclo no meio de uma frase: "no ciclo mensal". */
+export const CYCLE_NAMES: Record<BillingCycle, string> = {
+  MONTHLY: 'mensal',
+  SEMIANNUAL: 'semestral',
+  ANNUAL: 'anual',
+};
+
 export const seatsText = (seats: number) =>
   `${seats} ${seats === 1 ? 'vaga' : 'vagas'}`;

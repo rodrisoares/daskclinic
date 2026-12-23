@@ -33,7 +33,7 @@ export const dayOf = (clock: string) => clock.slice(0, 10);
 const timeOf = (clock: string) => clock.slice(11);
 
 /** Outro dia do calendário. */
-function addDays(day: string, days: number): string {
+export function addDays(day: string, days: number): string {
   return new Date(Date.parse(`${day}T00:00Z`) + days * DAY)
     .toISOString()
     .slice(0, 10);
@@ -56,7 +56,7 @@ function shortDate(day: string, today: string): string {
 }
 
 /** "quarta, 09/12" */
-const weekdayDate = (day: string, today: string) =>
+export const weekdayDate = (day: string, today: string) =>
   `${WEEKDAYS[new Date(`${day}T00:00Z`).getUTCDay()]}, ${shortDate(day, today)}`;
 
 const capitalize = (text: string) =>

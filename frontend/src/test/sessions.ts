@@ -11,6 +11,7 @@ const clinic = (over: Partial<SessionClinic> = {}): SessionClinic => ({
   lastAccessAt: null,
   joinedAt: '2026-03-02T15:00:00.000Z',
   twoFactorRequiredSince: null,
+  situation: 'ACTIVE',
   ...over,
 });
 
@@ -41,6 +42,7 @@ function session(
     pending: null,
     setupNeedsPassword: false,
     tempPassword: null,
+    blocked: null,
     activeClinicId: clinics[0]?.id ?? null,
     permissions: {},
     csrfToken: `csrf-${id}`,

@@ -80,13 +80,15 @@ function renewSession(): Promise<void> {
   return renewing;
 }
 
-/** As recusas de quem entrou, mas tem outro passo antes. */
+/** As recusas que mostram que a sessão desta aba está velha. */
 const STALE_CODES: ReadonlySet<string> = new Set([
   'CSRF_INVALID',
   'PASSWORD_CHANGE_REQUIRED',
   'TWO_FACTOR_SETUP_REQUIRED',
   'CLINIC_REQUIRED',
   'LEGAL_ACCEPTANCE_REQUIRED',
+  'CLINIC_BLOCKED',
+  'CLINIC_READ_ONLY',
 ]);
 
 /** Repete o pedido uma vez, quando só o acesso de 15 minutos venceu. */
