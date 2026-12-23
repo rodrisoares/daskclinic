@@ -165,6 +165,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 - `isActive`, `deactivatedAt`, `deactivatedById`. Desativar corta o acesso na hora (RN-ACE-08).
 - `joinedAt`, `lastAccessAt` (último acesso nesta clínica, para a lista da equipe)
 - `checklistDoneItems` e `checklistDismissedAt` (primeiros passos, RF-PLT-12)
+- `trialNoticeDismissedUntil`: até quando a pessoa dispensou o quadro do teste (RF-PLT-07)
 - O perfil profissional (foto, conselho, cor, grade e serviços) é uma tabela 1:1 com o vínculo, no Grupo 2.
 
 **`MemberPermissionOverride`** · tipo C. Os ajustes de permissão de uma pessoa (RF-ACE-11, RN-ACE-18, decididos em 17/12/2026): `memberId`, `permissionKey` (uma linha da matriz 3.3), `level` (um dos níveis daquela linha), `updatedById`, `updatedAt`. Único por (`memberId`, `permissionKey`).
@@ -207,8 +208,10 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 - `billingDocumentType`, `billingDocument`, `billingEmail` (dados de cobrança, RF-PLT-14)
 - `cancelRequestedAt`, `cancelReason`, `cancelReasonText`, `cancelEffectiveAt`, `canceledById`, `purgeAt` (90 dias depois, RN-PLT-09)
 - `provider` (`MANUAL`; outro quando houver a integração, RF-PLT-08), `providerRef`
-- Primeira versão criada: `status`, `priceTableId`, `cycle`, `seats`, as datas do teste e as do período. As outras colunas entram com a cobrança, o cancelamento e a cota de fotos.
+- Criadas até agora: `status`, `priceTableId`, `cycle`, `seats`, as datas do teste e as do período, `pastDueSince`, `readOnlySince`, `cancelEffectiveAt` e `purgeAt`. As outras colunas entram com a cobrança, o cancelamento e a cota de fotos.
 - O desconto da clínica e o cupom ficam no Grupo 5 e são lidos na hora de gerar a fatura.
+
+**`SubscriptionNotice`** · tipo C. Os avisos da assinatura já enviados, para nenhum sair duas vezes (23/12/2026): `kind` (`TRIAL_3_DAYS` | `TRIAL_1_DAY` | `READ_ONLY`), `reference` (o prazo a que o aviso se refere), `createdAt`. Único por (`clinicId`, `kind`, `reference`).
 
 **`SeatChange`** · tipo CP. O histórico de cada mudança de vagas. A cobrança precisa dele: a vaga criada no meio do ciclo é cobrada pelo mês cheio, e uma vaga retirada e criada de novo no mesmo ciclo é cobrada uma vez só (RN-PLT-10).
 - `fromSeats`, `toSeats`, `source` (`OWNER` | `PLATFORM`), `changedById`, `reason` (obrigatório quando é a plataforma), `createdAt`
@@ -1007,7 +1010,7 @@ A **eliminação** 90 dias depois do cancelamento (RF-PLT-10) é uma tarefa agen
 ### Saúde do sistema e limites
 
 Vêm do DaskFinances, todas do tipo PO, menos o `RateLimitHit`:
-- `CronExecution`: as tarefas agendadas;
+- `CronExecution`: as tarefas agendadas. Única por (`name`, `scheduledFor`), o que faz cada horário rodar uma vez só. Criada em 23/12/2026;
 - `SystemHealthEvent` e `AdminAlert`: a situação e os alertas;
 - `ErrorLog`, `ErrorLogHourly` e `ErrorLogUser`: os erros inesperados da API (5xx), agrupados por método, rota, status e mensagem, com a contagem por hora e por pessoa atingida (com a clínica). Criadas em 21/12/2026; os campos estão na `banco-de-dados-documentacao-tecnica.md`, seção 7. O erro de tela do front entra no mesmo registro, com o cliente da API do front;
 - `EmailLog` e `EmailSuppression`: os envios de e-mail;

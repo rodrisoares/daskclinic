@@ -239,6 +239,7 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
     - anual: R$ 719,10 (12 × R$ 79,90, menos 25%), mais R$ 274,80 por vaga adicional.
   - Exemplo: no anual, uma clínica com 3 vagas paga R$ 719,10 + 2 × R$ 274,80 = R$ 1.268,70.
 - **RF-PLT-16 [E]** Prévia do custo: ao mudar a quantidade de vagas, o sistema mostra quanto a fatura muda e a partir de quando, lembrando que a vaga nova é cobrada pelo mês cheio e que a redução vale só no ciclo seguinte (RN-PLT-10).
+  - Mudar as vagas não pede a senha. A quantidade cai na hora, e o preço, no ciclo seguinte (decidido em 23/12/2026).
 - **RF-PLT-17 [D]** Contratar adicionais em "Meu plano" (RN-PLT-03), quando existirem. O primeiro é o espaço extra para fotos (RN-PLT-15), decidido em 17/12/2026:
   - o quadro "Espaço para fotos" de "Meu plano" ganha o botão "Mais espaço";
   - ele abre uma janela para escolher quantos blocos, com a prévia de quanto a fatura muda e a partir de quando, como em "Mudar quantidade" das vagas (RF-PLT-16);
@@ -256,6 +257,8 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - o super admin registra o pagamento à mão;
   - na fatura, o botão "Já paguei" abre um chamado de suporte do tipo financeiro, com o comprovante anexado. Com o comprovante enviado, a clínica não entra em "somente leitura" enquanto o suporte confere, por até 2 dias úteis.
 - **RF-PLT-07 [E]** Avisos de cobrança por e-mail e dentro do sistema: fatura gerada, vencendo, vencida, início da tolerância e entrada em "somente leitura". Na tela inicial do dono, o aviso pode ser dispensado até o vencimento; depois de vencida a fatura, ele fica fixo até o pagamento.
+  - **Avisos do teste e da trava** (decididos em 23/12/2026): faltando 3 dias, faltando 1 dia e na manhã seguinte ao fim, às 8h no fuso da clínica. O fim da tolerância usa o mesmo aviso do fim do teste. No sino, para todos os donos; por e-mail, só para quem é titular. Se o servidor estava desligado, o aviso sai quando ele voltar, no mesmo dia.
+  - **Quadro no Início dos donos:** com a linha do tempo da assinatura. O do teste aparece só nos últimos 3 dias, e cada pessoa pode dispensar o seu: ele vira uma linha, com "Mostrar o aviso". Acabado o teste, o quadro volta e fica fixo, como o do atraso, o da somente leitura e o do cancelamento.
 - **RF-PLT-08 [D]** Integração com um serviço de cobrança (Asaas ou outro), com PIX, boleto e cartão recorrente.
 - **RF-PLT-09 [I]** Exportação completa dos dados da clínica (pacientes, fichas, fotos, agenda e financeiro), feita pelo titular.
 - **RF-PLT-10 [I]** Eliminação automática dos dados de uma clínica cancelada depois de 90 dias, com avisos por e-mail ao titular antes da data.
@@ -287,12 +290,20 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
 - **RN-PLT-03:** adicionais pagos à parte: espaço extra para fotos (RN-PLT-15), nota fiscal de serviço e assistente de IA, quando existirem.
 - **RN-PLT-04:** se o teste termina sem pagamento, a clínica vai **direto** para "somente leitura". A tolerância não vale para quem está em teste.
 - **RN-PLT-05:** um cliente pagante com fatura vencida tem **7 dias de tolerância**. Depois disso, a clínica vai para "somente leitura".
+  - O teste e a tolerância travam na hora exata, às 23:59 do 7º dia, no fuso da clínica (decidido em 23/12/2026).
 - **RN-PLT-06:** em "somente leitura", a equipe vê tudo, mas não cria nem altera nada. A exceção são os chamados de suporte, que continuam funcionando (RN-SUP-02). O link público mostra que a agenda online está indisponível.
   - A recepção e o profissional veem uma faixa sem valores nem datas da fatura ("a clínica está em somente leitura; fale com o dono"). Os botões de criar aparecem com cadeado. Os avisos de cobrança continuam só para o dono.
   - Continuam liberados, além dos chamados: o contato com pacientes pelo WhatsApp (inclusive os parabéns), o envio dos pedidos de confirmação dos horários já marcados e o registro da resposta da paciente, e a segurança da própria conta (senha, 2FA e sessões). Nada disso cria dados novos na clínica.
   - As Configurações e a Administração ficam travadas. Só "Meu plano" continua funcionando, para pagar ou reativar. Ali, o titular também pode diminuir as vagas para pagar menos, e o próprio diálogo pergunta quem perde a agenda ou qual convite é cancelado. Usuários continua travado (decidido em 15/12/2026).
+  - **Decidido em 23/12/2026:**
+    - a faixa aparece em todas as telas também para os donos, com o link "Ver Meu plano". No Início deles, fica só o quadro;
+    - o Meu perfil funciona inteiro;
+    - um convite não pode ser aceito ("A clínica não está aceitando convites agora. Fale com quem convidou você."), mas pode ser recusado. O prazo de 7 dias dele não muda;
+    - a titularidade fica só para ver;
+    - na clínica cancelada, as vagas também ficam só para ver.
   - No link público, a agenda não aceita pedidos novos nem remarcações, e os horários já marcados continuam. A paciente ainda confirma ou cancela o horário pelo link do agendamento, e a clínica é avisada.
 - **RN-PLT-07:** registrado o pagamento, a clínica volta ao normal na hora, com todos os dados preservados.
+- **Clínica bloqueada** (decidido em 23/12/2026): quem está com o sistema aberto sai na hora. Quem é titular lê que o motivo foi por e-mail; a equipe lê desde quando, e que o motivo foi enviado a quem é titular, com o nome. O botão de abrir chamado é para todos.
 - **RN-PLT-08:** os dados nunca são apagados por falta de pagamento enquanto a clínica não estiver cancelada.
 - **RN-PLT-09:** a clínica cancelada fica 90 dias em "somente leitura", e nesse prazo o titular pode exportar tudo. Se pagar, volta ao normal. Depois dos 90 dias, os dados são eliminados de vez, exceto o que a DaskClinic precisa guardar por obrigação legal, como as faturas da própria assinatura. Assim, a LGPD é cumprida ao fim do contrato. Durante os 90 dias, o dono vê e exporta tudo e pode reativar a assinatura; o link público sai do ar.
 - **RN-PLT-10:** uma vaga criada no meio do ciclo é cobrada pelo **mês cheio**: a próxima fatura inclui o valor integral dela no ciclo em que foi criada, além do ciclo seguinte, mesmo que ninguém a ocupe ainda. Diminuir a quantidade vale a partir do ciclo seguinte e não gera devolução. Se uma vaga for retirada e criada de novo no mesmo ciclo, ela é cobrada uma vez só. Nos ciclos semestral e anual, a próxima fatura cobra os meses que faltam até o fim do ciclo, contando o mês da criação como cheio, sem desconto, porque o desconto do ciclo vale só para o valor base (RF-PLT-15). A redução vale na renovação.

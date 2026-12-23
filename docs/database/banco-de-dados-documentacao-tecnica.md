@@ -250,7 +250,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `EmailChangeRequest` | U | uma troca do e-mail de acesso: o antigo, o novo, o hash do código, as tentativas, de onde foi confirmada e o link "não fui eu" |
 | `UserTwoFactor` | U | o segredo do 2FA cifrado, o último código usado e os hashes dos códigos de recuperação |
 | `Session` | U | um aparelho conectado: o hash do token de renovação, a validade, a clínica ativa e como terminou |
-| `Clinic` | CP | a clínica. A coluna do dono é o próprio `id` |
+| `Clinic` | CP | a clínica, com o bloqueio (quando, por quê e quem). A coluna do dono é o próprio `id` |
 | `ClinicMember` | CP | o vínculo de uma pessoa com uma clínica: papel, titular, "Eu também atendo" e se está ativo |
 | `EmailLog` | PO | cada e-mail enviado, sem o conteúdo: para quem, modelo, situação e as datas de entrega |
 | `EmailSuppression` | PO | os endereços que não recebem mais e-mail, com o motivo |
@@ -278,11 +278,15 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 |---|---|---|
 | `PendingSignup` | T | um cadastro à espera da confirmação do e-mail: os dados, os hashes do código e do link, os prazos e as versões aceitas |
 | `PriceTable` | P | uma versão da tabela de preços, em centavos por mês, com os descontos dos ciclos e desde quando vale |
-| `Subscription` | CP | a assinatura da clínica, uma por clínica: a situação, a tabela de preços, o ciclo, as vagas e as datas do teste |
+| `Subscription` | CP | a assinatura da clínica, uma por clínica: a situação, a tabela de preços, o ciclo, as vagas e as datas do teste, do atraso, da somente leitura e do cancelamento |
+| `SubscriptionNotice` | C | um aviso da assinatura já enviado: o tipo e o prazo a que ele se refere. A chave única evita o repetido |
 
 - **`PendingSignup` se apaga:** ao confirmar, ou quando o link passa das 24 horas. Os prazos dos envios ficam na memória da API.
 - **A primeira tabela de preços** vem na migration, para o cadastro funcionar num banco vazio.
 - **Regras no banco:** e-mail em minúsculas, pelo menos 1 vaga, e uma assinatura em teste sempre com o começo e o fim.
+- **Cada situação com a sua data** (`Subscription_situation_dates`): o atraso exige o começo dele; a somente leitura, e só ela, tem o `readOnlySince`; e a cancelada exige o fim e o dia em que os dados se apagam.
+- **Bloqueio inteiro ou nenhum** (`Clinic_blocked`): a data, o motivo e quem bloqueou andam juntos.
+- **No `ClinicMember`,** `trialNoticeDismissedUntil` diz até quando a pessoa dispensou o quadro do teste.
 
 ### Equipe e vagas
 
@@ -325,6 +329,12 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **Na `Session`,** `deviceIdHash` é o hash do cookie do navegador; `notMeTokenHash` e `notMeExpiresAt` são do link "não fui eu".
 - **Na `User`,** `passwordLockedAt` marca a senha bloqueada pelo "não fui eu". Criar outra a limpa.
 
+### Tarefas agendadas
+
+| Tabela | Tipo | O que guarda |
+|---|---|---|
+| `CronExecution` | PO | cada vez que uma tarefa rodou: o nome, o horário marcado, a situação, o começo, o fim, os números e o erro. Única por nome e horário |
+
 ### Segurança HTTP
 
 | Tabela | Tipo | O que guarda | Chave |
@@ -332,7 +342,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `RateLimitHit` | T | as recusas por excesso de tentativas (429): hora (UTC), regra, método, rota declarada, quem foi recusado (`ip:<endereço>` ou `user:<id>`), a contagem e a última vez | `hour` + `rule` + `method` + `route` + `subject` |
 | `CspViolation` | PO | os bloqueios da CSP nas nossas páginas: página, diretiva, o que foi bloqueado, o modo (`enforce` ou `report`), o lugar no código, a contagem e as datas | `id`; único no `fingerprint` (SHA-256 da página, da diretiva, do bloqueio e do modo) |
 
-- **`RateLimitHit` é do tipo T** porque as recusas acontecem antes do login. Ela não guarda e-mail nem o caminho pedido. O IP é dado pessoal: a limpeza das linhas antigas entra com as tarefas agendadas.
+- **`RateLimitHit` é do tipo T** porque as recusas acontecem antes do login. Ela não guarda e-mail nem o caminho pedido. O IP é dado pessoal: uma tarefa apaga as linhas com mais de 90 dias, e faz o mesmo no `CspViolation`.
 - **Índices:** quem foi recusado com a hora decrescente, no `RateLimitHit`; `lastSeenAt` decrescente, no `CspViolation`.
 
 ## 8. Migrations
@@ -352,6 +362,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261226120000_team_invites_and_seats` | a `ClinicInvite` (tipo C), a `SeatChange` (tipo CP) e quem pediu a troca na `EmailChangeRequest` (seção 7) |
 | `20261226130000_team_view_preference` | o tipo `ListView` e a coluna `teamView` na `User` |
 | `20261227120000_ownership_and_required_two_factor` | a `OwnershipTransfer` (tipo C), a `TwoFactorRequirement` (tipo CP) e o `Session.twoFactorDue` (seção 7) |
+| `20261228120000_subscription_situation` | o bloqueio na `Clinic`, as datas da situação na `Subscription`, a `SubscriptionNotice` (tipo C) e a `CronExecution` (tipo PO) (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;

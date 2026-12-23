@@ -127,6 +127,12 @@ A senha de todas é `Modelo#2026`.
 | `beatriz.melo@exemplo.com` | profissional da Clínica Modelo | vai direto ao Início |
 | `marina.castro@exemplo.com` | titular do Instituto Aurora, sem dados | aceita o Contrato de tratamento de dados novo |
 | `marina.torres@exemplo.com` | profissional desativada da Clínica Modelo | não entra em nenhuma clínica, até ser reativada em Usuários |
+| `renata.dias@exemplo.com` | titular do Espaço Bella Pele, com o pagamento atrasado há 3 dias | vê no Início o aviso do atraso, e tudo funciona |
+| `sofia.martins@exemplo.com` | titular da Clínica Serena, em somente leitura | vê tudo, mas só muda as vagas, em Meu plano |
+| `diego.nunes@exemplo.com` | recepção da Clínica Serena | vê a faixa de somente leitura |
+| `larissa.prado@exemplo.com` | profissional da Clínica Serena | vê a faixa de somente leitura |
+| `helena.rocha@exemplo.com` | titular do Studio Derme, cancelado há 2 dias | vê no Início as datas do cancelamento |
+| `vera.campos@exemplo.com` | titular da Pele & Laser Moema, bloqueada | só vê a tela da clínica bloqueada |
 | `bruno.teixeira@daskclinic.com.br` | super admin da plataforma | precisa configurar a verificação em duas etapas |
 | `julia.ramos@daskclinic.com.br` | atendente da plataforma | digita o código da verificação em duas etapas |
 

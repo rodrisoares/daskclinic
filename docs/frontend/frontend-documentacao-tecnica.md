@@ -51,9 +51,10 @@ frontend/
 │   │   ├── form/            # o formulário e os campos
 │   │   ├── entry/           # a moldura e as peças das telas de entrada, com o captcha
 │   │   ├── notifications/   # as peças do sino e da central de avisos
+│   │   ├── subscription/    # o quadro da assinatura, a faixa e os botões com cadeado
 │   │   ├── two-factor/      # as etapas e os códigos de recuperação do 2FA
 │   │   └── data-table/      # a tabela, os cartões e a ordenação
-│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil), team/ (Usuários), ownership/ (a titularidade) e a tela em construção
+│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil), team/ (Usuários), ownership/ (a titularidade), plan/ (Meu plano), home/ (o Início) e a tela em construção
 │   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
 │   │   ├── account/         # a conta: pedidos, tema, menu recolhido e textos dos aparelhos
@@ -66,6 +67,7 @@ frontend/
 │   │   ├── notifications/   # os avisos: pedidos, datas, tipos, ações e tempo real
 │   │   ├── plan/            # os preços por quantidade de vagas e ciclo, e as vagas de uma equipe
 │   │   ├── session/         # a sessão da API: quem está usando e em qual clínica
+│   │   ├── subscription/    # a assinatura: pedidos, textos do quadro, datas e a conta das vagas
 │   │   ├── team/            # a equipe: pedidos, quem pode o quê e as contas das vagas
 │   │   ├── theme/           # o tema
 │   │   ├── storage.ts       # localStorage que não derruba a tela
@@ -215,6 +217,16 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 - **Ações:** `useOwnershipAction()` põe na tela a resposta da API e busca de novo quando o pedido mudou do outro lado. A tela também se atualiza ao voltar para a aba.
 - **Depois do aceite,** a tela percebe que a titularidade mudou e recarrega a sessão, de onde vêm o menu e as permissões.
 
+### Assinatura e somente leitura
+
+- **Situação:** vem na sessão (`clinic.situation`). As datas, os preços e as vagas vêm do `useSubscription()`, só para donos. Quando as duas discordam, a sessão é lida de novo.
+- **Quadro do Início:** o `planNotice()` diz o título, o texto e a linha do tempo de cada situação, e o `PlanNoticeCard` desenha. Um texto novo entra ali, e não na tela.
+- **Faixa:** o `ReadOnlyBanner` fica na moldura, em todas as telas. No Início dos donos ela não aparece, porque o quadro já diz.
+- **Botão que grava na clínica:** `WriteButton` (ou `WriteSwitch`), no lugar do `Button`. Em somente leitura, ele ganha o cadeado, e o clique abre a janela que explica. O que é da conta da pessoa segue com o `Button`.
+- **A clínica mudou com a tela aberta:** o cliente da API recarrega a sessão quando recebe `CLINIC_READ_ONLY` ou `CLINIC_BLOCKED`. A faixa e os cadeados aparecem, ou a pessoa vai para `/clinica-bloqueada`.
+- **Meu plano:** `/app/administracao/plano`. As vagas funcionam. As partes da cobrança aparecem desligadas, com "Em breve", em `plan-parts.tsx`.
+- **Vagas:** as contas e os textos do diálogo estão em `lib/subscription/seat-change.ts`.
+
 ### Avisos do sino
 
 - **`useBell()`** traz o que o sino mostra e os não lidos de cada clínica. **`useNotificationActions()`** muda os avisos e mostra o "Desfazer".
@@ -323,6 +335,8 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
   - `pages/entry/not-me-page.test.tsx`: o "não fui eu" do aparelho e do e-mail, com o link vencido e o usado.
   - `pages/notifications/notifications-page.test.tsx`: a central de cada papel, com filtros, adiamento, seleção e páginas.
   - `lib/notifications/*.test.ts(x)`: as datas, o adiamento e o tempo real, com um `EventSource` falso.
+  - `lib/subscription/*.test.ts`: os textos do quadro em cada dia, a faixa e as contas das vagas.
+  - `pages/plan/subscription-screens.test.tsx`: o quadro, os cadeados, o Meu plano e a clínica bloqueada.
   - `lib/api/session-renewal.test.ts`: a renovação do acesso e o CSRF.
   - `lib/api/*.test.ts(x)`: os pedidos, cada tipo de falha, o envio grande, o tempo dos dados e a troca de clínica.
   - `lib/errors/errors.test.ts` e `components/errors/crash.test.tsx`: o envio dos erros e as telas quebradas.

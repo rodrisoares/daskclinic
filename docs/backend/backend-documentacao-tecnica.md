@@ -102,6 +102,8 @@ backend/
 │   │   ├── notifications/      # os avisos do sino e o tempo real (seção 10)
 │   │   ├── permissions/        # a matriz de permissões
 │   │   ├── team/               # a equipe, os convites e as vagas (seção 10)
+│   │   ├── subscription/       # a situação da assinatura e o Meu plano (seção 10)
+│   │   ├── tasks/              # as tarefas agendadas (seção 10)
 │   │   ├── email/              # envio pelo Resend, registro e avisos de entrega
 │   │   ├── csp-report/         # POST /api/csp-report: os bloqueios da CSP do front
 │   │   ├── rate-limit/         # o limite geral, o @RateLimit() e o registro das recusas
@@ -407,9 +409,10 @@ Toda rota diz quem entra. Uma rota sem marca responde 500, e um teste confere to
 | Marca | Quem entra |
 |---|---|
 | `@Public()` | qualquer um. Com `identify`, a rota sabe quem está logado, sem exigir; com `anyOrigin`, aceita gravação sem a origem do front |
-| `@LoggedIn()` | quem tem sessão. As pendências aceitas (`CHANGE_PASSWORD`, `SETUP_TWO_FACTOR`, `CHOOSE_CLINIC`, `ACCEPT_LEGAL`) são ditas na rota |
+| `@LoggedIn()` | quem tem sessão. As pendências aceitas (`CHANGE_PASSWORD`, `SETUP_TWO_FACTOR`, `CHOOSE_CLINIC`, `CLINIC_BLOCKED`, `ACCEPT_LEGAL`) são ditas na rota |
 | `@RequirePermission(chave, mínimo)` | quem tem a permissão na clínica ativa. O mínimo padrão é `OWN`: "só consulta" e "pede ao dono" não passam |
 | `@PlatformOnly(papel)` | a equipe da plataforma |
+| `@WorksInReadOnly()` | não muda quem entra: deixa a gravação funcionar com a clínica em somente leitura |
 
 O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sessão no banco e grava quem pede no contexto do RLS. Com uma pendência, o banco também nega os dados da clínica.
 
@@ -456,6 +459,9 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `POST` e `PATCH /team/members`, `POST .../:id/temp-password`, `/role`, `/deactivate`, `/reactivate` e `/two-factor/disable`, `DELETE .../:id/email-change` | cria com senha temporária, edita, define outra senha, muda o papel, desativa, reativa, desliga o 2FA e cancela a troca de e-mail |
 | `POST /team/attendance` e `/team/seats` | o "Eu também atendo" e a quantidade de vagas |
 | `POST /team/two-factor-requirement` | liga ou desliga a exigência do 2FA de um papel, com a senha |
+| `GET /subscription` | o Meu plano: a situação, as datas, os preços, as vagas e quem as ocupa. Só para donos |
+| `POST /subscription/seats` | muda a quantidade, com a que a pessoa viu na tela. Em somente leitura, só diminui, e `release` diz quem perde a agenda e qual convite cai |
+| `POST /subscription/trial-notice` | dispensa o quadro do teste, ou o mostra de novo, para quem pede |
 | `GET /ownership`, `POST /ownership/requests` e `.../:id/cancel`, `/accept` e `/decline` | a titularidade: quem é titular, o pedido aberto e a resposta. Todas devolvem a tela inteira |
 | `POST /auth/invite/preview`, `/accept`, `/accept-with-account`, `/accept-with-code`, `/decline` e `/request-new` | pelo link do convite: de quem é, aceitar com conta nova, com a senha ou com o código do 2FA, recusar e pedir outro |
 | `POST /webhooks/resend` | os avisos de entrega, com a assinatura conferida |
@@ -521,6 +527,28 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 - **Quando é pedido:** no login e ao abrir a página. O `Session.twoFactorDue` guarda isso, como o `openedAt` faz com os termos: quem está com o sistema aberto não é interrompido. Se a clínica deixa de exigir, a pendência some na hora.
 - **Senha antes do QR code:** a sessão traz `setupNeedsPassword` quando a página foi reaberta. Vale também para a equipe da plataforma. Sem a senha, a resposta é `INVALID_PASSWORD` e não conta como erro.
 - **Desligar o próprio 2FA** é recusado com `TWO_FACTOR_MANDATORY` enquanto alguma clínica da pessoa exigir.
+
+### Situação da assinatura (`modules/subscription/`)
+
+- **`situationOf()`** diz a situação: `TRIAL`, `ACTIVE`, `PAST_DUE`, `READ_ONLY`, `CANCELED` ou `BLOCKED`. O bloqueio vale mais que o resto. O fim do teste e o da tolerância valem na hora exata, a cada pedido, sem esperar a tarefa agendada gravar.
+- **Somente leitura e cancelada:** o `AccessGuard` recusa com `CLINIC_READ_ONLY` (403) toda gravação que pede uma permissão da clínica, menos a que tem `@WorksInReadOnly()`. As rotas da conta (`@LoggedIn`) não dependem da clínica. O aceite do convite, que acontece antes do login, confere por conta própria.
+- **Bloqueada:** vira a pendência `CLINIC_BLOCKED`, e a sessão traz `blocked`, com a data e o nome de quem é titular. O motivo nunca sai na resposta.
+- **Vagas:** usam a mesma trava da equipe. Se a equipe mudou no meio, a resposta é `CONFLICT`, com o texto pronto para a tela.
+
+### Tarefas agendadas (`modules/tasks/`)
+
+| Tarefa | Quando | O que faz |
+|---|---|---|
+| `subscription-situation` | toda hora | grava a somente leitura de quem passou do prazo e manda os avisos, a partir das 8h da clínica |
+| `expired-signups` | toda hora | apaga os cadastros que ninguém confirmou em 24 horas |
+| `old-logs` | às 3h de São Paulo | apaga o `RateLimitHit` e o `CspViolation` com mais de 90 dias |
+
+- **Sem biblioteca de agendamento:** o `TaskRunner` confere, a cada minuto e na subida, o último horário de cada tarefa. O que passou com a API desligada roda quando ela volta.
+- **Uma vez só:** o horário é gravado no `CronExecution` antes de rodar, e a chave única (`name` e `scheduledFor`) deixa só uma instância da API ficar com ele.
+- **Clínica por clínica:** o `forEachClinic()` roda cada uma no contexto dela, como `SYSTEM`. A falha de uma não impede as outras.
+- **Aviso sem repetição:** o `SubscriptionNotice` guarda o que já saiu. Se o envio falha, a marca sai e a hora seguinte tenta de novo.
+- **Tarefa nova:** uma classe com `name`, `schedule` e `run(now)`, posta na lista do `tasks.module.ts`. Rodar duas vezes não pode repetir o efeito.
+- **Só o `main.ts` liga as tarefas:** nos testes, nada roda sozinho.
 
 ### Limites do login
 
