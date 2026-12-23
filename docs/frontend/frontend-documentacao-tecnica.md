@@ -92,7 +92,7 @@ frontend/
 - **Tema:** claro por padrão, e guardado na conta.
   - Dentro do sistema vale sempre o da conta: o `useFollowAccountTheme()`, na moldura, o aplica. O último também fica no aparelho, em `daskclinic:theme`, para as telas de entrada e para o `theme-init.js`, que o põe antes da primeira pintura.
   - O botão do topo e a seção Tema usam o `useAccountTheme()`: muda na hora e grava. Se a API recusar, volta e avisa.
-- **Fontes:** Sora nos títulos e Roboto no texto, declaradas em `src/styles/fonts.css`. Nada vem de fora.
+- **Fontes:** Sora nos títulos e Roboto no texto, declaradas em `src/styles/fonts.css`. Nada vem de fora. O `main.tsx` pede os pesos dos títulos e dos botões já na abertura: trocados depois, eles mudariam a tela de lugar.
 - **Raios:** fixos no `index.css`: sm 6, md 8, lg 10, xl 12, 2xl 14, 3xl 20 e 4xl 24 px.
 
 ### Moldura das telas
@@ -172,6 +172,7 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 | "Dados salvos." | `useNotify()`. O segundo argumento põe um botão, como "Desfazer" |
 | barra presa embaixo da tela | `useToastLift()`, para os avisos curtos aparecerem acima dela |
 | faixa dentro de um cartão | `Notice` |
+| cartão com título, como os do Início e os de Meu plano | `SectionCard`. Com `soon`, ganha "Em breve"; o texto é o `SoonText` |
 | escolha entre poucas opções lado a lado | `Segmented` |
 | liga e desliga fora de um formulário | `Switch`. No formulário, `SwitchField` |
 | situação | `StatusTag`, ou `AppointmentTag` na agenda |
@@ -216,6 +217,15 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 - **Endereço:** `/app/administracao/titularidade`, só para donos. A API diz o que cada um vê, e o `stageOf()` escolhe o quadro: escolher, aguardando, recebido, passado ou só quem é titular.
 - **Ações:** `useOwnershipAction()` põe na tela a resposta da API e busca de novo quando o pedido mudou do outro lado. A tela também se atualiza ao voltar para a aba.
 - **Depois do aceite,** a tela percebe que a titularidade mudou e recarrega a sessão, de onde vêm o menu e as permissões.
+
+### Início
+
+- **Uma versão por papel:** `pages/home/home-page.tsx` escolhe entre dono, recepção e profissional. O super admin tem a visão geral da plataforma, à parte.
+- **Ordem dos cartões:** em `home-cards.tsx`, uma para o computador e outra para o celular. Cada cartão ainda sem dados é um `SoonCard`: quando a função dele chega, o de verdade entra no mesmo lugar.
+- **Números:** grade no computador e faixa que desliza no celular (`Numbers`). Na recepção, o celular tem dois a mais, no lugar do cartão "Filas".
+- **"Sua agenda hoje":** só para o dono que também atende (`alsoAttends`).
+- **Saudação, data e mês das metas:** `lib/home/greeting.ts`, no fuso da clínica. Mudam sozinhos com a tela aberta, pelo `useNow()`.
+- **Quadro da assinatura:** só é buscado quando a clínica não está em dia. Os cartões esperam por ele, para a tela não pular.
 
 ### Assinatura e somente leitura
 

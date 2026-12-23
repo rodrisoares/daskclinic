@@ -256,7 +256,7 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - a 1ª fatura da clínica em teste é diferente: aparece em "Meu plano" desde o 1º dia, vence no último dia do teste e acompanha as mudanças de vagas e de ciclo até ser paga. Pagar durante o teste não encurta o teste, porque o 1º ciclo começa no fim dos 7 dias (decidido em 15/12/2026);
   - o super admin registra o pagamento à mão;
   - na fatura, o botão "Já paguei" abre um chamado de suporte do tipo financeiro, com o comprovante anexado. Com o comprovante enviado, a clínica não entra em "somente leitura" enquanto o suporte confere, por até 2 dias úteis.
-- **RF-PLT-07 [E]** Avisos de cobrança por e-mail e dentro do sistema: fatura gerada, vencendo, vencida, início da tolerância e entrada em "somente leitura". Na tela inicial do dono, o aviso pode ser dispensado até o vencimento; depois de vencida a fatura, ele fica fixo até o pagamento.
+- **RF-PLT-07 [E]** Avisos de cobrança por e-mail e dentro do sistema: fatura gerada, vencendo, vencida, início da tolerância e entrada em "somente leitura". Na tela inicial do dono, o aviso pode ser dispensado até o vencimento; depois de vencida a fatura, ele fica fixo até o pagamento. A clínica bloqueada pela plataforma não recebe esses avisos enquanto estiver bloqueada (decidido em 23/12/2026).
   - **Avisos do teste e da trava** (decididos em 23/12/2026): faltando 3 dias, faltando 1 dia e na manhã seguinte ao fim, às 8h no fuso da clínica. O fim da tolerância usa o mesmo aviso do fim do teste. No sino, para todos os donos; por e-mail, só para quem é titular. Se o servidor estava desligado, o aviso sai quando ele voltar, no mesmo dia.
   - **Quadro no Início dos donos:** com a linha do tempo da assinatura. O do teste aparece só nos últimos 3 dias, e cada pessoa pode dispensar o seu: ele vira uma linha, com "Mostrar o aviso". Acabado o teste, o quadro volta e fica fixo, como o do atraso, o da somente leitura e o do cancelamento.
 - **RF-PLT-08 [D]** Integração com um serviço de cobrança (Asaas ou outro), com PIX, boleto e cartão recorrente.
@@ -1164,6 +1164,8 @@ Endereço: `daskclinic.com.br/nome-da-clinica`. É pensado primeiro para o celul
   - **Profissional:** próximo paciente em destaque, com os alertas de alergia e contraindicação, agenda de hoje, quem já chegou, números do mês (atendimentos e comissões), os orçamentos dele em aberto, os termos pendentes e o pós-atendimento das próprias pacientes (RF-AGE-17).
   - **Super admin:** visão da plataforma (RF-ADM-07).
   - No celular, cada versão vira uma coluna única, com o mais urgente no topo. Os blocos que dependem de módulos Importantes ou Desejáveis só aparecem quando esses módulos existirem.
+  - Enquanto o sistema é construído, cada cartão que ainda não tem dados aparece no lugar dele, com "Em breve" (decidido em 23/12/2026).
+  - A saudação segue a hora da clínica: "Bom dia" das 5h às 11:59, "Boa tarde" das 12h às 17:59 e "Boa noite" das 18h às 4:59 (decidido em 23/12/2026).
 - **RF-REL-02 [E]** Faturamento por período, profissional, serviço e forma de pagamento. Quando uma cobrança junta serviços de mais de um profissional, cada forma de pagamento é dividida entre eles pelo valor de cada item, como as taxas (RF-FIN-10).
 - **RF-REL-03 [E]** Faltas e cancelamentos, com as taxas.
 - **RF-REL-04 [E]** Conversão de avaliações em procedimentos (versão simples). O funil completo está no RF-VEN-05.

@@ -342,7 +342,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `RateLimitHit` | T | as recusas por excesso de tentativas (429): hora (UTC), regra, método, rota declarada, quem foi recusado (`ip:<endereço>` ou `user:<id>`), a contagem e a última vez | `hour` + `rule` + `method` + `route` + `subject` |
 | `CspViolation` | PO | os bloqueios da CSP nas nossas páginas: página, diretiva, o que foi bloqueado, o modo (`enforce` ou `report`), o lugar no código, a contagem e as datas | `id`; único no `fingerprint` (SHA-256 da página, da diretiva, do bloqueio e do modo) |
 
-- **`RateLimitHit` é do tipo T** porque as recusas acontecem antes do login. Ela não guarda e-mail nem o caminho pedido. O IP é dado pessoal: uma tarefa apaga as linhas com mais de 90 dias, e faz o mesmo no `CspViolation`.
+- **`RateLimitHit` é do tipo T** porque as recusas acontecem antes do login. Ela não guarda e-mail nem o caminho pedido. O IP é dado pessoal: uma tarefa apaga as linhas com mais de 90 dias, e faz o mesmo no `CspViolation` e no `CronExecution`.
 - **Índices:** quem foi recusado com a hora decrescente, no `RateLimitHit`; `lastSeenAt` decrescente, no `CspViolation`.
 
 ## 8. Migrations

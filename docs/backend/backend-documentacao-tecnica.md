@@ -541,12 +541,13 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 |---|---|---|
 | `subscription-situation` | toda hora | grava a somente leitura de quem passou do prazo e manda os avisos, a partir das 8h da clínica |
 | `expired-signups` | toda hora | apaga os cadastros que ninguém confirmou em 24 horas |
-| `old-logs` | às 3h de São Paulo | apaga o `RateLimitHit` e o `CspViolation` com mais de 90 dias |
+| `old-logs` | às 3h de São Paulo | apaga o `RateLimitHit`, o `CspViolation` e o `CronExecution` com mais de 90 dias |
 
 - **Sem biblioteca de agendamento:** o `TaskRunner` confere, a cada minuto e na subida, o último horário de cada tarefa. O que passou com a API desligada roda quando ela volta.
 - **Uma vez só:** o horário é gravado no `CronExecution` antes de rodar, e a chave única (`name` e `scheduledFor`) deixa só uma instância da API ficar com ele.
 - **Clínica por clínica:** o `forEachClinic()` roda cada uma no contexto dela, como `SYSTEM`. A falha de uma não impede as outras.
 - **Aviso sem repetição:** o `SubscriptionNotice` guarda o que já saiu. Se o envio falha, a marca sai e a hora seguinte tenta de novo.
+- **Clínica bloqueada:** a situação continua sendo gravada, mas nenhum aviso sai.
 - **Tarefa nova:** uma classe com `name`, `schedule` e `run(now)`, posta na lista do `tasks.module.ts`. Rodar duas vezes não pode repetir o efeito.
 - **Só o `main.ts` liga as tarefas:** nos testes, nada roda sozinho.
 
