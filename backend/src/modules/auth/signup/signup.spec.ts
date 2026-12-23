@@ -307,10 +307,10 @@ describe('confirmar', () => {
       });
     }
     expect(prisma.auditLog.rows.map(({ action }) => action)).toEqual([
+      'legal.accepted',
+      'legal.accepted',
+      'legal.accepted',
       'clinic.created',
-      'legal.accepted',
-      'legal.accepted',
-      'legal.accepted',
       'access.signed_in',
     ]);
     expect(prisma.platformAuditLog.rows).toMatchObject([

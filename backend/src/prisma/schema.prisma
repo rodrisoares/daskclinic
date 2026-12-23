@@ -168,6 +168,11 @@ enum Theme {
   DARK
 }
 
+enum ListView {
+  CARDS
+  TABLE
+}
+
 model User {
   id                     String                 @id @default(uuid())
   name                   String                 @db.VarChar(120)
@@ -179,6 +184,8 @@ model User {
   theme                  Theme                  @default(LIGHT)
   /// Vazio: a pessoa ainda não escolheu, e vale a largura da janela.
   sidebarCollapsed       Boolean?
+  /// Como a lista de usuários abre.
+  teamView               ListView  @default(CARDS)
   isActive               Boolean                @default(true)
   emailVerifiedAt        DateTime?
   passwordChangedAt      DateTime?
@@ -204,7 +211,11 @@ model User {
   auditLogs              AuditLog[]
   platformAuditLogs      PlatformAuditLog[]
   notifications          Notification[]
-  emailChanges           EmailChangeRequest[]
+  emailChanges           EmailChangeRequest[]   @relation("EmailOwner")
+  emailChangesRequested  EmailChangeRequest[]   @relation("EmailRequester")
+  invitesSent            ClinicInvite[]         @relation("Inviter")
+  invitesAccepted        ClinicInvite[]         @relation("Invited")
+  seatChanges            SeatChange[]
   legalVersions          LegalDocumentVersion[]
   legalAcceptances       LegalAcceptance[]
   priceTables            PriceTable[]
@@ -213,32 +224,39 @@ model User {
 /// A troca do e-mail de acesso, confirmada pelo código mandado ao novo. Tipo U.
 /// O banco aceita uma aberta por pessoa.
 model EmailChangeRequest {
-  id               String    @id @default(uuid())
-  userId           String
-  previousEmail    String    @db.VarChar(254)
-  newEmail         String    @db.VarChar(254)
+  id                String    @id @default(uuid())
+  userId            String
+  previousEmail     String    @db.VarChar(254)
+  newEmail          String    @db.VarChar(254)
   /// HMAC do código de 6 números, que vale 15 minutos e 5 tentativas.
-  codeHash         String    @db.VarChar(64)
-  attempts         Int       @default(0)
-  expiresAt        DateTime
-  sendCount        Int       @default(1)
-  lastSentAt       DateTime
-  confirmedAt      DateTime?
-  canceledAt       DateTime?
+  codeHash          String    @db.VarChar(64)
+  attempts          Int       @default(0)
+  expiresAt         DateTime
+  sendCount         Int       @default(1)
+  lastSentAt        DateTime
+  confirmedAt       DateTime?
+  canceledAt        DateTime?
   /// Desfeita pelo "não fui eu".
-  undoneAt         DateTime?
+  undoneAt          DateTime?
   /// De onde a troca foi confirmada, para a página do "não fui eu".
-  confirmedIp      String?   @db.VarChar(45)
-  confirmedBrowser String?   @db.VarChar(60)
-  confirmedOs      String?   @db.VarChar(60)
+  confirmedIp       String?   @db.VarChar(45)
+  confirmedBrowser  String?   @db.VarChar(60)
+  confirmedOs       String?   @db.VarChar(60)
   /// SHA-256 do link "não fui eu", que vale 24 horas e uma vez só.
-  notMeTokenHash   String?   @unique @db.VarChar(64)
-  notMeExpiresAt   DateTime?
-  createdAt        DateTime  @default(now())
-  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notMeTokenHash    String?   @unique @db.VarChar(64)
+  notMeExpiresAt    DateTime?
+  /// Quem da equipe pediu a troca, e em qual clínica. Vazios: a própria pessoa.
+  requestedById     String?
+  requestedClinicId String?
+  createdAt         DateTime  @default(now())
+  user              User      @relation("EmailOwner", fields: [userId], references: [id], onDelete: Cascade)
+  requestedBy       User?     @relation("EmailRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+  requestedClinic   Clinic?   @relation(fields: [requestedClinicId], references: [id], onDelete: SetNull)
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([previousEmail])
+  @@index([requestedById])
+  @@index([requestedClinicId])
 }
 
 /// A verificação em duas etapas de uma conta. Tipo U. Sem `enabledAt`, a
@@ -303,19 +321,22 @@ model Session {
 
 /// A clínica. Tipo CP, com o `id` no lugar do `clinicId`.
 model Clinic {
-  id               String            @id @default(uuid())
-  name             String            @db.VarChar(120)
+  id               String               @id @default(uuid())
+  name             String               @db.VarChar(120)
   /// O nome no link público.
-  slug             String            @unique @db.VarChar(80)
-  timezone         String            @default("America/Sao_Paulo") @db.VarChar(60)
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  slug             String               @unique @db.VarChar(80)
+  timezone         String               @default("America/Sao_Paulo") @db.VarChar(60)
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
   members          ClinicMember[]
   sessions         Session[]
   auditLogs        AuditLog[]
   notifications    Notification[]
   legalAcceptances LegalAcceptance[]
   subscription     Subscription?
+  invites          ClinicInvite[]
+  seatChanges      SeatChange[]
+  emailChanges     EmailChangeRequest[]
 }
 
 /// O vínculo de uma pessoa com uma clínica, com o papel. Tipo CP. No banco, um
@@ -342,6 +363,45 @@ model ClinicMember {
   @@unique([clinicId, userId])
   @@unique([clinicId, id])
   @@index([userId])
+}
+
+/// Vencido não é uma situação: é o convite pendente com o prazo passado.
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  CANCELED
+}
+
+/// O convite por e-mail para entrar na equipe, já com o papel. Tipo C. O banco
+/// aceita um aberto por e-mail em cada clínica.
+model ClinicInvite {
+  id                   String       @id @default(uuid())
+  clinicId             String
+  email                String       @db.VarChar(254)
+  name                 String       @db.VarChar(120)
+  role                 ClinicRole
+  alsoAttends          Boolean      @default(false)
+  /// SHA-256 do link. Reenviar troca o link, e o anterior para de funcionar.
+  tokenHash            String       @unique @db.VarChar(64)
+  status               InviteStatus @default(PENDING)
+  expiresAt            DateTime
+  sendCount            Int          @default(1)
+  lastSentAt           DateTime
+  /// "Pedir um convite novo", no convite vencido.
+  newInviteRequestedAt DateTime?
+  invitedById          String
+  acceptedAt           DateTime?
+  acceptedUserId       String?
+  canceledAt           DateTime?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  clinic               Clinic       @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  invitedBy            User         @relation("Inviter", fields: [invitedById], references: [id], onDelete: Restrict)
+  acceptedUser         User?        @relation("Invited", fields: [acceptedUserId], references: [id], onDelete: Restrict)
+
+  @@index([clinicId, status])
+  @@index([invitedById])
+  @@index([acceptedUserId])
 }
 
 // ---------------------------------------------------------------------------
@@ -631,4 +691,29 @@ model Subscription {
   priceTable         PriceTable         @relation(fields: [priceTableId], references: [id], onDelete: Restrict)
 
   @@index([priceTableId])
+}
+
+enum SeatChangeSource {
+  /// Quem é titular da clínica.
+  OWNER
+  PLATFORM
+}
+
+/// Cada mudança na quantidade de vagas, que a cobrança lê. Tipo CP, só de
+/// inclusão.
+model SeatChange {
+  id          String           @id @default(uuid())
+  clinicId    String
+  fromSeats   Int
+  toSeats     Int
+  source      SeatChangeSource
+  changedById String
+  /// Obrigatório quando é a plataforma. O banco confere.
+  reason      String?          @db.VarChar(500)
+  createdAt   DateTime         @default(now())
+  clinic      Clinic           @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  changedBy   User             @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([clinicId, createdAt(sort: Desc)])
+  @@index([changedById])
 }

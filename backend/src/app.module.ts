@@ -7,6 +7,7 @@ import { CspReportModule } from './modules/csp-report/csp-report.module';
 import { ErrorLogModule } from './modules/error-log/error-log.module';
 import { HealthModule } from './modules/health/health.module';
 import { RateLimitModule } from './modules/rate-limit/rate-limit.module';
+import { TeamModule } from './modules/team/team.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 /** Módulo raiz da API. Cada área do sistema entra aqui como um módulo próprio. */
@@ -22,6 +23,7 @@ import { PrismaModule } from './prisma/prisma.module';
     RateLimitModule,
     HealthModule,
     CspReportModule,
+    TeamModule,
   ],
 })
 export class AppModule {}

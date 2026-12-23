@@ -65,6 +65,12 @@ it('recusa quem não é superusuário, sem mudar nada', async () => {
   expect(commands()).not.toContain('BEGIN');
 });
 
+it('sem achar o papel de quem conectou, também recusa', async () => {
+  query.mockResolvedValue({ rows: [], rowCount: null });
+  await expect(applyAppRole(env)).rejects.toThrow('entra como "?"');
+  expect(commands()).not.toContain('BEGIN');
+});
+
 it('recusa a DIRECT_URL ausente ou de outro banco, sem conectar', async () => {
   await expect(
     applyAppRole({ DATABASE_URL: env.DATABASE_URL }),

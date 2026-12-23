@@ -149,6 +149,18 @@ describe('renovação', () => {
     }
   });
 
+  it('encerrada em outro aparelho no meio da renovação, pede para entrar', async () => {
+    const { email } = t.owner();
+    await browser.login(email, PASSWORD);
+    jest.spyOn(t.prisma.session, 'updateMany').mockImplementationOnce(() => {
+      t.prisma.session.rows[0].revokedAt = new Date();
+      return Promise.resolve({ count: 0 });
+    });
+    expect(outcome(await browser.post('/auth/refresh'))).toBe(
+      '401 SESSION_ENDED',
+    );
+  });
+
   it('duas abas juntas: uma renova, e a outra só repete o pedido', async () => {
     const { email } = t.owner();
     await browser.login(email, PASSWORD);
@@ -284,6 +296,17 @@ describe('clínica', () => {
     const second = await choose(b.id);
     expect(second.body.permissions).toMatchObject({ 'agenda.view': 'OWN' });
     expect((await session()).body.activeClinicId).toBe(b.id);
+
+    const entries = () =>
+      t.prisma.auditLog.rows.filter((row) => row.action === 'access.signed_in')
+        .length;
+    const before = entries();
+    expect(outcome(await choose(b.id))).toBe('200');
+    jest
+      .spyOn(t.prisma.session, 'updateMany')
+      .mockResolvedValueOnce({ count: 0 });
+    expect(outcome(await choose(a.id))).toBe('200');
+    expect(entries()).toBe(before);
   });
 
   it('perdeu o vínculo com a clínica em uso: escolhe outra', async () => {

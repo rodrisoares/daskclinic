@@ -1,4 +1,5 @@
-import { Theme } from '@prisma/client';
+import { applyDecorators } from '@nestjs/common';
+import { ListView, Theme } from '@prisma/client';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
@@ -11,16 +12,22 @@ import {
   MaxLength,
   ValidateIf,
 } from 'class-validator';
-import { Email, MAX_TYPED } from '../auth.dto';
+import { Email, MAX_TYPED, OneLine } from '../auth.dto';
 
 /** Celular com DDD, só os números: 11 dígitos, com o 9 depois do DDD. */
 const MOBILE = /^[1-9][1-9]9\d{8}$/;
+export const IsMobile = () =>
+  applyDecorators(
+    Transform(({ value }: { value: unknown }) =>
+      typeof value === 'string' ? value.replace(/\D/g, '') || null : value,
+    ),
+    IsOptional(),
+    Matches(MOBILE, { message: 'Digite um celular válido, com o DDD.' }),
+  );
 
 /** Só o que a pessoa mudou: o que não vem fica como está. */
 export class UpdateProfileDto {
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : value,
-  )
+  @OneLine()
   @ValidateIf((_, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
@@ -28,11 +35,7 @@ export class UpdateProfileDto {
   name?: string;
 
   /** Com ou sem máscara. Vazio apaga o celular. */
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.replace(/\D/g, '') || null : value,
-  )
-  @IsOptional()
-  @Matches(MOBILE, { message: 'Digite um celular válido, com o DDD.' })
+  @IsMobile()
   phone?: string | null;
 }
 
@@ -44,6 +47,10 @@ export class UpdatePreferencesDto {
   @IsOptional()
   @IsBoolean()
   sidebarCollapsed?: boolean;
+
+  @IsOptional()
+  @IsEnum(ListView)
+  teamView?: ListView;
 }
 
 export class StartEmailChangeDto {

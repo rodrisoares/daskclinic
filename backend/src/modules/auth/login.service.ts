@@ -40,7 +40,13 @@ export type LoginResult =
     }
   | { kind: 'two-factor'; ticket: string; expiresInSeconds: number };
 
-type OpenedSession = Extract<LoginResult, { kind: 'session' }>;
+export type OpenedSession = Extract<LoginResult, { kind: 'session' }>;
+
+/**
+ * O que fazer com quem já provou quem é, antes de abrir a sessão: aceitar um
+ * convite. Com ele, entra também quem ainda não está em clínica nenhuma.
+ */
+export type BeforeEntering = (person: LoginPerson) => Promise<void>;
 
 /** O que o login lê da conta. O hash da senha só sai aqui. */
 const LOGIN_SELECT = {
@@ -80,7 +86,11 @@ export class LoginService {
     private readonly audit: AuditService,
   ) {}
 
-  async login(input: LoginInput, client: ClientInfo): Promise<LoginResult> {
+  async login(
+    input: LoginInput,
+    client: ClientInfo,
+    beforeEntering?: BeforeEntering,
+  ): Promise<LoginResult> {
     const { email, password } = input;
     this.attempts.assertNotLocked(email, client.network);
     await this.checkCaptcha(input.captchaToken, client.network);
@@ -110,7 +120,7 @@ export class LoginService {
     this.attempts.succeeded(email, client.network);
 
     // Só quem acertou a senha fica sabendo por que não entra.
-    assertCanEnter(user);
+    assertCanEnter(user, !beforeEntering);
     if (user.twoFactor?.enabledAt) {
       return {
         kind: 'two-factor',
@@ -122,7 +132,8 @@ export class LoginService {
         }),
       };
     }
-    return this.enter(user, input.rememberMe, client, {
+    const ready = await this.prepare(user, beforeEntering);
+    return this.enter(ready, input.rememberMe, client, {
       method: 'PASSWORD',
       passwordFailures: attempt - 1,
       codeFailures: 0,
@@ -134,6 +145,7 @@ export class LoginService {
     ticketToken: string,
     code: string,
     client: ClientInfo,
+    beforeEntering?: BeforeEntering,
   ): Promise<OpenedSession> {
     const expired = () =>
       new DomainException({
@@ -150,7 +162,7 @@ export class LoginService {
       this.tickets.drop(ticketToken);
       throw expired();
     }
-    assertCanEnter(user);
+    assertCanEnter(user, !beforeEntering);
 
     const kind = await this.twoFactor.consumeCode(user, code, client);
     if (!kind) {
@@ -169,11 +181,22 @@ export class LoginService {
     if (kind === 'recovery') {
       this.notifier.notify('two-factor-recovery-code-used', user, client);
     }
-    return this.enter(user, ticket.rememberMe, client, {
+    const ready = await this.prepare(user, beforeEntering);
+    return this.enter(ready, ticket.rememberMe, client, {
       method: kind === 'app' ? 'APP_CODE' : 'RECOVERY_CODE',
       passwordFailures: ticket.passwordFailures,
       codeFailures: failures - 1,
     });
+  }
+
+  /** Lê a conta de novo: ela acabou de ganhar uma clínica. */
+  private async prepare(
+    user: LoginUser,
+    beforeEntering?: BeforeEntering,
+  ): Promise<LoginUser> {
+    if (!beforeEntering) return user;
+    await beforeEntering(user);
+    return (await this.findUser({ id: user.id })) ?? user;
   }
 
   private async enter(
@@ -236,11 +259,13 @@ export class LoginService {
 }
 
 type LoginUser = NonNullable<Awaited<ReturnType<LoginService['findUser']>>>;
+export type LoginPerson = Pick<LoginUser, 'id' | 'email' | 'platformRole'>;
 
 const tagOf = (passwordHash: string) => sha256(passwordHash).slice(0, 16);
 
-function assertCanEnter(user: LoginUser): void {
-  if (!user.isActive || (!user.platformRole && user.memberships.length === 0)) {
+function assertCanEnter(user: LoginUser, needsClinic: boolean): void {
+  const hasPlace = user.platformRole !== null || user.memberships.length > 0;
+  if (!user.isActive || (needsClinic && !hasPlace)) {
     throw new DomainException({
       code: ErrorCode.ACCOUNT_DISABLED,
       message:

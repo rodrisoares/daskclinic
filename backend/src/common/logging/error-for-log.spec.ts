@@ -1,6 +1,13 @@
 import { errorForLog } from './error-for-log';
 
 describe('errorForLog', () => {
+  it('o que não é um Error vira texto, também sem dado pessoal', () => {
+    const { message, stack } = errorForLog('falhou para ana@exemplo.com');
+    expect(message).toMatch(/^falhou para /);
+    expect(message).not.toContain('ana@exemplo.com');
+    expect(stack).toBeUndefined();
+  });
+
   it('erro de validação do Prisma: só o cabeçalho e a causa, sem os argumentos', () => {
     const err = new Error(
       [

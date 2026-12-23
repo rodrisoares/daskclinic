@@ -112,6 +112,19 @@ describe('aceite dos documentos', () => {
     ]);
   });
 
+  it('gravado por outra aba no mesmo instante, não registra em dobro', async () => {
+    const owner = t.owner();
+    const { id } = publish(TERMS, 1);
+    await enter(owner.email);
+    jest
+      .spyOn(t.prisma.legalAcceptance, 'createMany')
+      .mockResolvedValueOnce({ count: 0 });
+    expect(outcome(await accept(id))).toBe('204');
+    expect(
+      t.prisma.auditLog.rows.filter((row) => row.action === 'legal.accepted'),
+    ).toEqual([]);
+  });
+
   it('numa versão nova, conta o que mudou, o que ela substitui e o que a pessoa já aceitou', async () => {
     const owner = t.owner();
     const [first] = [publish(TERMS, 1, -72), publish(TERMS, 2, -48)];

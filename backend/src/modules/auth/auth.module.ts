@@ -65,5 +65,17 @@ import { TwoFactorService } from './two-factor/two-factor.service';
     SignupService,
     { provide: APP_GUARD, useClass: AccessGuard },
   ],
+  // O que a equipe e os convites usam da conta de cada pessoa.
+  exports: [
+    TokenService,
+    SessionService,
+    PasswordHasher,
+    LoginService,
+    ConfirmationService,
+    SecurityNotifier,
+    EmailChangeService,
+    NotificationsModule,
+    LegalModule,
+  ],
 })
 export class AuthModule {}

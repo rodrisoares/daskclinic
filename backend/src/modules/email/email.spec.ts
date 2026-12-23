@@ -199,6 +199,7 @@ describe('avisos do Resend', () => {
       { at: 'x' },
       { headers: { 'svix-signature': undefined } },
       { headers: { 'svix-signature': 'v2,x' } },
+      { headers: { 'svix-id': '' } },
     ]) {
       expect(outcome(await post(delivered, options))).toBe('401 UNAUTHORIZED');
     }

@@ -89,6 +89,7 @@ export async function createAuthApp(
       phone: null,
       theme: 'LIGHT',
       sidebarCollapsed: null,
+      teamView: 'CARDS',
       passwordChangedAt: null,
       passwordHash: PASSWORD_HASH,
       platformRole: null,

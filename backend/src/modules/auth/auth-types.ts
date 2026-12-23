@@ -1,4 +1,4 @@
-import type { ClinicRole, Theme } from '@prisma/client';
+import type { ClinicRole, ListView, Theme } from '@prisma/client';
 import type { FastifyRequest } from 'fastify';
 import type { PendingStep } from '../../common/access/access.decorators';
 import type { StaffRole } from '../../common/context/request-context';
@@ -46,6 +46,7 @@ export interface AuthSession {
     platformRole: StaffRole | null;
     theme: Theme;
     sidebarCollapsed: boolean | null;
+    teamView: ListView;
     passwordChangedAt: Date | null;
     tempPasswordExpiresAt: Date | null;
     tempPasswordSetBy: { name: string } | null;

@@ -144,3 +144,23 @@ export function runAsUser<T>(userId: string, callback: () => T): T {
     callback,
   );
 }
+
+/**
+ * Como uma pessoa dentro de uma clínica: grava na conta dela e na clínica, na
+ * mesma transação. É o caminho de quem aceita um convite e do que a equipe muda
+ * na conta de alguém. Quem chama confere antes se pode.
+ */
+export function runAsUserInClinic<T>(
+  userId: string,
+  clinicId: string,
+  callback: () => T,
+): T {
+  return storage.run(
+    Object.freeze({
+      kind: 'user',
+      userId: requireId(userId, 'runAsUserInClinic()'),
+      clinicId: requireId(clinicId, 'runAsUserInClinic()'),
+    }),
+    callback,
+  );
+}

@@ -315,6 +315,7 @@ describe('não fui eu, na troca de e-mail', () => {
     });
     expect(body).toEqual({
       kind: 'email',
+      requestedBy: null,
       browser: 'Chrome',
       os: 'Windows 10/11',
       ip: '203.0.113.7',

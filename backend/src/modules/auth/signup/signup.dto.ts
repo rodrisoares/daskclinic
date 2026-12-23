@@ -1,4 +1,3 @@
-import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
@@ -12,20 +11,14 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { Email, MAX_TYPED, ResetTokenDto } from '../auth.dto';
+import { Email, MAX_TYPED, OneLine, ResetTokenDto } from '../auth.dto';
 import { IsStrongPassword } from '../strong-password';
 
 /** Proteção contra erro de digitação, e não uma regra das vagas. */
 export const MAX_SIGNUP_SEATS = 999;
 
-/** Um nome numa linha só, sem espaços sobrando. */
-const Name = () =>
-  Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : value,
-  );
-
 export class StartSignupDto {
-  @Name()
+  @OneLine()
   @IsString()
   @IsNotEmpty()
   @MaxLength(120)
@@ -39,7 +32,7 @@ export class StartSignupDto {
   @IsStrongPassword()
   password: string;
 
-  @Name()
+  @OneLine()
   @IsString()
   @IsNotEmpty()
   @MaxLength(120)

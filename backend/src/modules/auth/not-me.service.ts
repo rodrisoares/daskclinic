@@ -1,18 +1,23 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { randomBytes } from 'node:crypto';
 import { runAsSystem, runAsUser } from '../../common/context/request-context';
 import { sha256 } from '../../common/crypto/sha256';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
+import { inBackground } from '../../common/utils/in-background';
 import { PrismaService } from '../../prisma/prisma.service';
 import { type AuditedPerson, AuditService } from '../audit/audit.service';
+import { TEAM_LINK } from '../notifications/notification-types';
+import { NotificationsService } from '../notifications/notifications.service';
+import { OPEN_EMAIL_CHANGE } from './account/email-change.service';
 import type { ClientInfo } from './auth-types';
 import { RESET_TTL_MS } from './password.service';
 
 /** O que a pessoa não reconheceu: um acesso ou a troca do e-mail. */
 export interface UnknownAccess {
-  kind: 'device' | 'email';
+  /** `email-request`: a clínica pediu a troca, e ela ainda não vale. */
+  kind: 'device' | 'email' | 'email-request';
   browser: string | null;
   os: string | null;
   ip: string | null;
@@ -20,6 +25,8 @@ export interface UnknownAccess {
   /** Só na troca de e-mail: o que volta a valer e o que deixa de valer. */
   oldEmail: string | null;
   newEmail: string | null;
+  /** Quem da clínica pediu a troca. */
+  requestedBy: { name: string; clinicName: string } | null;
 }
 
 interface Found {
@@ -27,6 +34,8 @@ interface Found {
   access: UnknownAccess;
   /** Gasta o link e desfaz o que for dele. `false`: já foi usado. */
   use: (tx: Prisma.TransactionClient, now: Date) => Promise<boolean>;
+  /** Só na troca que ainda não vale: avisa quem a pediu. */
+  onCanceled?: () => void;
 }
 
 const USER_SELECT = {
@@ -47,9 +56,12 @@ const NO_LINK = { notMeTokenHash: null, notMeExpiresAt: null };
  */
 @Injectable()
 export class NotMeService {
+  private readonly logger = new Logger(NotMeService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async preview(token: string): Promise<UnknownAccess> {
@@ -58,15 +70,30 @@ export class NotMeService {
 
   /**
    * Encerra todas as sessões, bloqueia a senha e devolve o token para criar
-   * outra. Na troca de e-mail, volta também o antigo.
+   * outra. Na troca de e-mail, volta também o antigo. Uma troca que ainda não
+   * vale só é cancelada: ninguém entrou na conta.
    */
   async confirm(
     token: string,
     client: ClientInfo,
-  ): Promise<{ resetToken: string }> {
-    const { user, access, use } = await this.findByToken(token);
+  ): Promise<{ resetToken: string | null }> {
+    const { user, access, use, onCanceled } = await this.findByToken(token);
     const userId = user.id;
     const now = new Date();
+    if (onCanceled) {
+      await runAsUser(userId, () =>
+        this.prisma.$transaction(async (tx) => {
+          if (!(await use(tx, now))) throw linkInvalid();
+          await this.audit.recordAccount(tx, user, {
+            action: 'account.email_change_refused',
+            by: 'person',
+            client,
+          });
+        }),
+      );
+      onCanceled();
+      return { resetToken: null };
+    }
     const resetToken = randomBytes(32).toString('base64url');
     await runAsUser(userId, () =>
       this.prisma.$transaction(async (tx) => {
@@ -135,6 +162,7 @@ export class NotMeService {
         ...{ kind: 'device', browser, os, ip, createdAt },
         oldEmail: null,
         newEmail: null,
+        requestedBy: null,
       },
       use: async (tx) => {
         // Com o hash no filtro, dois cliques juntos valem um só.
@@ -152,13 +180,23 @@ export class NotMeService {
       this.prisma.emailChangeRequest.findFirst({
         where: {
           notMeTokenHash,
-          notMeExpiresAt: { gt: new Date() },
+          // O link de uma troca que ainda espera o código vale enquanto ela
+          // estiver aberta.
+          OR: [
+            { notMeExpiresAt: { gt: new Date() } },
+            { notMeExpiresAt: null, ...OPEN_EMAIL_CHANGE },
+          ],
           user: { isActive: true },
         },
-        include: { user: { select: USER_SELECT } },
+        include: {
+          user: { select: { ...USER_SELECT, name: true } },
+          requestedBy: { select: { id: true, name: true } },
+          requestedClinic: { select: { id: true, name: true } },
+        },
       }),
     );
-    if (!change?.confirmedAt) return null;
+    if (!change) return null;
+    if (!change.confirmedAt) return this.pendingChange(change);
     const { id, user, confirmedAt, previousEmail } = change;
     return {
       user,
@@ -170,6 +208,7 @@ export class NotMeService {
         createdAt: confirmedAt,
         oldEmail: previousEmail,
         newEmail: change.newEmail,
+        requestedBy: null,
       },
       use: async (tx, now) => {
         const { count } = await tx.emailChangeRequest.updateMany({
@@ -195,6 +234,57 @@ export class NotMeService {
       },
     };
   }
+
+  private pendingChange(change: PendingChange): Found {
+    const { id, user, requestedBy, requestedClinic } = change;
+    return {
+      user,
+      access: {
+        ...{ kind: 'email-request', browser: null, os: null, ip: null },
+        createdAt: change.createdAt,
+        oldEmail: change.previousEmail,
+        newEmail: change.newEmail,
+        requestedBy: requestedBy &&
+          requestedClinic && {
+            name: requestedBy.name,
+            clinicName: requestedClinic.name,
+          },
+      },
+      use: async (tx, now) => {
+        const { count } = await tx.emailChangeRequest.updateMany({
+          where: { id, ...OPEN_EMAIL_CHANGE },
+          data: { ...NO_LINK, canceledAt: now },
+        });
+        return count > 0;
+      },
+      onCanceled: () => {
+        if (!requestedBy || !requestedClinic) return;
+        inBackground(this.logger, 'aviso de troca recusada', () =>
+          this.notifications.send(requestedBy.id, [
+            {
+              clinicId: requestedClinic.id,
+              kind: 'team.email_change_refused',
+              category: 'team',
+              title: 'Troca de e-mail cancelada',
+              body: `${user.name} não reconheceu a troca de e-mail, e ela foi cancelada.`,
+              link: TEAM_LINK,
+              screen: 'Usuários',
+            },
+          ]),
+        );
+      },
+    };
+  }
+}
+
+interface PendingChange {
+  id: string;
+  createdAt: Date;
+  previousEmail: string;
+  newEmail: string;
+  user: AuditedPerson & { name: string };
+  requestedBy: { id: string; name: string } | null;
+  requestedClinic: { id: string; name: string } | null;
 }
 
 const linkInvalid = () =>

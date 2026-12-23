@@ -1,4 +1,4 @@
-import type { ClinicRole, Theme } from '@prisma/client';
+import type { ClinicRole, ListView, Theme } from '@prisma/client';
 import type { PendingStep } from '../../common/access/access.decorators';
 import type { StaffRole } from '../../common/context/request-context';
 import type { PermissionMap } from '../permissions/permissions';
@@ -28,6 +28,8 @@ export interface SessionView {
     theme: Theme;
     /** `null`: ainda não escolheu, e vale a largura da janela. */
     sidebarCollapsed: boolean | null;
+    /** Como a lista de usuários abre. */
+    teamView: ListView;
     passwordChangedAt: Date | null;
   };
   twoFactorEnabled: boolean;
@@ -62,6 +64,7 @@ export function sessionView(auth: AuthSession, csrfToken: string): SessionView {
       platformRole: user.platformRole,
       theme: user.theme,
       sidebarCollapsed: user.sidebarCollapsed,
+      teamView: user.teamView,
       passwordChangedAt: user.passwordChangedAt,
     },
     twoFactorEnabled: auth.twoFactorEnabled,

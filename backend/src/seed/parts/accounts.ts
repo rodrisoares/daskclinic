@@ -46,6 +46,8 @@ interface ExampleMember {
   role: ClinicRole;
   isHolder?: boolean;
   alsoAttends?: boolean;
+  /** Há quantos dias saiu da equipe. Quem desativou foi a Ana. */
+  deactivatedDaysAgo?: number;
   /** Há quantos dias entrou na clínica. */
   joinedDaysAgo: number;
   /** O último acesso, em horas antes do seed. */
@@ -90,6 +92,20 @@ export const EXAMPLE_PEOPLE: readonly ExamplePerson[] = [
     ],
   },
   {
+    key: 'paulo',
+    name: 'Paulo Andrade',
+    email: 'paulo.andrade@exemplo.com',
+    phone: '11992184450',
+    members: [
+      {
+        clinic: 'modelo',
+        role: 'OWNER',
+        joinedDaysAgo: 290,
+        accessedHoursAgo: 3 * 24,
+      },
+    ],
+  },
+  {
     key: 'fernanda',
     name: 'Fernanda Lopes',
     email: 'fernanda.lopes@exemplo.com',
@@ -119,6 +135,35 @@ export const EXAMPLE_PEOPLE: readonly ExamplePerson[] = [
         role: 'PROFESSIONAL',
         joinedDaysAgo: 12,
         accessedHoursAgo: 6 * 24,
+      },
+    ],
+  },
+  {
+    key: 'beatriz',
+    name: 'Beatriz Melo',
+    email: 'beatriz.melo@exemplo.com',
+    phone: '11981336021',
+    members: [
+      {
+        clinic: 'modelo',
+        role: 'PROFESSIONAL',
+        joinedDaysAgo: 120,
+        accessedHoursAgo: 14,
+      },
+    ],
+  },
+  {
+    key: 'marina-torres',
+    name: 'Marina Torres',
+    email: 'marina.torres@exemplo.com',
+    phone: '11985472203',
+    members: [
+      {
+        clinic: 'modelo',
+        role: 'PROFESSIONAL',
+        joinedDaysAgo: 200,
+        accessedHoursAgo: 8 * 24,
+        deactivatedDaysAgo: 7,
       },
     ],
   },
@@ -209,6 +254,7 @@ async function savePerson(
     phone: phone ?? null,
     theme: 'LIGHT' as const,
     sidebarCollapsed: null,
+    teamView: 'CARDS' as const,
     passwordHash,
     passwordChangedAt: tempPasswordFrom
       ? null
@@ -264,6 +310,7 @@ async function saveMember(
     role,
     isHolder,
     alsoAttends,
+    deactivatedDaysAgo,
     joinedDaysAgo,
     accessedHoursAgo,
   }: ExampleMember,
@@ -274,9 +321,12 @@ async function saveMember(
     role,
     isHolder: isHolder ?? false,
     alsoAttends: alsoAttends ?? false,
-    isActive: true,
-    deactivatedAt: null,
-    deactivatedById: null,
+    isActive: deactivatedDaysAgo === undefined,
+    deactivatedAt:
+      deactivatedDaysAgo === undefined
+        ? null
+        : new Date(now.getTime() - deactivatedDaysAgo * DAY_MS),
+    deactivatedById: deactivatedDaysAgo === undefined ? null : userId('ana'),
     joinedAt: new Date(now.getTime() - joinedDaysAgo * DAY_MS),
     lastAccessAt:
       accessedHoursAgo === undefined

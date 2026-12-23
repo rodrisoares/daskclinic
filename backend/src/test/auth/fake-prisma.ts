@@ -155,6 +155,7 @@ export function createFakePrisma() {
         .filter((item) => item.userId === row.id && item.isActive)
         .map((item) => ({
           id: item.id,
+          clinicId: item.clinicId,
           role: item.role,
           isHolder: item.isHolder,
           alsoAttends: item.alsoAttends,
@@ -165,6 +166,27 @@ export function createFakePrisma() {
     }),
     active,
   );
+  // O vínculo com a pessoa, para as consultas da equipe.
+  const withPerson = async (row: Row): Promise<Row> => ({
+    ...row,
+    user: await user.findUnique({ where: { id: row.userId } }),
+    deactivatedBy:
+      user.rows.find((item) => item.id === row.deactivatedById) ?? null,
+  });
+  const findMembers = clinicMember.findMany;
+  clinicMember.findMany = async ({
+    where: { user: person, ...where } = {},
+    ...rest
+  }) => {
+    const rows = await Promise.all(
+      (await findMembers({ ...rest, where })).map(withPerson),
+    );
+    return person
+      ? rows.filter((row) => matches(row.user as Row, person as Where))
+      : rows;
+  };
+  clinicMember.findFirst = async (args) =>
+    (await clinicMember.findMany(args)).at(0) ?? null;
   const session = table();
   const emailChangeRequest = table();
   const findChange = emailChangeRequest.findFirst;
@@ -176,6 +198,10 @@ export function createFakePrisma() {
       row && {
         ...row,
         user: await user.findUnique({ where: { id: row.userId } }),
+        requestedBy:
+          user.rows.find((item) => item.id === row.requestedById) ?? null,
+        requestedClinic:
+          clinic.rows.find((item) => item.id === row.requestedClinicId) ?? null,
       }
     );
   };
@@ -201,6 +227,7 @@ export function createFakePrisma() {
       .toLowerCase();
   });
 
+  const priceTable = table();
   const legalDocumentVersion = table();
   const legalAcceptance = table();
   // As versões vêm com os aceites delas, e o filtro fica com quem lê.
@@ -224,10 +251,21 @@ export function createFakePrisma() {
     return Promise.resolve({ count: fresh.length });
   };
 
+  const subscription = table((row) => ({
+    ...row,
+    priceTable: priceTable.rows.find((item) => item.id === row.priceTableId),
+  }));
+
   const fake = {
     pendingSignup: table(),
-    priceTable: table(),
-    subscription: table(),
+    priceTable,
+    subscription,
+    clinicInvite: table(undefined, (row) => {
+      row.status ??= 'PENDING';
+      row.sendCount ??= 1;
+      row.newInviteRequestedAt ??= null;
+    }),
+    seatChange: table(),
     legalDocumentVersion,
     legalAcceptance,
     clinic,

@@ -51,6 +51,16 @@ export class SecurityNotifier {
     this.ring('email-changed', person, client);
   }
 
+  /** O que a equipe da clínica mudou na conta: o sino repete o e-mail. */
+  changedByTeam(
+    person: AccountPerson,
+    kind: 'account_edited' | 'email_change_requested',
+    email: EmailToSend,
+  ): void {
+    this.send(email);
+    this.ringAll(person, kind, () => email.content.paragraphs[0]);
+  }
+
   send(email: EmailToSend): void {
     inBackground(this.logger, `e-mail ${email.template}`, () =>
       this.email.send(email),
@@ -63,6 +73,16 @@ export class SecurityNotifier {
     client: ClientInfo,
   ): void {
     const now = new Date();
+    this.ringAll(person, notice.replaceAll('-', '_'), (timeZone) =>
+      securityBellText(notice, client, shortDateTime(now, timeZone)),
+    );
+  }
+
+  private ringAll(
+    person: AccountPerson,
+    kind: string,
+    bodyIn: (timeZone: string) => string,
+  ): void {
     const groupKey = randomUUID();
     const build = (
       clinicId: string | null,
@@ -70,10 +90,10 @@ export class SecurityNotifier {
       root: string,
     ): NewNotification => ({
       clinicId,
-      kind: `security.${notice.replaceAll('-', '_')}`,
+      kind: `security.${kind}`,
       category: 'security',
       title: 'Segurança',
-      body: securityBellText(notice, client, shortDateTime(now, timeZone)),
+      body: bodyIn(timeZone),
       link: `${root}/meu-perfil`,
       screen: 'Meu perfil',
       isFixed: true,
@@ -86,7 +106,7 @@ export class SecurityNotifier {
     if (person.platformRole) {
       notifications.push(build(null, DEFAULT_TIME_ZONE, '/plataforma'));
     }
-    inBackground(this.logger, `aviso ${notice} no sino`, () =>
+    inBackground(this.logger, `aviso ${kind} no sino`, () =>
       this.notifications.send(person.id, notifications),
     );
   }

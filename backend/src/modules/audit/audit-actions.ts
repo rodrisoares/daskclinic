@@ -23,6 +23,8 @@ export const AUDIT_ACTIONS = {
   'account.email_changed': 'access',
   /** O "não fui eu" da troca de e-mail: voltou o antigo. */
   'account.email_restored': 'access',
+  /** A pessoa não reconheceu a troca que a clínica pediu. */
+  'account.email_change_refused': 'access',
   'account.password_changed': 'access',
   'account.password_reset': 'access',
   'account.two_factor_enabled': 'access',
@@ -31,6 +33,33 @@ export const AUDIT_ACTIONS = {
   'account.recovery_code_used': 'access',
   /** `details`: o documento e a versão. */
   'legal.accepted': 'access',
+  /** Os convites. `details.role`: o papel. */
+  'team.invited': 'access',
+  'team.invite_resent': 'access',
+  'team.invite_updated': 'access',
+  'team.invite_canceled': 'access',
+  'team.invite_declined': 'access',
+  /** "Pedir um convite novo", num convite vencido. */
+  'team.invite_requested': 'access',
+  /** Aceitou o convite. */
+  'team.joined': 'access',
+  /** Criada com senha temporária. */
+  'team.member_created': 'access',
+  'team.temp_password_set': 'access',
+  /** `details.fields`: nome ou celular, sem os valores. */
+  'team.member_updated': 'access',
+  'team.email_change_requested': 'access',
+  'team.email_change_canceled': 'access',
+  /** `details`: `from` e `to`. */
+  'team.role_changed': 'access',
+  'team.member_deactivated': 'access',
+  'team.member_reactivated': 'access',
+  /** O "Eu também atendo". `details.alsoAttends`. */
+  'team.attendance_changed': 'access',
+  /** Desligado por outra pessoa, para quem perdeu o acesso. */
+  'team.two_factor_disabled': 'access',
+  /** `details`: `from` e `to`. */
+  'clinic.seats_changed': 'clinic',
   /** Pelo cadastro do site. `details`: as vagas e o fim do teste. */
   'clinic.created': 'clinic',
 } as const;

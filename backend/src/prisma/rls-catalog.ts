@@ -45,6 +45,8 @@ export const RLS_CATALOG = {
   PendingSignup: 'T',
   PriceTable: 'P',
   Subscription: 'CP',
+  ClinicInvite: 'C',
+  SeatChange: 'CP',
 } as const satisfies Record<Prisma.ModelName, RlsTableType>;
 
 /**
@@ -92,6 +94,7 @@ export const RLS_OWN_RULES: Readonly<
 export const INSERT_ONLY_MODELS: readonly Prisma.ModelName[] = [
   'AuditLog',
   'PlatformAuditLog',
+  'SeatChange',
 ];
 
 /**

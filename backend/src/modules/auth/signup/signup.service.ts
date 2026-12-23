@@ -120,7 +120,7 @@ export class SignupService {
       });
     }
     await this.checkCaptcha(captchaToken, client.network);
-    await this.checkVersions(input.acceptedVersionIds);
+    await this.legal.assertInForce(input.acceptedVersionIds);
     const fullFor = this.limiter.fullFor(email);
     if (fullFor !== null) {
       throw new DomainException({
@@ -308,18 +308,17 @@ export class SignupService {
         },
         select: { id: true },
       });
-      // O aceite foi no cadastro: valem a hora e o endereço de lá.
-      await tx.legalAcceptance.createMany({
-        data: versions.map(({ id }) => ({
-          versionId: id,
-          userId: ids.user,
-          clinicId: ids.clinic,
-          acceptedAt: row.createdAt,
-          ...signedUp,
-        })),
-      });
       // Outros cadastros à espera com este e-mail não valem mais.
       await tx.pendingSignup.deleteMany({ where: { email: row.email } });
+      // Antes da auditoria, que devolve o papel de quem pede na transação.
+      // O aceite foi no cadastro: valem a hora e o endereço de lá.
+      await this.legal.recordEntry(
+        tx,
+        { userId: ids.user, clinicId: ids.clinic },
+        versions,
+        signedUp,
+        row.createdAt,
+      );
       await this.audit.record(
         tx,
         { clinicIds: [ids.clinic], platform: true },
@@ -334,19 +333,6 @@ export class SignupService {
           client,
         },
       );
-      for (const { id, kind, version } of versions) {
-        await this.audit.record(
-          tx,
-          { clinicIds: [ids.clinic], platform: false },
-          {
-            action: 'legal.accepted',
-            actorId: ids.user,
-            entity: { type: 'LegalDocumentVersion', id },
-            details: { document: kind, version },
-            client: signedUp,
-          },
-        );
-      }
     };
 
     for (let attempt = 1; ; attempt += 1) {
@@ -419,23 +405,6 @@ export class SignupService {
     if (!this.needsCaptcha(network)) return;
     if (token && (await this.turnstile.verify(token, network))) return;
     throw captchaMissing(token !== undefined);
-  }
-
-  /** Só valem as versões de agora, as três. */
-  private async checkVersions(accepted: readonly string[]): Promise<void> {
-    const versions = await this.legal.inForce();
-    const sent = new Set(accepted);
-    if (
-      sent.size === versions.length &&
-      versions.every(({ id }) => sent.has(id))
-    ) {
-      return;
-    }
-    throw new DomainException({
-      code: ErrorCode.LEGAL_VERSION_OUTDATED,
-      message:
-        'Um dos documentos foi atualizado. Leia a versão atual antes de aceitar.',
-    });
   }
 
   private view(row: PendingSignup): SignupView {

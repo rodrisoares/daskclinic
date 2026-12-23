@@ -25,6 +25,9 @@ export const NOTIFICATION_CATEGORIES = [
   'security',
 ] as const;
 
+/** A tela de Usuários, no front. */
+export const TEAM_LINK = '/app/administracao/usuarios';
+
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 
 /** Um aviso novo, antes de saber de quem é. */

@@ -116,13 +116,7 @@ export class TwoFactorService {
     const userId = auth.user.id;
     if (auth.twoFactorEnabled) throw alreadyEnabled();
     if (auth.pending !== 'SETUP_TWO_FACTOR') {
-      const passwordHash = await this.passwordHashOf(userId);
-      await this.confirmation.confirm(
-        auth,
-        client,
-        () => this.hasher.matches(password ?? '', passwordHash),
-        invalidPassword,
-      );
+      await this.confirmation.confirmPassword(auth, password ?? '', client);
     }
 
     const secret = generateTotpSecret();

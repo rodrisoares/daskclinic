@@ -139,6 +139,7 @@ describe('não fui eu', () => {
 
     expect((await preview(token)).body).toEqual({
       kind: 'device',
+      requestedBy: null,
       oldEmail: null,
       newEmail: null,
       browser: 'Chrome',

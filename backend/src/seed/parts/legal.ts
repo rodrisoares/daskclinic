@@ -20,7 +20,9 @@ const ACCEPTED: readonly {
   kind: AcceptedKind;
   versions: readonly number[];
 }[] = [
-  ...(['ana', 'fernanda', 'carla'] as const).flatMap((person) => [
+  ...(
+    ['ana', 'paulo', 'fernanda', 'carla', 'beatriz', 'marina-torres'] as const
+  ).flatMap((person) => [
     {
       person,
       clinic: 'modelo' as const,

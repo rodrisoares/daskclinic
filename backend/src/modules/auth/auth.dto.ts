@@ -15,6 +15,11 @@ export const Email = () =>
   Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim().toLowerCase() : value,
   );
+/** Um nome numa linha só, sem espaços sobrando. */
+export const OneLine = () =>
+  Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : value,
+  );
 /** Teto de uma senha digitada, para não mandar um texto enorme ao hash. */
 export const MAX_TYPED = 200;
 

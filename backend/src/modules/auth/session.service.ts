@@ -67,6 +67,7 @@ const SESSION_SELECT = {
       platformRole: true,
       theme: true,
       sidebarCollapsed: true,
+      teamView: true,
       passwordChangedAt: true,
       isActive: true,
       mustChangePassword: true,

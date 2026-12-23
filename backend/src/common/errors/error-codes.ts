@@ -75,6 +75,14 @@ export const ErrorCode = {
   SIGNUP_EMAIL_LIMITED: 'SIGNUP_EMAIL_LIMITED',
   /** O cadastro foi confirmado, venceu ou não existe. */
   SIGNUP_MISSING: 'SIGNUP_MISSING',
+  /** Todas as vagas estão ocupadas. */
+  NO_FREE_SEAT: 'NO_FREE_SEAT',
+  /** Já há uma conta com este e-mail: o caminho é o convite. */
+  EMAIL_HAS_ACCOUNT: 'EMAIL_HAS_ACCOUNT',
+  /** O convite foi aceito, cancelado ou trocado por outro. */
+  INVITE_INVALID: 'INVITE_INVALID',
+  /** O convite passou dos 7 dias: falta pedir outro. */
+  INVITE_EXPIRED: 'INVITE_EXPIRED',
   /** A etapa do código acabou: volta para a senha. */
   TWO_FACTOR_TICKET_INVALID: 'TWO_FACTOR_TICKET_INVALID',
   /** Código errado ou já usado. No login, `details.attemptsLeft`. */
@@ -127,6 +135,10 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   EMAIL_DISPOSABLE: HttpStatus.BAD_REQUEST,
   SIGNUP_EMAIL_LIMITED: HttpStatus.TOO_MANY_REQUESTS,
   SIGNUP_MISSING: HttpStatus.CONFLICT,
+  NO_FREE_SEAT: HttpStatus.CONFLICT,
+  EMAIL_HAS_ACCOUNT: HttpStatus.CONFLICT,
+  INVITE_INVALID: HttpStatus.BAD_REQUEST,
+  INVITE_EXPIRED: HttpStatus.CONFLICT,
   TWO_FACTOR_TICKET_INVALID: HttpStatus.UNAUTHORIZED,
   TWO_FACTOR_CODE_INVALID: HttpStatus.BAD_REQUEST,
   TWO_FACTOR_SETUP_MISSING: HttpStatus.CONFLICT,

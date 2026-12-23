@@ -8,8 +8,8 @@ import { ErrorCode } from '../../../common/errors/error-codes';
 import { parseUserAgent } from '../../../common/utils/user-agent';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { AuditService } from '../../audit/audit.service';
-import { invalidPassword } from '../auth-messages';
 import {
+  type AccountPerson,
   accountPerson,
   type AuthSession,
   type ClientInfo,
@@ -24,8 +24,11 @@ import {
   newCode,
 } from '../email-code';
 import { isEmailTaken } from '../email-in-use';
-import { PasswordHasher } from '../password-hasher';
-import { emailChangeCodeEmail, emailInUseEmail } from '../security-emails';
+import {
+  emailChangeCodeEmail,
+  emailChangeRequestedEmail,
+  emailInUseEmail,
+} from '../security-emails';
 import { SecurityNotifier } from '../security-notifier';
 import { SendLimiter } from '../send-limiter';
 import { NOT_ME_TTL_MS, SessionService } from '../session.service';
@@ -45,7 +48,18 @@ export interface PendingEmailChange {
   sendsLeft: number;
 }
 
-const OPEN = { confirmedAt: null, canceledAt: null } as const;
+/** Quem da equipe pediu a troca do e-mail de outra pessoa. */
+export interface EmailChangeRequester {
+  id: string;
+  name: string;
+  clinic: { id: string; name: string };
+}
+
+export const OPEN_EMAIL_CHANGE = {
+  confirmedAt: null,
+  canceledAt: null,
+} as const;
+const OPEN = OPEN_EMAIL_CHANGE;
 
 /**
  * A troca do e-mail de acesso. O novo só vale depois do código mandado a ele,
@@ -57,7 +71,6 @@ export class EmailChangeService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly hasher: PasswordHasher,
     private readonly confirmation: ConfirmationService,
     private readonly sessions: SessionService,
     private readonly notifier: SecurityNotifier,
@@ -78,24 +91,62 @@ export class EmailChangeService {
   ): Promise<PendingEmailChange> {
     const userId = auth.user.id;
     this.checkSendLimit(userId);
-    const { passwordHash } = await runAsUser(userId, () =>
-      this.prisma.user.findUniqueOrThrow({
-        where: { id: userId },
-        select: { passwordHash: true },
-      }),
-    );
-    await this.confirmation.confirm(
-      auth,
-      client,
-      () => this.hasher.matches(password, passwordHash),
-      invalidPassword,
-    );
+    await this.confirmation.confirmPassword(auth, password, client);
     if (newEmail === auth.user.email) {
       throw new DomainException({
         code: ErrorCode.EMAIL_UNCHANGED,
         message: 'Digite um e-mail diferente do atual.',
       });
     }
+    return this.open(auth.user, newEmail);
+  }
+
+  /**
+   * A troca pedida pela equipe da clínica, que já confirmou quem é. A pessoa
+   * digita o código no Meu perfil, e o e-mail de hoje recebe o aviso, com o
+   * "não fui eu", que só cancela a troca.
+   */
+  async request(
+    person: AccountPerson,
+    newEmail: string,
+    requester: EmailChangeRequester,
+  ): Promise<void> {
+    const token = randomBytes(32).toString('base64url');
+    await this.open(person, newEmail, {
+      requestedById: requester.id,
+      requestedClinicId: requester.clinic.id,
+      notMeTokenHash: sha256(token),
+    });
+    this.notifier.changedByTeam(
+      person,
+      'email_change_requested',
+      emailChangeRequestedEmail(person.email, requester, token),
+    );
+  }
+
+  /** Antes de gravar o resto: o limite de códigos recusa a edição inteira. */
+  assertCanRequest(userId: string): void {
+    const retryInSeconds = this.limiter.waitFor(userId);
+    if (retryInSeconds === 0) return;
+    throw new DomainException({
+      code: ErrorCode.RATE_LIMITED,
+      message:
+        this.limiter.fullFor(userId) === null
+          ? 'Este e-mail acabou de receber um código. Espere um pouco para mandar outro.'
+          : 'Este e-mail já recebeu 3 códigos na última hora. Espere para mandar outro.',
+      details: { retryInSeconds },
+    });
+  }
+
+  private async open(
+    { id: userId, email }: { id: string; email: string },
+    newEmail: string,
+    byTeam?: {
+      requestedById: string;
+      requestedClinicId: string;
+      notMeTokenHash: string;
+    },
+  ): Promise<PendingEmailChange> {
     this.limiter.count(userId);
     const id = randomUUID();
     const code = newCode();
@@ -103,8 +154,9 @@ export class EmailChangeService {
     const data = {
       id,
       userId,
-      previousEmail: auth.user.email,
+      previousEmail: email,
       newEmail,
+      ...byTeam,
       codeHash: hashCode(SCOPE, id, code),
       attempts: 0,
       expiresAt: new Date(now.getTime() + CODE_TTL_MS),
@@ -121,7 +173,7 @@ export class EmailChangeService {
         await tx.emailChangeRequest.create({ data });
       }),
     );
-    await this.sendCode(userId, newEmail, code);
+    await this.sendCode(userId, newEmail, code, Boolean(byTeam));
     return this.view(data);
   }
 
@@ -147,7 +199,12 @@ export class EmailChangeService {
       }),
     );
     if (count === 0) throw changeMissing();
-    await this.sendCode(user.id, open.newEmail, code);
+    await this.sendCode(
+      user.id,
+      open.newEmail,
+      code,
+      open.requestedClinicId !== null,
+    );
     return this.view({ ...open, ...data });
   }
 
@@ -264,11 +321,12 @@ export class EmailChangeService {
     userId: string,
     newEmail: string,
     code: string,
+    byTeam: boolean,
   ): Promise<void> {
     this.notifier.send(
       (await isEmailTaken(this.prisma, newEmail, userId))
         ? emailInUseEmail(newEmail)
-        : emailChangeCodeEmail(newEmail, code),
+        : emailChangeCodeEmail(newEmail, code, byTeam),
     );
   }
 

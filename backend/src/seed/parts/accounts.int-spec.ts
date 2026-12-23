@@ -78,6 +78,7 @@ it('grava cada pessoa no papel e nas clínicas dela, todas com a mesma senha', a
       'Clínica Modelo: OWNER titular atende',
       'Clínica Modelo Jardins: OWNER titular',
     ],
+    ['Beatriz Melo', null, 'Clínica Modelo: PROFESSIONAL'],
     ['Bruno Teixeira', 'SUPER_ADMIN'],
     [
       'Carla Souza',
@@ -89,6 +90,8 @@ it('grava cada pessoa no papel e nas clínicas dela, todas com a mesma senha', a
     ['Júlia Ramos', 'ATTENDANT'],
     ['Lucas Pereira', null, 'Clínica Modelo: RECEPTION'],
     ['Marina Castro', null, 'Instituto Aurora: OWNER titular'],
+    ['Marina Torres', null, 'Clínica Modelo: PROFESSIONAL'],
+    ['Paulo Andrade', null, 'Clínica Modelo: OWNER'],
   ]);
   for (const { passwordHash } of rows) {
     expect(await compare(EXAMPLE_PASSWORD, passwordHash)).toBe(true);

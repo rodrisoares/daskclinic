@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   appVersion,
   resetAppVersionCache,
@@ -32,6 +35,15 @@ describe('resolveAppVersion', () => {
     const cwd = jest.spyOn(process, 'cwd').mockReturnValue('/nao-existe');
     expect(resolveAppVersion({})).toBe('dev');
     cwd.mockRestore();
+  });
+
+  it('um package.json sem a versão também vira "dev"', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'daskclinic-versao-'));
+    writeFileSync(join(folder, 'package.json'), '{"version":1}');
+    const cwd = jest.spyOn(process, 'cwd').mockReturnValue(folder);
+    expect(resolveAppVersion({})).toBe('dev');
+    cwd.mockRestore();
+    rmSync(folder, { recursive: true });
   });
 
   it('corta no tamanho da coluna de versão', () => {

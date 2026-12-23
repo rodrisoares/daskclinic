@@ -7,6 +7,7 @@ import type { ClientInfo } from './auth-types';
 const FORGOT_PATH = '/esqueci-a-senha';
 const RESET_PATH = '/redefinir-senha';
 const NOT_ME_PATH = '/nao-fui-eu';
+export const PROFILE_PATH = '/app/meu-perfil';
 
 const url = (path: string) => `${authConfig().appUrl}${path}`;
 
@@ -55,7 +56,12 @@ export function passwordResetEmail(to: string, token: string): EmailToSend {
 }
 
 /** O código vai só no corpo: o assunto fica guardado no registro. */
-export function emailChangeCodeEmail(to: string, code: string): EmailToSend {
+export function emailChangeCodeEmail(
+  to: string,
+  code: string,
+  /** Pedida pela clínica: a pessoa ainda não está na tela do código. */
+  withLink = false,
+): EmailToSend {
   return {
     to,
     template: 'email-change-code',
@@ -67,6 +73,9 @@ export function emailChangeCodeEmail(to: string, code: string): EmailToSend {
         code,
         'O código vale 15 minutos, com 5 tentativas.',
       ],
+      ...(withLink && {
+        button: { label: 'Abrir o Meu perfil', url: url(PROFILE_PATH) },
+      }),
       footnote: 'Se não foi você, ignore este e-mail: nada muda sem o código.',
     },
   };
@@ -109,6 +118,50 @@ export function emailChangedEmail(
         url: `${url(NOT_ME_PATH)}#token=${token}`,
       },
       facts: facts(client),
+    },
+  };
+}
+
+/** Para o e-mail de hoje, quando a clínica pede a troca. */
+export function emailChangeRequestedEmail(
+  to: string,
+  { name, clinic }: { name: string; clinic: { name: string } },
+  token: string,
+): EmailToSend {
+  return {
+    to,
+    template: 'email-change-requested',
+    content: {
+      subject: 'Pediram para trocar o seu e-mail da DaskClinic',
+      headline: 'Pediram para trocar o seu e-mail de acesso',
+      paragraphs: [
+        `${name}, da ${clinic.name}, pediu para trocar o seu e-mail de acesso. Nada muda até você confirmar o código enviado ao e-mail novo.`,
+      ],
+      button: {
+        label: 'Não fui eu',
+        url: `${url(NOT_ME_PATH)}#token=${token}`,
+      },
+    },
+  };
+}
+
+/** Nome ou celular mudados por alguém da clínica. */
+export function editedByTeamEmail(
+  to: string,
+  { name, clinic }: { name: string; clinic: { name: string } },
+  /** "o seu nome", "o seu celular". */
+  what: string,
+): EmailToSend {
+  return {
+    to,
+    template: 'account-edited',
+    content: {
+      subject: 'Os dados da sua conta da DaskClinic mudaram',
+      headline: 'Os dados da sua conta mudaram',
+      paragraphs: [
+        `${name}, da ${clinic.name}, mudou ${what}. Se não reconhece a mudança, fale com a clínica.`,
+      ],
+      button: { label: 'Abrir o Meu perfil', url: url(PROFILE_PATH) },
     },
   };
 }

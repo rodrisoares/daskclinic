@@ -68,7 +68,7 @@ export class PasswordController {
   confirmNotMe(
     @Body() { token }: ResetTokenDto,
     @Client() client: ClientInfo,
-  ): Promise<{ resetToken: string }> {
+  ): Promise<{ resetToken: string | null }> {
     return this.notMe.confirm(token, client);
   }
 

@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { runAsUser } from '../../common/context/request-context';
+import { PrismaService } from '../../prisma/prisma.service';
 import { FixedWindowCounter } from '../rate-limit/fixed-window';
-import { sessionEnded } from './auth-messages';
+import { invalidPassword, sessionEnded } from './auth-messages';
 import { accountPerson, type AuthSession, type ClientInfo } from './auth-types';
+import { PasswordHasher } from './password-hasher';
 import { SecurityNotifier } from './security-notifier';
 import { SessionService } from './session.service';
 
@@ -21,7 +24,30 @@ export class ConfirmationService {
   constructor(
     private readonly sessions: SessionService,
     private readonly notifier: SecurityNotifier,
+    private readonly prisma: PrismaService,
+    private readonly hasher: PasswordHasher,
   ) {}
+
+  /** Só a senha de quem está logado. */
+  async confirmPassword(
+    auth: AuthSession,
+    password: string,
+    client: ClientInfo,
+  ): Promise<void> {
+    const userId = auth.user.id;
+    const { passwordHash } = await runAsUser(userId, () =>
+      this.prisma.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { passwordHash: true },
+      }),
+    );
+    await this.confirm(
+      auth,
+      client,
+      () => this.hasher.matches(password, passwordHash),
+      invalidPassword,
+    );
+  }
 
   async confirm<T>(
     auth: AuthSession,

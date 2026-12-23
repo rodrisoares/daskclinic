@@ -11,6 +11,7 @@ import { parseEnv } from 'node:util';
 import { Client } from 'pg';
 import { authConfigProblems } from '../config/auth-config';
 import { applyAppRole } from '../database/apply-app-role';
+import { missingSecrets } from '../config/secrets';
 import { runMigrations } from '../database/run-migrations';
 import {
   COMPOSE_DATABASE,
@@ -161,6 +162,21 @@ describe('runSetup com .env', () => {
     );
   });
 
+  it('com tudo preenchido e sem a porta, não pede nada e usa a 5432', async () => {
+    const urls = {
+      DATABASE_URL: 'postgresql://daskclinic_app:x@localhost/daskclinic',
+      DIRECT_URL: 'postgresql://postgres:x@localhost/daskclinic',
+    };
+    writeFileSync(
+      join(backendRoot, '.env'),
+      fillEnvExample(example, { ...urls, ...missingSecrets({}) }),
+    );
+    await setup();
+    const lines = log.mock.calls.join('\n');
+    expect(lines).toContain('em localhost:5432.');
+    expect(lines).not.toContain('atenção');
+  });
+
   it('sem a DIRECT_URL, diz o que falta', async () => {
     writeFileSync(join(backendRoot, '.env'), 'PORT=3002\n');
     await expect(setup()).rejects.toThrow('não tem a DIRECT_URL');
@@ -169,6 +185,13 @@ describe('runSetup com .env', () => {
 
 describe('waitForDatabase', () => {
   const url = 'postgresql://postgres:segredo@localhost:5432/daskclinic';
+
+  it('com o banco no ar, não espera nem escreve nada', async () => {
+    const print = jest.spyOn(console, 'log').mockReturnValue();
+    await waitForDatabase('postgresql://localhost/x');
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(print).not.toHaveBeenCalled();
+  });
 
   it('tenta de novo enquanto o banco sobe', async () => {
     connect

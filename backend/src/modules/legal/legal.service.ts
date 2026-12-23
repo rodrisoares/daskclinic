@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { LegalDocumentKind } from '@prisma/client';
+import type { LegalDocumentKind, Prisma } from '@prisma/client';
 import { runAsClinic, runAsSystem } from '../../common/context/request-context';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
@@ -78,25 +78,84 @@ export class LegalService {
   }
 
   /** As versões que valem agora, uma de cada documento, para o cadastro. */
-  async inForce(): Promise<{ id: string }[]> {
+  async inForce(
+    kinds: readonly AcceptedKind[] = ACCEPTED_KINDS,
+  ): Promise<{ id: string }[]> {
     const rows = await this.prisma.legalDocumentVersion.findMany({
       where: {
-        kind: { in: [...ACCEPTED_KINDS] },
+        kind: { in: [...kinds] },
         effectiveAt: { lte: new Date() },
       },
       orderBy: { version: 'desc' },
       select: { id: true, kind: true },
     });
-    const current = ACCEPTED_KINDS.map((kind) =>
-      rows.find((row) => row.kind === kind),
-    ).filter((row) => row !== undefined);
-    if (current.length < ACCEPTED_KINDS.length) {
+    const current = kinds
+      .map((kind) => rows.find((row) => row.kind === kind))
+      .filter((row) => row !== undefined);
+    if (current.length < kinds.length) {
       throw new DomainException({
         code: ErrorCode.SERVICE_UNAVAILABLE,
         message: 'O cadastro não está disponível no momento.',
       });
     }
     return current.map(({ id }) => ({ id }));
+  }
+
+  /** Recusa um aceite que não seja o das versões de agora, todas elas. */
+  async assertInForce(
+    accepted: readonly string[],
+    kinds?: readonly AcceptedKind[],
+  ): Promise<void> {
+    const versions = await this.inForce(kinds);
+    const sent = new Set(accepted);
+    if (
+      sent.size === versions.length &&
+      versions.every(({ id }) => sent.has(id))
+    ) {
+      return;
+    }
+    throw new DomainException({
+      code: ErrorCode.LEGAL_VERSION_OUTDATED,
+      message:
+        'Um dos documentos foi atualizado. Leia a versão atual antes de aceitar.',
+    });
+  }
+
+  /**
+   * Os aceites de quem entra numa clínica, na transação que cria o vínculo.
+   * Uma versão já aceita nela não é gravada outra vez.
+   */
+  async recordEntry(
+    tx: Prisma.TransactionClient,
+    { userId, clinicId }: { userId: string; clinicId: string },
+    versions: { id: string; kind: LegalDocumentKind; version: number }[],
+    client: { ip: string; userAgent: string },
+    acceptedAt = new Date(),
+  ): Promise<void> {
+    await tx.legalAcceptance.createMany({
+      data: versions.map(({ id }) => ({
+        versionId: id,
+        userId,
+        clinicId,
+        acceptedAt,
+        ip: client.ip.slice(0, 64),
+        userAgent: client.userAgent.slice(0, 400),
+      })),
+      skipDuplicates: true,
+    });
+    for (const { id, kind, version } of versions) {
+      await this.audit.record(
+        tx,
+        { clinicIds: [clinicId], platform: false },
+        {
+          action: 'legal.accepted',
+          actorId: userId,
+          entity: { type: 'LegalDocumentVersion', id },
+          details: { document: kind, version },
+          client,
+        },
+      );
+    }
   }
 
   /** O documento e o número de cada versão. */
