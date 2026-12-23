@@ -140,7 +140,7 @@ describe('login', () => {
 
   it('os links sem destino avisam', async () => {
     const { user, path } = renderApp('/entrar');
-    await user.click(button('Teste grátis por 7 dias'));
+    await user.click(button('Ajuda'));
     expect(
       await screen.findByText('Ainda não disponível nesta versão.'),
     ).toBeVisible();

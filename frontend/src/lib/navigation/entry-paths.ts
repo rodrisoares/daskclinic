@@ -7,6 +7,8 @@ export const ENTRY = {
   forgotPassword: '/esqueci-a-senha',
   resetPassword: '/redefinir-senha',
   notMe: '/nao-fui-eu',
+  signup: '/cadastro',
+  confirmEmail: '/confirmar-email',
   changePassword: '/trocar-senha',
   setupTwoFactor: '/configurar-verificacao',
   chooseClinic: '/escolher-clinica',

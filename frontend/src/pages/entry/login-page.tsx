@@ -7,7 +7,6 @@ import { Turnstile } from '@/components/entry/turnstile';
 import { CheckboxField } from '@/components/form/choice-fields';
 import { Form } from '@/components/form/form';
 import { PasswordField, TextField } from '@/components/form/text-fields';
-import { SoonLink } from '@/components/soon-link';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { ApiError, errorMessage } from '@/lib/api/api-error';
@@ -240,7 +239,12 @@ export function LoginPage() {
       </Form>
       <p className="text-center text-sm text-subtle">
         Ainda não tem conta?{' '}
-        <SoonLink className="font-medium">Teste grátis por 7 dias</SoonLink>
+        <Link
+          to={ENTRY.signup}
+          className="font-medium text-link underline hover:no-underline"
+        >
+          Teste grátis por 7 dias
+        </Link>
       </p>
     </EntryPage>
   );

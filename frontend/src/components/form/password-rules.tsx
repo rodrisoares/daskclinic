@@ -5,12 +5,13 @@ import { PASSWORD_RULES } from '@/lib/forms/new-password';
 import { cn } from '@/lib/utils';
 import { PasswordField } from './text-fields';
 
-function PasswordRules({
+export function PasswordRules({
   password,
-  boxed,
+  boxed = false,
 }: {
   password: string;
-  boxed: boolean;
+  /** Numa caixa, com a conta do que falta. */
+  boxed?: boolean;
 }) {
   const missing = PASSWORD_RULES.filter(({ test }) => !test(password)).length;
   const list = (

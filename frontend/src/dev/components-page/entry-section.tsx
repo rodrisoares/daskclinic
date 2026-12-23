@@ -3,8 +3,10 @@ import { z } from 'zod';
 import { ClinicBadge } from '@/components/clinic-badge';
 import { EntryHeading } from '@/components/entry/entry-heading';
 import { EntryNote } from '@/components/entry/entry-note';
+import { PlanPriceBox } from '@/components/entry/plan-price-box';
 import { CodeField } from '@/components/form/code-field';
 import { Form } from '@/components/form/form';
+import { NumberStepperField } from '@/components/form/number-stepper-field';
 import { NewPasswordFields } from '@/components/form/password-rules';
 import { SoonLink } from '@/components/soon-link';
 import { ConfirmIdentityDialog } from '@/components/two-factor/confirm-identity-dialog';
@@ -73,6 +75,44 @@ function ProfileVariants() {
           return Promise.resolve();
         }}
       />
+    </Card>
+  );
+}
+
+const PRICES = {
+  id: 'exemplo',
+  baseMonthlyCents: 7990,
+  seatMonthlyCents: 2290,
+  semiannualDiscountPct: 10,
+  annualDiscountPct: 25,
+};
+
+/** As vagas e o preço do cadastro da clínica. */
+function SeatsAndPrices() {
+  const form = useZodForm(z.object({ seats: z.string() }), { seats: '4' });
+  return (
+    <Card className="md:col-span-2">
+      <Form form={form} className="max-w-[440px]" onSubmit={() => {}}>
+        <NumberStepperField
+          control={form.control}
+          name="seats"
+          label="Quantas vagas?"
+          min={1}
+          max={999}
+          unit={(value) => (value === 1 ? 'vaga' : 'vagas')}
+          labels={{
+            group: 'Quantidade de vagas',
+            less: 'Uma vaga a menos',
+            more: 'Uma vaga a mais',
+          }}
+          invalidMessage="Digite quantas vagas, a partir de 1."
+          hint="Os preços embaixo acompanham a quantidade."
+        />
+        <PlanPriceBox
+          prices={PRICES}
+          seats={Math.max(1, Number(form.watch('seats')))}
+        />
+      </Form>
     </Card>
   );
 }
@@ -152,6 +192,7 @@ export function EntrySection() {
         />
       </Card>
       <ProfileVariants />
+      <SeatsAndPrices />
     </div>
   );
 }

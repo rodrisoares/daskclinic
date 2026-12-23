@@ -22,11 +22,18 @@ function colorOf<T>(id: string, colors: readonly T[]): T {
 export const personColor = (id: string): AvatarColor =>
   colorOf(id, PERSON_COLORS);
 
+/** As palavras que têm letra ou número: um emoji ou um símbolo solto não conta. */
+const wordsOf = (name: string): string[] =>
+  name.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word));
+
+const initialOf = (word: string): string =>
+  (/[\p{L}\p{N}]/u.exec(word)?.[0] ?? '').toUpperCase();
+
 /** "Ana Lima" vira "AL": o primeiro e o último nome. */
 export function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/);
+  const words = wordsOf(name);
   const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words;
-  return picked.map((word) => word.charAt(0).toUpperCase()).join('');
+  return picked.map(initialOf).join('');
 }
 
 export const firstNameOf = (name: string): string =>
@@ -34,12 +41,9 @@ export const firstNameOf = (name: string): string =>
 
 /** "Clínica Modelo Jardins" vira "MJ": a palavra "Clínica" só conta se sobrar um nome só. */
 function clinicInitials(name: string): string {
-  const words = name.trim().split(/\s+/);
+  const words = wordsOf(name);
   const own = words.filter((word) => !/^cl[ií]nica$/i.test(word));
-  return (own.length > 1 ? own : words)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('');
+  return (own.length > 1 ? own : words).slice(0, 2).map(initialOf).join('');
 }
 
 const TEAM_ROLES: Record<PlatformRole, string> = {

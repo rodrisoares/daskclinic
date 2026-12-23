@@ -182,10 +182,14 @@ describe('envio', () => {
     });
   });
 
-  it('o erro do formulário todo aparece em cima', () => {
+  it('o erro do formulário todo aparece em cima, e a tela rola até ele', () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
     render(<TestForm />);
+    expect(scroll).not.toHaveBeenCalled();
     act(() => current.form.setError('root', { message: 'CPF já cadastrado.' }));
     expect(screen.getByRole('alert')).toHaveTextContent('CPF já cadastrado.');
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+    scroll.mockRestore();
   });
 });
 

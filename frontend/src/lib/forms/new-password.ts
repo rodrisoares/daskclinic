@@ -18,7 +18,8 @@ export const PASSWORD_RULES: readonly {
   },
 ];
 
-function problemOf(password: string): string | null {
+/** O que há de errado na senha nova, ou `null`. */
+export function passwordProblem(password: string): string | null {
   if (!password) return 'Crie a senha nova.';
   const missing = PASSWORD_RULES.filter(({ test }) => !test(password)).length;
   if (missing > 0) {
@@ -32,7 +33,7 @@ function problemOf(password: string): string | null {
 /** A senha nova e a repetição dela. */
 export const newPasswordFields = {
   newPassword: z.string().superRefine((password, context) => {
-    const message = problemOf(password);
+    const message = passwordProblem(password);
     if (message) context.addIssue({ code: 'custom', message });
   }),
   confirmation: z.string().min(1, 'Repita a senha nova.'),

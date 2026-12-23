@@ -14,12 +14,14 @@ import { AcceptLegalPage } from '@/pages/entry/accept-legal-page';
 import { ChangePasswordPage } from '@/pages/entry/change-password-page';
 import { ChooseClinicPage } from '@/pages/entry/choose-clinic-page';
 import { CodePage } from '@/pages/entry/code-page';
+import { ConfirmEmailPage } from '@/pages/entry/confirm-email-page';
 import { ForgotPasswordPage } from '@/pages/entry/forgot-password-page';
 import { HomeRedirect } from '@/pages/entry/home-redirect';
 import { LoginPage } from '@/pages/entry/login-page';
 import { NotMePage } from '@/pages/entry/not-me-page';
 import { ResetPasswordPage } from '@/pages/entry/reset-password-page';
 import { SetupTwoFactorPage } from '@/pages/entry/setup-two-factor-page';
+import { SignupPage } from '@/pages/entry/signup-page';
 import { LegalDocumentPage } from '@/pages/legal/legal-document-page';
 import { NotificationsPage } from '@/pages/notifications/notifications-page';
 import { ProfilePage } from '@/pages/profile/profile-page';
@@ -67,6 +69,8 @@ const routes: RouteObject[] = [
     children: [
       { path: '/', element: <HomeRedirect /> },
       { path: ENTRY.login, element: <LoginPage /> },
+      { path: ENTRY.signup, element: <SignupPage /> },
+      { path: ENTRY.confirmEmail, element: <ConfirmEmailPage /> },
       { path: ENTRY.code, element: <CodePage /> },
       { path: ENTRY.changePassword, element: <ChangePasswordPage /> },
       { path: ENTRY.setupTwoFactor, element: <SetupTwoFactorPage /> },

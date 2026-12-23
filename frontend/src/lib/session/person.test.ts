@@ -38,6 +38,17 @@ it('as iniciais são do primeiro e do último nome', () => {
   expect(initialsOf('Ana')).toBe('A');
 });
 
+it('emoji e símbolos ficam fora das iniciais', () => {
+  expect(initialsOf('Zoë D’Ávila 😀')).toBe('ZD');
+  expect(initialsOf('😀 (Bia) & Élida')).toBe('BÉ');
+  const [clinic] = SESSIONS.ana.clinics;
+  const person = toPerson({
+    ...SESSIONS.ana,
+    clinics: [{ ...clinic, name: 'Clínica 💉 Ação & Cia' }],
+  });
+  expect(person.clinics[0].initials).toBe('AC');
+});
+
 it('o artigo só entra em nome que começa com "Clínica"', () => {
   expect(inClinic('Clínica Modelo')).toBe('na Clínica Modelo');
   expect(inClinic('Instituto Aurora')).toBe('em Instituto Aurora');

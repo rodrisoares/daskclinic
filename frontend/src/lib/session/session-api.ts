@@ -1,4 +1,5 @@
 import { api } from '@/lib/api/client';
+import type { PriceTable } from '@/lib/plan/plan-prices';
 
 export type ClinicRole = 'OWNER' | 'RECEPTION' | 'PROFESSIONAL';
 export type AccountTheme = 'LIGHT' | 'DARK';
@@ -70,6 +71,59 @@ export interface TwoFactorSetup {
   secret: string;
   qrCodeDataUrl: string;
 }
+
+/** O que a tela do cadastro precisa antes de começar. */
+export interface SignupOptions {
+  prices: PriceTable;
+  /** As versões em vigor dos três documentos. */
+  legalVersionIds: string[];
+  captchaRequired: boolean;
+}
+
+export interface SignupInput {
+  name: string;
+  email: string;
+  password: string;
+  clinicName: string;
+  seats: number;
+  acceptedVersionIds: string[];
+  captchaToken?: string;
+}
+
+/** Um cadastro à espera do código. Igual para um e-mail que já tem conta. */
+export interface PendingSignup {
+  /** O comprovante que acompanha a confirmação. */
+  ticket: string;
+  email: string;
+  attemptsLeft: number;
+  resendInSeconds: number;
+  /** Quantos códigos ainda cabem nesta hora. */
+  sendsLeft: number;
+}
+
+export interface SignupConfirmed {
+  session: SessionView;
+  trialEndsAt: string;
+}
+
+/** As rotas do cadastro da clínica. */
+export const signupApi = {
+  options: () => api.get<SignupOptions>('/auth/signup'),
+  start: (input: SignupInput) => api.post<PendingSignup>('/auth/signup', input),
+  status: (ticket: string) =>
+    api.post<PendingSignup>('/auth/signup/status', { ticket }),
+  resend: (ticket: string) =>
+    api.post<PendingSignup>('/auth/signup/resend', { ticket }),
+  confirm: (ticket: string, code: string) =>
+    api.post<SignupConfirmed>('/auth/signup/confirm', { ticket, code }),
+  previewLink: (token: string) =>
+    api.post<{ email: string; clinicName: string }>(
+      '/auth/signup/link/preview',
+      { token },
+    ),
+  confirmLink: (token: string, password: string) =>
+    api.post<SignupConfirmed>('/auth/signup/link', { token, password }),
+};
 
 /** As rotas de entrada da API. */
 export const authApi = {

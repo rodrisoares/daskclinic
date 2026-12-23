@@ -171,6 +171,10 @@
   --toast-action: #90caf9;
   --toast-success: #66bb6a;
   --toast-error: #ff8a80;
+  --promo-start: #0b3c8c;
+  --promo-middle: #0d47a1;
+  --promo-end: #1565c0;
+  --promo-text: #ffffff;
   --entry-shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 12px 32px rgb(16 24 40 / 6%);
   --modal-shadow: 0 24px 48px rgb(16 24 40 / 25%);
   --side-shadow: -12px 0 40px rgb(16 24 40 / 18%);
@@ -344,6 +348,10 @@
   --toast-action: #5fe0ff;
   --toast-success: #66bb6a;
   --toast-error: #ff8a80;
+  --promo-start: #0b3c8c;
+  --promo-middle: #0d47a1;
+  --promo-end: #1565c0;
+  --promo-text: #ffffff;
   --entry-shadow: 0 1px 2px rgb(0 0 0 / 20%), 0 12px 32px rgb(0 0 0 / 20%);
   --modal-shadow: 0 24px 48px rgb(0 0 0 / 60%);
   --side-shadow: -12px 0 40px rgb(0 0 0 / 45%);
@@ -492,6 +500,10 @@
   --color-toast-success: var(--toast-success);
   --color-toast-error: var(--toast-error);
   --shadow-switch: var(--switch-shadow);
+  --color-promo-start: var(--promo-start);
+  --color-promo-middle: var(--promo-middle);
+  --color-promo-end: var(--promo-end);
+  --color-promo-text: var(--promo-text);
   --shadow-entry: var(--entry-shadow);
   --shadow-modal: var(--modal-shadow);
   --shadow-side: var(--side-shadow);

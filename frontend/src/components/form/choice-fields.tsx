@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import type { ReactNode } from 'react';
 import { useController } from 'react-hook-form';
 import type { FieldPath, FieldValues } from 'react-hook-form';
 import { Icon } from '@/components/icon';
@@ -156,7 +157,10 @@ export function CheckboxField<
   optional,
   hint,
   className,
-}: BaseFieldProps<Values, Name, Output>) {
+}: Omit<BaseFieldProps<Values, Name, Output>, 'label'> & {
+  /** Pode ter links: o clique neles não marca a caixa. */
+  label: ReactNode;
+}) {
   const id = useId();
   const {
     field: { ref: fieldRef, ...field },

@@ -60,7 +60,12 @@ export const CATALOG: CatalogEntry[] = [
   {
     id: 'entrada',
     title: 'Telas de entrada',
-    light: ['vf-r7b-login', 'vf-r7b-dois-fatores', 'vf-r14b-exige-2fa'],
+    light: [
+      'vf-r7b-login',
+      'vf-r7b-dois-fatores',
+      'vf-r14b-exige-2fa',
+      'vf-r7a-cadastro',
+    ],
     dark: ['vf-r11b-login'],
     Component: EntrySection,
   },

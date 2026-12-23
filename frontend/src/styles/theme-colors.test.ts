@@ -114,6 +114,8 @@ const TEXT_PAIRS: (readonly [text: string, back: string, base?: string])[] = [
   ['text-label', 'surface-raised'],
   ['toast-foreground', 'surface-inverse'],
   ['toast-action', 'surface-inverse'],
+  ['promo-text', 'promo-end'],
+  ['success-text', 'surface'],
   ...STATUSES,
   ...AVATARS,
 ];

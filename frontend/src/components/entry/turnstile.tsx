@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FieldError } from '@/components/form/field';
+import { FieldError, FieldHint } from '@/components/form/field';
 import { turnstileSiteKey } from '@/lib/session/turnstile-key';
 import { useTheme } from '@/lib/theme/theme-context';
 
@@ -56,13 +56,15 @@ interface TurnstileProps {
   /** Recebe a prova, ou `null` quando ela vence. */
   onToken: (token: string | null) => void;
   error?: string;
+  /** Por que ela apareceu, embaixo. Sem ele, vale o texto do login, em cima. */
+  hint?: string;
 }
 
 /**
  * A verificação do Turnstile, da Cloudflare. A prova vale para um pedido só:
  * depois de um erro, trocar a `key` monta outra.
  */
-export function Turnstile({ onToken, error }: TurnstileProps) {
+export function Turnstile({ onToken, error, hint }: TurnstileProps) {
   const { theme } = useTheme();
   const container = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
@@ -99,11 +101,14 @@ export function Turnstile({ onToken, error }: TurnstileProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[13px] text-label">
-        A partir da 3ª tentativa errada seguida, pedimos esta verificação.
-      </span>
+      {!hint && (
+        <span className="text-[13px] text-label">
+          A partir da 3ª tentativa errada seguida, pedimos esta verificação.
+        </span>
+      )}
       <div className="flex flex-col gap-1.5">
         <div ref={container} className="min-h-16 max-w-[360px]" />
+        {hint && <FieldHint id="turnstile-hint">{hint}</FieldHint>}
         <FieldError
           id="turnstile-error"
           message={
