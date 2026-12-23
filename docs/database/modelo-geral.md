@@ -115,6 +115,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 - `name`, `email` (único, em minúsculas), `phone` (celular; é da conta e vale em todas as clínicas, RN-ACE-16), `passwordHash`
 - `platformRole` (`SUPER_ADMIN` | `ATTENDANT` | vazio). A equipe da plataforma não tem vínculo com clínicas (RN-ACE-09).
 - `theme` (`LIGHT` padrão | `DARK`, RF-ACE-12) e `sidebarCollapsed` (o menu lembra a escolha; vazio enquanto a pessoa não escolhe)
+- `teamView` (`CARDS` padrão | `TABLE`): como a pessoa vê a equipe em Usuários
 - Segurança, como no DaskFinances:
   - `emailVerifiedAt`;
   - `mustChangePassword` e `tempPasswordExpiresAt` (senha temporária de 24 h, RF-ACE-05);
@@ -132,7 +133,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 
 **`EmailChangeRequest`** · tipo U. Troca de e-mail com código (RN-ACE-12 e RN-ACE-16).
 - `userId`, `previousEmail`, `newEmail`, `codeHash`, `attempts`, `expiresAt` (15 min), `sendCount`, `lastSentAt`
-- `source` (`SELF` | `CLINIC_OWNER` | `PLATFORM`), `requestedById`, `clinicId` (quando um dono pediu), `reason` (quando foi a plataforma): entram junto com a troca feita por outra pessoa
+- `requestedById` e `requestedClinicId`: quem pediu e em qual clínica, quando foi um dono. Vazios, a própria pessoa pediu. O `source` e o `reason` entram com a troca feita pela plataforma
 - `confirmedAt`, `canceledAt`, `undoneAt`, `confirmedIp`, `confirmedBrowser`, `confirmedOs`, `notMeTokenHash`, `notMeExpiresAt`. Até a confirmação, a pessoa continua entrando com o e-mail antigo.
 
 **`PendingSignup`** · tipo T. O cadastro pelo site antes da confirmação do e-mail (RF-PLT-01), numa tabela própria (decidido em 17/12/2026).
@@ -171,8 +172,9 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 
 **`ClinicInvite`** · tipo C. O convite por e-mail já com o papel (RF-ACE-04), 7 dias de validade.
 - `email`, `name`, `role`, `alsoAttends`
-- `becomesHolder`: o convite de dono feito pelo super admin, que cria o titular (RF-ADM-02)
-- `tokenHash`, `status` (`PENDING` | `ACCEPTED` | `CANCELED` | `EXPIRED`), `expiresAt`, `sendCount`, `lastSentAt`, `newInviteRequestedAt` ("Pedir um convite novo", RN-ACE-11)
+- `becomesHolder`: o convite de dono feito pelo super admin, que cria o titular (RF-ADM-02). Entra com a clínica criada pelo super admin
+- Um convite aberto por e-mail em cada clínica (índice parcial)
+- `tokenHash`, `status` (`PENDING` | `ACCEPTED` | `CANCELED`; "vencido" é calculado pelo `expiresAt`, e o recusado fica `CANCELED`), `expiresAt`, `sendCount`, `lastSentAt`, `newInviteRequestedAt` ("Pedir um convite novo", RN-ACE-11)
 - `invitedById`, `acceptedAt`, `acceptedUserId`, `canceledAt`
 - Um convite pendente de profissional ocupa vaga até ser aceito, cancelado ou vencer (RN-PLT-14).
 

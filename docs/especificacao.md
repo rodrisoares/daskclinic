@@ -248,6 +248,7 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
 - **RF-PLT-18 [E]** Quantidade de vagas, decidida em 15/12/2026:
   - o titular aumenta ou diminui em "Meu plano", pelo botão "Mudar quantidade", com a prévia do custo (RF-PLT-16);
   - quando falta vaga ao convidar um profissional, ativar alguém com agenda ou marcar "Eu também atendo", o titular vê "Aumentar para N vagas", com quanto a fatura sobe, e os outros donos veem "Peça ao titular";
+  - o aumento mostra quanto o plano passa a custar por mês; no teste, avisa que a cobrança só começa depois dele. Cada mudança fica no histórico (decidido em 23/12/2026);
   - o super admin também muda a quantidade (RF-ADM-03). As regras estão na RN-PLT-14.
 - **RF-PLT-06 [E]** Cobrança manual, ainda sem serviço de cobrança integrado:
   - o sistema gera a fatura 7 dias antes do vencimento;
@@ -391,11 +392,23 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
 - **RF-ACE-02 [E]** Recuperação de senha por e-mail. A resposta é sempre a mesma, exista a conta ou não. O link vale 1 hora e só pode ser usado uma vez; o reenvio espera 60 segundos, com no máximo 3 por hora. Redefinir a senha encerra todas as sessões abertas.
 - **RF-ACE-03 [E]** Quem tem mais de uma clínica escolhe a clínica depois do login e pode trocar a qualquer momento, sem sair. No computador, a troca fica na barra do topo; no celular, na lista do avatar, em "Trocar de clínica". Quem tem uma clínica só vê o nome dela na barra do topo, sem botão, e não vê a troca no celular (escolhas do usuário em 21/12/2026). A clínica é a mesma em todas as abas do navegador: ao trocar em uma, a outra vai ao Início da clínica nova e avisa (decidido em 22/12/2026).
 - **RF-ACE-04 [E]** Convite por e-mail, já com o papel definido. Quem aceita cria a conta ou, se já tiver uma, vincula a clínica a ela. O link do convite vale 7 dias, como no DaskFinances.
+  - Decidido em 23/12/2026:
+    - quem já tem conta aceita com a própria senha, mesmo que já esteja conectado, e com o código, se usa o 2FA;
+    - entre os envios ao mesmo endereço, 60 segundos, e no máximo 3 por hora. Reenviar troca o link, e o anterior deixa de valer;
+    - "Recusar" cancela o convite: ele sai da lista, libera a vaga e fica na auditoria;
+    - quem convidou é avisado no sino quando o convite é aceito; no sino e por e-mail quando é recusado ou quando a pessoa pede um convite novo. Quem reenvia passa a ser quem convidou. Se essa pessoa não é mais dona, o aviso vai para o titular;
+    - um convite vencido de profissional, sem vaga livre, mostra as vagas antes do envio;
+    - uma conta da equipe da plataforma não entra em clínicas.
 - **RF-ACE-05 [E]** Criação com senha temporária.
   - O dono cria o usuário e digita a senha temporária, como no DaskFinances. Ela segue a mesma política de senha (RN-ACE-10).
   - A senha expira em 24 horas. Vencida, o dono define outra na tela de usuários.
   - No primeiro acesso, a troca é obrigatória. Até trocar, a pessoa não consegue fazer mais nada no sistema, como no DaskFinances.
+  - Decidido em 23/12/2026: um e-mail que já tem conta é recusado, e a tela oferece o convite sem perder o que foi digitado. "Definir outra senha" aparece só enquanto a pessoa não trocou a temporária, vencida ou não.
 - **RF-ACE-06 [E]** Desativar e reativar funcionários, e mudar o papel de cada um. As contas só são criadas em Administração › Usuários. Configurações › Profissionais lista quem tem agenda. O "Eu também atendo" do dono (RN-ACE-03) fica em Usuários e ocupa uma vaga. Sem vaga livre, o titular pode aumentar a quantidade ali mesmo (RF-PLT-18). Em Usuários, o dono também edita os dados de cada pessoa da equipe: nome, celular e e-mail de acesso (RN-ACE-16).
+  - Decidido em 23/12/2026:
+    - a mudança de papel avisa a pessoa no sino, e a reativação, por e-mail. A desativação não avisa;
+    - o 2FA de quem é dono de outra clínica só o suporte desliga. Nome, celular e e-mail continuam editáveis;
+    - cada pessoa escolhe ver a equipe em cartões ou em tabela, e o sistema lembra.
 - **RF-ACE-07 [E]** 2FA por aplicativo autenticador (TOTP), com códigos de recuperação. Obrigatório para o super admin e o atendente, e opcional para os demais, a não ser que a clínica o exija (RF-ACE-13). Eles configuram o 2FA no primeiro acesso. No login, a etapa do código vale 5 minutos, com 5 tentativas. São 10 códigos de recuperação, cada um de uso único. Eles aparecem uma vez, e sair dessa etapa sem guardá-los pede confirmação (decidido em 22/12/2026). Se alguém da recepção ou um profissional perder o aparelho e os códigos, qualquer dono pode desligar o 2FA dessa pessoa em Usuários, confirmando com a própria senha. A ação vai para a auditoria e a pessoa recebe um aviso de segurança. Desligar o próprio 2FA e gerar códigos novos pedem a senha e um código. A equipe da plataforma não desliga o dela (decidido em 22/12/2026). O 2FA de um dono só o suporte desliga, depois de confirmar a identidade.
 - **RF-ACE-08 [E]** "Minhas sessões": ver os aparelhos conectados e encerrar sessões. A lista mostra o endereço (IP) inteiro, no lugar do local aproximado (decidido em 22/12/2026).
 - **RF-ACE-09 [I]** Aviso de acesso por aparelho novo, com o link "não fui eu" (decidido em 22/12/2026):
@@ -456,6 +469,8 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - salvar pede a senha de quem edita. A mudança vai para a auditoria, e a pessoa recebe um aviso de segurança;
   - nome e celular são da conta, então a mudança aparece em todas as clínicas da pessoa;
   - o e-mail novo só passa a ser o login depois que a pessoa confirma o código enviado a ele, com os números da RN-ACE-12. Até lá, ela continua entrando com o e-mail antigo, que recebe o aviso com o link "não fui eu";
+  - o e-mail do código leva ao "Meu perfil", onde a pessoa o digita. Vencido o código, a troca continua aguardando, e a pessoa pede outro. O dono pode cancelar a troca em Usuários (decidido em 23/12/2026);
+  - o "não fui eu" de uma troca pedida pela clínica e ainda não confirmada só cancela a troca, e quem pediu é avisado no sino. A senha e as sessões ficam (decidido em 23/12/2026);
   - no convite pendente, corrigir o e-mail cancela o link anterior e manda um convite novo para o endereço certo;
   - o super admin só troca o e-mail de acesso, e só no suporte: para quem perdeu o acesso ao e-mail e a clínica não consegue resolver, como o próprio titular. Ele faz isso na aba Equipe da página da clínica (RF-ADM-01), depois de confirmar a identidade, com a senha e o motivo. A troca vai para a auditoria da clínica e da plataforma, e a pessoa recebe o aviso. O atendente não troca.
 - **RN-ACE-17:** exigência do 2FA pela clínica (RF-ACE-13, decidido em 15/12/2026):

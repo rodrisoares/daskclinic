@@ -123,13 +123,18 @@ A senha de todas é `Modelo#2026`.
 | `fernanda.lopes@exemplo.com` | recepção da Clínica Modelo | vai direto ao Início |
 | `carla.souza@exemplo.com` | profissional nas duas clínicas | escolhe a clínica e aceita os Termos de uso novos |
 | `lucas.pereira@exemplo.com` | recepção da Clínica Modelo | precisa trocar a senha temporária, que vale 24 horas, e aceitar os Termos de uso e a Política de privacidade |
+| `paulo.andrade@exemplo.com` | dono da Clínica Modelo, sem ser titular | vai direto ao Início |
+| `beatriz.melo@exemplo.com` | profissional da Clínica Modelo | vai direto ao Início |
 | `marina.castro@exemplo.com` | titular do Instituto Aurora, sem dados | aceita o Contrato de tratamento de dados novo |
+| `marina.torres@exemplo.com` | profissional desativada da Clínica Modelo | não entra em nenhuma clínica, até ser reativada em Usuários |
 | `bruno.teixeira@daskclinic.com.br` | super admin da plataforma | precisa configurar a verificação em duas etapas |
 | `julia.ramos@daskclinic.com.br` | atendente da plataforma | digita o código da verificação em duas etapas |
 
 **O código da Júlia:** num aplicativo autenticador, como o Google Authenticator, adicione uma conta pela chave `K5QWG3DJNZUWGZLYMFWXA3DFOJSXG5DF`. Sem o aplicativo, use um destes códigos de recuperação, que valem uma vez cada:
 
 `X7PM-4QXB`, `9TFB-2KWC`, `H5NV-8RZA`, `Q63D-5MYF`, `W2XK-7PGN`, `R8B7-3HQN`, `M4TC-6WJS`, `C9KQ-2DXW`, `T5GH-8VBX`, `B3WY-7CFP`
+
+**Convites:** a Clínica Modelo tem um pendente, da Marina Castro, e um vencido, da Tatiane Moura. Para ter o link, entre como Ana, abra Administração › Usuários e clique em "Reenviar convite": sem o serviço de e-mail configurado, ele sai no terminal da API.
 
 **Para repetir um teste,** como a senha temporária vencida do Lucas, a configuração do Bruno ou o aceite dos documentos, rode o `npm run seed` de novo: as contas voltam a este estado.
 

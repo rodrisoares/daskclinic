@@ -53,7 +53,7 @@ frontend/
 │   │   ├── notifications/   # as peças do sino e da central de avisos
 │   │   ├── two-factor/      # as etapas e os códigos de recuperação do 2FA
 │   │   └── data-table/      # a tabela, os cartões e a ordenação
-│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil) e a tela em construção
+│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil), team/ (Usuários) e a tela em construção
 │   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
 │   │   ├── account/         # a conta: pedidos, tema, menu recolhido e textos dos aparelhos
@@ -66,6 +66,7 @@ frontend/
 │   │   ├── notifications/   # os avisos: pedidos, datas, tipos, ações e tempo real
 │   │   ├── plan/            # os preços por quantidade de vagas e ciclo, e as vagas de uma equipe
 │   │   ├── session/         # a sessão da API: quem está usando e em qual clínica
+│   │   ├── team/            # a equipe: pedidos, quem pode o quê e as contas das vagas
 │   │   ├── theme/           # o tema
 │   │   ├── storage.ts       # localStorage que não derruba a tela
 │   │   └── utils.ts         # cn()
@@ -131,6 +132,7 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 | `/verificacao` | o código do 2FA. O vale fica no estado da navegação; sem ele, volta ao login |
 | `/esqueci-a-senha` e `/redefinir-senha#token=...` | pedir o link e criar a senha nova. Abrem sem esperar a sessão |
 | `/nao-fui-eu#token=...` | o link dos e-mails de aparelho novo e de troca do e-mail de acesso. Só o botão age, porque um antivírus também abre os links |
+| `/convite#token=...` | o convite da clínica: criar a conta, ou entrar com a que já existe. Abre sem esperar a sessão |
 | `/trocar-senha` | a senha temporária, e o aviso de que ela venceu |
 | `/configurar-verificacao` | o 2FA obrigatório da equipe da plataforma |
 | `/escolher-clinica` | para quem tem mais de uma |
@@ -168,6 +170,8 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 | "Dados salvos." | `useNotify()`. O segundo argumento põe um botão, como "Desfazer" |
 | barra presa embaixo da tela | `useToastLift()`, para os avisos curtos aparecerem acima dela |
 | faixa dentro de um cartão | `Notice` |
+| escolha entre poucas opções lado a lado | `Segmented` |
+| liga e desliga fora de um formulário | `Switch`. No formulário, `SwitchField` |
 | situação | `StatusTag`, ou `AppointmentTag` na agenda |
 | carregando, vazio e erro | `Skeleton`, `FormSkeleton`, `TextSkeleton`, `EmptyState` e `ErrorState` |
 
@@ -194,6 +198,15 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 - **Verificação em duas etapas:** as etapas são as mesmas da entrada (`components/two-factor/`), com outra disposição. O `ConfirmIdentityDialog` pede a senha e, se preciso, o código do aplicativo ou um de recuperação.
 - **Duas abas ou dois aparelhos:** em Dados pessoais, o campo não mexido acompanha o que foi salvo na outra aba, e o que a pessoa digita fica. Só vai para a API o que ela mudou, para nada ser desfeito.
 - **Dados sem salvar:** sair da seção pergunta antes. Com a janela do e-mail aberta e preenchida, quem pergunta é ela, porque só cabe um `useBlocker` por vez.
+
+### Usuários
+
+- **Endereço:** `/app/administracao/usuarios`, só para donos. Os cartões e a tabela mostram as mesmas pessoas e ações.
+- **Quem pode o quê:** `lib/team/person-actions.ts`. O `actionsOf()` diz as ações de cada pessoa, e o `lockOf()`, por que uma está travada. Ação nova entra ali, e não na tela.
+- **Dados:** `useTeam()` busca a equipe. Cada ação passa pelo `useTeamAction()`, que troca a lista pela resposta da API e busca de novo quando ela mudou em outro lugar.
+- **Vagas:** o `SeatBlock` mostra a conta e o "Aumentar para N vagas" dentro das janelas. Sem vaga, quem não é titular vê "Peça ao titular".
+- **Convite:** a página lê o link uma vez e mostra a tela certa: conta nova, conta que já existe, vencido ou sem valor. As etapas da senha e do código usam as peças do login (`CodeStep` e `LoginFailureNotice`).
+- **Em breve:** "Exigir a verificação em duas etapas" e "Permissões" aparecem desligados.
 
 ### Avisos do sino
 
@@ -290,7 +303,9 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 720 testes em 41 arquivos.
+- **Hoje:** 767 testes em 44 arquivos.
+  - `pages/team/team-page.test.tsx` e `lib/team/people.test.ts`: a equipe em cartões e em tabela, cada ação, as vagas e quem pode o quê.
+  - `pages/entry/invite-page.test.tsx`: o convite com conta nova, com a que já existe, com o 2FA, vencido e recusado.
   - `pages/site/site-page.test.tsx`: o site com e sem alguém conectado, o tema, as abas, o simulador, as perguntas e os preços com cada falha.
   - `lib/plan/*.test.ts`: os preços de cada ciclo e as vagas da equipe.
   - `pages/profile/profile-page.test.tsx`: as seções de cada papel, o celular, os dados, a troca do e-mail, a senha, o 2FA, as sessões e o tema.

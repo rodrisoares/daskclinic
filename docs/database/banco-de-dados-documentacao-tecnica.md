@@ -246,7 +246,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 
 | Tabela | Tipo | O que guarda |
 |---|---|---|
-| `User` | própria | a conta: nome, e-mail (único, em minúsculas), hash da senha, papel na plataforma, senha temporária, o link de redefinição (só o hash), o celular, o tema e o menu recolhido |
+| `User` | própria | a conta: nome, e-mail (único, em minúsculas), hash da senha, papel na plataforma, senha temporária, o link de redefinição (só o hash), o celular, o tema, o menu recolhido e o jeito de ver a equipe (`teamView`) |
 | `EmailChangeRequest` | U | uma troca do e-mail de acesso: o antigo, o novo, o hash do código, as tentativas, de onde foi confirmada e o link "não fui eu" |
 | `UserTwoFactor` | U | o segredo do 2FA cifrado, o último código usado e os hashes dos códigos de recuperação |
 | `Session` | U | um aparelho conectado: o hash do token de renovação, a validade, a clínica ativa e como terminou |
@@ -258,6 +258,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **Regra própria da `User`:** lê a própria pessoa, a plataforma e os colegas da clínica ativa (`EXISTS` no `ClinicMember`). Grava só a própria pessoa. As políticas ficam à mão na migration e no `RLS_OWN_RULES`.
 - **Campos que a API nunca devolve:** `passwordHash` e `passwordResetTokenHash` saem das consultas pelo `omit` global do Prisma (`OMITTED_FIELDS`). Quem precisa de um deles pede com `omit: { campo: false }` ou no `select`. Os outros segredos (`secretEncrypted`, `recoveryCodeHashes`, `tokenHash`, `codeHash` e `notMeTokenHash`) ficam nas tabelas do tipo U, que só os serviços da conta leem, e a resposta é montada campo a campo.
 - **`EmailChangeRequest`:** uma aberta por pessoa (índice parcial `EmailChangeRequest_open_key`) e o e-mail novo em minúsculas (`CHECK`). A linha fica depois de confirmada, cancelada ou desfeita.
+- **Troca pedida por um dono:** `requestedById` e `requestedClinicId`. Vazios, a própria pessoa pediu.
 - **`sidebarCollapsed` vazio:** a pessoa ainda não escolheu, e vale a largura da janela.
 - **Regras no banco:** e-mail em minúsculas; um titular por clínica (índice parcial `ClinicMember_holder_key`); o titular é um dono ativo; o "Eu também atendo" é só de dono; uma pessoa tem um vínculo por clínica.
 
@@ -282,6 +283,18 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **`PendingSignup` se apaga:** ao confirmar, ou quando o link passa das 24 horas. Os prazos dos envios ficam na memória da API.
 - **A primeira tabela de preços** vem na migration, para o cadastro funcionar num banco vazio.
 - **Regras no banco:** e-mail em minúsculas, pelo menos 1 vaga, e uma assinatura em teste sempre com o começo e o fim.
+
+### Equipe e vagas
+
+| Tabela | Tipo | O que guarda |
+|---|---|---|
+| `ClinicInvite` | C | um convite: o e-mail, o nome, o papel, o hash do link, a validade, os envios, quem convidou e como terminou |
+| `SeatChange` | CP | cada mudança na quantidade de vagas: de quanto para quanto, quem mudou e, quando foi a plataforma, o motivo |
+
+- **Vencido é calculado** pelo `expiresAt`: o `status` continua `PENDING`. Um convite recusado fica `CANCELED`, e a auditoria diz que foi recusa.
+- **Regras no banco:** um convite aberto por e-mail em cada clínica (índice parcial `ClinicInvite_one_open_per_email`), e-mail em minúsculas, "Eu também atendo" só de dono, e a data certa para cada situação.
+- **O link é lido antes do login,** então a API procura o convite como o sistema.
+- **Vaga ocupada não é gravada:** é a soma dos vínculos ativos com agenda e dos convites de quem terá agenda, abertos e não vencidos.
 
 ### Auditoria
 
@@ -333,6 +346,9 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261223000000_notifications` | a `Notification` (tipo U), com os dois gatilhos, e as colunas do aparelho novo na `Session` e na `User` (seção 7) |
 | `20261223120000_account_profile` | o tipo `Theme`, as colunas `theme` e `sidebarCollapsed` na `User` e a `EmailChangeRequest` (tipo U) (seção 7) |
 | `20261224120000_legal_documents` | o tipo `LegalDocumentKind`, a `LegalDocumentVersion` (tipo P), a `LegalAcceptance` (tipo CP) e a coluna `openedAt` na `Session` (seção 7) |
+| `20261225120000_signup_and_subscriptions` | a `PendingSignup` (tipo T), a `PriceTable` (tipo P), com a primeira tabela de preços, e a `Subscription` (tipo CP) (seção 7) |
+| `20261226120000_team_invites_and_seats` | a `ClinicInvite` (tipo C), a `SeatChange` (tipo CP) e quem pediu a troca na `EmailChangeRequest` (seção 7) |
+| `20261226130000_team_view_preference` | o tipo `ListView` e a coluna `teamView` na `User` |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;
