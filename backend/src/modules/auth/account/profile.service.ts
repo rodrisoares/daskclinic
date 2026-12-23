@@ -20,13 +20,13 @@ export class ProfileService {
   /** Nome e celular valem em todas as clínicas da pessoa. */
   async update(
     auth: AuthSession,
-    { name, phone = auth.user.phone }: UpdateProfileDto,
+    { name, phone }: UpdateProfileDto,
     client: ClientInfo,
   ): Promise<void> {
     const { user } = auth;
     const fields = [
-      ...(name === user.name ? [] : ['name']),
-      ...(phone === user.phone ? [] : ['phone']),
+      ...(name === undefined || name === user.name ? [] : ['name']),
+      ...(phone === undefined || phone === user.phone ? [] : ['phone']),
     ];
     if (fields.length === 0) return;
     await runAsUser(user.id, () =>

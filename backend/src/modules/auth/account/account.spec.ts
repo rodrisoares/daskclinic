@@ -72,7 +72,25 @@ describe('dados pessoais', () => {
     expect(cleared.body.user).toMatchObject({ phone: null });
   });
 
+  it('grava só o que veio, sem desfazer o que outra aba salvou', async () => {
+    await signedIn();
+    const save = (body: object) => browser.patch('/account/profile', body);
+    await save({ name: 'Ana Souza' });
+    const res = await save({ phone: '(11) 98765-1234' });
+    expect(res.body.user).toMatchObject({
+      name: 'Ana Souza',
+      phone: '11987651234',
+    });
+    expect(t.prisma.auditLog.rows.at(-1)).toMatchObject({
+      details: { fields: ['phone'] },
+    });
+    const before = actions().length;
+    expect(outcome(await save({}))).toBe('200');
+    expect(actions()).toHaveLength(before);
+  });
+
   it.each([
+    [{ name: null }, 'name'],
     [{ name: '   ' }, 'name'],
     [{ name: 5 }, 'name'],
     [{ name: 'x'.repeat(121) }, 'name'],
