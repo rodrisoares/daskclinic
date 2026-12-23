@@ -134,41 +134,16 @@ describe('cabeçalhos de segurança e CORS', () => {
     },
   );
 
-  it.each(['/api/prices', '/api/prices?x=1'])(
-    'os preços abrem a qualquer site, sem cookie e só para ler: %s',
+  it.each(['/api/prices', '/api/auth/signup'])(
+    'nem as rotas públicas abrem a outro site: %s',
     async (url) => {
       await start();
 
-      const res = await get(url, 'https://site-de-vendas.exemplo');
-      const options = await app.inject({
-        method: 'OPTIONS',
-        url,
-        headers: {
-          origin: 'https://site-de-vendas.exemplo',
-          'access-control-request-method': 'POST',
-        },
-      });
+      const { headers } = await get(url, 'https://outro-site.exemplo');
 
-      for (const { headers } of [res, options]) {
-        expect(headers['access-control-allow-origin']).toBe('*');
-        expect(headers).not.toHaveProperty('access-control-allow-credentials');
-      }
-      expect(options.headers['access-control-allow-methods']).toBe('GET, HEAD');
+      expect(headers).not.toHaveProperty('access-control-allow-origin');
     },
   );
-
-  it.each([
-    '/api/prices/outra',
-    '/api/pricesx',
-    '/api/exemplo?u=/api/prices',
-    '/api/auth/signup',
-  ])('as outras rotas continuam fechadas: %s', async (url) => {
-    await start();
-
-    const { headers } = await get(url, 'https://site-de-vendas.exemplo');
-
-    expect(headers).not.toHaveProperty('access-control-allow-origin');
-  });
 
   it('sem o cabeçalho Origin (curl, monitor), responde normalmente', async () => {
     await start();

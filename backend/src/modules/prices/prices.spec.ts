@@ -6,7 +6,6 @@ import {
 import { Browser, outcome } from '../../test/auth/browser';
 
 const HOUR = 60 * 60_000;
-const SITE = 'https://site-de-vendas.exemplo';
 const FIRST = {
   baseMonthlyCents: 7990,
   seatMonthlyCents: 2290,
@@ -24,13 +23,9 @@ const publish = (id: string, inHours: number, over: object = {}) =>
     validFrom: new Date(Date.now() + inHours * HOUR),
     ...over,
   });
-const read = (headers: Record<string, string | undefined> = {}) =>
-  new Browser(t.app).send('GET', '/prices', undefined, {
-    origin: SITE,
-    ...headers,
-  });
-async function setUp(env: Record<string, string> = {}) {
-  t = await createAuthApp(env);
+const read = () => new Browser(t.app).get('/prices');
+async function setUp() {
+  t = await createAuthApp();
   browser = new Browser(t.app);
 }
 
@@ -91,22 +86,6 @@ describe('preços públicos', () => {
     expect(outcome(res)).toBe('503 SERVICE_UNAVAILABLE');
     expect(res.body.error?.message).toBe(
       'Os preços não estão disponíveis no momento.',
-    );
-    expect(res.headers['access-control-allow-origin']).toBe('*');
-  });
-
-  it('o site também lê a recusa por excesso de pedidos', async () => {
-    await setUp({ RATE_LIMIT_PER_MINUTE: '2' });
-    publish('atual', -1);
-    await read();
-    await read();
-
-    const res = await read();
-
-    expect(res.status).toBe(429);
-    expect(res.headers['access-control-allow-origin']).toBe('*');
-    expect(res.headers['access-control-expose-headers']).toContain(
-      'retry-after',
     );
   });
 });
