@@ -203,3 +203,12 @@ describe('validação na API', () => {
     });
   });
 });
+
+describe('fromFlatValidation sem mensagens', () => {
+  it('ainda diz que os dados são inválidos', () => {
+    expect(fromFlatValidation([])).toEqual({
+      message: 'Dados inválidos.',
+      details: { fields: {}, validation: [] },
+    });
+  });
+});

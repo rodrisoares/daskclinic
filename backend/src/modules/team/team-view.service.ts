@@ -36,6 +36,15 @@ export interface MemberView {
   tempPassword: { expiresAt: Date | null } | null;
   /** O e-mail novo que esta clínica pediu e que a pessoa ainda não confirmou. */
   pendingEmail: string | null;
+  /** Tem um pedido de titularidade aberto, que cai se sair ou mudar de papel. */
+  hasOwnershipRequest: boolean;
+}
+
+/** Um papel que precisa do 2FA para entrar na clínica. */
+export interface TwoFactorRequirementView {
+  role: ClinicRole;
+  since: Date;
+  byName: string;
 }
 
 export interface InviteView {
@@ -56,6 +65,7 @@ export interface TeamView {
   holderName: string | null;
   members: MemberView[];
   invites: InviteView[];
+  twoFactorRequirements: TwoFactorRequirementView[];
 }
 
 /** A tela de Usuários: a equipe, os convites e as vagas. */
@@ -66,8 +76,9 @@ export class TeamViewService {
   async view(auth: AuthSession): Promise<TeamView> {
     const clinicId = activeMembership(auth).clinic.id;
     const now = new Date();
-    const [members, { subscription, used, invites }] = await Promise.all([
+    const [members, requirements, plan] = await Promise.all([
       this.members(clinicId, auth.user.id),
+      this.requirements(clinicId),
       runAsClinic(clinicId, async () => ({
         subscription: await this.prisma.subscription.findUniqueOrThrow({
           where: { clinicId },
@@ -87,6 +98,7 @@ export class TeamViewService {
         }),
       })),
     ]);
+    const { subscription, used, invites } = plan;
     const { seats, status, cycle, priceTable } = subscription;
     return {
       seats: {
@@ -110,7 +122,28 @@ export class TeamViewService {
         isExpired: invite.expiresAt <= now,
         newInviteRequestedAt: invite.newInviteRequestedAt,
       })),
+      twoFactorRequirements: requirements,
     };
+  }
+
+  /** Quem ligou pode já ter saído: o nome, só o sistema lê sempre. */
+  private async requirements(
+    clinicId: string,
+  ): Promise<TwoFactorRequirementView[]> {
+    const rows = await runAsSystem(() =>
+      this.prisma.twoFactorRequirement.findMany({
+        where: { clinicId },
+        orderBy: { createdAt: 'asc' },
+        select: {
+          role: true,
+          createdAt: true,
+          requiredBy: { select: { name: true } },
+        },
+      }),
+    );
+    return rows.map(({ role, createdAt, requiredBy }) => ({
+      ...{ role, since: createdAt, byName: requiredBy.name },
+    }));
   }
 
   /**
@@ -161,6 +194,12 @@ export class TeamViewService {
       });
       return { rows, sessions: { chosen: sessions, direct }, changes };
     });
+    const transfer = await runAsClinic(clinicId, () =>
+      this.prisma.ownershipTransfer.findFirst({
+        where: { clinicId, status: 'PENDING' },
+        select: { toUserId: true },
+      }),
+    );
     return rows.map(({ user, ...row }) => {
       const mine = ({ userId }: { userId: string }) => userId === user.id;
       const others = user.memberships.filter(
@@ -199,6 +238,7 @@ export class TeamViewService {
             ? { expiresAt: user.tempPasswordExpiresAt }
             : null,
         pendingEmail: changes.find(mine)?.newEmail ?? null,
+        hasOwnershipRequest: transfer?.toUserId === user.id,
       };
     });
   }

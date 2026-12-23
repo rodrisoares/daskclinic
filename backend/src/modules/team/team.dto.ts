@@ -67,6 +67,21 @@ export class OwnPasswordDto {
   password: string;
 }
 
+/** Exigir, ou deixar de exigir, o 2FA de um papel. */
+export class TwoFactorRequirementDto extends OwnPasswordDto {
+  @IsEnum(ClinicRole)
+  role: ClinicRole;
+
+  @IsBoolean()
+  required: boolean;
+}
+
+export class RequestOwnershipDto extends OwnPasswordDto {
+  /** O vínculo, na clínica, de quem vai receber o pedido. */
+  @IsUUID()
+  memberId: string;
+}
+
 /** Só o que mudou: o que não vem fica como está. */
 export class UpdateInviteDto extends OwnPasswordDto {
   @OneLine()

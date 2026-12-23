@@ -1,6 +1,18 @@
 import { errorForLog } from './error-for-log';
 
 describe('errorForLog', () => {
+  it('um erro sem texto ainda diz alguma coisa', () => {
+    expect(errorForLog(undefined).message).toBe('undefined');
+    expect(errorForLog(new Error('')).message).toBe('');
+    const prisma = new Error('');
+    prisma.name = 'PrismaClientValidationError';
+    prisma.stack = undefined;
+    expect(errorForLog(prisma)).toEqual({
+      message: '',
+      stack: 'PrismaClientValidationError: ',
+    });
+  });
+
   it('o que não é um Error vira texto, também sem dado pessoal', () => {
     const { message, stack } = errorForLog('falhou para ana@exemplo.com');
     expect(message).toMatch(/^falhou para /);

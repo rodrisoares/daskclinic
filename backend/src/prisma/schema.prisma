@@ -185,7 +185,7 @@ model User {
   /// Vazio: a pessoa ainda não escolheu, e vale a largura da janela.
   sidebarCollapsed       Boolean?
   /// Como a lista de usuários abre.
-  teamView               ListView  @default(CARDS)
+  teamView               ListView               @default(CARDS)
   isActive               Boolean                @default(true)
   emailVerifiedAt        DateTime?
   passwordChangedAt      DateTime?
@@ -216,6 +216,9 @@ model User {
   invitesSent            ClinicInvite[]         @relation("Inviter")
   invitesAccepted        ClinicInvite[]         @relation("Invited")
   seatChanges            SeatChange[]
+  ownershipSent          OwnershipTransfer[]    @relation("OwnershipFrom")
+  ownershipReceived      OwnershipTransfer[]    @relation("OwnershipTo")
+  twoFactorRequirements  TwoFactorRequirement[]
   legalVersions          LegalDocumentVersion[]
   legalAcceptances       LegalAcceptance[]
   priceTables            PriceTable[]
@@ -310,6 +313,8 @@ model Session {
   /// A última vez em que a página foi aberta: só as versões dos documentos que
   /// já valiam nessa hora pedem o aceite.
   openedAt          DateTime  @default(now())
+  /// Ao abrir a página, a pessoa não tinha o 2FA e uma clínica dela o exigia.
+  twoFactorDue      Boolean   @default(false)
   createdAt         DateTime  @default(now())
   user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   activeClinic      Clinic?   @relation(fields: [activeClinicId], references: [id], onDelete: SetNull)
@@ -321,22 +326,24 @@ model Session {
 
 /// A clínica. Tipo CP, com o `id` no lugar do `clinicId`.
 model Clinic {
-  id               String               @id @default(uuid())
-  name             String               @db.VarChar(120)
+  id                    String                 @id @default(uuid())
+  name                  String                 @db.VarChar(120)
   /// O nome no link público.
-  slug             String               @unique @db.VarChar(80)
-  timezone         String               @default("America/Sao_Paulo") @db.VarChar(60)
-  createdAt        DateTime             @default(now())
-  updatedAt        DateTime             @updatedAt
-  members          ClinicMember[]
-  sessions         Session[]
-  auditLogs        AuditLog[]
-  notifications    Notification[]
-  legalAcceptances LegalAcceptance[]
-  subscription     Subscription?
-  invites          ClinicInvite[]
-  seatChanges      SeatChange[]
-  emailChanges     EmailChangeRequest[]
+  slug                  String                 @unique @db.VarChar(80)
+  timezone              String                 @default("America/Sao_Paulo") @db.VarChar(60)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  members               ClinicMember[]
+  sessions              Session[]
+  auditLogs             AuditLog[]
+  notifications         Notification[]
+  legalAcceptances      LegalAcceptance[]
+  subscription          Subscription?
+  invites               ClinicInvite[]
+  seatChanges           SeatChange[]
+  ownershipTransfers    OwnershipTransfer[]
+  twoFactorRequirements TwoFactorRequirement[]
+  emailChanges          EmailChangeRequest[]
 }
 
 /// O vínculo de uma pessoa com uma clínica, com o papel. Tipo CP. No banco, um
@@ -716,4 +723,46 @@ model SeatChange {
 
   @@index([clinicId, createdAt(sort: Desc)])
   @@index([changedById])
+}
+
+enum OwnershipTransferStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELED
+}
+
+/// O pedido de quem é titular para outro dono assumir a titularidade. Não
+/// vence. Tipo C. O banco aceita um aberto por clínica.
+model OwnershipTransfer {
+  id          String                  @id @default(uuid())
+  clinicId    String
+  fromUserId  String
+  toUserId    String
+  status      OwnershipTransferStatus @default(PENDING)
+  createdAt   DateTime                @default(now())
+  /// Quando foi aceito, recusado ou cancelado.
+  respondedAt DateTime?
+  clinic      Clinic                  @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  from        User                    @relation("OwnershipFrom", fields: [fromUserId], references: [id], onDelete: Restrict)
+  to          User                    @relation("OwnershipTo", fields: [toUserId], references: [id], onDelete: Restrict)
+
+  @@index([clinicId, status, respondedAt(sort: Desc)])
+  @@index([fromUserId])
+  @@index([toUserId])
+}
+
+/// Um papel que precisa do 2FA para entrar na clínica. Deixar de exigir apaga a
+/// linha, e o histórico fica na auditoria. Tipo CP.
+model TwoFactorRequirement {
+  id           String     @id @default(uuid())
+  clinicId     String
+  role         ClinicRole
+  requiredById String
+  createdAt    DateTime   @default(now())
+  clinic       Clinic     @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  requiredBy   User       @relation(fields: [requiredById], references: [id], onDelete: Restrict)
+
+  @@unique([clinicId, role])
+  @@index([requiredById])
 }

@@ -1082,6 +1082,17 @@ describe('mudado no meio do pedido', () => {
     expect(await bells(ana.id)).toEqual([]);
   });
 
+  it('a conta da equipe da plataforma não entra em clínicas', async () => {
+    await invite();
+    const token = await inviteToken();
+    t.person({ email: 'marina@exemplo.com', platformRole: 'ATTENDANT' });
+    const res = await guest().post('/auth/invite/accept-with-account', {
+      ...{ token, password: PASSWORD, acceptedVersionIds: versionIds },
+    });
+    expect(outcome(res)).toBe('403 FORBIDDEN');
+    expect(t.prisma.clinicInvite.rows[0].status).toBe('PENDING');
+  });
+
   it('sem ninguém para avisar, a recusa vale do mesmo jeito', async () => {
     await invite();
     const token = await inviteToken();

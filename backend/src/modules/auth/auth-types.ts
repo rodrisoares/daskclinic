@@ -24,8 +24,25 @@ export interface Membership {
   alsoAttends: boolean;
   joinedAt: Date;
   lastAccessAt: Date | null;
-  clinic: { id: string; name: string; slug: string; timezone: string };
+  clinic: {
+    id: string;
+    name: string;
+    slug: string;
+    timezone: string;
+    /** Os papéis que precisam do 2FA aqui, e desde quando. */
+    twoFactorRequirements: { role: ClinicRole; createdAt: Date }[];
+  };
 }
+
+/** Desde quando a clínica exige o 2FA do papel da pessoa, se exige. */
+export const twoFactorRequiredSince = ({
+  role,
+  clinic,
+}: Pick<Membership, 'role'> & {
+  clinic: Pick<Membership['clinic'], 'twoFactorRequirements'>;
+}): Date | null =>
+  clinic.twoFactorRequirements.find((item) => item.role === role)?.createdAt ??
+  null;
 
 /** Como a pessoa entrou, para a auditoria. */
 export interface SignIn {
@@ -62,6 +79,8 @@ export interface AuthSession {
   pending: PendingStep | null;
   /** Quando a página foi aberta pela última vez. */
   openedAt: Date;
+  /** A página foi aberta de novo depois do login. */
+  reopened: boolean;
 }
 
 /** Quem recebe um aviso de segurança: no e-mail e no sino de cada clínica. */

@@ -397,6 +397,19 @@ describe('sendFrameworkError', () => {
   });
 });
 
+describe('sendFrameworkError sem o ID do pedido', () => {
+  it('responde do mesmo jeito, sem o cabeçalho', () => {
+    const send = jest.fn();
+    const reply: FrameworkReply = {
+      header: jest.fn(),
+      status: jest.fn(() => ({ send })),
+    };
+    sendFrameworkError(new Error('x'), { url: '/api/x', id: '' }, reply);
+    expect(reply.header).not.toHaveBeenCalled();
+    expect(reply.status).toHaveBeenCalledWith(500);
+  });
+});
+
 describe('ApiExceptionFilter direto', () => {
   it('com a resposta já enviada, só registra', () => {
     const record = jest.fn();

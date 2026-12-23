@@ -27,6 +27,9 @@ export const NOTIFICATION_CATEGORIES = [
 
 /** A tela de Usuários, no front. */
 export const TEAM_LINK = '/app/administracao/usuarios';
+export const OWNERSHIP_LINK = '/app/administracao/titularidade';
+/** O 2FA, em Meu perfil. */
+export const TWO_FACTOR_LINK = '/app/meu-perfil/verificacao';
 
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 

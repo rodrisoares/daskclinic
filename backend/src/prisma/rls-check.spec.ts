@@ -568,6 +568,7 @@ describe('hasSecurityInvoker', () => {
     [['security_invoker=1'], true],
     [['security_invoker=TRUE'], true],
     [['security_invoker=false'], false],
+    [['security_invoker'], false],
     [['check_option=local', 'security_invoker=yes'], true],
   ])('%p → %p', (options, expected) => {
     expect(hasSecurityInvoker(options)).toBe(expected);

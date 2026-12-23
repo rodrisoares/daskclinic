@@ -137,6 +137,7 @@ const active = (row: Row) => {
 };
 
 export function createFakePrisma() {
+  const twoFactorRequirement = table();
   const clinic = table();
   const clinicMember = table(undefined, active);
   const userTwoFactor = table();
@@ -161,7 +162,12 @@ export function createFakePrisma() {
           alsoAttends: item.alsoAttends,
           joinedAt: item.joinedAt,
           lastAccessAt: item.lastAccessAt ?? null,
-          clinic: clinic.rows.find(({ id }) => id === item.clinicId),
+          clinic: {
+            ...clinic.rows.find(({ id }) => id === item.clinicId),
+            twoFactorRequirements: twoFactorRequirement.rows.filter(
+              ({ clinicId }) => clinicId === item.clinicId,
+            ),
+          },
         })),
     }),
     active,
@@ -256,6 +262,27 @@ export function createFakePrisma() {
     priceTable: priceTable.rows.find((item) => item.id === row.priceTableId),
   }));
 
+  // Uma linha por clínica e papel, e a lista vem com quem ligou.
+  twoFactorRequirement.createMany = ({ data }) => {
+    const fresh = data.filter(
+      ({ clinicId, role }) =>
+        !twoFactorRequirement.rows.some((row) =>
+          matches(row, { clinicId, role }),
+        ),
+    );
+    fresh.forEach(twoFactorRequirement.put);
+    return Promise.resolve({ count: fresh.length });
+  };
+  twoFactorRequirement.findMany = ({ where = {} }) =>
+    Promise.resolve(
+      twoFactorRequirement.rows
+        .filter((row) => matches(row, where))
+        .map((row) => ({
+          ...row,
+          requiredBy: user.rows.find((item) => item.id === row.requiredById),
+        })),
+    );
+
   const fake = {
     pendingSignup: table(),
     priceTable,
@@ -266,6 +293,10 @@ export function createFakePrisma() {
       row.newInviteRequestedAt ??= null;
     }),
     seatChange: table(),
+    ownershipTransfer: table(undefined, (row) => {
+      row.status ??= 'PENDING';
+    }),
+    twoFactorRequirement,
     legalDocumentVersion,
     legalAcceptance,
     clinic,

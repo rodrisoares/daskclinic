@@ -23,6 +23,7 @@ import {
   type AuthSession,
   type ClientInfo,
   type SignIn,
+  twoFactorRequiredSince,
 } from './auth-types';
 import {
   ACCESS_TTL_SECONDS,
@@ -58,6 +59,8 @@ const SESSION_SELECT = {
   passwordFailures: true,
   codeFailures: true,
   openedAt: true,
+  twoFactorDue: true,
+  createdAt: true,
   user: {
     select: {
       id: true,
@@ -85,7 +88,15 @@ const SESSION_SELECT = {
           joinedAt: true,
           lastAccessAt: true,
           clinic: {
-            select: { id: true, name: true, slug: true, timezone: true },
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              timezone: true,
+              twoFactorRequirements: {
+                select: { role: true, createdAt: true },
+              },
+            },
           },
         },
       },
@@ -147,6 +158,7 @@ export class SessionService {
     const tokens = this.issue(claims, persistent);
     const now = new Date();
     const deviceIdHash = sha256(client.deviceId);
+    const twoFactorDue = await this.lacksRequiredTwoFactor(userId);
     const notMeToken = await runAsUser(userId, () =>
       this.prisma.$transaction(async (tx) => {
         const token = (await isNewDevice(tx, userId, deviceIdHash))
@@ -160,7 +172,10 @@ export class SessionService {
             persistent,
             expiresAt: inSeconds(ttlOf(persistent)),
             lastActivityAt: now,
+            // Iguais até a página ser aberta de novo.
+            createdAt: now,
             openedAt: now,
+            twoFactorDue,
             ip: client.ip.slice(0, 64),
             userAgent: client.userAgent.slice(0, 400),
             ...parseUserAgent(client.userAgent),
@@ -236,7 +251,12 @@ export class SessionService {
     const twoFactorEnabled = Boolean(twoFactor?.enabledAt);
     let pending: PendingStep | null = null;
     if (mustChangePassword) pending = 'CHANGE_PASSWORD';
-    else if (user.platformRole && !twoFactorEnabled) {
+    else if (
+      !twoFactorEnabled &&
+      (user.platformRole ||
+        // A clínica pode ter deixado de exigir depois que a página abriu.
+        (row.twoFactorDue && memberships.some(twoFactorRequiredSince)))
+    ) {
       pending = 'SETUP_TWO_FACTOR';
     } else if (memberships.length > 0 && !active) pending = 'CHOOSE_CLINIC';
     else if (
@@ -265,7 +285,38 @@ export class SessionService {
       permissions: active && permissionsOf(active),
       pending,
       openedAt: row.openedAt,
+      reopened: row.openedAt > row.createdAt,
     };
+  }
+
+  /** Alguma clínica exige o 2FA do papel da pessoa, e ela não tem. */
+  private async lacksRequiredTwoFactor(userId: string): Promise<boolean> {
+    const user = await runAsSystem(() =>
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+          twoFactor: { select: { enabledAt: true } },
+          memberships: {
+            where: { isActive: true },
+            select: {
+              role: true,
+              clinic: {
+                select: {
+                  twoFactorRequirements: {
+                    select: { role: true, createdAt: true },
+                  },
+                },
+              },
+            },
+          },
+        },
+      }),
+    );
+    return Boolean(
+      user &&
+      !user.twoFactor?.enabledAt &&
+      user.memberships.some(twoFactorRequiredSince),
+    );
   }
 
   private async touch(
@@ -293,13 +344,19 @@ export class SessionService {
 
   /**
    * A pessoa abriu ou recarregou a página: a partir daqui, valem as versões dos
-   * documentos que já começaram. Quem está com o sistema aberto não para no meio.
+   * documentos que já começaram e o 2FA que uma clínica passou a exigir. Quem
+   * está com o sistema aberto não para no meio.
    */
-  async markOpened({ sessionId, user }: AuthSession): Promise<void> {
+  async markOpened(auth: AuthSession): Promise<void> {
+    const { sessionId, user, memberships, twoFactorEnabled } = auth;
     await runAsUser(user.id, () =>
       this.prisma.session.updateMany({
         where: { id: sessionId, revokedAt: null },
-        data: { openedAt: new Date() },
+        data: {
+          openedAt: new Date(),
+          twoFactorDue:
+            !twoFactorEnabled && memberships.some(twoFactorRequiredSince),
+        },
       }),
     );
   }

@@ -63,6 +63,15 @@ describe('ErrorLogService.record', () => {
   /** Os valores da instrução, na ordem em que entram no SQL. */
   const valuesOf = (call: number) => executeRaw.mock.calls[call][0].values;
 
+  it('um erro sem texto também é gravado', async () => {
+    executeRaw.mockResolvedValue(1);
+    await service.record(
+      { method: 'GET', endpoint: '/api/x', statusCode: 500, message: '' },
+      at,
+    );
+    expect(valuesOf(0)).toContain('unknown');
+  });
+
   it('grava como o sistema, numa instrução só', async () => {
     let context: unknown;
     executeRaw.mockImplementation(() => {

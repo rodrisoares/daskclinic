@@ -58,6 +58,15 @@ export const AUDIT_ACTIONS = {
   'team.attendance_changed': 'access',
   /** Desligado por outra pessoa, para quem perdeu o acesso. */
   'team.two_factor_disabled': 'access',
+  /** A exigência do 2FA. `details.role`: o papel. */
+  'team.two_factor_required': 'access',
+  'team.two_factor_optional': 'access',
+  /** O pedido de titularidade. `details.toUserId`: quem o recebe. */
+  'ownership.requested': 'access',
+  /** `details.automatic`: quem ia receber saiu ou deixou de ser dono. */
+  'ownership.canceled': 'access',
+  'ownership.declined': 'access',
+  'ownership.accepted': 'access',
   /** `details`: `from` e `to`. */
   'clinic.seats_changed': 'clinic',
   /** Pelo cadastro do site. `details`: as vagas e o fim do teste. */

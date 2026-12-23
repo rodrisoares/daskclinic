@@ -22,11 +22,13 @@ import {
   OwnPasswordDto,
   RoleDto,
   TempPasswordDto,
+  TwoFactorRequirementDto,
   UpdateInviteDto,
   UpdateMemberDto,
 } from './team.dto';
 import { TeamService } from './team.service';
 import { type TeamView, TeamViewService } from './team-view.service';
+import { TwoFactorRequirementService } from './two-factor-requirement.service';
 
 const Id = () => Param('id', ParseUUIDPipe);
 
@@ -39,6 +41,7 @@ export class TeamController {
     private readonly views: TeamViewService,
     private readonly team: TeamService,
     private readonly invites: InvitesService,
+    private readonly requirements: TwoFactorRequirementService,
   ) {}
 
   @Get()
@@ -177,6 +180,19 @@ export class TeamController {
     @Client() client: ClientInfo,
   ): Promise<TeamView> {
     await this.team.disableTwoFactor(auth, id, password, client);
+    return this.views.view(auth);
+  }
+
+  /** Exigir o 2FA de um papel, ou deixar de exigir. */
+  @Post('two-factor-requirement')
+  @HttpCode(200)
+  @RequirePermission('clinic.require-two-factor')
+  async requireTwoFactor(
+    @Body() body: TwoFactorRequirementDto,
+    @CurrentAuth() auth: AuthSession,
+    @Client() client: ClientInfo,
+  ): Promise<TeamView> {
+    await this.requirements.set(auth, body, client);
     return this.views.view(auth);
   }
 

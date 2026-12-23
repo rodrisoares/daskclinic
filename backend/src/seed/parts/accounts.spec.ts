@@ -13,6 +13,7 @@ function recorder() {
       return Promise.resolve(create);
     },
     deleteMany: () => Promise.resolve({ count: 0 }),
+    updateMany: () => Promise.resolve({ count: 0 }),
   });
   const tx = {
     clinic: table('clinic'),
@@ -20,6 +21,8 @@ function recorder() {
     userTwoFactor: table('userTwoFactor'),
     emailChangeRequest: table('emailChangeRequest'),
     clinicMember: table('clinicMember'),
+    ownershipTransfer: table('ownershipTransfer'),
+    twoFactorRequirement: table('twoFactorRequirement'),
   };
   return { saved, tx };
 }

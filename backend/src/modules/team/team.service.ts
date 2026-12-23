@@ -35,6 +35,7 @@ import {
   assertCanManage,
   teamChanged,
 } from './team-access';
+import { cancelOwnershipRequest } from './ownership-request';
 import { reactivatedEmail, roleChangedText } from './team-texts';
 import type { CreateMemberDto, UpdateMemberDto } from './team.dto';
 
@@ -282,6 +283,7 @@ export class TeamService {
           from: member.role,
           to: role,
         });
+        await this.cancelOwnership(tx, auth, client, member.user.id);
       }),
     );
     inBackground(this.logger, 'aviso de papel', () =>
@@ -324,6 +326,7 @@ export class TeamService {
         });
         if (count === 0) throw teamChanged();
         await this.record(tx, auth, client, 'team.member_deactivated', id);
+        await this.cancelOwnership(tx, auth, client, member.user.id);
       }),
     );
   }
@@ -524,6 +527,29 @@ export class TeamService {
     }
     assertCanManage(auth, member.role);
     return { clinicId: clinic.id, clinicName: clinic.name, member };
+  }
+
+  /** Só um dono ativo recebe a titularidade: o pedido aberto para ele cai. */
+  private async cancelOwnership(
+    tx: Prisma.TransactionClient,
+    auth: AuthSession,
+    client: ClientInfo,
+    toUserId: string,
+  ): Promise<void> {
+    const clinicId = activeMembership(auth).clinic.id;
+    const id = await cancelOwnershipRequest(tx, { clinicId, toUserId });
+    if (!id) return;
+    await this.audit.record(
+      tx,
+      { clinicIds: [clinicId], platform: false },
+      {
+        action: 'ownership.canceled',
+        actorId: auth.user.id,
+        entity: { type: 'OwnershipTransfer', id },
+        details: { toUserId, automatic: true },
+        client,
+      },
+    );
   }
 
   private record(

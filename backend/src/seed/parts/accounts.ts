@@ -226,6 +226,7 @@ export const accounts: SeedPart = {
       EXAMPLE_PASSWORD,
       authConfig().bcryptRounds,
     );
+    await clearOwnership(tx);
     for (const person of EXAMPLE_PEOPLE) {
       await savePerson(tx, person, passwordHash, now);
       await saveTwoFactor(tx, person, now);
@@ -240,6 +241,24 @@ export const accounts: SeedPart = {
     return EXAMPLE_PEOPLE.length;
   },
 };
+
+/**
+ * Quem recebeu a titularidade num teste a perde antes de ela voltar para o
+ * exemplo: o banco aceita um titular por clínica. Os pedidos e o 2FA exigido
+ * também recomeçam.
+ */
+async function clearOwnership(tx: Prisma.TransactionClient): Promise<void> {
+  const keys = EXAMPLE_PEOPLE.flatMap(({ members = [] }) =>
+    members.map(({ clinic }) => clinicId(clinic)),
+  );
+  const where = { clinicId: { in: [...new Set(keys)] } };
+  await tx.ownershipTransfer.deleteMany({ where });
+  await tx.twoFactorRequirement.deleteMany({ where });
+  await tx.clinicMember.updateMany({
+    where: { ...where, isHolder: true },
+    data: { isHolder: false },
+  });
+}
 
 async function savePerson(
   tx: Prisma.TransactionClient,

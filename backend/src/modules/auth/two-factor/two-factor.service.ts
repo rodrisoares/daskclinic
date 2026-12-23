@@ -4,6 +4,7 @@ import { toDataURL } from 'qrcode';
 import { runAsUser } from '../../../common/context/request-context';
 import { DomainException } from '../../../common/errors/domain.exception';
 import { ErrorCode } from '../../../common/errors/error-codes';
+import { joinNames, theClinic } from '../../../common/utils/clinic-text';
 import { PrismaService } from '../../../prisma/prisma.service';
 import type { AuditAction } from '../../audit/audit-actions';
 import { type AuditedPerson, AuditService } from '../../audit/audit.service';
@@ -12,6 +13,7 @@ import {
   accountPerson,
   type AuthSession,
   type ClientInfo,
+  twoFactorRequiredSince,
 } from '../auth-types';
 import { ConfirmationService } from '../confirmation.service';
 import { PasswordHasher } from '../password-hasher';
@@ -74,6 +76,11 @@ const notEnabled = () =>
     message: 'A verificação em duas etapas não está ativada.',
   });
 
+const twoFactorMandatoryText = (clinics: string[]) =>
+  clinics.length === 1
+    ? `${theClinic(clinics[0])} exige a verificação em duas etapas. Enquanto exigir, não dá para desligar.`
+    : `${joinNames(clinics)} exigem a verificação em duas etapas. Enquanto exigirem, não dá para desligar.`;
+
 /** A verificação em duas etapas da própria conta. */
 @Injectable()
 export class TwoFactorService {
@@ -106,7 +113,8 @@ export class TwoFactorService {
   /**
    * Começa a ativação com um segredo novo, que ainda não vale. Pede a senha:
    * numa sessão alheia, ligar o 2FA trancaria a pessoa do lado de fora. Quem é
-   * obrigado a configurar acabou de digitá-la no login, e não a repete.
+   * obrigado a configurar logo depois do login acabou de digitá-la, e não a
+   * repete. Ao abrir a página de novo, sim.
    */
   async startSetup(
     auth: AuthSession,
@@ -115,8 +123,10 @@ export class TwoFactorService {
   ): Promise<TwoFactorSetup> {
     const userId = auth.user.id;
     if (auth.twoFactorEnabled) throw alreadyEnabled();
-    if (auth.pending !== 'SETUP_TWO_FACTOR') {
-      await this.confirmation.confirmPassword(auth, password ?? '', client);
+    if (auth.pending !== 'SETUP_TWO_FACTOR' || auth.reopened) {
+      // Sem a senha não é uma tentativa: é a tela que ainda não a pediu.
+      if (!password) throw invalidPassword();
+      await this.confirmation.confirmPassword(auth, password, client);
     }
 
     const secret = generateTotpSecret();
@@ -182,7 +192,10 @@ export class TwoFactorService {
     return { recoveryCodes };
   }
 
-  /** Desliga com a senha e um código. A equipe da plataforma não pode desligar. */
+  /**
+   * Desliga com a senha e um código. A equipe da plataforma não pode desligar,
+   * nem quem é de um papel que alguma das suas clínicas exige.
+   */
   async disable(
     auth: AuthSession,
     proof: TwoFactorProof,
@@ -193,6 +206,15 @@ export class TwoFactorService {
         code: ErrorCode.TWO_FACTOR_MANDATORY,
         message:
           'A verificação em duas etapas é obrigatória para a equipe da plataforma.',
+      });
+    }
+    const requiring = auth.memberships
+      .filter(twoFactorRequiredSince)
+      .map(({ clinic }) => clinic.name);
+    if (requiring.length > 0) {
+      throw new DomainException({
+        code: ErrorCode.TWO_FACTOR_MANDATORY,
+        message: twoFactorMandatoryText(requiring),
       });
     }
     await this.confirmIdentity(auth, proof, client);

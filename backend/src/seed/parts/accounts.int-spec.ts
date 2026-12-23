@@ -164,3 +164,42 @@ it('rodar de novo desfaz o que foi mudado nas contas de exemplo', async () => {
     }));
   expect(plain(await people())).toEqual(plain(before));
 });
+
+it('devolve a titularidade a quem a passou e deixa de exigir o 2FA', async () => {
+  const clinic = await prisma.clinic.findFirstOrThrow({
+    where: { name: 'Clínica Modelo' },
+    select: { id: true, members: { where: { role: 'OWNER' } } },
+  });
+  const [from, to] = [...clinic.members].sort(
+    (a, b) => Number(b.isHolder) - Number(a.isHolder),
+  );
+  const clinicId = clinic.id;
+  await prisma.clinicMember.update({
+    where: { id: from.id },
+    data: { isHolder: false },
+  });
+  await prisma.clinicMember.update({
+    where: { id: to.id },
+    data: { isHolder: true },
+  });
+  await prisma.ownershipTransfer.create({
+    data: {
+      ...{ clinicId, fromUserId: from.userId, toUserId: to.userId },
+      ...{ status: 'ACCEPTED', respondedAt: NOW },
+    },
+  });
+  await prisma.twoFactorRequirement.create({
+    data: { clinicId, role: 'RECEPTION', requiredById: from.userId },
+  });
+
+  await seed();
+
+  const holder = await prisma.clinicMember.findFirstOrThrow({
+    where: { clinicId, isHolder: true },
+  });
+  expect(holder.userId).toBe(from.userId);
+  expect(await prisma.ownershipTransfer.count({ where: { clinicId } })).toBe(0);
+  expect(await prisma.twoFactorRequirement.count({ where: { clinicId } })).toBe(
+    0,
+  );
+});

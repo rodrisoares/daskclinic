@@ -49,11 +49,16 @@ describe('equipe no banco', () => {
       `INSERT INTO "User" (id, name, email, "passwordHash", "updatedAt") VALUES ($1, $2, $2, $3, now())`,
       [userId, email, passwordHash],
     );
-  const addMember = (clinic: string, userId: string, role: string) =>
+  const addMember = (
+    clinic: string,
+    userId: string,
+    role: string,
+    isHolder = role === 'OWNER',
+  ) =>
     admin.query(
       `INSERT INTO "ClinicMember" (id, "clinicId", "userId", role, "isHolder", "updatedAt")
        VALUES ($1, $2, $3, $4::"ClinicRole", $5, now())`,
-      [randomUUID(), clinic, userId, role, role === 'OWNER'],
+      [randomUUID(), clinic, userId, role, isHolder],
     );
   const invite = (email: string, role = 'PROFESSIONAL') =>
     ana.post('/team/invites', { name: 'Pessoa', email, role });
@@ -289,5 +294,98 @@ describe('equipe no banco', () => {
         prisma.seatChange.updateMany({ data: { toSeats: 9 } }),
       ),
     ).rejects.toThrow();
+  });
+
+  describe('titularidade', () => {
+    /** Outro em cada teste: o limite dos pedidos fica na memória. */
+    let pauloId: string;
+    let paulo: Browser;
+    let requestId: string;
+    const answer = (from: Browser, how: string, body: object = {}) =>
+      from.post(`/ownership/requests/${requestId}/${how}`, body);
+    const holders = () =>
+      rows(
+        `SELECT "userId" FROM "ClinicMember" WHERE "clinicId" = '${CLINIC}' AND "isHolder"`,
+      );
+
+    beforeEach(async () => {
+      pauloId = randomUUID();
+      await addPerson(pauloId, 'paulo@exemplo.com', await hash(PASSWORD, 4));
+      await addMember(CLINIC, pauloId, 'OWNER', false);
+      for (const versionId of [TERMS, PRIVACY]) {
+        await admin.query(
+          `INSERT INTO "LegalAcceptance" (id, "versionId", "userId", "clinicId") VALUES ($1, $2, $3, $4)`,
+          [randomUUID(), versionId, pauloId, CLINIC],
+        );
+      }
+      paulo = new Browser(app);
+      expect(outcome(await paulo.login('paulo@exemplo.com', PASSWORD))).toBe(
+        '200',
+      );
+      const [{ id: memberId }] = await rows(
+        `SELECT id FROM "ClinicMember" WHERE "userId" = '${pauloId}'`,
+      );
+      const asked = await ana.post('/ownership/requests', {
+        ...{ memberId, password: PASSWORD },
+      });
+      expect(outcome(asked)).toBe('200');
+      [{ id: requestId }] = (await rows(
+        `SELECT id FROM "OwnershipTransfer"`,
+      )) as { id: string }[];
+    });
+
+    it('o aceite, o cancelamento e o aceite repetido, juntos: vale um só', async () => {
+      const results = await Promise.all([
+        answer(paulo, 'accept', { password: PASSWORD }),
+        answer(ana, 'cancel'),
+        answer(paulo, 'accept', { password: PASSWORD }),
+      ]);
+      const done = results.map(outcome);
+      expect(done.filter((item) => item === '200')).toHaveLength(1);
+      const isPaulo = done[1] !== '200';
+      expect(await holders()).toEqual([{ userId: isPaulo ? pauloId : ANA }]);
+    });
+
+    it('aceito, quem passou perde na hora o que é só de titular', async () => {
+      await answer(paulo, 'accept', { password: PASSWORD });
+      expect(outcome(await ana.post('/team/seats', { seats: 2 }))).toBe(
+        '403 FORBIDDEN',
+      );
+      expect(outcome(await paulo.post('/team/seats', { seats: 2 }))).toBe(
+        '200',
+      );
+      await backgroundDone();
+      expect(
+        await rows(`SELECT kind FROM "Notification" WHERE "userId" = '${ANA}'`),
+      ).toEqual([{ kind: 'team.ownership_accepted' }]);
+    });
+
+    it('outra clínica não vê o pedido', async () => {
+      const count = () => prisma.ownershipTransfer.count();
+      expect(await runAsClinic(CLINIC, count)).toBe(1);
+      expect(await runAsClinic(OTHER_CLINIC, count)).toBe(0);
+    });
+  });
+
+  it('dois donos ligam o mesmo 2FA juntos: uma linha e um aviso', async () => {
+    const require = () =>
+      ana.post('/team/two-factor-requirement', {
+        ...{ role: 'RECEPTION', required: true, password: PASSWORD },
+      });
+    const results = await Promise.all([require(), require()]);
+    expect(results.map(outcome)).toEqual(['200', '200']);
+    await backgroundDone();
+    expect(await rows(`SELECT id FROM "TwoFactorRequirement"`)).toHaveLength(1);
+    expect(
+      await rows(
+        `SELECT id FROM "Notification" WHERE "userId" = '${FERNANDA}'`,
+      ),
+    ).toHaveLength(1);
+    const fernanda = new Browser(app);
+    const { body } = await fernanda.login('fernanda@exemplo.com', PASSWORD);
+    expect(body.session).toMatchObject({
+      pending: 'SETUP_TWO_FACTOR',
+      setupNeedsPassword: false,
+    });
   });
 });

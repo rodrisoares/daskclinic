@@ -80,7 +80,10 @@ const membership = (role: 'OWNER' | 'RECEPTION' | 'PROFESSIONAL') => ({
   alsoAttends: false,
   joinedAt: new Date(),
   lastAccessAt: null,
-  clinic: { id: CLINIC, name: 'A', slug: 'a', timezone: 'America/Sao_Paulo' },
+  clinic: {
+    ...{ id: CLINIC, name: 'A', slug: 'a', timezone: 'America/Sao_Paulo' },
+    twoFactorRequirements: [],
+  },
 });
 function signedIn(changes: Partial<AuthSession> = {}, role = 'PROFESSIONAL') {
   const active = membership(role as 'PROFESSIONAL');
@@ -88,6 +91,7 @@ function signedIn(changes: Partial<AuthSession> = {}, role = 'PROFESSIONAL') {
     sessionId: SESSION,
     signIn: { method: 'PASSWORD', passwordFailures: 0, codeFailures: 0 },
     openedAt: new Date(),
+    reopened: false,
     user: {
       id: USER,
       name: 'Ana',
