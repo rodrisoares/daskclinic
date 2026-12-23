@@ -33,12 +33,24 @@ const HOUR_MS = 60 * 60_000;
 const DAY_MS = 24 * HOUR_MS;
 const TEMP_PASSWORD_MS = 24 * HOUR_MS;
 
-export type ClinicKey = 'modelo' | 'jardins' | 'aurora';
+export type ClinicKey =
+  | 'modelo'
+  | 'jardins'
+  | 'aurora'
+  | 'atrasada'
+  | 'leitura'
+  | 'cancelada'
+  | 'bloqueada';
 
 const CLINICS: Record<ClinicKey, { name: string; slug: string }> = {
   modelo: { name: 'Clínica Modelo', slug: 'clinica-modelo' },
   jardins: { name: 'Clínica Modelo Jardins', slug: 'clinica-modelo-jardins' },
   aurora: { name: 'Instituto Aurora', slug: 'instituto-aurora' },
+  // Uma clínica por situação da assinatura.
+  atrasada: { name: 'Espaço Bella Pele', slug: 'espaco-bella-pele' },
+  leitura: { name: 'Clínica Serena', slug: 'clinica-serena' },
+  cancelada: { name: 'Studio Derme', slug: 'studio-derme' },
+  bloqueada: { name: 'Pele & Laser Moema', slug: 'pele-e-laser-moema' },
 };
 
 interface ExampleMember {
@@ -180,6 +192,72 @@ export const EXAMPLE_PEOPLE: readonly ExamplePerson[] = [
     email: 'marina.castro@exemplo.com',
     members: [
       { clinic: 'aurora', role: 'OWNER', isHolder: true, joinedDaysAgo: 0 },
+    ],
+  },
+  {
+    key: 'renata',
+    name: 'Renata Dias',
+    email: 'renata.dias@exemplo.com',
+    members: [
+      {
+        ...{ clinic: 'atrasada', role: 'OWNER', isHolder: true },
+        ...{ alsoAttends: true, joinedDaysAgo: 160, accessedHoursAgo: 5 },
+      },
+    ],
+  },
+  {
+    key: 'sofia',
+    name: 'Sofia Martins',
+    email: 'sofia.martins@exemplo.com',
+    members: [
+      {
+        ...{ clinic: 'leitura', role: 'OWNER', isHolder: true },
+        ...{ alsoAttends: true, joinedDaysAgo: 220, accessedHoursAgo: 4 },
+      },
+    ],
+  },
+  {
+    key: 'diego',
+    name: 'Diego Nunes',
+    email: 'diego.nunes@exemplo.com',
+    members: [
+      {
+        ...{ clinic: 'leitura', role: 'RECEPTION' },
+        ...{ joinedDaysAgo: 210, accessedHoursAgo: 6 },
+      },
+    ],
+  },
+  {
+    key: 'larissa',
+    name: 'Larissa Prado',
+    email: 'larissa.prado@exemplo.com',
+    members: [
+      {
+        ...{ clinic: 'leitura', role: 'PROFESSIONAL' },
+        ...{ joinedDaysAgo: 200, accessedHoursAgo: 20 },
+      },
+    ],
+  },
+  {
+    key: 'helena',
+    name: 'Helena Rocha',
+    email: 'helena.rocha@exemplo.com',
+    members: [
+      {
+        ...{ clinic: 'cancelada', role: 'OWNER', isHolder: true },
+        ...{ alsoAttends: true, joinedDaysAgo: 250, accessedHoursAgo: 48 },
+      },
+    ],
+  },
+  {
+    key: 'vera',
+    name: 'Vera Campos',
+    email: 'vera.campos@exemplo.com',
+    members: [
+      {
+        ...{ clinic: 'bloqueada', role: 'OWNER', isHolder: true },
+        ...{ joinedDaysAgo: 140, accessedHoursAgo: 72 },
+      },
     ],
   },
   {
@@ -346,6 +424,7 @@ async function saveMember(
         ? null
         : new Date(now.getTime() - deactivatedDaysAgo * DAY_MS),
     deactivatedById: deactivatedDaysAgo === undefined ? null : userId('ana'),
+    trialNoticeDismissedUntil: null,
     joinedAt: new Date(now.getTime() - joinedDaysAgo * DAY_MS),
     lastAccessAt:
       accessedHoursAgo === undefined

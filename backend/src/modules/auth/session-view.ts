@@ -2,6 +2,7 @@ import type { ClinicRole, ListView, Theme } from '@prisma/client';
 import type { PendingStep } from '../../common/access/access.decorators';
 import type { StaffRole } from '../../common/context/request-context';
 import type { PermissionMap } from '../permissions/permissions';
+import type { Situation } from '../subscription/situation';
 import {
   type AuthSession,
   type Membership,
@@ -13,6 +14,8 @@ interface ClinicView {
   name: string;
   slug: string;
   timezone: string;
+  /** Em READ_ONLY e CANCELED, a API recusa as alterações da clínica. */
+  situation: Situation;
   role: ClinicRole;
   isHolder: boolean;
   alsoAttends: boolean;
@@ -45,6 +48,8 @@ export interface SessionView {
   setupNeedsPassword: boolean;
   /** A senha temporária que falta trocar. */
   tempPassword: { expiresAt: Date | null; setByName: string | null } | null;
+  /** A clínica em uso foi bloqueada. */
+  blocked: AuthSession['blocked'];
   clinics: ClinicView[];
   activeClinicId: string | null;
   permissions: PermissionMap | null;
@@ -86,6 +91,7 @@ export function sessionView(auth: AuthSession, csrfToken: string): SessionView {
             setByName: user.tempPasswordSetBy?.name ?? null,
           }
         : null,
+    blocked: auth.blocked,
     clinics: auth.memberships.map(clinicView),
     activeClinicId: auth.active?.clinic.id ?? null,
     permissions: auth.permissions,

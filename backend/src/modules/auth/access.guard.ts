@@ -9,12 +9,14 @@ import {
   type PendingStep,
   ROUTE_ACCESS,
   type RouteAccess,
+  WORKS_READ_ONLY,
 } from '../../common/access/access.decorators';
 import { setRequestIdentity } from '../../common/context/request-context';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { corsOrigins } from '../../config/cors-origins';
 import { reaches } from '../permissions/permissions';
+import { isReadOnly } from '../subscription/situation';
 import { ACCESS_COOKIE, readCookie } from './auth-cookies';
 import type { AuthenticatedRequest, AuthSession } from './auth-types';
 import { SessionService } from './session.service';
@@ -41,6 +43,10 @@ const PENDING_ERRORS: Record<
     code: ErrorCode.CLINIC_REQUIRED,
     message: 'Escolha a clínica antes de continuar.',
   },
+  CLINIC_BLOCKED: {
+    code: ErrorCode.CLINIC_BLOCKED,
+    message: 'Esta clínica está bloqueada.',
+  },
   ACCEPT_LEGAL: {
     code: ErrorCode.LEGAL_ACCEPTANCE_REQUIRED,
     message: 'Aceite os documentos da DaskClinic antes de continuar.',
@@ -55,7 +61,7 @@ const forbidden = () =>
 
 /**
  * O guard de toda rota, na ordem: a origem do pedido, a sessão, o token do
- * CSRF, o que falta depois do login e a permissão. Grava quem pede no contexto
+ * CSRF, o que falta depois do login, a permissão e a situação da clínica. Grava quem pede no contexto
  * do RLS. Uma rota sem acesso declarado não abre.
  */
 @Injectable()
@@ -99,6 +105,13 @@ export class AccessGuard implements CanActivate {
     request.auth = auth;
     applyIdentity(auth);
     assertAllowed(access, auth);
+    if (writes && access.kind === 'permission') {
+      const works = this.reflector.getAllAndOverride<boolean | undefined>(
+        WORKS_READ_ONLY,
+        [context.getHandler(), context.getClass()],
+      );
+      if (!works) assertNotReadOnly(auth);
+    }
     return true;
   }
 
@@ -157,6 +170,18 @@ function assertAllowed(
     const role = auth.user.platformRole;
     if (!role || !access.roles.includes(role)) throw forbidden();
   }
+}
+
+/** Sem assinatura válida, a equipe vê tudo e não altera nada. */
+export function assertNotReadOnly({ active }: AuthSession): void {
+  if (!active || !isReadOnly(active.clinic.situation)) return;
+  throw new DomainException({
+    code: ErrorCode.CLINIC_READ_ONLY,
+    message:
+      active.clinic.situation === 'CANCELED'
+        ? 'A assinatura foi cancelada. Dá para ver, mas não criar nem alterar.'
+        : 'A clínica está em somente leitura. Dá para ver, mas não criar nem alterar.',
+  });
 }
 
 /**

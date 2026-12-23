@@ -42,6 +42,28 @@ const ACCEPTED: readonly {
     kind: 'DATA_PROCESSING_AGREEMENT' as const,
     versions: [1, 2],
   })),
+  // As clínicas de cada situação abrem direto, sem nada a aceitar.
+  ...(
+    [
+      ['renata', 'atrasada'],
+      ['sofia', 'leitura'],
+      ['diego', 'leitura'],
+      ['larissa', 'leitura'],
+      ['helena', 'cancelada'],
+      ['vera', 'bloqueada'],
+    ] as const
+  ).flatMap(([person, clinic]) => [
+    { person, clinic, kind: 'TERMS_OF_USE' as const, versions: [1, 2] },
+    { person, clinic, kind: 'PRIVACY_POLICY' as const, versions: [1] },
+    ...(person === 'diego' || person === 'larissa'
+      ? []
+      : [
+          {
+            ...{ person, clinic, versions: [1, 2] },
+            kind: 'DATA_PROCESSING_AGREEMENT' as const,
+          },
+        ]),
+  ]),
   {
     person: 'marina',
     clinic: 'aurora',

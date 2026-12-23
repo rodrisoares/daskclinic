@@ -355,6 +355,27 @@ describe('aceitar', () => {
     });
   });
 
+  it.each([
+    { status: 'READ_ONLY', blockedAt: null },
+    { status: 'CANCELED', blockedAt: null },
+    { status: 'ACTIVE', blockedAt: new Date() },
+  ])('com a clínica parada (%j), só dá para recusar', async (state) => {
+    await invite();
+    const token = await inviteToken();
+    t.prisma.subscription.rows[0].status = state.status;
+    t.prisma.clinic.rows[0].blockedAt = state.blockedAt;
+    expect((await preview(token)).body.isClinicLocked).toBe(true);
+    const refused = await acceptNew(token);
+    expect(outcome(refused)).toBe('403 CLINIC_READ_ONLY');
+    expect(refused.body.error?.message).toBe(
+      'A clínica não está aceitando convites agora. Fale com quem convidou você.',
+    );
+    expect(outcome(await acceptOld(token))).toBe('403 CLINIC_READ_ONLY');
+    expect(outcome(await guest().post('/auth/invite/decline', { token }))).toBe(
+      '204',
+    );
+  });
+
   it.each(['x', `${randomUUID()}.abc`, '.', '../..'])(
     'recusa o link %j',
     async (token) => {

@@ -4,6 +4,7 @@ import type { PendingStep } from '../../common/access/access.decorators';
 import type { StaffRole } from '../../common/context/request-context';
 import type { AuditedPerson } from '../audit/audit.service';
 import type { PermissionMap } from '../permissions/permissions';
+import type { Situation } from '../subscription/situation';
 
 /** De onde veio o pedido: para a sessão, os limites e os avisos por e-mail. */
 export interface ClientInfo {
@@ -29,6 +30,8 @@ export interface Membership {
     name: string;
     slug: string;
     timezone: string;
+    /** A situação da assinatura, ou o bloqueio, neste momento. */
+    situation: Situation;
     /** Os papéis que precisam do 2FA aqui, e desde quando. */
     twoFactorRequirements: { role: ClinicRole; createdAt: Date }[];
   };
@@ -77,6 +80,8 @@ export interface AuthSession {
   permissions: PermissionMap | null;
   /** O primeiro passo que falta. */
   pending: PendingStep | null;
+  /** Quando a clínica em uso foi bloqueada, e quem recebeu o motivo. */
+  blocked: { since: Date; holderName: string | null } | null;
   /** Quando a página foi aberta pela última vez. */
   openedAt: Date;
   /** A página foi aberta de novo depois do login. */

@@ -11,6 +11,7 @@ import {
   Public,
   RequirePermission,
   ROUTE_ACCESS,
+  WorksInReadOnly,
 } from '../../common/access/access.decorators';
 import { currentRequestContext } from '../../common/context/request-context';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -18,6 +19,7 @@ import { TEST_AUTH_ENV } from '../../test/api/test-api';
 import { Browser, outcome } from '../../test/auth/browser';
 import type { AuthSession } from './auth-types';
 import { permissionsOf } from '../permissions/permissions';
+import type { Situation } from '../subscription/situation';
 import { SessionService } from './session.service';
 import { TokenService } from './token.service';
 
@@ -52,6 +54,17 @@ class FixtureController {
   schedule() {
     return context();
   }
+  @Post('vagas')
+  @RequirePermission('agenda.schedule')
+  @WorksInReadOnly()
+  seats() {
+    return context();
+  }
+  @Post('conta')
+  @LoggedIn()
+  account() {
+    return context();
+  }
   @Get('metas')
   @RequirePermission('clinic.goals')
   goals() {
@@ -82,6 +95,7 @@ const membership = (role: 'OWNER' | 'RECEPTION' | 'PROFESSIONAL') => ({
   lastAccessAt: null,
   clinic: {
     ...{ id: CLINIC, name: 'A', slug: 'a', timezone: 'America/Sao_Paulo' },
+    situation: 'ACTIVE' as Situation,
     twoFactorRequirements: [],
   },
 });
@@ -110,6 +124,7 @@ function signedIn(changes: Partial<AuthSession> = {}, role = 'PROFESSIONAL') {
     active,
     permissions: permissionsOf(active),
     pending: null,
+    blocked: null,
     ...changes,
   });
 }
@@ -249,6 +264,7 @@ it('a equipe da plataforma não entra nas rotas das clínicas, nem o contrário'
 it.each([
   ['CHANGE_PASSWORD', '403 PASSWORD_CHANGE_REQUIRED'],
   ['SETUP_TWO_FACTOR', '403 TWO_FACTOR_SETUP_REQUIRED'],
+  ['CLINIC_BLOCKED', '403 CLINIC_BLOCKED'],
   ['ACCEPT_LEGAL', '403 LEGAL_ACCEPTANCE_REQUIRED'],
 ] as const)('com %s, o banco também nega', async (pending, expected) => {
   signedIn({ ...staff('SUPER_ADMIN'), pending });
@@ -265,4 +281,21 @@ it('sem clínica escolhida, só as rotas da conta', async () => {
   expect(outcome(await browser.get('/fx/ver-metas'))).toBe(
     '403 CLINIC_REQUIRED',
   );
+});
+
+it.each([
+  ['READ_ONLY', '403 CLINIC_READ_ONLY'],
+  ['CANCELED', '403 CLINIC_READ_ONLY'],
+  ['TRIAL', '201'],
+  ['PAST_DUE', '201'],
+] as const)('em %s, alterar a clínica dá %s', async (situation, expected) => {
+  const active = membership('OWNER');
+  active.clinic.situation = situation;
+  signedIn({ active }, 'OWNER');
+
+  expect(outcome(await browser.post('/fx/agenda'))).toBe(expected);
+  // Ver, a conta da pessoa e o que foi liberado continuam.
+  expect(outcome(await browser.get('/fx/metas'))).toBe('200');
+  expect(outcome(await browser.post('/fx/conta'))).toBe('201');
+  expect(outcome(await browser.post('/fx/vagas'))).toBe('201');
 });

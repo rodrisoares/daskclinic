@@ -7,7 +7,11 @@ import type { StaffRole } from '../context/request-context';
 
 /** O que falta a pessoa fazer, depois do login, antes de usar o sistema. */
 export type PendingStep =
-  'CHANGE_PASSWORD' | 'SETUP_TWO_FACTOR' | 'CHOOSE_CLINIC' | 'ACCEPT_LEGAL';
+  | 'CHANGE_PASSWORD'
+  | 'SETUP_TWO_FACTOR'
+  | 'CHOOSE_CLINIC'
+  | 'CLINIC_BLOCKED'
+  | 'ACCEPT_LEGAL';
 
 export type RouteAccess =
   | { kind: 'public'; identify: boolean; anyOrigin: boolean }
@@ -50,6 +54,15 @@ export const RequirePermission = (
   key: PermissionKey,
   minimum: PermissionLevel = 'OWN',
 ) => access({ kind: 'permission', key, minimum });
+
+export const WORKS_READ_ONLY = 'works-read-only';
+
+/**
+ * Uma gravação que continua funcionando com a clínica em somente leitura. Sem
+ * este decorador, toda gravação que pede uma permissão da clínica é recusada.
+ * As da conta da pessoa (`@LoggedIn`) não dependem da clínica.
+ */
+export const WorksInReadOnly = () => SetMetadata(WORKS_READ_ONLY, true);
 
 /** A equipe da plataforma. */
 export const PlatformOnly = (...roles: StaffRole[]) =>

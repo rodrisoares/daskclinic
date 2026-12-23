@@ -51,6 +51,10 @@ export const ErrorCode = {
   CLINIC_REQUIRED: 'CLINIC_REQUIRED',
   /** Falta aceitar a versão nova de um documento. */
   LEGAL_ACCEPTANCE_REQUIRED: 'LEGAL_ACCEPTANCE_REQUIRED',
+  /** A clínica foi bloqueada pela DaskClinic. */
+  CLINIC_BLOCKED: 'CLINIC_BLOCKED',
+  /** Sem assinatura válida: dá para ver, mas não para alterar. */
+  CLINIC_READ_ONLY: 'CLINIC_READ_ONLY',
   /** A versão enviada não é a que a pessoa precisa aceitar agora. */
   LEGAL_VERSION_OUTDATED: 'LEGAL_VERSION_OUTDATED',
   /** A senha pedida para confirmar uma ação está errada. */
@@ -123,6 +127,8 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   TWO_FACTOR_SETUP_REQUIRED: HttpStatus.FORBIDDEN,
   CLINIC_REQUIRED: HttpStatus.FORBIDDEN,
   LEGAL_ACCEPTANCE_REQUIRED: HttpStatus.FORBIDDEN,
+  CLINIC_BLOCKED: HttpStatus.FORBIDDEN,
+  CLINIC_READ_ONLY: HttpStatus.FORBIDDEN,
   LEGAL_VERSION_OUTDATED: HttpStatus.CONFLICT,
   INVALID_PASSWORD: HttpStatus.BAD_REQUEST,
   PASSWORD_REUSED: HttpStatus.BAD_REQUEST,

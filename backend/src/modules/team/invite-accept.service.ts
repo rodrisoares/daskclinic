@@ -27,6 +27,11 @@ import { SecurityNotifier } from '../auth/security-notifier';
 import { SessionService } from '../auth/session.service';
 import type { AcceptedKind } from '../legal/legal-documents';
 import { LegalService } from '../legal/legal.service';
+import {
+  isReadOnly,
+  SITUATION_SELECT,
+  situationOf,
+} from '../subscription/situation';
 import { TEAM_LINK } from '../notifications/notification-types';
 import { NotificationsService } from '../notifications/notifications.service';
 import { inviteInvalid } from './team-access';
@@ -52,6 +57,8 @@ export interface InvitePreview {
   sentAt: Date;
   expiresAt: Date;
   isExpired: boolean;
+  /** A clínica está sem assinatura válida ou bloqueada: só dá para recusar. */
+  isClinicLocked: boolean;
   /** Já pediu um convite novo. */
   hasRequestedNew: boolean;
   /** Quem abriu o link lê este e-mail: pode saber se já tem conta. */
@@ -97,6 +104,7 @@ export class InviteAcceptService {
       sentAt: invite.lastSentAt,
       expiresAt: invite.expiresAt,
       isExpired: isExpired(invite),
+      isClinicLocked: isLocked(invite),
       hasRequestedNew: invite.newInviteRequestedAt !== null,
       hasAccount: account !== null,
       legalVersionIds: versions.map(({ id }) => id),
@@ -193,6 +201,7 @@ export class InviteAcceptService {
   /** Num convite vencido. Pedir de novo não avisa outra vez. */
   async requestNew(token: string, client: ClientInfo): Promise<void> {
     const invite = await this.find(token);
+    assertClinicOpen(invite);
     if (!isExpired(invite)) throw inviteInvalid();
     if (invite.newInviteRequestedAt) return;
     const changed = await this.change(
@@ -388,6 +397,7 @@ export class InviteAcceptService {
 
   private async findOpen(token: string): Promise<FoundInvite> {
     const invite = await this.find(token);
+    assertClinicOpen(invite);
     if (!isExpired(invite)) return invite;
     throw new DomainException({
       code: ErrorCode.INVITE_EXPIRED,
@@ -409,7 +419,7 @@ export class InviteAcceptService {
       Promise.all([
         this.prisma.clinic.findUniqueOrThrow({
           where: { id: clinicId },
-          select: { name: true },
+          select: { name: true, ...SITUATION_SELECT },
         }),
         this.prisma.user.findUniqueOrThrow({
           where: { id: invite.invitedById },
@@ -428,6 +438,21 @@ const CLINIC_OF_TOKEN =
 
 const isExpired = ({ expiresAt }: { expiresAt: Date }) =>
   expiresAt.getTime() <= Date.now();
+
+const isLocked = ({ clinic }: FoundInvite) => {
+  const situation = situationOf(clinic);
+  return situation === 'BLOCKED' || isReadOnly(situation);
+};
+
+/** O convite espera a clínica voltar, e o prazo dele não muda. */
+function assertClinicOpen(invite: FoundInvite): void {
+  if (!isLocked(invite)) return;
+  throw new DomainException({
+    code: ErrorCode.CLINIC_READ_ONLY,
+    message:
+      'A clínica não está aceitando convites agora. Fale com quem convidou você.',
+  });
+}
 
 const accountExists = () =>
   new DomainException({

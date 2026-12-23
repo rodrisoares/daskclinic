@@ -69,6 +69,8 @@ export const AUDIT_ACTIONS = {
   'ownership.accepted': 'access',
   /** `details`: `from` e `to`. */
   'clinic.seats_changed': 'clinic',
+  /** O teste ou a tolerância acabou sem pagamento. `details.because`. */
+  'clinic.read_only': 'clinic',
   /** Pelo cadastro do site. `details`: as vagas e o fim do teste. */
   'clinic.created': 'clinic',
 } as const;

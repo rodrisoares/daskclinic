@@ -130,6 +130,22 @@ function table(
   };
 }
 
+/** Uma tabela com chave única: a linha repetida é pulada. */
+function unique(...keys: string[]) {
+  const made = table();
+  made.createMany = ({ data }) => {
+    const fresh = data.filter(
+      (item) =>
+        !made.rows.some((row) =>
+          matches(row, Object.fromEntries(keys.map((key) => [key, item[key]]))),
+        ),
+    );
+    fresh.forEach(made.put);
+    return Promise.resolve({ count: fresh.length });
+  };
+  return made;
+}
+
 /** Os valores que o banco preenche sozinho. */
 const active = (row: Row) => {
   row.isActive ??= true;
@@ -138,7 +154,18 @@ const active = (row: Row) => {
 
 export function createFakePrisma() {
   const twoFactorRequirement = table();
-  const clinic = table();
+  // A clínica vem com a assinatura e com as pessoas dela.
+  const clinic: ReturnType<typeof table> = table((row) => ({
+    blockedAt: null,
+    ...row,
+    subscription:
+      subscription.rows.find(({ clinicId }) => clinicId === row.id) ?? null,
+    members: clinicMember.rows
+      .filter(({ clinicId, isHolder }) => clinicId === row.id && isHolder)
+      .map(({ userId }) => ({
+        user: user.rows.find(({ id }) => id === userId),
+      })),
+  }));
   const clinicMember = table(undefined, active);
   const userTwoFactor = table();
   const emailLog = table();
@@ -163,7 +190,12 @@ export function createFakePrisma() {
           joinedAt: item.joinedAt,
           lastAccessAt: item.lastAccessAt ?? null,
           clinic: {
+            blockedAt: null,
             ...clinic.rows.find(({ id }) => id === item.clinicId),
+            subscription:
+              subscription.rows.find(
+                ({ clinicId }) => clinicId === item.clinicId,
+              ) ?? null,
             twoFactorRequirements: twoFactorRequirement.rows.filter(
               ({ clinicId }) => clinicId === item.clinicId,
             ),
@@ -293,6 +325,10 @@ export function createFakePrisma() {
       row.newInviteRequestedAt ??= null;
     }),
     seatChange: table(),
+    subscriptionNotice: unique('clinicId', 'kind', 'reference'),
+    cronExecution: unique('name', 'scheduledFor'),
+    rateLimitHit: table(),
+    cspViolation: table(),
     ownershipTransfer: table(undefined, (row) => {
       row.status ??= 'PENDING';
     }),

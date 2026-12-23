@@ -222,6 +222,7 @@ model User {
   legalVersions          LegalDocumentVersion[]
   legalAcceptances       LegalAcceptance[]
   priceTables            PriceTable[]
+  blockedClinics         Clinic[]               @relation("ClinicBlockedBy")
 }
 
 /// A troca do e-mail de acesso, confirmada pelo código mandado ao novo. Tipo U.
@@ -331,6 +332,12 @@ model Clinic {
   /// O nome no link público.
   slug                  String                 @unique @db.VarChar(80)
   timezone              String                 @default("America/Sao_Paulo") @db.VarChar(60)
+  /// O bloqueio fica fora da assinatura: ao desbloquear, a situação de antes
+  /// volta. O motivo e quem bloqueou são obrigatórios. O banco confere.
+  blockedAt             DateTime?
+  blockedReason         String?                @db.VarChar(500)
+  blockedById           String?
+  blockedBy             User?                  @relation("ClinicBlockedBy", fields: [blockedById], references: [id], onDelete: Restrict)
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
   members               ClinicMember[]
@@ -344,28 +351,33 @@ model Clinic {
   ownershipTransfers    OwnershipTransfer[]
   twoFactorRequirements TwoFactorRequirement[]
   emailChanges          EmailChangeRequest[]
+  subscriptionNotices   SubscriptionNotice[]
+
+  @@index([blockedById])
 }
 
 /// O vínculo de uma pessoa com uma clínica, com o papel. Tipo CP. No banco, um
 /// índice parcial deixa um titular só por clínica, e o titular e o "Eu também
 /// atendo" só existem num dono.
 model ClinicMember {
-  id              String     @id @default(uuid())
-  clinicId        String
-  userId          String
-  role            ClinicRole
-  isHolder        Boolean    @default(false)
-  alsoAttends     Boolean    @default(false)
-  isActive        Boolean    @default(true)
-  deactivatedAt   DateTime?
-  deactivatedById String?
-  joinedAt        DateTime   @default(now())
-  lastAccessAt    DateTime?
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
-  clinic          Clinic     @relation(fields: [clinicId], references: [id])
-  user            User       @relation("Member", fields: [userId], references: [id])
-  deactivatedBy   User?      @relation("Deactivator", fields: [deactivatedById], references: [id], onDelete: SetNull)
+  id                        String     @id @default(uuid())
+  clinicId                  String
+  userId                    String
+  role                      ClinicRole
+  isHolder                  Boolean    @default(false)
+  alsoAttends               Boolean    @default(false)
+  isActive                  Boolean    @default(true)
+  /// O aviso do teste, dispensado pela pessoa até esta data.
+  trialNoticeDismissedUntil DateTime?
+  deactivatedAt             DateTime?
+  deactivatedById           String?
+  joinedAt                  DateTime   @default(now())
+  lastAccessAt              DateTime?
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime   @updatedAt
+  clinic                    Clinic     @relation(fields: [clinicId], references: [id])
+  user                      User       @relation("Member", fields: [userId], references: [id])
+  deactivatedBy             User?      @relation("Deactivator", fields: [deactivatedById], references: [id], onDelete: SetNull)
 
   @@unique([clinicId, userId])
   @@unique([clinicId, id])
@@ -692,12 +704,60 @@ model Subscription {
   trialEndsAt        DateTime?
   currentPeriodStart DateTime?
   currentPeriodEnd   DateTime?
+  /// O último instante do dia do vencimento. A tolerância conta daqui.
+  pastDueSince       DateTime?
+  /// Só em READ_ONLY. O `pastDueSince` diz se foi pelo atraso ou pelo teste.
+  readOnlySince      DateTime?
+  cancelEffectiveAt  DateTime?
+  /// Quando os dados são eliminados.
+  purgeAt            DateTime?
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
   clinic             Clinic             @relation(fields: [clinicId], references: [id], onDelete: Restrict)
   priceTable         PriceTable         @relation(fields: [priceTableId], references: [id], onDelete: Restrict)
 
   @@index([priceTableId])
+}
+
+enum SubscriptionNoticeKind {
+  TRIAL_3_DAYS
+  TRIAL_1_DAY
+  READ_ONLY
+}
+
+/// Cada aviso da assinatura já enviado, para não sair duas vezes. Tipo C.
+model SubscriptionNotice {
+  id        String                 @id @default(uuid())
+  clinicId  String
+  kind      SubscriptionNoticeKind
+  /// O fim do teste ou da tolerância de que o aviso fala.
+  reference DateTime
+  createdAt DateTime               @default(now())
+  clinic    Clinic                 @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+
+  @@unique([clinicId, kind, reference])
+}
+
+enum CronStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+/// Cada execução de uma tarefa agendada. Tipo PO. A chave única faz duas
+/// instâncias da API não rodarem o mesmo horário.
+model CronExecution {
+  id           String     @id @default(uuid())
+  name         String     @db.VarChar(80)
+  /// O horário que estava marcado.
+  scheduledFor DateTime
+  status       CronStatus @default(RUNNING)
+  startedAt    DateTime   @default(now())
+  finishedAt   DateTime?
+  error        String?    @db.VarChar(2000)
+  metadata     Json       @default("{}")
+
+  @@unique([name, scheduledFor])
 }
 
 enum SeatChangeSource {

@@ -142,7 +142,12 @@ export class AuthController {
 
   /** Quem está logado, com as clínicas, as permissões e o que falta fazer. */
   @Get('session')
-  @LoggedIn('CHANGE_PASSWORD', 'SETUP_TWO_FACTOR', 'ACCEPT_LEGAL')
+  @LoggedIn(
+    'CHANGE_PASSWORD',
+    'SETUP_TWO_FACTOR',
+    'CLINIC_BLOCKED',
+    'ACCEPT_LEGAL',
+  )
   async session(
     @CurrentAuth() auth: AuthSession,
     @Query() { opening }: ReadSessionDto,
@@ -156,7 +161,7 @@ export class AuthController {
 
   @Post('clinic')
   @HttpCode(200)
-  @LoggedIn()
+  @LoggedIn('CLINIC_BLOCKED')
   async selectClinic(
     @Body() { clinicId }: SelectClinicDto,
     @CurrentAuth() auth: AuthSession,

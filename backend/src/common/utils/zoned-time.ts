@@ -45,6 +45,21 @@ export function zonedToUtc(local: string, timeZone: string): Date | null {
   return new Date(wall - offsetAt(guess, timeZone));
 }
 
+/** A data no relógio do fuso: `2026-12-22`. */
+export const localDate = (instant: Date, timeZone: string): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone }).format(instant);
+
+/** O último instante do dia, no fuso, tantos dias depois. */
+export function endOfDay(start: Date, timeZone: string, daysLater = 0): Date {
+  const dayAfter = new Date(`${localDate(start, timeZone)}T00:00:00.000Z`);
+  dayAfter.setUTCDate(dayAfter.getUTCDate() + daysLater + 1);
+  const midnight = zonedToUtc(
+    `${dayAfter.toISOString().slice(0, 10)}T00:00`,
+    timeZone,
+  ) as Date;
+  return new Date(midnight.getTime() - 1);
+}
+
 /** "22/12, 07:02", no fuso indicado. */
 export function shortDateTime(date: Date, timeZone: string): string {
   return new Intl.DateTimeFormat('pt-BR', {
@@ -55,3 +70,30 @@ export function shortDateTime(date: Date, timeZone: string): string {
     minute: '2-digit',
   }).format(date);
 }
+
+/** "11/12", no fuso indicado. */
+export const dayMonth = (date: Date, timeZone: string): string =>
+  new Intl.DateTimeFormat('pt-BR', {
+    timeZone,
+    day: '2-digit',
+    month: '2-digit',
+  }).format(date);
+
+/** "sexta, 11/12", no fuso indicado. */
+export function weekdayDate(date: Date, timeZone: string): string {
+  const weekday = new Intl.DateTimeFormat('pt-BR', {
+    timeZone,
+    weekday: 'long',
+  }).format(date);
+  return `${weekday.replace('-feira', '')}, ${dayMonth(date, timeZone)}`;
+}
+
+/** A hora do relógio do fuso, de 0 a 23. */
+export const localHour = (instant: Date, timeZone: string): number =>
+  Number(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      hour: 'numeric',
+    }).format(instant),
+  );

@@ -144,7 +144,7 @@ describe('seedDatabase', () => {
   it('sem opções, confere as migrations do projeto', async () => {
     hasTable = false;
     await expect(seedDatabase(prisma)).rejects.toThrow(
-      /_ownership_and_required_two_factor\)/,
+      /_subscription_situation\)/,
     );
   });
 });

@@ -36,11 +36,11 @@ describe('contas de exemplo', () => {
     process.env = env;
   });
 
-  it('gravam as três clínicas e uma conta por pessoa', async () => {
+  it('gravam as clínicas e uma conta por pessoa', async () => {
     const { saved, tx } = recorder();
     const context = { tx, now: NOW } as unknown as SeedContext;
 
-    expect(await clinics.run(context)).toBe(3);
+    expect(await clinics.run(context)).toBe(7);
     expect(await accounts.run(context)).toBe(EXAMPLE_PEOPLE.length);
 
     const temporary = saved.user.filter((user) => user.mustChangePassword);
@@ -60,8 +60,8 @@ describe('contas de exemplo', () => {
     await accounts.run(context);
 
     const holders = saved.clinicMember.filter((member) => member.isHolder);
-    expect(new Set(holders.map((member) => member.clinicId)).size).toBe(3);
-    expect(holders).toHaveLength(3);
+    expect(new Set(holders.map((member) => member.clinicId)).size).toBe(7);
+    expect(holders).toHaveLength(7);
     expect(new Set(saved.user.map((user) => user.email)).size).toBe(
       saved.user.length,
     );

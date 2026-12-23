@@ -3,6 +3,7 @@ import { createApp } from './app.factory';
 import { validateEnv } from './config/env.validation';
 import { loadEnvFile } from './config/env-file';
 import { applyAppTimeZone } from './config/timezone';
+import { TaskRunner } from './modules/tasks/task-runner';
 
 async function bootstrap(): Promise<void> {
   loadEnvFile();
@@ -17,6 +18,7 @@ async function bootstrap(): Promise<void> {
   // Sem `host`, o Fastify escuta só em localhost: a primeira versão roda
   // apenas na máquina de quem desenvolve ou testa.
   await app.listen(config.port);
+  app.get(TaskRunner).start();
 }
 
 bootstrap().catch((err: unknown) => {

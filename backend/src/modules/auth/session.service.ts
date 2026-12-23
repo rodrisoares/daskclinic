@@ -16,6 +16,7 @@ import { type AuditedPerson, AuditService } from '../audit/audit.service';
 import type { AuditAction } from '../audit/audit-actions';
 import { LegalService } from '../legal/legal.service';
 import { permissionsOf } from '../permissions/permissions';
+import { SITUATION_SELECT, situationOf } from '../subscription/situation';
 import type { SessionTokens } from './auth-cookies';
 import { sessionEnded } from './auth-messages';
 import {
@@ -92,7 +93,7 @@ const SESSION_SELECT = {
               id: true,
               name: true,
               slug: true,
-              timezone: true,
+              ...SITUATION_SELECT,
               twoFactorRequirements: {
                 select: { role: true, createdAt: true },
               },
@@ -243,8 +244,15 @@ export class SessionService {
       await this.touch(row.id, row.userId, row.persistent);
     }
 
-    const { memberships, twoFactor, isActive, mustChangePassword, ...user } =
-      row.user;
+    const { twoFactor, isActive, mustChangePassword, ...rest } = row.user;
+    const { memberships: rows, ...user } = rest;
+    const memberships = rows.map(({ clinic, ...member }) => {
+      const { blockedAt: _blockedAt, subscription: _plan, ...shown } = clinic;
+      return {
+        ...member,
+        clinic: { ...shown, situation: situationOf(clinic) },
+      };
+    });
     const active =
       memberships.find(({ clinic }) => clinic.id === row.activeClinicId) ??
       (memberships.length === 1 ? memberships[0] : null);
@@ -259,6 +267,7 @@ export class SessionService {
     ) {
       pending = 'SETUP_TWO_FACTOR';
     } else if (memberships.length > 0 && !active) pending = 'CHOOSE_CLINIC';
+    else if (active?.clinic.situation === 'BLOCKED') pending = 'CLINIC_BLOCKED';
     else if (
       active &&
       !user.platformRole &&
@@ -284,8 +293,33 @@ export class SessionService {
       active,
       permissions: active && permissionsOf(active),
       pending,
+      blocked:
+        pending === 'CLINIC_BLOCKED' && active
+          ? await this.blockOf(active.clinic.id)
+          : null,
       openedAt: row.openedAt,
       reopened: row.openedAt > row.createdAt,
+    };
+  }
+
+  private async blockOf(clinicId: string): Promise<AuthSession['blocked']> {
+    const clinic = await runAsSystem(() =>
+      this.prisma.clinic.findUniqueOrThrow({
+        where: { id: clinicId },
+        select: {
+          blockedAt: true,
+          members: {
+            where: { isHolder: true },
+            select: { user: { select: { name: true } } },
+          },
+        },
+      }),
+    );
+    // Liberada entre uma leitura e outra: o próximo pedido já a vê aberta.
+    if (!clinic.blockedAt) return null;
+    return {
+      since: clinic.blockedAt,
+      holderName: clinic.members.at(0)?.user.name ?? null,
     };
   }
 
