@@ -55,6 +55,8 @@ export function contentSecurityPolicy({
     'img-src': ["'self'", 'data:', 'blob:', api],
     'font-src': ["'self'"],
     'connect-src': ["'self'", api],
+    // Com ele, o Vite espera o servidor reiniciar e recarrega a aba.
+    ...(dev && { 'worker-src': ["'self'", 'blob:'] }),
     'object-src': ["'none'"],
     'frame-src': captcha ? turnstile : ["'none'"],
     'base-uri': ["'self'"],

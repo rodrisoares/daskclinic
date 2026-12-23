@@ -45,8 +45,11 @@ describe('site de vendas', () => {
   it('abre na raiz, com o título e os caminhos para o login e o cadastro', async () => {
     const { path } = await openSite();
     expect(path()).toBe('/');
-    expect(document.title).toBe(
-      'DaskClinic · Sistema de gestão para clínicas de estética',
+    // O título é posto logo depois de a página aparecer.
+    await waitFor(() =>
+      expect(document.title).toBe(
+        'DaskClinic · Sistema de gestão para clínicas de estética',
+      ),
     );
     expect(new Set(links('Entrar'))).toEqual(new Set(['/entrar']));
     expect(links('Entrar')).toHaveLength(4);

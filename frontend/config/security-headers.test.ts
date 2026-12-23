@@ -64,16 +64,19 @@ describe('contentSecurityPolicy', () => {
     );
   });
 
-  it('no dev, a única folga é o nonce do Vite', () => {
+  it('no dev, as únicas folgas são o nonce e o worker do Vite', () => {
     const {
       'script-src': script,
       'style-src': style,
+      'worker-src': worker,
       ...rest
     } = directives(true);
     const build = directives(false);
 
     expect(script).toEqual(["'self'", "'nonce-vite-dev'"]);
     expect(style).toEqual(["'self'", "'nonce-vite-dev'"]);
+    expect(worker).toEqual(["'self'", 'blob:']);
+    expect(build).not.toHaveProperty('worker-src');
     expect({ ...build, ...rest }).toEqual(build);
   });
 
