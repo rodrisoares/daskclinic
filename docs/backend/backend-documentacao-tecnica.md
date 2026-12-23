@@ -437,7 +437,7 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `GET` e `DELETE /auth/sessions`, `DELETE /auth/sessions/:id` | os aparelhos conectados |
 | `POST /auth/password/forgot`, `/reset/preview`, `/reset` e `/change` | redefinir e trocar a senha. Na troca, `signOutOthers: false` deixa os outros aparelhos conectados |
 | `POST /auth/password/not-me/preview` e `/not-me` | o link "não fui eu": mostra o acesso (`kind: 'device'`) ou a troca de e-mail (`kind: 'email'`); encerra tudo, bloqueia a senha e devolve o token para criar outra |
-| `PATCH /account/profile` | o nome e o celular (opcional). Devolve a sessão |
+| `PATCH /account/profile` | o nome e o celular, cada um por si: o que não vem fica como está, e o celular vazio é apagado. Devolve a sessão |
 | `PATCH /account/preferences` | o tema e o menu recolhido, cada um por si |
 | `GET`, `POST` e `DELETE /account/email-change`, `POST .../resend` e `.../confirm` | a troca do e-mail de acesso |
 | `GET /notifications` e `/notifications/bell` | a central, em páginas de 20, e o sino, com os 20 mais recentes |
@@ -583,7 +583,7 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 899 testes em 70 arquivos.
+- **Hoje:** 901 testes em 70 arquivos.
   - `modules/auth/*.spec.ts` e `modules/auth/two-factor/*.spec.ts`: o login inteiro pela API, com um banco falso em memória (`src/test/auth/`).
   - `modules/auth/account/*.spec.ts`: os dados pessoais, o tema e a troca de e-mail, com o que muda em outra aba no meio do pedido.
   - `modules/auth/signup/*.spec.ts`: o cadastro inteiro pela API, os limites, o e-mail que já tem conta e as regras do endereço e do fim do teste. O `signup.int-spec.ts` confere no banco duas confirmações ao mesmo tempo.

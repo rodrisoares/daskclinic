@@ -178,6 +178,7 @@ frontend/
 - **Preferência nova:** `useSavePreference(nome, aoTerminar)`. Os cliques seguidos vão em ordem, um de cada vez, e a sessão só muda quando a API confirma.
 - **Troca do e-mail:** o `useEmailChange()` guarda a troca que aguarda. A janela abre no passo 2 quando já há uma.
 - **Verificação em duas etapas:** as etapas são as mesmas da entrada (`components/two-factor/`), com outra disposição. O `ConfirmIdentityDialog` pede a senha e, se preciso, o código do aplicativo ou um de recuperação.
+- **Duas abas ou dois aparelhos:** em Dados pessoais, o campo não mexido acompanha o que foi salvo na outra aba, e o que a pessoa digita fica. Só vai para a API o que ela mudou, para nada ser desfeito.
 - **Dados sem salvar:** sair da seção pergunta antes. Com a janela do e-mail aberta e preenchida, quem pergunta é ela, porque só cabe um `useBlocker` por vez.
 
 ### Avisos do sino
@@ -275,7 +276,7 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 674 testes em 39 arquivos.
+- **Hoje:** 676 testes em 39 arquivos.
   - `pages/profile/profile-page.test.tsx`: as seções de cada papel, o celular, os dados, a troca do e-mail, a senha, o 2FA, as sessões e o tema.
   - `lib/account/*.test.ts(x)`: o tema da conta, com a falha e os cliques seguidos, e os textos dos aparelhos.
   - `lib/session/*.test.ts(x)`: a abertura, a sessão que termina, as duas abas, os papéis e as cores.
