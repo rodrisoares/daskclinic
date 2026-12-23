@@ -2,7 +2,7 @@
 
 Sistema online (SaaS) de gestão para clínicas de estética: agenda, pacientes, atendimento, financeiro e vendas. Cada clínica tem os seus dados isolados das demais, e o paciente não tem login: ele usa só os links públicos da clínica.
 
-> **Situação:** em construção. Hoje o repositório tem a estrutura da API e do front, com as checagens e os testes, e as duas partes já conversam entre si e com o banco. O front já tem a moldura das telas (menu, barra do topo, celular e os dois temas) e os componentes comuns. Ainda não há login, e as telas aparecem como "em construção".
+> **Situação:** em construção. Hoje o repositório tem a estrutura da API e do front, com as checagens e os testes, e as duas partes já conversam entre si e com o banco. O front abre no site de vendas e já tem o cadastro da clínica, o login, o Meu perfil e a central de avisos. As outras telas de dentro aparecem como "em construção".
 
 ## Tecnologias
 
@@ -87,7 +87,7 @@ npm ci
 npm run dev
 ```
 
-Ele sobe em `http://localhost:5173`. Abra pelo endereço `localhost`, porque o `127.0.0.1` não responde. Para usar outra porta, rode `npm run dev -- --port 5183`, por exemplo, e ponha o endereço novo no `CORS_ORIGIN` da API: ela só aceita chamadas do endereço do front.
+Ele sobe em `http://localhost:5173`, que abre o site de vendas. O login fica em `/entrar`. Abra pelo endereço `localhost`, porque o `127.0.0.1` não responde. Para usar outra porta, rode `npm run dev -- --port 5183`, por exemplo, e ponha o endereço novo no `CORS_ORIGIN` da API: ela só aceita chamadas do endereço do front.
 
 Se a API estiver em outra porta, copie o `frontend/.env.example` para `.env` e mude o `VITE_API_URL`.
 

@@ -4,7 +4,7 @@
 
 ## 1. Visão geral
 
-O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, os componentes comuns (tabela, campos, janelas, avisos e estados), as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. As telas de entrada estão prontas e falam com a API: login, código do 2FA, senha esquecida, redefinida e temporária, 2FA obrigatório da equipe e escolha da clínica. As telas de dentro mostram "Esta tela está em construção.".
+O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, os componentes comuns (tabela, campos, janelas, avisos e estados), as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. A raiz (`/`) é o site de vendas. As telas de entrada estão prontas e falam com a API: login, código do 2FA, senha esquecida, redefinida e temporária, 2FA obrigatório da equipe e escolha da clínica. As telas de dentro mostram "Esta tela está em construção.".
 
 ## 2. Tecnologias
 
@@ -43,7 +43,7 @@ frontend/
 │   ├── App.tsx              # providers: CSP do Base UI, tema, sessão, dados da API e avisos
 │   ├── routes.tsx           # as rotas
 │   ├── index.css            # Tailwind, shadcn e os raios
-│   ├── styles/              # theme-colors.css (cores dos dois temas) e fonts.css
+│   ├── styles/              # theme-colors.css (cores dos dois temas), site-colors.css (as do site) e fonts.css
 │   ├── components/          # ícone, marca e avatar
 │   │   ├── layout/          # a moldura: menu, barra do topo, celular e painéis
 │   │   ├── ui/              # botão, janela, confirmação, avisos, etiquetas e estados
@@ -53,7 +53,7 @@ frontend/
 │   │   ├── notifications/   # as peças do sino e da central de avisos
 │   │   ├── two-factor/      # as etapas e os códigos de recuperação do 2FA
 │   │   └── data-table/      # a tabela, os cartões e a ordenação
-│   ├── pages/               # entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil) e a tela em construção
+│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil) e a tela em construção
 │   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
 │   │   ├── account/         # a conta: pedidos, tema, menu recolhido e textos dos aparelhos
@@ -64,7 +64,7 @@ frontend/
 │   │   ├── legal/           # os documentos: nomes, endereços, datas e pedidos
 │   │   ├── navigation/      # o menu de cada perfil e as seções do Meu perfil
 │   │   ├── notifications/   # os avisos: pedidos, datas, tipos, ações e tempo real
-│   │   ├── plan/            # os preços por quantidade de vagas e ciclo
+│   │   ├── plan/            # os preços por quantidade de vagas e ciclo, e as vagas de uma equipe
 │   │   ├── session/         # a sessão da API: quem está usando e em qual clínica
 │   │   ├── theme/           # o tema
 │   │   ├── storage.ts       # localStorage que não derruba a tela
@@ -106,6 +106,20 @@ frontend/
 - **Painéis** (sino, conta, clínica, ajuda e "Mais"): usam o `usePanelOpen()`, que deixa só um aberto por vez e os fecha quando a tela muda.
 - **Trocar de clínica:** só para quem tem mais de uma. No computador, na barra do topo; no celular, na lista do avatar. O `useClinicSwitch()` vai ao Início antes de trocar, para uma janela preenchida perguntar primeiro.
 
+### Site de vendas
+
+Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora, também com a API fora.
+
+- **Arquivo à parte:** o `SiteRoute` carrega a página com `lazy()`, então ela não pesa em quem abre só o sistema.
+- **Sempre claro:** o `SiteRoute` usa o `holdLight()` do `useTheme()`, que prende o claro sem mudar a escolha guardada. O `theme-init.js` faz o mesmo antes da primeira pintura.
+- **Quem está conectado:** o `useSiteAccess()` troca "Entrar" e o teste grátis por "Ir para o sistema". Sem resposta da API, vale a marca `dc_signed_in`. Botão novo do site: `TrialLink` e `EnterLink`.
+- **Preços:** o `useSitePrices()` lê o `GET /prices`. Depois de uma falha, busca de novo a cada 10 segundos, e a tela mostra "Os preços aparecem aqui em instantes.". Uma resposta sem os valores conta como falha. Quando os preços chegam e a sessão tinha falhado, ela é lida de novo.
+- **Lugar guardado:** carregando, pronto e com falha têm a mesma altura (`Value`, em `price-panel.tsx`).
+- **Simulador:** as contas da equipe estão em `lib/plan/team-seats.ts`, e o botão leva ao `/cadastro?vagas=N`. O cadastro aceita de 1 a 999 e, ao voltar para corrigir, mantém o que foi digitado.
+- **Rolagem:** o `useSiteScroll()` abre na seção do endereço (`/#precos`), volta ao mesmo ponto no Voltar e deixa a tela seguinte no alto.
+- **Miniaturas:** `miniatures/`, uma por funcionalidade, com a versão de computador a partir de 768 px e a de celular abaixo. São desenho: um `role="img"` com a descrição, sem nada clicável dentro.
+- **Larguras:** menu num botão até 1024 px, e texto e imagem lado a lado a partir de 1280 px.
+
 ### Entrada e sessão
 
 | Endereço | Tela |
@@ -123,7 +137,7 @@ frontend/
 | `/aceitar-termos` | "Os termos mudaram" e o primeiro aceite, um documento por vez |
 | `/termos-de-uso`, `/politica-de-privacidade` e `/contrato-de-tratamento-de-dados` | os textos em vigor, abertos a todos, sem esperar a sessão |
 
-- **`useSession()`** (`lib/session/`) traz o `status`, a sessão da API, a pessoa, a clínica e o `destination`: o passo que falta, a tela de antes ou o Início. A raiz e as telas de entrada só mandam para ele. Nas telas de dentro, `usePerson()`.
+- **`useSession()`** (`lib/session/`) traz o `status`, a sessão da API, a pessoa, a clínica e o `destination`: o passo que falta, a tela de antes ou o Início. As telas de entrada e um endereço que não existe só mandam para ele. Nas telas de dentro, `usePerson()`.
 - **A conta mudou aqui:** `refreshed(sessão)`, quando a API devolve a sessão inteira (nome, e-mail), que avisa as outras abas; `patchUser({ ... })`, para uma preferência já gravada.
 - **Cadastro:** o comprovante fica no `sessionStorage`, então o F5 continua na confirmação só naquela aba. O que foi digitado fica na memória (`signup-memory.ts`), sem a senha nem o aceite, para o "Corrija aqui".
   - Os preços vêm da API, e as contas dos ciclos estão em `lib/plan/plan-prices.ts`. Com a API fora, o quadro some, sem aviso, e a tela tenta de novo a cada 10 segundos. O erro só aparece depois do clique no botão, como no login. No carregando, o quadro já tem a altura final, para o que está embaixo não fugir do toque.
@@ -221,7 +235,7 @@ const rooms = useQuery({
   - Só a queda de conexão e o 5xx têm uma segunda tentativa sozinha.
   - **Conferir `data` antes de `isError`:** uma nova busca que falha deixa os dois, e o erro não pode tomar o lugar do dado.
   - Sem internet, buscar e salvar falham na hora. No padrão da biblioteca, um salvar ficaria guardado e sairia sozinho depois.
-- **Trocar de clínica ou de pessoa:** o `QueryProvider` apaga tudo e larga as buscas em andamento.
+- **Trocar de clínica ou de pessoa:** o `QueryProvider` apaga tudo e larga as buscas em andamento. Fica só o que é igual para todos, marcado com `meta: { isPublic: true }`, como os preços do site.
 - **Mostrar a falha:** `errorMessage(error)` no `ErrorState` e `notify.apiError(error)` no aviso curto, que se cala quando a sessão terminou, porque o login já explica. No formulário, `setFormApiError(form, error)` põe cada recusa no campo dela, e o resto em cima.
 
 ### Erros do front
@@ -276,7 +290,9 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 676 testes em 39 arquivos.
+- **Hoje:** 720 testes em 41 arquivos.
+  - `pages/site/site-page.test.tsx`: o site com e sem alguém conectado, o tema, as abas, o simulador, as perguntas e os preços com cada falha.
+  - `lib/plan/*.test.ts`: os preços de cada ciclo e as vagas da equipe.
   - `pages/profile/profile-page.test.tsx`: as seções de cada papel, o celular, os dados, a troca do e-mail, a senha, o 2FA, as sessões e o tema.
   - `lib/account/*.test.ts(x)`: o tema da conta, com a falha e os cliques seguidos, e os textos dos aparelhos.
   - `lib/session/*.test.ts(x)`: a abertura, a sessão que termina, as duas abas, os papéis e as cores.
@@ -289,7 +305,7 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
   - `lib/errors/errors.test.ts` e `components/errors/crash.test.tsx`: o envio dos erros e as telas quebradas.
   - `lib/forms/set-form-api-error.test.tsx` e `lib/forms/zod-setup.test.ts`: a recusa da API no formulário e o zod sem `eval`.
   - `config/security-headers.test.ts`: o endereço da API, a CSP do build, a folga do dev e os outros cabeçalhos.
-  - `App.test.tsx`: a raiz, as rotas e a área de cada perfil.
+  - `App.test.tsx`: o endereço que não existe, as rotas e a área de cada perfil.
   - `components/layout/*.test.tsx`: menu, painéis, celular, troca de clínica e sino.
   - `lib/navigation/menu.test.ts` e `lib/theme/theme.test.tsx`: o menu de cada perfil e o tema.
   - `components/ui/*.test.tsx`: a janela, a pergunta de descarte, a confirmação, os avisos e os estados.

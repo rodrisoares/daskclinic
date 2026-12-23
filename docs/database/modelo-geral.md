@@ -1010,5 +1010,5 @@ Juntas, elas formam a tela de saúde do sistema (RF-ADM-09).
 
 ### Sem tabela própria
 
-- **Site de vendas** (4.21): lê a `PriceTable` em vigor por uma rota pública e não grava nada.
+- **Site de vendas** (4.21): lê a `PriceTable` em vigor por uma rota sem login e não grava nada.
 - **Visão geral e números da plataforma** (RF-ADM-07): são consultas.

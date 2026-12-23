@@ -109,7 +109,7 @@ npm run dev
 
 Deixe esta janela aberta também e abra <http://localhost:5173> no navegador.
 
-**Deu certo se** aparecer a tela "Entrar". Entre com uma das [contas de exemplo](#contas-de-exemplo) para ver o menu dela. As telas de dentro ainda dizem "em construção". Em <http://localhost:5173/dev/componentes>, a seção "Conversa com a API" deve dizer que o banco está no ar.
+**Deu certo se** aparecer o site de vendas da DaskClinic, com os preços no fim da seção "Perfis". Clique em "Entrar" e use uma das [contas de exemplo](#contas-de-exemplo) para ver o menu dela. As telas de dentro ainda dizem "em construção". Em <http://localhost:5173/dev/componentes>, a seção "Conversa com a API" deve dizer que o banco está no ar.
 
 Com tudo no ar, siga para [Agora teste](#agora-teste), no fim deste guia.
 
@@ -135,7 +135,7 @@ A senha de todas é `Modelo#2026`.
 
 **Os e-mails** do sistema, como o do link para criar uma senha nova, não são enviados na sua máquina: o texto, com o link, aparece na janela da API.
 
-**Para testar o cadastro de uma clínica,** abra <http://localhost:5173/cadastro> ou clique em "Teste grátis por 7 dias" na tela "Entrar". O código e o link de confirmação aparecem na janela da API. Das clínicas de exemplo, a Modelo tem a assinatura ativa, com 4 vagas; a Jardins está em teste, com 2 vagas e 3 dias pela frente; e a Aurora, em teste de 7 dias, com 1 vaga.
+**Para testar o cadastro de uma clínica,** abra <http://localhost:5173/cadastro> ou clique em "Teste grátis" no site. O código e o link de confirmação aparecem na janela da API. Das clínicas de exemplo, a Modelo tem a assinatura ativa, com 4 vagas; a Jardins está em teste, com 2 vagas e 3 dias pela frente; e a Aurora, em teste de 7 dias, com 1 vaga.
 
 ## No dia a dia
 

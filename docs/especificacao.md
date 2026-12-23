@@ -1474,7 +1474,7 @@ Canal oficial entre os usuários das clínicas e o super admin. A base é o mód
 
 ### 4.21 Site de vendas (SITE)
 
-Página pública, sem login, separada do sistema (seção 8). É o primeiro contato da clínica com a DaskClinic. Decidido em 15/12/2026.
+Página pública, sem login. É a página inicial do próprio sistema: quem abre o endereço da DaskClinic, sem mais nada, vê o site (seção 8). É o primeiro contato da clínica com a DaskClinic. Decidido em 15/12/2026 e, sobre o lugar do site, em 23/12/2026.
 
 **Requisitos**
 - **RF-SITE-01 [E]** Página única, no computador e no celular, com estas seções:
@@ -1494,8 +1494,12 @@ Página pública, sem login, separada do sistema (seção 8). É o primeiro cont
   - a pessoa diz se o dono atende e quantos profissionais e quantas recepcionistas a clínica tem;
   - o site calcula as vagas (profissionais + dono que atende, no mínimo 1) e mostra que a recepção não muda o preço. Não há ajuste de vagas além da equipe: quem precisar de mais aumenta depois, em Meu plano;
   - vê o valor no mensal, no semestral e no anual, com o desconto de cada ciclo;
-  - o botão do teste leva ao cadastro com a quantidade já preenchida (RF-PLT-01).
-- **RF-SITE-04 [E]** Os preços e o simulador usam a tabela de preços que vale para clínicas novas naquele dia (RF-ADM-04 e RN-PLT-12), lida do sistema. Quando uma tabela nova começa a valer (RN-PLT-12), o site muda sozinho, na hora. Os preços são públicos: qualquer site pode lê-los, sem login (decidido em 22/12/2026).
+  - o botão do teste leva ao cadastro com a quantidade já preenchida (RF-PLT-01);
+  - o total vai até 999 vagas, e as recepcionistas, até 999: é só proteção contra erro de digitação (23/12/2026).
+- **RF-SITE-04 [E]** Os preços e o simulador usam a tabela de preços que vale para clínicas novas naquele dia (RF-ADM-04 e RN-PLT-12), lida do sistema. Quando uma tabela nova começa a valer (RN-PLT-12), o site muda sozinho, na hora. Os preços não pedem login, mas só as páginas da DaskClinic podem lê-los (decidido em 23/12/2026, no lugar da abertura a qualquer site, de 22/12/2026).
+  - Com o sistema fora do ar, o site continua aberto e só os valores somem. No lugar deles, "Os preços aparecem aqui em instantes.", com nova busca a cada 10 segundos e sem aviso de erro.
+- **RF-SITE-05 [E]** Quem já está conectado também vê o site (decidido em 23/12/2026). No lugar de "Entrar" e dos botões do teste grátis, aparece "Ir para o sistema".
+- **RF-SITE-06 [E]** O site é sempre claro. O tema escolhido pela pessoa continua valendo no login e no sistema (decidido em 23/12/2026).
 
 ---
 
@@ -1563,7 +1567,7 @@ Página pública, sem login, separada do sistema (seção 8). É o primeiro cont
 ## 6. Mapa de telas
 
 **Públicas (sem login)**
-- Site de vendas (4.21): página única, no computador e no celular, num site estático separado
+- Site de vendas (4.21): página única, no computador e no celular, na página inicial do sistema
 - Cadastro · Confirmar e-mail · Login · 2FA · Esqueci a senha · Redefinir senha · Aceitar convite
 - Página da clínica e agendamento online
 - Link do agendamento: confirmar, cancelar, remarcar, preencher anamnese, assinar os termos, ver os pacotes e marcar a próxima sessão, e não receber promoções
@@ -2313,7 +2317,7 @@ Resumo das marcações [E]/[I]/[D] da seção 4. As fases são decididas no plan
 | Organização | Um repositório: `backend/`, `frontend/`, `docs/` | Igual ao DaskFinances |
 | Portas locais | Front 5173 · API 3002 · API de teste 3012 | Não conflitam com o DaskFinances (3000/3001) |
 | Formatação | Prettier no backend e no frontend desde o primeiro commit | Evita reformatações em massa |
-| Site de vendas | Site estático separado, que lê os preços da tabela em vigor por uma rota pública da API (RF-SITE-04) | O sistema em si não precisa aparecer no Google, e o preço do site nunca fica desatualizado |
+| Site de vendas | Página inicial do próprio front, carregada à parte, que lê os preços da tabela em vigor por uma rota da API sem login (RF-SITE-04). Trocado em 23/12/2026: antes era um site estático separado | Um endereço só para o site e o sistema, e o preço do site nunca fica desatualizado. O que for preciso para aparecer no Google fica para a publicação |
 | Identidade visual | "Azul Dask": principal #1976D2, títulos em Sora, texto em Roboto, tema claro como padrão e escuro opcional (RF-ACE-12, RN-ACE-14 e 15). As cores dos dois temas estão em "Cores dos temas", abaixo, e viram variáveis de CSS na implementação | Mesma família visual do DaskFinances (escolhida entre 3 direções no canvas do mockup) |
 | Navegação | Menu lateral recolhível: aberto, com ícones e nomes, ou recolhido, só com os ícones. O sistema lembra a escolha de cada pessoa. Até 767 px de largura vale a versão de celular; de 768 a 1023 px, o menu começa recolhido; a partir de 1024 px, aberto. Trocar de tela não abre nem recolhe o menu, nem na Agenda (21/12/2026) | Une as versões A e B do mockup e dá mais espaço à agenda (escolha do usuário em 08/12/2026) |
 | Hospedagem | Em aberto (P-12) | — |

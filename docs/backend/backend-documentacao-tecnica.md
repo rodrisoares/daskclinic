@@ -12,7 +12,7 @@ A API da DaskClinic serve o front (`frontend/`) e, mais tarde, o link público d
 - responde todo erro num formato comum, com código, mensagem em português, horário e o ID da requisição, e guarda as falhas inesperadas no registro de erros (seção 6);
 - escreve o log pelo pino, sem cookies, senhas nem a query string (seção 7);
 - tem a conferência de saúde e o ping (seção 8);
-- manda os cabeçalhos de segurança, só libera o front no CORS (menos a rota dos preços, aberta a qualquer site), limita as tentativas e recebe os avisos de CSP (seção 9);
+- manda os cabeçalhos de segurança, só libera o front no CORS, limita as tentativas e recebe os avisos de CSP (seção 9);
 - tem o login, com 2FA, sessões, recuperação de senha, troca de clínica e a guarda de permissões (seção 10);
 - registra na auditoria as entradas e as mudanças de segurança das contas (seção 10);
 - tem o comando dos dados de exemplo, com as clínicas e as contas (seção 11);
@@ -368,7 +368,6 @@ O `@fastify/helmet` põe os cabeçalhos em toda resposta, também nos erros e no
 
 - Lista fechada, do `CORS_ORIGIN`, com cookie (`credentials`). Uma origem de fora recebe a resposta sem a liberação, e o navegador não a entrega à página. Isso não vira erro 500.
 - O front pode mandar `Content-Type`, `X-Request-Id`, `X-CSRF-Token` e `X-Idle`, e lê `X-Request-Id` e `Retry-After`. Um cabeçalho novo do front entra no `allowedHeaders`.
-- **Aberta a qualquer site, sem cookie e só para ler:** `GET /prices`, que o site de vendas usa. A lista é a `OPEN_TO_ANY_SITE`, em `security-headers.ts`, e só recebe rota com dado público. Um pedido com `credentials: 'include'` a essa rota é barrado pelo navegador.
 - O CORS não impede que o pedido de fora chegue à rota. Quem protege as gravações é o CSRF (seção 10).
 - O navegador guarda o preflight por 10 minutos.
 
@@ -450,7 +449,7 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `GET` e `POST /auth/signup` | o que o cadastro mostra (preços, versões dos documentos e se pede o captcha); começa um cadastro e devolve o comprovante (`ticket`) |
 | `POST /auth/signup/status`, `/resend` e `/confirm` | pelo comprovante: como está o cadastro, outro código e a confirmação, que cria a clínica e entra |
 | `POST /auth/signup/link/preview` e `/link` | pelo link do e-mail: de quem é o cadastro, e a confirmação com a senha dele |
-| `GET /prices` | os preços para uma clínica nova, sem login e para qualquer site: `baseMonthlyCents`, `seatMonthlyCents`, `semiannualDiscountPct` e `annualDiscountPct`. Sem tabela valendo, 503 |
+| `GET /prices` | os preços para uma clínica nova, sem login: `baseMonthlyCents`, `seatMonthlyCents`, `semiannualDiscountPct` e `annualDiscountPct`. Sem tabela valendo, 503 |
 | `POST /webhooks/resend` | os avisos de entrega, com a assinatura conferida |
 
 ### O que as telas recebem
@@ -585,7 +584,7 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 920 testes em 71 arquivos.
+- **Hoje:** 915 testes em 71 arquivos.
   - `modules/auth/*.spec.ts` e `modules/auth/two-factor/*.spec.ts`: o login inteiro pela API, com um banco falso em memória (`src/test/auth/`).
   - `modules/auth/account/*.spec.ts`: os dados pessoais, o tema e a troca de e-mail, com o que muda em outra aba no meio do pedido.
   - `modules/auth/signup/*.spec.ts`: o cadastro inteiro pela API, os limites, o e-mail que já tem conta e as regras do endereço e do fim do teste. O `signup.int-spec.ts` confere no banco duas confirmações ao mesmo tempo.
