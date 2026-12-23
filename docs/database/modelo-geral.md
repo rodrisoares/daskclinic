@@ -218,8 +218,8 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 ### Documentos e arquivos
 
 **`LegalDocumentVersion`** · tipo P. Cada versão de um documento (RF-ADM-14).
-- `kind` (`TERMS_OF_USE` | `PRIVACY_POLICY` | `DATA_PROCESSING_AGREEMENT` | `LINK_PRIVACY_POLICY`), `version`, `body`, `changeSummary`, `effectiveAt`, `createdById`
-- Uma versão nova é exigida no próximo acesso de quem precisa aceitá-la (RN-PLT-16).
+- `kind` (`TERMS_OF_USE` | `PRIVACY_POLICY` | `DATA_PROCESSING_AGREEMENT` | `LINK_PRIVACY_POLICY`), `version`, `body`, `changeSummary`, `changeItems` (a lista do que mudou, cada item com título e texto), `isProvisional` (mostra a faixa de texto provisório), `effectiveAt`, `createdById`
+- Uma versão nova é exigida no próximo acesso de quem precisa aceitá-la (RN-PLT-16). O acesso é a entrada ou a abertura da página, marcada no `Session.openedAt`.
 
 **`LegalAcceptance`** · tipo CP. O aceite de uma pessoa (RF-PLT-19): `versionId`, `userId`, `clinicId` (a clínica em nome de quem aceitou; no contrato de tratamento de dados, é a do titular), `acceptedAt`, `ip`, `userAgent`. O aceite da política do link pela paciente fica no Grupo 2, junto com o paciente.
 

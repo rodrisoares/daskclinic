@@ -261,6 +261,16 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **`sidebarCollapsed` vazio:** a pessoa ainda não escolheu, e vale a largura da janela.
 - **Regras no banco:** e-mail em minúsculas; um titular por clínica (índice parcial `ClinicMember_holder_key`); o titular é um dono ativo; o "Eu também atendo" é só de dono; uma pessoa tem um vínculo por clínica.
 
+### Documentos e aceites
+
+| Tabela | Tipo | O que guarda |
+|---|---|---|
+| `LegalDocumentVersion` | P | uma versão de um documento: o texto, o resumo e os itens do que mudou, se é provisória e desde quando vale. Única por documento e número |
+| `LegalAcceptance` | CP | o aceite: a versão, a pessoa, a clínica, a data, o IP e o navegador. Único pelos três primeiros |
+
+- **Aceite não se perde:** as chaves são `ON DELETE RESTRICT`.
+- **Na `Session`,** o `openedAt` é a última vez que a pessoa entrou ou abriu a página. Só as versões que já valiam nessa hora são exigidas.
+
 ### Auditoria
 
 | Tabela | Tipo | O que guarda |
@@ -310,6 +320,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261222230000_audit_log` | a `AuditLog` (tipo C) e a `PlatformAuditLog` (tipo PO), só de inclusão, a `anonymize_audit_log()` e as colunas da entrada na `Session` (seção 7) |
 | `20261223000000_notifications` | a `Notification` (tipo U), com os dois gatilhos, e as colunas do aparelho novo na `Session` e na `User` (seção 7) |
 | `20261223120000_account_profile` | o tipo `Theme`, as colunas `theme` e `sidebarCollapsed` na `User` e a `EmailChangeRequest` (tipo U) (seção 7) |
+| `20261224120000_legal_documents` | o tipo `LegalDocumentKind`, a `LegalDocumentVersion` (tipo P), a `LegalAcceptance` (tipo CP) e a coluna `openedAt` na `Session` (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;

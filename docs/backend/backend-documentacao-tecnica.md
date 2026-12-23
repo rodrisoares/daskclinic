@@ -406,7 +406,7 @@ Toda rota diz quem entra. Uma rota sem marca responde 500, e um teste confere to
 | Marca | Quem entra |
 |---|---|
 | `@Public()` | qualquer um. Com `identify`, a rota sabe quem está logado, sem exigir; com `anyOrigin`, aceita gravação sem a origem do front |
-| `@LoggedIn()` | quem tem sessão. As pendências aceitas (`CHANGE_PASSWORD`, `SETUP_TWO_FACTOR`, `CHOOSE_CLINIC`) são ditas na rota |
+| `@LoggedIn()` | quem tem sessão. As pendências aceitas (`CHANGE_PASSWORD`, `SETUP_TWO_FACTOR`, `CHOOSE_CLINIC`, `ACCEPT_LEGAL`) são ditas na rota |
 | `@RequirePermission(chave, mínimo)` | quem tem a permissão na clínica ativa. O mínimo padrão é `OWN`: "só consulta" e "pede ao dono" não passam |
 | `@PlatformOnly(papel)` | a equipe da plataforma |
 
@@ -444,6 +444,8 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `POST /notifications/read`, `/read-all`, `/snooze`, `/cancel-snooze`, `/remove`, `/clear-read` e `/undo` | mudam os avisos. Cada resposta traz o `undo`, que o "Desfazer" manda de volta |
 | `GET /notifications/stream` | o tempo real (SSE) |
 | `GET /auth/two-factor`, `POST /setup`, `/enable`, `/disable` e `/recovery-codes` | o 2FA. Desligar e gerar códigos pedem a senha e um código |
+| `GET /legal/documents/:slug` | o texto em vigor de um documento, sem login: `terms-of-use`, `privacy-policy` ou `data-processing-agreement` |
+| `GET /legal/pending` e `POST /legal/acceptances` | o que falta aceitar, e o aceite de uma versão |
 | `POST /webhooks/resend` | os avisos de entrega, com a assinatura conferida |
 
 ### O que as telas recebem
@@ -459,6 +461,14 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 - **E-mail de outra conta:** a resposta é a mesma, e nenhum código sai. Quem recebe uma mensagem é a outra conta. O e-mail antigo de uma troca conta como em uso por 24 horas, enquanto o "não fui eu" vale.
 - **Depois da troca:** os outros aparelhos saem, um link de senha pendente deixa de valer, e o e-mail antigo recebe o aviso.
 - **"Não fui eu" da troca:** volta o e-mail antigo, além do que o de aparelho já faz. Numa sequência de trocas, desfazer uma derruba os links das seguintes, e o de uma anterior continua valendo.
+
+### Documentos e aceites (`modules/legal/`)
+
+- **Quem aceita o quê:** os Termos e a Política de privacidade, uma vez por pessoa, em qualquer clínica dela. O Contrato de tratamento de dados, uma vez por clínica, só por quem é titular. A equipe da plataforma não aceita nenhum.
+- **Quando é pedido:** ao entrar ou ao abrir a página. O `GET /auth/session?opening=1` marca a abertura no `Session.openedAt`, e só contam as versões que já valiam nessa hora. Quem está com o sistema aberto não é interrompido.
+- **Última pendência:** o `ACCEPT_LEGAL` vem depois da senha, do 2FA e da escolha da clínica. Até o aceite, as outras rotas respondem `LEGAL_ACCEPTANCE_REQUIRED` (403), e o banco nega os dados da clínica.
+- **Só a versão em vigor é aceita.** Se ela mudou enquanto a pessoa lia, a resposta é `LEGAL_VERSION_OUTDATED` (409). Aceitar de novo o que já foi aceito não grava nada.
+- **Histórico:** o `pending` traz, de cada documento, a versão que ela substitui e as que a pessoa já aceitou.
 
 ### Limites do login
 
@@ -492,6 +502,7 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `access.confirmation_failed` e `access.token_reused` | o sistema encerrou por 5 confirmações erradas ou por um token copiado | em todas |
 | `account.*` | senha trocada ou redefinida; 2FA ligado ou desligado; códigos de recuperação renovados ou usados; nome ou celular mudado (`details.fields`, sem os valores); e-mail trocado (`email_changed`) ou devolvido pelo "não fui eu" (`email_restored`) | em todas |
 
+- **`legal.accepted`:** o aceite de um documento, com o tipo e a versão nos detalhes. Vai só para a clínica aberta.
 - **Não são registrados:** o "Sair", o pedido do link de senha e menos de 5 senhas erradas sem entrada.
 - **O bloqueio é gravado depois da resposta:** a demora diria a quem tenta que a conta existe. Uma falha nele vai para o log, e o bloqueio continua valendo.
 
@@ -538,7 +549,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
 
 ### Dados de exemplo (`npm run seed`)
 
-O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas, descritas no guia de instalação, e os avisos do sino. Cada funcionalidade nova acrescenta a sua parte.
+O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas, descritas no guia de instalação, os documentos com os aceites e os avisos do sino. Cada funcionalidade nova acrescenta a sua parte.
 
 - **Travas:** só grava num banco da própria máquina (também olha o `?host=` da URL), recusa `NODE_ENV=production` e recusa um banco com migration faltando.
 - **Tudo ou nada:** as partes rodam em ordem, numa transação só. Se uma falha, nada fica gravado, e a mensagem diz qual foi. Dois seeds ao mesmo tempo esperam um pelo outro.
@@ -554,7 +565,7 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 828 testes em 64 arquivos.
+- **Hoje:** 845 testes em 66 arquivos.
   - `modules/auth/*.spec.ts` e `modules/auth/two-factor/*.spec.ts`: o login inteiro pela API, com um banco falso em memória (`src/test/auth/`).
   - `modules/auth/account/*.spec.ts`: os dados pessoais, o tema e a troca de e-mail, com o que muda em outra aba no meio do pedido.
   - `modules/auth/access.guard.spec.ts`: quem entra em cada tipo de rota, e a conferência de que toda rota diz quem entra.
@@ -609,7 +620,7 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 160 testes em 16 arquivos.
+- **Hoje:** 165 testes em 18 arquivos.
   - `modules/auth/auth.int-spec.ts`: o login no banco, com o papel da API: a sessão inteira, renovações e códigos do 2FA ao mesmo tempo, o link de senha, o isolamento das contas e as regras das tabelas.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.

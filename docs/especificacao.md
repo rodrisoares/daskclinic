@@ -249,6 +249,9 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - no cadastro (RF-PLT-01), o titular marca "Li e aceito os Termos de uso, a Política de privacidade e o Contrato de tratamento de dados", com os links para os três textos. Sem o aceite, o cadastro não segue. Na clínica criada pelo super admin (RF-PLT-02), o titular aceita os três ao criar a conta (ajustado em 16/12/2026 para seguir a tela aprovada);
   - quem entra por convite (RF-ACE-04) aceita os Termos de uso e a Política de privacidade ao aceitar o convite, também em "Já tem conta", porque os termos proíbem compartilhar o login (RN-ACE-05). O Contrato de tratamento de dados é aceito só pelo titular, em nome da clínica; no convite de dono que vira titular, ele entra junto;
   - cada aceite registra a pessoa, a clínica, o documento, a versão, a data, a hora e o IP;
+  - os Termos e a Política de privacidade são aceitos uma vez por pessoa, e valem em todas as clínicas dela. O Contrato é um aceite por clínica (decidido em 22/12/2026);
+  - o aceite entra na auditoria da clínica aberta, em "Acesso e usuários" (decidido em 22/12/2026);
+  - os três textos têm páginas públicas, só com a versão atual: `/termos-de-uso`, `/politica-de-privacidade` e `/contrato-de-tratamento-de-dados`. Os links abrem em outra aba (decidido em 22/12/2026);
   - quando uma versão nova começa a valer (RF-ADM-14), ela é exigida no próximo acesso (RN-PLT-16).
 - **RF-PLT-20 [D]** Indique uma clínica (decidido em 15/12/2026):
   - em "Meu plano", o titular copia o link e o código de indicação da clínica;
@@ -307,10 +310,13 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
     - **AgendeMe:** as páginas públicas não mostram fotos nem anexos.
 - **RN-PLT-16:** novo aceite dos documentos (decidido em 15/12/2026):
   - quando uma versão nova começa a valer, cada pessoa que precisa aceitá-la vê, no próximo acesso, a tela "Os termos mudaram", com o resumo do que mudou e o link para o texto inteiro. Só segue quem aceita; quem não aceita pode sair;
-  - Termos de uso novos são exigidos de todos os usuários das clínicas. Um Contrato de tratamento de dados novo trava só o titular, e o resto da equipe continua trabalhando;
+  - "próximo acesso" é a entrada no sistema ou a abertura da página. Quem está com o sistema aberto não é interrompido (decidido em 22/12/2026);
+  - o aceite é o último passo da entrada, depois da senha, da verificação em duas etapas e da escolha da clínica. Com mais de um documento, aparece um por vez, com "1 de 2" (decidido em 22/12/2026);
+  - quem nunca aceitou um documento, como quem entra com a senha temporária, vê a mesma tela com o título "Antes de começar, aceite os termos", sem o que mudou nem o histórico. O histórico mostra a versão nova e as que a pessoa aceitou (decidido em 22/12/2026);
+  - Termos de uso e Política de privacidade novos são exigidos de todos os usuários das clínicas (a Política, decidido em 22/12/2026). Um Contrato de tratamento de dados novo trava só o titular, e o resto da equipe continua trabalhando;
   - a equipe da plataforma (super admin e atendente) não aceita esses documentos;
   - a política de privacidade do link (RN-LNK-13) continua sendo aceita pela paciente no agendamento online, e as versões dela também ficam na tela Documentos (RF-ADM-14);
-  - os textos de verdade dependem dos documentos jurídicos (P-11). Até lá, valem textos de exemplo.
+  - os textos de verdade dependem dos documentos jurídicos (P-11). Até lá, valem textos de exemplo, com a faixa "Texto provisório, até a revisão jurídica" (decidido em 22/12/2026).
 - **RN-PLT-17:** indicação de clínica (RF-PLT-20, decidido em 15/12/2026):
   - **a indicada** ganha 50% de desconto no valor base por 2 meses: no mensal, nas 2 primeiras faturas; no semestral e no anual, em 2 meses da fatura do ciclo (RN-PLT-13). O desconto segue as regras do cupom: não soma com outro cupom nem com o desconto da clínica, e vale o maior;
   - **quem indicou** ganha um crédito de 1 mês do valor base (R$ 79,90 na primeira tabela) quando a indicada paga a 1ª fatura. Como essa fatura nunca sai zerada, criar uma clínica falsa não dá lucro;
@@ -1346,8 +1352,8 @@ A base é o painel admin do DaskFinances (impersonação, faturas, cupons, manut
   - O último super admin não pode ser desativado.
   - O 2FA é obrigatório para os dois papéis.
   - O "Meu perfil" é o mesmo dos usuários das clínicas, sem a parte das clínicas.
-- **RF-ADM-14 [E]** Documentos (decidido em 15/12/2026): Termos de uso, Contrato de tratamento de dados e a política de privacidade do link (RN-LNK-13).
-  - Cada versão tem o texto, o resumo do que mudou e a data em que começa a valer. O super admin agenda a versão nova, que segue a RN-PLT-16.
+- **RF-ADM-14 [E]** Documentos (decidido em 15/12/2026): Termos de uso, Política de privacidade (incluída em 22/12/2026), Contrato de tratamento de dados e a política de privacidade do link (RN-LNK-13).
+  - Cada versão tem o texto, o resumo do que mudou, a lista dos itens que mudaram (título e texto de cada um, decidido em 22/12/2026) e a data em que começa a valer. O super admin agenda a versão nova, que segue a RN-PLT-16.
   - Para cada versão, a tela mostra quem aceitou e quem falta.
   - Os textos de verdade vêm da P-11. No mockup, textos de exemplo.
 - **RF-ADM-15 [I]** Clínicas em risco (decidido em 15/12/2026): lista própria no menu da plataforma, com o motivo de cada clínica, há quanto tempo e o último contato. "Registrar contato" guarda o canal, o resumo e uma data para olhar de novo, e os contatos aparecem no detalhe da clínica. A contagem entra em "Para agir agora" (RF-ADM-07). As regras estão na RN-ADM-06.

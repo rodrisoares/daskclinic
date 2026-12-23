@@ -85,7 +85,7 @@ Depois, ponha os dados de exemplo:
 npm run seed
 ```
 
-Ele cria três clínicas, os avisos do sino e as contas para entrar, que estão em [Contas de exemplo](#contas-de-exemplo). Rodar de novo volta os exemplos ao original e não mexe no que você cadastrou.
+Ele cria três clínicas, os documentos de exemplo, os avisos do sino e as contas para entrar, que estão em [Contas de exemplo](#contas-de-exemplo). Rodar de novo volta os exemplos ao original e não mexe no que você cadastrou.
 
 ## 5. Subir a API
 
@@ -121,9 +121,9 @@ A senha de todas é `Modelo#2026`.
 |---|---|---|
 | `ana.lima@exemplo.com` | titular da Clínica Modelo e da Clínica Modelo Jardins | escolhe a clínica |
 | `fernanda.lopes@exemplo.com` | recepção da Clínica Modelo | vai direto ao Início |
-| `carla.souza@exemplo.com` | profissional nas duas clínicas | escolhe a clínica |
-| `lucas.pereira@exemplo.com` | recepção da Clínica Modelo | precisa trocar a senha temporária, que vale 24 horas |
-| `marina.castro@exemplo.com` | titular do Instituto Aurora, sem dados | vai direto ao Início |
+| `carla.souza@exemplo.com` | profissional nas duas clínicas | escolhe a clínica e aceita os Termos de uso novos |
+| `lucas.pereira@exemplo.com` | recepção da Clínica Modelo | precisa trocar a senha temporária, que vale 24 horas, e aceitar os Termos de uso e a Política de privacidade |
+| `marina.castro@exemplo.com` | titular do Instituto Aurora, sem dados | aceita o Contrato de tratamento de dados novo |
 | `bruno.teixeira@daskclinic.com.br` | super admin da plataforma | precisa configurar a verificação em duas etapas |
 | `julia.ramos@daskclinic.com.br` | atendente da plataforma | digita o código da verificação em duas etapas |
 
@@ -131,7 +131,7 @@ A senha de todas é `Modelo#2026`.
 
 `X7PM-4QXB`, `9TFB-2KWC`, `H5NV-8RZA`, `Q63D-5MYF`, `W2XK-7PGN`, `R8B7-3HQN`, `M4TC-6WJS`, `C9KQ-2DXW`, `T5GH-8VBX`, `B3WY-7CFP`
 
-**Para repetir um teste,** como a senha temporária vencida do Lucas ou a configuração do Bruno, rode o `npm run seed` de novo: as contas voltam a este estado.
+**Para repetir um teste,** como a senha temporária vencida do Lucas, a configuração do Bruno ou o aceite dos documentos, rode o `npm run seed` de novo: as contas voltam a este estado.
 
 **Os e-mails** do sistema, como o do link para criar uma senha nova, não são enviados na sua máquina: o texto, com o link, aparece na janela da API.
 

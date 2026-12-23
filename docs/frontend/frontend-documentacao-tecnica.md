@@ -53,7 +53,7 @@ frontend/
 │   │   ├── notifications/   # as peças do sino e da central de avisos
 │   │   ├── two-factor/      # as etapas e os códigos de recuperação do 2FA
 │   │   └── data-table/      # a tabela, os cartões e a ordenação
-│   ├── pages/               # entry/ (as telas de entrada), notifications/ (a central), profile/ (o Meu perfil) e a tela em construção
+│   ├── pages/               # entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil) e a tela em construção
 │   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
 │   │   ├── account/         # a conta: pedidos, tema, menu recolhido e textos dos aparelhos
@@ -61,6 +61,7 @@ frontend/
 │   │   ├── errors/          # o envio dos erros do front à API
 │   │   ├── format/          # dinheiro, data, máscaras, CPF e CNPJ
 │   │   ├── forms/           # as regras dos campos, o useZodForm() e o setFormApiError()
+│   │   ├── legal/           # os documentos: nomes, endereços, datas e pedidos
 │   │   ├── navigation/      # o menu de cada perfil e as seções do Meu perfil
 │   │   ├── notifications/   # os avisos: pedidos, datas, tipos, ações e tempo real
 │   │   ├── session/         # a sessão da API: quem está usando e em qual clínica
@@ -115,9 +116,14 @@ frontend/
 | `/trocar-senha` | a senha temporária, e o aviso de que ela venceu |
 | `/configurar-verificacao` | o 2FA obrigatório da equipe da plataforma |
 | `/escolher-clinica` | para quem tem mais de uma |
+| `/aceitar-termos` | "Os termos mudaram" e o primeiro aceite, um documento por vez |
+| `/termos-de-uso`, `/politica-de-privacidade` e `/contrato-de-tratamento-de-dados` | os textos em vigor, abertos a todos, sem esperar a sessão |
 
 - **`useSession()`** (`lib/session/`) traz o `status`, a sessão da API, a pessoa, a clínica e o `destination`: o passo que falta, a tela de antes ou o Início. A raiz e as telas de entrada só mandam para ele. Nas telas de dentro, `usePerson()`.
 - **A conta mudou aqui:** `refreshed(sessão)`, quando a API devolve a sessão inteira (nome, e-mail), que avisa as outras abas; `patchUser({ ... })`, para uma preferência já gravada.
+- **Aceite dos documentos:** a página diz à API que abriu (`opening=1`) só na primeira leitura da sessão, e nunca nas páginas dos textos. As leituras seguintes não pedem aceite novo a quem já está dentro.
+  - Depois de cada aceite a lista é buscada de novo. Vazia, o `legalAccepted()` lê a sessão e avisa as outras abas.
+  - Link para um texto: `LegalLink`, que abre em outra aba.
 - **Ao abrir a página,** o `SessionGate` espera o `GET /auth/session`. O que aparece até lá depende da marca `dc_signed_in`, um cookie que só diz se alguém estava conectado neste navegador (`lib/session/signed-in-mark.ts`):
   - sem a marca, o login aparece na hora, também com a API fora. O "Entrar" espera a leitura da abertura terminar;
   - com a marca e a API fora, o erro com nova tentativa;
@@ -261,7 +267,7 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 623 testes em 35 arquivos.
+- **Hoje:** 647 testes em 37 arquivos.
   - `pages/profile/profile-page.test.tsx`: as seções de cada papel, o celular, os dados, a troca do e-mail, a senha, o 2FA, as sessões e o tema.
   - `lib/account/*.test.ts(x)`: o tema da conta, com a falha e os cliques seguidos, e os textos dos aparelhos.
   - `lib/session/*.test.ts(x)`: a abertura, a sessão que termina, as duas abas, os papéis e as cores.
