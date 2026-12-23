@@ -59,6 +59,8 @@ export interface AuthSession {
   permissions: PermissionMap | null;
   /** O primeiro passo que falta. */
   pending: PendingStep | null;
+  /** Quando a página foi aberta pela última vez. */
+  openedAt: Date;
 }
 
 /** Quem recebe um aviso de segurança: no e-mail e no sino de cada clínica. */

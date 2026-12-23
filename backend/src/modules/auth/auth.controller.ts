@@ -7,6 +7,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Req,
   Res,
 } from '@nestjs/common';
@@ -15,7 +16,12 @@ import { LoggedIn, Public } from '../../common/access/access.decorators';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { RateLimit } from '../rate-limit/rate-limit.guard';
-import { LoginDto, SelectClinicDto, VerifyLoginCodeDto } from './auth.dto';
+import {
+  LoginDto,
+  ReadSessionDto,
+  SelectClinicDto,
+  VerifyLoginCodeDto,
+} from './auth.dto';
 import {
   ACCESS_COOKIE,
   clearSessionCookies,
@@ -136,8 +142,15 @@ export class AuthController {
 
   /** Quem está logado, com as clínicas, as permissões e o que falta fazer. */
   @Get('session')
-  @LoggedIn('CHANGE_PASSWORD', 'SETUP_TWO_FACTOR')
-  session(@CurrentAuth() auth: AuthSession): SessionView {
+  @LoggedIn('CHANGE_PASSWORD', 'SETUP_TWO_FACTOR', 'ACCEPT_LEGAL')
+  async session(
+    @CurrentAuth() auth: AuthSession,
+    @Query() { opening }: ReadSessionDto,
+  ): Promise<SessionView> {
+    if (opening) {
+      await this.sessions.markOpened(auth);
+      return this.view({ sessionId: auth.sessionId, userId: auth.user.id });
+    }
     return sessionView(auth, this.tokens.csrfToken(auth.sessionId));
   }
 

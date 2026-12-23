@@ -169,42 +169,44 @@ enum Theme {
 }
 
 model User {
-  id                     String               @id @default(uuid())
-  name                   String               @db.VarChar(120)
+  id                     String                 @id @default(uuid())
+  name                   String                 @db.VarChar(120)
   /// Sempre em minúsculas. O banco confere.
-  email                  String               @unique @db.VarChar(254)
-  phone                  String?              @db.VarChar(20)
-  passwordHash           String               @db.VarChar(100)
+  email                  String                 @unique @db.VarChar(254)
+  phone                  String?                @db.VarChar(20)
+  passwordHash           String                 @db.VarChar(100)
   platformRole           PlatformRole?
-  theme                  Theme                @default(LIGHT)
+  theme                  Theme                  @default(LIGHT)
   /// Vazio: a pessoa ainda não escolheu, e vale a largura da janela.
   sidebarCollapsed       Boolean?
-  isActive               Boolean              @default(true)
+  isActive               Boolean                @default(true)
   emailVerifiedAt        DateTime?
   passwordChangedAt      DateTime?
   /// A senha atual foi criada por outra pessoa: a troca é obrigatória.
-  mustChangePassword     Boolean              @default(false)
+  mustChangePassword     Boolean                @default(false)
   tempPasswordExpiresAt  DateTime?
   tempPasswordSetById    String?
   /// SHA-256 do link de redefinição, que vale 1 hora e uma vez só.
-  passwordResetTokenHash String?              @unique @db.VarChar(64)
+  passwordResetTokenHash String?                @unique @db.VarChar(64)
   passwordResetExpiresAt DateTime?
   /// Bloqueada pelo "não fui eu": só entra depois de criar outra.
   passwordLockedAt       DateTime?
   lastLoginAt            DateTime?
   lastSeenAt             DateTime?
-  createdAt              DateTime             @default(now())
-  updatedAt              DateTime             @updatedAt
-  tempPasswordSetBy      User?                @relation("TempPassword", fields: [tempPasswordSetById], references: [id], onDelete: SetNull)
-  tempPasswordsSet       User[]               @relation("TempPassword")
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
+  tempPasswordSetBy      User?                  @relation("TempPassword", fields: [tempPasswordSetById], references: [id], onDelete: SetNull)
+  tempPasswordsSet       User[]                 @relation("TempPassword")
   twoFactor              UserTwoFactor?
   sessions               Session[]
-  memberships            ClinicMember[]       @relation("Member")
-  deactivatedMembers     ClinicMember[]       @relation("Deactivator")
+  memberships            ClinicMember[]         @relation("Member")
+  deactivatedMembers     ClinicMember[]         @relation("Deactivator")
   auditLogs              AuditLog[]
   platformAuditLogs      PlatformAuditLog[]
   notifications          Notification[]
   emailChanges           EmailChangeRequest[]
+  legalVersions          LegalDocumentVersion[]
+  legalAcceptances       LegalAcceptance[]
 }
 
 /// A troca do e-mail de acesso, confirmada pelo código mandado ao novo. Tipo U.
@@ -286,6 +288,9 @@ model Session {
   /// SHA-256 do link "não fui eu", que vale 24 horas e uma vez só.
   notMeTokenHash    String?   @unique @db.VarChar(64)
   notMeExpiresAt    DateTime?
+  /// A última vez em que a página foi aberta: só as versões dos documentos que
+  /// já valiam nessa hora pedem o aceite.
+  openedAt          DateTime  @default(now())
   createdAt         DateTime  @default(now())
   user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   activeClinic      Clinic?   @relation(fields: [activeClinicId], references: [id], onDelete: SetNull)
@@ -297,17 +302,18 @@ model Session {
 
 /// A clínica. Tipo CP, com o `id` no lugar do `clinicId`.
 model Clinic {
-  id            String         @id @default(uuid())
-  name          String         @db.VarChar(120)
+  id               String            @id @default(uuid())
+  name             String            @db.VarChar(120)
   /// O nome no link público.
-  slug          String         @unique @db.VarChar(80)
-  timezone      String         @default("America/Sao_Paulo") @db.VarChar(60)
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  members       ClinicMember[]
-  sessions      Session[]
-  auditLogs     AuditLog[]
-  notifications Notification[]
+  slug             String            @unique @db.VarChar(80)
+  timezone         String            @default("America/Sao_Paulo") @db.VarChar(60)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  members          ClinicMember[]
+  sessions         Session[]
+  auditLogs        AuditLog[]
+  notifications    Notification[]
+  legalAcceptances LegalAcceptance[]
 }
 
 /// O vínculo de uma pessoa com uma clínica, com o papel. Tipo CP. No banco, um
@@ -485,4 +491,53 @@ model Notification {
   @@index([userId, clinicId, bellAt(sort: Desc)])
   @@index([clinicId])
   @@index([groupKey])
+}
+
+enum LegalDocumentKind {
+  TERMS_OF_USE
+  PRIVACY_POLICY
+  DATA_PROCESSING_AGREEMENT
+  /// A que a paciente aceita no agendamento pelo link.
+  LINK_PRIVACY_POLICY
+}
+
+/// Cada versão de um documento da DaskClinic.
+model LegalDocumentVersion {
+  id            String            @id @default(uuid())
+  kind          LegalDocumentKind
+  version       Int
+  /// As seções começam com "## Título", e uma linha vazia separa os parágrafos.
+  body          String
+  /// O que mudou, numa frase, e a lista de `{ title, text }`.
+  changeSummary String            @db.VarChar(500)
+  changeItems   Json              @default("[]")
+  /// Texto de exemplo, até a revisão jurídica. A página pública avisa.
+  isProvisional Boolean           @default(false)
+  effectiveAt   DateTime
+  createdById   String?
+  createdAt     DateTime          @default(now())
+  createdBy     User?             @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  acceptances   LegalAcceptance[]
+
+  @@unique([kind, version])
+  @@index([createdById])
+}
+
+/// O aceite de uma pessoa, com a clínica aberta na hora. No contrato, é a
+/// clínica em nome de quem a pessoa titular aceitou.
+model LegalAcceptance {
+  id         String               @id @default(uuid())
+  versionId  String
+  userId     String
+  clinicId   String
+  ip         String?              @db.VarChar(64)
+  userAgent  String?              @db.VarChar(400)
+  acceptedAt DateTime             @default(now())
+  version    LegalDocumentVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  clinic     Clinic               @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+
+  @@unique([versionId, userId, clinicId])
+  @@index([userId])
+  @@index([clinicId])
 }

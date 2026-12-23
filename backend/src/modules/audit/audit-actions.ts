@@ -29,6 +29,8 @@ export const AUDIT_ACTIONS = {
   'account.two_factor_disabled': 'access',
   'account.recovery_codes_renewed': 'access',
   'account.recovery_code_used': 'access',
+  /** `details`: o documento e a versão. */
+  'legal.accepted': 'access',
 } as const;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;

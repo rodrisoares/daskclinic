@@ -14,6 +14,7 @@ import { parseUserAgent } from '../../common/utils/user-agent';
 import { PrismaService } from '../../prisma/prisma.service';
 import { type AuditedPerson, AuditService } from '../audit/audit.service';
 import type { AuditAction } from '../audit/audit-actions';
+import { LegalService } from '../legal/legal.service';
 import { permissionsOf } from '../permissions/permissions';
 import type { SessionTokens } from './auth-cookies';
 import { sessionEnded } from './auth-messages';
@@ -56,6 +57,7 @@ const SESSION_SELECT = {
   signInMethod: true,
   passwordFailures: true,
   codeFailures: true,
+  openedAt: true,
   user: {
     select: {
       id: true,
@@ -120,6 +122,7 @@ export class SessionService {
     private readonly prisma: PrismaService,
     private readonly tokens: TokenService,
     private readonly audit: AuditService,
+    private readonly legal: LegalService,
   ) {}
 
   /**
@@ -156,6 +159,7 @@ export class SessionService {
             persistent,
             expiresAt: inSeconds(ttlOf(persistent)),
             lastActivityAt: now,
+            openedAt: now,
             ip: client.ip.slice(0, 64),
             userAgent: client.userAgent.slice(0, 400),
             ...parseUserAgent(client.userAgent),
@@ -234,6 +238,18 @@ export class SessionService {
     else if (user.platformRole && !twoFactorEnabled) {
       pending = 'SETUP_TWO_FACTOR';
     } else if (memberships.length > 0 && !active) pending = 'CHOOSE_CLINIC';
+    else if (
+      active &&
+      !user.platformRole &&
+      (await this.legal.isPending({
+        userId: user.id,
+        clinicId: active.clinic.id,
+        isHolder: active.isHolder,
+        openedAt: row.openedAt,
+      }))
+    ) {
+      pending = 'ACCEPT_LEGAL';
+    }
     return {
       sessionId: row.id,
       user,
@@ -247,6 +263,7 @@ export class SessionService {
       active,
       permissions: active && permissionsOf(active),
       pending,
+      openedAt: row.openedAt,
     };
   }
 
@@ -270,6 +287,19 @@ export class SessionService {
           data: { lastSeenAt: now },
         }),
       ]),
+    );
+  }
+
+  /**
+   * A pessoa abriu ou recarregou a página: a partir daqui, valem as versões dos
+   * documentos que já começaram. Quem está com o sistema aberto não para no meio.
+   */
+  async markOpened({ sessionId, user }: AuthSession): Promise<void> {
+    await runAsUser(user.id, () =>
+      this.prisma.session.updateMany({
+        where: { id: sessionId, revokedAt: null },
+        data: { openedAt: new Date() },
+      }),
     );
   }
 

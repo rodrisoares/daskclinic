@@ -2,6 +2,7 @@ import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsEmail,
+  IsIn,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -57,6 +58,13 @@ export class VerifyLoginCodeDto extends CodeDto {
 export class SelectClinicDto {
   @IsUUID()
   clinicId: string;
+}
+
+export class ReadSessionDto {
+  /** A página acabou de abrir, e não é só uma conferência no meio do uso. */
+  @IsOptional()
+  @IsIn(['1'])
+  opening?: '1';
 }
 
 export class ForgotPasswordDto {

@@ -41,6 +41,10 @@ const PENDING_ERRORS: Record<
     code: ErrorCode.CLINIC_REQUIRED,
     message: 'Escolha a clínica antes de continuar.',
   },
+  ACCEPT_LEGAL: {
+    code: ErrorCode.LEGAL_ACCEPTANCE_REQUIRED,
+    message: 'Aceite os documentos da DaskClinic antes de continuar.',
+  },
 };
 
 const forbidden = () =>
@@ -156,12 +160,11 @@ function assertAllowed(
 }
 
 /**
- * Quem ainda precisa trocar a senha ou configurar o 2FA não recebe a clínica
- * nem o papel da plataforma: o banco também nega.
+ * Quem ainda precisa trocar a senha, configurar o 2FA ou aceitar um documento
+ * não recebe a clínica nem o papel da plataforma: o banco também nega.
  */
 function applyIdentity({ user, active, pending }: AuthSession): void {
-  const blocked =
-    pending === 'CHANGE_PASSWORD' || pending === 'SETUP_TWO_FACTOR';
+  const blocked = pending !== null && pending !== 'CHOOSE_CLINIC';
   setRequestIdentity({
     userId: user.id,
     ...(!blocked && active && { clinicId: active.clinic.id }),

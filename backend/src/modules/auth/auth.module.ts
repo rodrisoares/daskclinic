@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { EmailModule } from '../email/email.module';
+import { LegalModule } from '../legal/legal.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { AccountController } from './account/account.controller';
 import { EmailChangeService } from './account/email-change.service';
@@ -29,7 +30,12 @@ import { TwoFactorService } from './two-factor/two-factor.service';
  * quem ela é.
  */
 @Module({
-  imports: [JwtModule.register({}), EmailModule, NotificationsModule],
+  imports: [
+    JwtModule.register({}),
+    EmailModule,
+    NotificationsModule,
+    LegalModule,
+  ],
   controllers: [
     AuthController,
     PasswordController,

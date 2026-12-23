@@ -40,6 +40,8 @@ export const RLS_CATALOG = {
   AuditLog: 'C',
   PlatformAuditLog: 'PO',
   Notification: 'U',
+  LegalDocumentVersion: 'P',
+  LegalAcceptance: 'CP',
 } as const satisfies Record<Prisma.ModelName, RlsTableType>;
 
 /**

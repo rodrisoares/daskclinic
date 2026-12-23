@@ -87,6 +87,7 @@ function signedIn(changes: Partial<AuthSession> = {}, role = 'PROFESSIONAL') {
   load.mockResolvedValue({
     sessionId: SESSION,
     signIn: { method: 'PASSWORD', passwordFailures: 0, codeFailures: 0 },
+    openedAt: new Date(),
     user: {
       id: USER,
       name: 'Ana',
@@ -242,6 +243,7 @@ it('a equipe da plataforma não entra nas rotas das clínicas, nem o contrário'
 it.each([
   ['CHANGE_PASSWORD', '403 PASSWORD_CHANGE_REQUIRED'],
   ['SETUP_TWO_FACTOR', '403 TWO_FACTOR_SETUP_REQUIRED'],
+  ['ACCEPT_LEGAL', '403 LEGAL_ACCEPTANCE_REQUIRED'],
 ] as const)('com %s, o banco também nega', async (pending, expected) => {
   signedIn({ ...staff('SUPER_ADMIN'), pending });
   expect(outcome(await browser.get('/fx/plataforma'))).toBe(expected);

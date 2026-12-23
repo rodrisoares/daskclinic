@@ -49,6 +49,10 @@ export const ErrorCode = {
   TWO_FACTOR_SETUP_REQUIRED: 'TWO_FACTOR_SETUP_REQUIRED',
   /** Falta escolher a clínica. */
   CLINIC_REQUIRED: 'CLINIC_REQUIRED',
+  /** Falta aceitar a versão nova de um documento. */
+  LEGAL_ACCEPTANCE_REQUIRED: 'LEGAL_ACCEPTANCE_REQUIRED',
+  /** A versão enviada não é a que a pessoa precisa aceitar agora. */
+  LEGAL_VERSION_OUTDATED: 'LEGAL_VERSION_OUTDATED',
   /** A senha pedida para confirmar uma ação está errada. */
   INVALID_PASSWORD: 'INVALID_PASSWORD',
   /** A senha nova é igual à atual. */
@@ -104,6 +108,8 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   PASSWORD_CHANGE_REQUIRED: HttpStatus.FORBIDDEN,
   TWO_FACTOR_SETUP_REQUIRED: HttpStatus.FORBIDDEN,
   CLINIC_REQUIRED: HttpStatus.FORBIDDEN,
+  LEGAL_ACCEPTANCE_REQUIRED: HttpStatus.FORBIDDEN,
+  LEGAL_VERSION_OUTDATED: HttpStatus.CONFLICT,
   INVALID_PASSWORD: HttpStatus.BAD_REQUEST,
   PASSWORD_REUSED: HttpStatus.BAD_REQUEST,
   RESET_LINK_INVALID: HttpStatus.BAD_REQUEST,

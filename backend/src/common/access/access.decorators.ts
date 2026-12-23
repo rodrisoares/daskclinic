@@ -7,7 +7,7 @@ import type { StaffRole } from '../context/request-context';
 
 /** O que falta a pessoa fazer, depois do login, antes de usar o sistema. */
 export type PendingStep =
-  'CHANGE_PASSWORD' | 'SETUP_TWO_FACTOR' | 'CHOOSE_CLINIC';
+  'CHANGE_PASSWORD' | 'SETUP_TWO_FACTOR' | 'CHOOSE_CLINIC' | 'ACCEPT_LEGAL';
 
 export type RouteAccess =
   | { kind: 'public'; identify: boolean; anyOrigin: boolean }

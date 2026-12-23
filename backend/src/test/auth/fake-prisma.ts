@@ -190,7 +190,32 @@ export function createFakePrisma() {
       .toLowerCase();
   });
 
+  const legalDocumentVersion = table();
+  const legalAcceptance = table();
+  // As versões vêm com os aceites delas, e o filtro fica com quem lê.
+  const findVersions = legalDocumentVersion.findMany;
+  legalDocumentVersion.findMany = async (args) =>
+    (await findVersions(args)).map((row) => ({
+      ...row,
+      acceptances: legalAcceptance.rows.filter(
+        ({ versionId }) => versionId === row.id,
+      ),
+    }));
+  // Uma linha por versão, pessoa e clínica.
+  legalAcceptance.createMany = ({ data }) => {
+    const fresh = data.filter(
+      ({ versionId, userId, clinicId }) =>
+        !legalAcceptance.rows.some((row) =>
+          matches(row, { versionId, userId, clinicId }),
+        ),
+    );
+    fresh.forEach(legalAcceptance.put);
+    return Promise.resolve({ count: fresh.length });
+  };
+
   const fake = {
+    legalDocumentVersion,
+    legalAcceptance,
     clinic,
     clinicMember,
     userTwoFactor,
