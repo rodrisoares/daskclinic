@@ -13,6 +13,15 @@ export const invalidPassword = () =>
     message: 'Senha incorreta.',
   });
 
+/** Falta a verificação de robô, ou a que veio não valeu. */
+export const captchaMissing = (wasSent: boolean) =>
+  new DomainException({
+    code: ErrorCode.CAPTCHA_REQUIRED,
+    message: wasSent
+      ? 'A verificação não valeu. Faça de novo para continuar.'
+      : 'Confirme que você é humano para continuar.',
+  });
+
 export const tooManyAttempts = (retryInSeconds: number) =>
   new DomainException({
     code: ErrorCode.RATE_LIMITED,

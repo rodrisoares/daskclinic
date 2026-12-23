@@ -168,6 +168,7 @@ describe('central', () => {
     '?to=2026-13-01',
     '?page=0',
     '?outra=1',
+    '?search=a&search=b',
   ])('recusa %s', async (query) => {
     expect(outcome(await browser.get(`/notifications${query}`))).toBe(
       '400 VALIDATION_ERROR',

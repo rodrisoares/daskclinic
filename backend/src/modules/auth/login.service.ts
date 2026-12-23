@@ -7,7 +7,7 @@ import { inBackground } from '../../common/utils/in-background';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import type { SessionTokens } from './auth-cookies';
-import { tooManyAttempts } from './auth-messages';
+import { captchaMissing, tooManyAttempts } from './auth-messages';
 import type { ClientInfo, SignIn } from './auth-types';
 import {
   ALERT_AFTER_FAILURES,
@@ -225,12 +225,7 @@ export class LoginService {
   ): Promise<void> {
     if (!this.needsCaptcha(network)) return;
     if (token && (await this.turnstile.verify(token, network))) return;
-    throw new DomainException({
-      code: ErrorCode.CAPTCHA_REQUIRED,
-      message: token
-        ? 'A verificação não valeu. Faça de novo para continuar.'
-        : 'Confirme que você é humano para continuar.',
-    });
+    throw captchaMissing(Boolean(token));
   }
 
   private findUser(where: { email: string } | { id: string }) {

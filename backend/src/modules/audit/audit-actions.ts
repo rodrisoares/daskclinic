@@ -31,6 +31,8 @@ export const AUDIT_ACTIONS = {
   'account.recovery_code_used': 'access',
   /** `details`: o documento e a versão. */
   'legal.accepted': 'access',
+  /** Pelo cadastro do site. `details`: as vagas e o fim do teste. */
+  'clinic.created': 'clinic',
 } as const;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;

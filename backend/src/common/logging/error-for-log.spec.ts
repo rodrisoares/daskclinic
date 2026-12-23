@@ -47,6 +47,12 @@ describe('errorForLog, formas raras', () => {
     expect(errorForLog('caiu')).toEqual({ message: 'caiu' });
   });
 
+  it('erro do Prisma sem texto nenhum', () => {
+    const err = new Error('');
+    err.name = 'PrismaClientUnknownRequestError';
+    expect(errorForLog(err).stack).toContain('PrismaClientUnknownRequestError');
+  });
+
   it('erro do Prisma sem cabeçalho ou sem pilha', () => {
     const err = new Error('só a causa');
     err.name = 'PrismaClientValidationError';

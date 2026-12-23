@@ -207,6 +207,7 @@ model User {
   emailChanges           EmailChangeRequest[]
   legalVersions          LegalDocumentVersion[]
   legalAcceptances       LegalAcceptance[]
+  priceTables            PriceTable[]
 }
 
 /// A troca do e-mail de acesso, confirmada pelo código mandado ao novo. Tipo U.
@@ -314,6 +315,7 @@ model Clinic {
   auditLogs        AuditLog[]
   notifications    Notification[]
   legalAcceptances LegalAcceptance[]
+  subscription     Subscription?
 }
 
 /// O vínculo de uma pessoa com uma clínica, com o papel. Tipo CP. No banco, um
@@ -540,4 +542,93 @@ model LegalAcceptance {
   @@unique([versionId, userId, clinicId])
   @@index([userId])
   @@index([clinicId])
+}
+
+// ---------------------------------------------------------------------------
+// Cadastro, preços e assinatura
+// ---------------------------------------------------------------------------
+
+/// O cadastro de uma clínica à espera da confirmação do e-mail. Tipo T.
+/// Confirmado ou vencido o link, a linha é apagada.
+model PendingSignup {
+  /// É também o comprovante que a tela do cadastro guarda.
+  id                 String   @id @default(uuid())
+  email              String   @db.VarChar(254)
+  /// O e-mail já era de uma conta: nada é criado, e só ela fica sabendo.
+  emailTaken         Boolean  @default(false)
+  name               String   @db.VarChar(120)
+  passwordHash       String   @db.VarChar(100)
+  clinicName         String   @db.VarChar(120)
+  seats              Int
+  acceptedVersionIds String[]
+  ip                 String?  @db.VarChar(64)
+  userAgent          String?  @db.VarChar(400)
+  /// HMAC do código de 6 números, que vale 15 minutos e 5 tentativas.
+  codeHash           String   @db.VarChar(64)
+  codeAttempts       Int      @default(0)
+  codeExpiresAt      DateTime
+  /// SHA-256 do link do e-mail, que vale 24 horas e pede a senha.
+  linkTokenHash      String   @unique @db.VarChar(64)
+  linkExpiresAt      DateTime
+  createdAt          DateTime @default(now())
+
+  @@index([email])
+  @@index([linkExpiresAt])
+}
+
+/// Uma versão da tabela de preços. Não é editada: mudar o preço é criar outra.
+/// Tipo P.
+model PriceTable {
+  id                    String         @id @default(uuid())
+  /// O valor base do mês, já com 1 vaga, e o de cada vaga a mais.
+  baseMonthlyCents      Int
+  seatMonthlyCents      Int
+  /// O desconto de cada ciclo, só no valor base.
+  semiannualDiscountPct Int
+  annualDiscountPct     Int
+  /// A partir de quando vale para as clínicas novas.
+  validFrom             DateTime
+  createdById           String?
+  createdAt             DateTime       @default(now())
+  createdBy             User?          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  subscriptions         Subscription[]
+
+  @@index([validFrom(sort: Desc)])
+  @@index([createdById])
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  READ_ONLY
+  CANCELED
+}
+
+enum BillingCycle {
+  MONTHLY
+  SEMIANNUAL
+  ANNUAL
+}
+
+/// A assinatura de uma clínica, uma por clínica. Tipo CP.
+model Subscription {
+  id                 String             @id @default(uuid())
+  clinicId           String             @unique
+  status             SubscriptionStatus
+  priceTableId       String
+  cycle              BillingCycle       @default(MONTHLY)
+  /// As vagas contratadas, ocupadas ou não.
+  seats              Int
+  trialStartedAt     DateTime?
+  /// O último instante do teste: o fim do dia, no fuso da clínica.
+  trialEndsAt        DateTime?
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  clinic             Clinic             @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  priceTable         PriceTable         @relation(fields: [priceTableId], references: [id], onDelete: Restrict)
+
+  @@index([priceTableId])
 }

@@ -4,6 +4,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { EmailModule } from '../email/email.module';
 import { LegalModule } from '../legal/legal.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { PricesModule } from '../prices/prices.module';
 import { AccountController } from './account/account.controller';
 import { EmailChangeService } from './account/email-change.service';
 import { ProfileService } from './account/profile.service';
@@ -18,6 +19,8 @@ import { PasswordHasher } from './password-hasher';
 import { PasswordService } from './password.service';
 import { SecurityNotifier } from './security-notifier';
 import { SessionService } from './session.service';
+import { SignupController } from './signup/signup.controller';
+import { SignupService } from './signup/signup.service';
 import { TokenService } from './token.service';
 import { TurnstileService } from './turnstile.service';
 import { LoginTicketService } from './two-factor/login-ticket.service';
@@ -35,12 +38,14 @@ import { TwoFactorService } from './two-factor/two-factor.service';
     EmailModule,
     NotificationsModule,
     LegalModule,
+    PricesModule,
   ],
   controllers: [
     AuthController,
     PasswordController,
     TwoFactorController,
     AccountController,
+    SignupController,
   ],
   providers: [
     TokenService,
@@ -57,6 +62,7 @@ import { TwoFactorService } from './two-factor/two-factor.service';
     NotMeService,
     ProfileService,
     EmailChangeService,
+    SignupService,
     { provide: APP_GUARD, useClass: AccessGuard },
   ],
 })

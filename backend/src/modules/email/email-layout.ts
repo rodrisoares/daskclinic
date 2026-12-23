@@ -6,6 +6,8 @@ export interface EmailContent {
   headline: string;
   paragraphs: string[];
   button?: { label: string; url: string };
+  /** Outro caminho, num botão discreto ao lado. */
+  secondButton?: { label: string; url: string };
   /** Linhas "nome: valor", como o dia e o aparelho. */
   facts?: [label: string, value: string][];
   /** O que fazer se não foi a pessoa. */
@@ -23,6 +25,9 @@ export function renderHtml(content: EmailContent): string {
   const text = (value: string, color = '#344054', size = 15) =>
     `<p style="margin:16px 0;font-size:${size}px;line-height:1.6;color:${color};">${escapeHtml(value)}</p>`;
   const url = content.button && escapeHtml(content.button.url);
+  const second = content.secondButton
+    ? ` <a href="${escapeHtml(content.secondButton.url)}" style="display:inline-block;padding:11px 24px;font-size:15px;font-weight:600;color:#1565C0;background:#ffffff;border:1px solid #D0D5DD;text-decoration:none;border-radius:8px;">${escapeHtml(content.secondButton.label)}</a>`
+    : '';
   const body = [
     ...content.paragraphs.map((paragraph) => text(paragraph)),
     content.facts?.length
@@ -34,7 +39,7 @@ export function renderHtml(content: EmailContent): string {
           .join('')}</table>`
       : '',
     content.button
-      ? `<p style="margin:24px 0;"><a href="${url}" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:600;color:#ffffff;background:#1976D2;text-decoration:none;border-radius:8px;">${escapeHtml(content.button.label)}</a></p><p style="margin:16px 0;font-size:13px;line-height:1.6;color:#475467;">Se o botão não abrir, copie este endereço no navegador:<br><a href="${url}" style="color:#1565C0;word-break:break-all;">${url}</a></p>`
+      ? `<p style="margin:24px 0;"><a href="${url}" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:600;color:#ffffff;background:#1976D2;text-decoration:none;border-radius:8px;">${escapeHtml(content.button.label)}</a>${second}</p><p style="margin:16px 0;font-size:13px;line-height:1.6;color:#475467;">Se o botão não abrir, copie este endereço no navegador:<br><a href="${url}" style="color:#1565C0;word-break:break-all;">${url}</a></p>`
       : '',
     content.footnote ? text(content.footnote, '#475467', 13) : '',
   ].join('');
@@ -65,6 +70,8 @@ export function renderText(content: EmailContent): string {
     ...content.paragraphs,
     content.facts?.map(([label, value]) => `${label}: ${value}`).join('\n'),
     content.button && `${content.button.label}:\n${content.button.url}`,
+    content.secondButton &&
+      `${content.secondButton.label}:\n${content.secondButton.url}`,
     content.footnote,
     `--\n${SIGNATURE}`,
   ]

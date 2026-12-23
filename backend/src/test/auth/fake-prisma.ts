@@ -20,6 +20,8 @@ const OPERATORS: Record<string, (value: unknown, operand: unknown) => boolean> =
     lte: (value, operand) => n(value) <= n(operand),
     in: (value, operand) => (operand as unknown[]).includes(value),
     contains: (value, operand) => (value as string).includes(operand as string),
+    startsWith: (value, operand) =>
+      (value as string).startsWith(operand as string),
   };
 
 function matches(row: Row, where: Where): boolean {
@@ -128,32 +130,41 @@ function table(
   };
 }
 
+/** Os valores que o banco preenche sozinho. */
+const active = (row: Row) => {
+  row.isActive ??= true;
+  row.alsoAttends ??= false;
+};
+
 export function createFakePrisma() {
   const clinic = table();
-  const clinicMember = table();
+  const clinicMember = table(undefined, active);
   const userTwoFactor = table();
   const emailLog = table();
   const emailSuppression = table();
   const auditLog = table();
   const platformAuditLog = table();
-  const user = table((row) => ({
-    ...row,
-    twoFactor:
-      userTwoFactor.rows.find((item) => item.userId === row.id) ?? null,
-    tempPasswordSetBy:
-      user.rows.find((item) => item.id === row.tempPasswordSetById) ?? null,
-    memberships: clinicMember.rows
-      .filter((item) => item.userId === row.id && item.isActive)
-      .map((item) => ({
-        id: item.id,
-        role: item.role,
-        isHolder: item.isHolder,
-        alsoAttends: item.alsoAttends,
-        joinedAt: item.joinedAt,
-        lastAccessAt: item.lastAccessAt ?? null,
-        clinic: clinic.rows.find(({ id }) => id === item.clinicId),
-      })),
-  }));
+  const user = table(
+    (row) => ({
+      ...row,
+      twoFactor:
+        userTwoFactor.rows.find((item) => item.userId === row.id) ?? null,
+      tempPasswordSetBy:
+        user.rows.find((item) => item.id === row.tempPasswordSetById) ?? null,
+      memberships: clinicMember.rows
+        .filter((item) => item.userId === row.id && item.isActive)
+        .map((item) => ({
+          id: item.id,
+          role: item.role,
+          isHolder: item.isHolder,
+          alsoAttends: item.alsoAttends,
+          joinedAt: item.joinedAt,
+          lastAccessAt: item.lastAccessAt ?? null,
+          clinic: clinic.rows.find(({ id }) => id === item.clinicId),
+        })),
+    }),
+    active,
+  );
   const session = table();
   const emailChangeRequest = table();
   const findChange = emailChangeRequest.findFirst;
@@ -214,6 +225,9 @@ export function createFakePrisma() {
   };
 
   const fake = {
+    pendingSignup: table(),
+    priceTable: table(),
+    subscription: table(),
     legalDocumentVersion,
     legalAcceptance,
     clinic,

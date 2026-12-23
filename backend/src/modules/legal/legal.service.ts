@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { LegalDocumentKind } from '@prisma/client';
 import { runAsClinic, runAsSystem } from '../../common/context/request-context';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
@@ -74,6 +75,38 @@ export class LegalService {
       });
     }
     return { kind, ...row };
+  }
+
+  /** As versões que valem agora, uma de cada documento, para o cadastro. */
+  async inForce(): Promise<{ id: string }[]> {
+    const rows = await this.prisma.legalDocumentVersion.findMany({
+      where: {
+        kind: { in: [...ACCEPTED_KINDS] },
+        effectiveAt: { lte: new Date() },
+      },
+      orderBy: { version: 'desc' },
+      select: { id: true, kind: true },
+    });
+    const current = ACCEPTED_KINDS.map((kind) =>
+      rows.find((row) => row.kind === kind),
+    ).filter((row) => row !== undefined);
+    if (current.length < ACCEPTED_KINDS.length) {
+      throw new DomainException({
+        code: ErrorCode.SERVICE_UNAVAILABLE,
+        message: 'O cadastro não está disponível no momento.',
+      });
+    }
+    return current.map(({ id }) => ({ id }));
+  }
+
+  /** O documento e o número de cada versão. */
+  versions(
+    ids: string[],
+  ): Promise<{ id: string; kind: LegalDocumentKind; version: number }[]> {
+    return this.prisma.legalDocumentVersion.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, kind: true, version: true },
+    });
   }
 
   /** O guard pergunta a cada pedido de quem está numa clínica. */

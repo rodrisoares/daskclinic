@@ -65,7 +65,12 @@ export class AuditService {
     if (places.platform) {
       await enterContext(tx, '', 'SYSTEM');
       await tx.platformAuditLog.create({
-        data: { ...common, targetType: entity?.type, targetId: entity?.id },
+        data: {
+          ...common,
+          clinicId: entity?.type === 'Clinic' ? entity.id : undefined,
+          targetType: entity?.type,
+          targetId: entity?.id,
+        },
         select: { id: true },
       });
     }

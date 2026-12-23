@@ -65,10 +65,16 @@ export const ErrorCode = {
   EMAIL_UNCHANGED: 'EMAIL_UNCHANGED',
   /** A troca de e-mail foi cancelada ou concluída em outra aba. */
   EMAIL_CHANGE_MISSING: 'EMAIL_CHANGE_MISSING',
-  /** Código do e-mail novo errado. `details.attemptsLeft`. */
+  /** Código do e-mail errado. `details.attemptsLeft`. */
   EMAIL_CODE_INVALID: 'EMAIL_CODE_INVALID',
-  /** O código do e-mail novo venceu ou gastou as tentativas: falta outro. */
+  /** O código do e-mail venceu ou gastou as tentativas: falta outro. */
   EMAIL_CODE_EXPIRED: 'EMAIL_CODE_EXPIRED',
+  /** O e-mail do cadastro é de um serviço de endereços temporários. */
+  EMAIL_DISPOSABLE: 'EMAIL_DISPOSABLE',
+  /** O e-mail do cadastro já recebeu os códigos desta hora. */
+  SIGNUP_EMAIL_LIMITED: 'SIGNUP_EMAIL_LIMITED',
+  /** O cadastro foi confirmado, venceu ou não existe. */
+  SIGNUP_MISSING: 'SIGNUP_MISSING',
   /** A etapa do código acabou: volta para a senha. */
   TWO_FACTOR_TICKET_INVALID: 'TWO_FACTOR_TICKET_INVALID',
   /** Código errado ou já usado. No login, `details.attemptsLeft`. */
@@ -118,6 +124,9 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   EMAIL_CHANGE_MISSING: HttpStatus.CONFLICT,
   EMAIL_CODE_INVALID: HttpStatus.BAD_REQUEST,
   EMAIL_CODE_EXPIRED: HttpStatus.BAD_REQUEST,
+  EMAIL_DISPOSABLE: HttpStatus.BAD_REQUEST,
+  SIGNUP_EMAIL_LIMITED: HttpStatus.TOO_MANY_REQUESTS,
+  SIGNUP_MISSING: HttpStatus.CONFLICT,
   TWO_FACTOR_TICKET_INVALID: HttpStatus.UNAUTHORIZED,
   TWO_FACTOR_CODE_INVALID: HttpStatus.BAD_REQUEST,
   TWO_FACTOR_SETUP_MISSING: HttpStatus.CONFLICT,

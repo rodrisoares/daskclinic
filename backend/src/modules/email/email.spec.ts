@@ -131,6 +131,11 @@ describe('EmailService', () => {
       error: 'fora do ar',
       sentAt: null,
     });
+
+    // Nem todo provedor lança um Error.
+    t.provider.send.mockRejectedValueOnce('sem resposta');
+    await expect(send()).resolves.toBe('FAILED');
+    expect(t.prisma.emailLog.rows[1]).toMatchObject({ error: 'sem resposta' });
   });
 
   it.each([

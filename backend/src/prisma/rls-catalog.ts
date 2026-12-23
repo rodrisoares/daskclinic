@@ -42,6 +42,9 @@ export const RLS_CATALOG = {
   Notification: 'U',
   LegalDocumentVersion: 'P',
   LegalAcceptance: 'CP',
+  PendingSignup: 'T',
+  PriceTable: 'P',
+  Subscription: 'CP',
 } as const satisfies Record<Prisma.ModelName, RlsTableType>;
 
 /**

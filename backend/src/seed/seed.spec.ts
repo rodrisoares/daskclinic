@@ -34,7 +34,7 @@ describe('assertSeedTarget', () => {
     'postgresql://postgres:segredo@[::1]:5432/daskclinic',
     `${LOCAL}?host=127.0.0.1`,
   ])('aceita um banco desta máquina: %s', (url) => {
-    expect(assertSeedTarget(url, {}).protocol).toBe('postgresql:');
+    expect(assertSeedTarget(url).protocol).toBe('postgresql:');
   });
 
   it.each([
@@ -143,7 +143,9 @@ describe('seedDatabase', () => {
 
   it('sem opções, confere as migrations do projeto', async () => {
     hasTable = false;
-    await expect(seedDatabase(prisma)).rejects.toThrow(/_legal_documents\)/);
+    await expect(seedDatabase(prisma)).rejects.toThrow(
+      /_signup_and_subscriptions\)/,
+    );
   });
 });
 

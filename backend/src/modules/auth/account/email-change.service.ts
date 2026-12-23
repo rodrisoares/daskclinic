@@ -1,18 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { type EmailChangeRequest, Prisma } from '@prisma/client';
-import { createHmac, randomBytes, randomInt, randomUUID } from 'node:crypto';
-import {
-  runAsSystem,
-  runAsUser,
-} from '../../../common/context/request-context';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { runAsUser } from '../../../common/context/request-context';
 import { safeEqual, sha256 } from '../../../common/crypto/sha256';
 import { DomainException } from '../../../common/errors/domain.exception';
 import { ErrorCode } from '../../../common/errors/error-codes';
 import { parseUserAgent } from '../../../common/utils/user-agent';
-import { authConfig } from '../../../config/auth-config';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { AuditService } from '../../audit/audit.service';
-import { FixedWindowCounter } from '../../rate-limit/fixed-window';
 import { invalidPassword } from '../auth-messages';
 import {
   accountPerson,
@@ -20,16 +15,23 @@ import {
   type ClientInfo,
 } from '../auth-types';
 import { ConfirmationService } from '../confirmation.service';
+import {
+  CODE_MAX_ATTEMPTS,
+  CODE_TTL_MS,
+  codeExpired,
+  codeWrong,
+  hashCode,
+  newCode,
+} from '../email-code';
+import { isEmailTaken } from '../email-in-use';
 import { PasswordHasher } from '../password-hasher';
 import { emailChangeCodeEmail, emailInUseEmail } from '../security-emails';
 import { SecurityNotifier } from '../security-notifier';
+import { SendLimiter } from '../send-limiter';
 import { NOT_ME_TTL_MS, SessionService } from '../session.service';
 
-export const CODE_TTL_MS = 15 * 60_000;
-export const CODE_MAX_ATTEMPTS = 5;
-export const RESEND_WAIT_MS = 60_000;
 export const MAX_SENDS_PER_HOUR = 3;
-const HOUR_MS = 60 * 60_000;
+const SCOPE = 'email-change';
 
 /** A troca que espera o código, como o front a mostra. */
 export interface PendingEmailChange {
@@ -45,20 +47,13 @@ export interface PendingEmailChange {
 
 const OPEN = { confirmedAt: null, canceledAt: null } as const;
 
-const hashCode = (requestId: string, code: string) =>
-  createHmac('sha256', authConfig().twoFactorKey)
-    .update(`email-change:${requestId}:${code}`)
-    .digest('hex');
-const newCode = () => String(randomInt(1_000_000)).padStart(6, '0');
-
 /**
  * A troca do e-mail de acesso. O novo só vale depois do código mandado a ele,
  * e até lá a pessoa entra com o antigo.
  */
 @Injectable()
 export class EmailChangeService {
-  private readonly waits = new FixedWindowCounter();
-  private readonly sends = new FixedWindowCounter();
+  private readonly limiter = new SendLimiter(MAX_SENDS_PER_HOUR);
 
   constructor(
     private readonly prisma: PrismaService,
@@ -101,7 +96,7 @@ export class EmailChangeService {
         message: 'Digite um e-mail diferente do atual.',
       });
     }
-    this.countSend(userId);
+    this.limiter.count(userId);
     const id = randomUUID();
     const code = newCode();
     const now = new Date();
@@ -110,7 +105,7 @@ export class EmailChangeService {
       userId,
       previousEmail: auth.user.email,
       newEmail,
-      codeHash: hashCode(id, code),
+      codeHash: hashCode(SCOPE, id, code),
       attempts: 0,
       expiresAt: new Date(now.getTime() + CODE_TTL_MS),
       sendCount: 1,
@@ -135,11 +130,11 @@ export class EmailChangeService {
     const open = await this.findOpen(user.id);
     if (!open) throw changeMissing();
     this.checkSendLimit(user.id);
-    this.countSend(user.id);
+    this.limiter.count(user.id);
     const code = newCode();
     const now = new Date();
     const data = {
-      codeHash: hashCode(open.id, code),
+      codeHash: hashCode(SCOPE, open.id, code),
       attempts: 0,
       expiresAt: new Date(now.getTime() + CODE_TTL_MS),
       sendCount: open.sendCount + 1,
@@ -242,10 +237,7 @@ export class EmailChangeService {
       open.expiresAt.getTime() <= Date.now() ||
       open.attempts >= CODE_MAX_ATTEMPTS
     ) {
-      throw new DomainException({
-        code: ErrorCode.EMAIL_CODE_EXPIRED,
-        message: 'Este código não vale mais. Peça outro.',
-      });
+      throw codeExpired();
     }
     const attempts = open.attempts + 1;
     const { count } = await runAsUser(open.userId, () =>
@@ -259,14 +251,9 @@ export class EmailChangeService {
         data: { attempts },
       }),
     );
-    const typed = hashCode(open.id, code.replace(/\s/g, ''));
+    const typed = hashCode(SCOPE, open.id, code);
     if (count === 1 && safeEqual(typed, open.codeHash)) return;
-    const attemptsLeft = CODE_MAX_ATTEMPTS - attempts;
-    throw new DomainException({
-      code: ErrorCode.EMAIL_CODE_INVALID,
-      message: 'Código incorreto. Confira e tente de novo.',
-      details: { attemptsLeft },
-    });
+    throw codeWrong(CODE_MAX_ATTEMPTS - attempts);
   }
 
   /**
@@ -279,31 +266,10 @@ export class EmailChangeService {
     code: string,
   ): Promise<void> {
     this.notifier.send(
-      (await this.isTaken(userId, newEmail))
+      (await isEmailTaken(this.prisma, newEmail, userId))
         ? emailInUseEmail(newEmail)
         : emailChangeCodeEmail(newEmail, code),
     );
-  }
-
-  /**
-   * De outra conta agora, ou de uma que o trocou há pouco: enquanto o "não fui
-   * eu" vale, o e-mail antigo fica guardado para ela.
-   */
-  private async isTaken(userId: string, email: string): Promise<boolean> {
-    const [user, reserved] = await runAsSystem(() =>
-      Promise.all([
-        this.prisma.user.findUnique({ where: { email }, select: { id: true } }),
-        this.prisma.emailChangeRequest.findFirst({
-          where: {
-            previousEmail: email,
-            userId: { not: userId },
-            notMeExpiresAt: { gt: new Date() },
-          },
-          select: { id: true },
-        }),
-      ]),
-    );
-    return Boolean(user ?? reserved);
   }
 
   private findOpen(userId: string): Promise<EmailChangeRequest | null> {
@@ -315,26 +281,16 @@ export class EmailChangeService {
   }
 
   private checkSendLimit(userId: string): void {
-    const now = Date.now();
-    const hour = this.sends.peek(userId, now);
-    const isFull = hour !== undefined && hour.count >= MAX_SENDS_PER_HOUR;
-    const resetAt = isFull
-      ? hour.resetAt
-      : this.waits.peek(userId, now)?.resetAt;
-    if (!resetAt) return;
+    const retryInSeconds = this.limiter.waitFor(userId);
+    if (retryInSeconds === 0) return;
     throw new DomainException({
       code: ErrorCode.RATE_LIMITED,
-      message: isFull
-        ? 'Você já pediu 3 códigos na última hora. Espere para pedir outro.'
-        : 'Espere um pouco para pedir outro código.',
-      details: { retryInSeconds: Math.ceil((resetAt - now) / 1000) },
+      message:
+        this.limiter.fullFor(userId) === null
+          ? 'Espere um pouco para pedir outro código.'
+          : 'Você já pediu 3 códigos na última hora. Espere para pedir outro.',
+      details: { retryInSeconds },
     });
-  }
-
-  private countSend(userId: string): void {
-    const now = Date.now();
-    this.waits.hit(userId, RESEND_WAIT_MS, now);
-    this.sends.hit(userId, HOUR_MS, now);
   }
 
   private view(
@@ -343,20 +299,13 @@ export class EmailChangeService {
       'userId' | 'newEmail' | 'expiresAt' | 'attempts'
     >,
   ): PendingEmailChange {
-    const now = Date.now();
-    const hour = this.sends.peek(open.userId, now);
-    const sendsLeft = MAX_SENDS_PER_HOUR - (hour?.count ?? 0);
-    const waitUntil =
-      sendsLeft === 0
-        ? hour?.resetAt
-        : this.waits.peek(open.userId, now)?.resetAt;
-    const isExpired = open.expiresAt.getTime() <= now;
+    const isExpired = open.expiresAt.getTime() <= Date.now();
     return {
       newEmail: open.newEmail,
       expiresAt: open.expiresAt,
       attemptsLeft: isExpired ? 0 : CODE_MAX_ATTEMPTS - open.attempts,
-      resendInSeconds: waitUntil ? Math.ceil((waitUntil - now) / 1000) : 0,
-      sendsLeft,
+      resendInSeconds: this.limiter.waitFor(open.userId),
+      sendsLeft: this.limiter.left(open.userId),
     };
   }
 }
