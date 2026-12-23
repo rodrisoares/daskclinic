@@ -30,6 +30,12 @@ export function useSubscription(enabled = true) {
     queryKey,
     queryFn: ({ signal }) => subscriptionApi.view(signal),
     enabled: enabled && clinic?.role === 'OWNER',
+    // A situação mudou e a sessão veio depois: o que já chegou serve, sem piscar.
+    placeholderData: (last: SubscriptionView | undefined, lastQuery) =>
+      last?.situation === clinic?.situation &&
+      lastQuery?.queryKey[1] === queryKey[1]
+        ? last
+        : undefined,
     // Um convite aceito ou um pagamento aparece ao abrir a tela.
     staleTime: 0,
   });

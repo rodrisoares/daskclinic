@@ -22,6 +22,11 @@ const devRoutes = import.meta.env.DEV
   ? (await import('./dev/dev-routes')).devRoutes
   : [];
 
+// As letras chegam antes da tela: trocadas depois, os títulos mudariam de lugar.
+for (const font of ['600 1em Sora', '500 1em Roboto', '700 1em Roboto']) {
+  document.fonts.load(font).catch(() => {});
+}
+
 createRoot(root).render(
   <StrictMode>
     <AppCrashBoundary>

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { ErrorState } from '@/components/ui/screen-state';
 import { LoadingLabel, Skeleton } from '@/components/ui/skeleton';
+import { SectionCard } from '@/components/ui/section-card';
 import { StatusTag } from '@/components/ui/status-tag';
 import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { errorMessage } from '@/lib/api/api-error';
@@ -30,7 +31,6 @@ import {
   InvoiceSoon,
   PhotoSpaceSoon,
   PlanBlock,
-  PlanCard,
 } from './plan-parts';
 import { SeatsDialog } from './seats-dialog';
 
@@ -232,7 +232,7 @@ function OwnerPlanPage({ clinic }: { clinic: SessionClinic }) {
             <ReadOnlyBox view={data} clinic={clinic} />
           )}
           <InvoiceSoon />
-          <PlanCard icon="receipt" title="O seu plano">
+          <SectionCard icon="receipt" title="O seu plano">
             <p className="text-sm leading-normal">
               Um plano só, com todos os recursos. A clínica contrata vagas e
               paga por elas, ocupadas ou não. Ocupa vaga quem tem agenda:
@@ -242,7 +242,7 @@ function OwnerPlanPage({ clinic }: { clinic: SessionClinic }) {
             <PhotoSpaceSoon />
             <PriceLines view={data} />
             <CouponSoon />
-          </PlanCard>
+          </SectionCard>
           <CycleSoon cycle={data.cycle} />
           <BillingSoon />
         </>

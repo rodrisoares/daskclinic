@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useCurrentPage } from '@/lib/navigation/use-current-page';
@@ -7,11 +6,7 @@ import { useCurrentPage } from '@/lib/navigation/use-current-page';
  * O lugar de cada tela que ainda não existe. Um endereço fora do menu da pessoa
  * mostra "Página não encontrada".
  */
-export function PlaceholderPage({
-  top,
-}: {
-  /** Embaixo do título. */ top?: ReactNode;
-}) {
+export function PlaceholderPage() {
   // No celular, o título já está no topo.
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const { menu, current } = useCurrentPage();
@@ -23,7 +18,6 @@ export function PlaceholderPage({
           {current?.label ?? 'Página não encontrada'}
         </h1>
       )}
-      {top && <div className="mb-4">{top}</div>}
       <div className="flex flex-col items-center gap-3 rounded-xl border border-surface-border bg-surface px-6 py-12 text-center">
         {current ? (
           <p className="text-sm text-subtle">Esta tela está em construção.</p>

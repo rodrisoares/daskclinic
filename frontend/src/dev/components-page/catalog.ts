@@ -4,6 +4,7 @@ import { ButtonsSection } from './buttons-section';
 import { ChoicesSection } from './choices-section';
 import { EntrySection } from './entry-section';
 import { FieldsSection } from './fields-section';
+import { HomeSection } from './home-section';
 import { NoticesSection } from './notices-section';
 import { NotificationsSection } from './notifications-section';
 import { StatesSection } from './states-section';
@@ -112,5 +113,12 @@ export const CATALOG: CatalogEntry[] = [
     light: [],
     dark: [],
     Component: ApiSection,
+  },
+  {
+    id: 'inicio',
+    title: 'Cartões do Início',
+    light: ['vf-r6b-inicio-dono', 'vf-r6b-cel-inicio-dono'],
+    dark: [],
+    Component: HomeSection,
   },
 ];

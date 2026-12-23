@@ -89,7 +89,7 @@ describe('o quadro no Início', () => {
   it('longe do fim do teste, só a tela', async () => {
     view = trialView(7);
     renderApp(HOME, { session: sessionIn('TRIAL') });
-    expect(await screen.findByText(/em construção/)).toBeVisible();
+    expect(await screen.findByText('Para agir agora')).toBeVisible();
     expect(screen.queryByText(/teste grátis/)).toBeNull();
   });
 
@@ -134,12 +134,23 @@ describe('o quadro no Início', () => {
   it('a situação mudou por trás: a sessão é lida de novo', async () => {
     view = lockedView();
     onSession(sessionIn('READ_ONLY'));
+    let reads = 0;
+    server.use(
+      http.get(apiUrl('/subscription'), async () => {
+        reads += 1;
+        // A segunda busca, já com a situação nova, não termina.
+        if (reads > 1) await new Promise(() => undefined);
+        return HttpResponse.json(view);
+      }),
+    );
     renderApp(HOME, { session: sessionIn('TRIAL') });
+    await waitFor(() => expect(reads).toBe(2));
     expect(
-      await screen.findByRole('region', {
+      screen.getByRole('region', {
         name: 'A clínica está em somente leitura',
       }),
     ).toBeVisible();
+    expect(screen.getByText('Para agir agora')).toBeVisible();
   });
 });
 

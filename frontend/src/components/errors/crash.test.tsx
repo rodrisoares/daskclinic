@@ -85,7 +85,7 @@ describe('tela quebrada', () => {
 
     await user.click(screen.getByRole('link', { name: 'Ir para o início' }));
     expect(path()).toBe('/app/inicio');
-    expect(screen.getByText('tela de pé')).toBeVisible();
+    expect(screen.getByText('Para agir agora')).toBeVisible();
   });
 });
 
