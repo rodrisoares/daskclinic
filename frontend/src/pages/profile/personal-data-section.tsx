@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { z } from 'zod';
 import { CONTROL } from '@/components/form/control-styles';
 import { FieldHint } from '@/components/form/field';
@@ -27,7 +27,10 @@ const schema = z.object({
   phone: cellPhone(),
 });
 
-const toValues = ({ name, phone }: SessionView['user']) => ({
+const toValues = ({
+  name,
+  phone,
+}: Pick<SessionView['user'], 'name' | 'phone'>) => ({
   name,
   phone: applyMask('phone', phone ?? ''),
 });
@@ -69,8 +72,15 @@ function AccessEmail({
               'min-w-0 flex-1 bg-input-disabled text-subtle max-md:flex-none',
             )}
           />
-          {!pending && !change.loading && (
-            <Button variant="secondary" onClick={show}>
+          {!pending && (
+            // Até a resposta chegar, só guarda o lugar: a tela não pula.
+            <Button
+              variant="secondary"
+              className={cn(change.loading && 'invisible')}
+              disabled={change.loading}
+              aria-hidden={change.loading || undefined}
+              onClick={show}
+            >
               Trocar e-mail
             </Button>
           )}
@@ -130,8 +140,18 @@ function PersonalData({ session }: { session: SessionView }) {
   const { refreshed } = useSession();
   const { initials, color } = usePerson();
   const notify = useNotify();
+  const { name: savedName, phone: savedPhone } = session.user;
   const form = useZodForm(schema, toValues(session.user));
-  const { isDirty, isSubmitting } = form.formState;
+  const { reset } = form;
+  const { isDirty, dirtyFields, isSubmitting } = form.formState;
+  // O que outra aba salvou aparece nos campos em que a pessoa não mexeu.
+  useEffect(() => {
+    reset(toValues({ name: savedName, phone: savedPhone }), {
+      keepDirtyValues: true,
+      keepErrors: true,
+      keepIsSubmitted: true,
+    });
+  }, [reset, savedName, savedPhone]);
   /** A janela do e-mail pergunta por ela, e só cabe uma pergunta por vez. */
   const [emailGuards, setEmailGuards] = useState(false);
 
@@ -148,9 +168,12 @@ function PersonalData({ session }: { session: SessionView }) {
       <Form
         form={form}
         className="gap-[18px]"
-        onSubmit={async (values) => {
+        onSubmit={async ({ name, phone }) => {
           try {
-            const next = await accountApi.saveProfile(values);
+            const next = await accountApi.saveProfile({
+              ...(dirtyFields.name && { name }),
+              ...(dirtyFields.phone && { phone }),
+            });
             refreshed(next);
             form.reset(toValues(next.user));
             notify.success('Dados salvos.');

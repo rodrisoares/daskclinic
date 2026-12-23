@@ -55,7 +55,8 @@ export const TWO_FACTOR_KEY = ['account', 'two-factor'];
 
 /** As rotas da conta de quem está no sistema. */
 export const accountApi = {
-  saveProfile: (profile: { name: string; phone: string | null }) =>
+  /** Só o que mudou, para não desfazer o que outro aparelho salvou. */
+  saveProfile: (profile: { name?: string; phone?: string | null }) =>
     api.patch<SessionView>('/account/profile', profile),
   savePreferences: (preferences: Partial<AccountPreferences>) =>
     api.patch('/account/preferences', preferences),

@@ -8,6 +8,7 @@ import type {
 } from '@/lib/account/account-api';
 import { apiUrl } from '@/lib/api/api-url';
 import type { SessionView } from '@/lib/session/session-api';
+import { SESSION_SIGNAL_KEY } from '@/lib/session/session-provider';
 import { apiErrorResponse } from '@/test/msw/api-error-response';
 import { server } from '@/test/msw/server';
 import { renderApp } from '@/test/render-app';
@@ -216,6 +217,51 @@ describe('dados pessoais', () => {
     expect(sent).toEqual([{ name: 'Ana Reis', phone: null }]);
     expect(button('Sua conta, Ana Reis')).toBeVisible();
     expect(name).toHaveValue('Ana Reis');
+  });
+
+  it('o que outra aba salvou aparece no campo não mexido, e não é desfeito', async () => {
+    const elsewhere: SessionView = {
+      ...SESSIONS.ana,
+      user: { ...SESSIONS.ana.user, name: 'Ana Souza' },
+    };
+    on('get', '/auth/session', json(elsewhere));
+    const sent = on(
+      'patch',
+      '/account/profile',
+      json({
+        ...elsewhere,
+        user: { ...elsewhere.user, phone: '11987651234' },
+      }),
+    );
+    const { user } = renderApp('/app/meu-perfil/dados-pessoais', { as: 'ana' });
+    const phone = screen.getByLabelText(/^Celular/);
+    await user.clear(phone);
+    await user.type(phone, '11987651234');
+
+    localStorage.setItem(SESSION_SIGNAL_KEY, 'outra aba');
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: SESSION_SIGNAL_KEY }),
+      );
+    });
+    await waitFor(() =>
+      expect(screen.getByLabelText('Nome completo')).toHaveValue('Ana Souza'),
+    );
+    expect(phone).toHaveValue('(11) 98765-1234');
+
+    await user.click(button('Salvar alterações'));
+    expect(await screen.findByText('Dados salvos.')).toBeVisible();
+    expect(sent).toEqual([{ phone: '11987651234' }]);
+  });
+
+  it('guarda o lugar do "Trocar e-mail" até saber se há uma troca aberta', async () => {
+    renderApp('/app/meu-perfil/dados-pessoais', { as: 'ana' });
+    const place = screen.getByText('Trocar e-mail').closest('button');
+    expect(place).toBeDisabled();
+    expect(place).toHaveClass('invisible');
+    expect(
+      await screen.findByRole('button', { name: 'Trocar e-mail' }),
+    ).toBeEnabled();
   });
 
   it('com algo sem salvar, pergunta antes de trocar de seção', async () => {
