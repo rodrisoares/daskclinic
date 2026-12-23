@@ -1495,7 +1495,7 @@ Página pública, sem login, separada do sistema (seção 8). É o primeiro cont
   - o site calcula as vagas (profissionais + dono que atende, no mínimo 1) e mostra que a recepção não muda o preço. Não há ajuste de vagas além da equipe: quem precisar de mais aumenta depois, em Meu plano;
   - vê o valor no mensal, no semestral e no anual, com o desconto de cada ciclo;
   - o botão do teste leva ao cadastro com a quantidade já preenchida (RF-PLT-01).
-- **RF-SITE-04 [E]** Os preços e o simulador usam a tabela de preços que vale para clínicas novas naquele dia (RF-ADM-04 e RN-PLT-12), lida do sistema. Quando uma tabela nova começa a valer (RN-PLT-12), o site muda sozinho.
+- **RF-SITE-04 [E]** Os preços e o simulador usam a tabela de preços que vale para clínicas novas naquele dia (RF-ADM-04 e RN-PLT-12), lida do sistema. Quando uma tabela nova começa a valer (RN-PLT-12), o site muda sozinho, na hora. Os preços são públicos: qualquer site pode lê-los, sem login (decidido em 22/12/2026).
 
 ---
 
