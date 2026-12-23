@@ -24,7 +24,7 @@ export class ExpiredSignupsTask implements ScheduledTask {
   }
 }
 
-/** Os registros técnicos antigos: as recusas do limite e os da CSP. */
+/** Os registros técnicos antigos: as recusas do limite, os da CSP e as tarefas que rodaram. */
 @Injectable()
 export class OldLogsTask implements ScheduledTask {
   readonly name = 'old-logs';
@@ -41,7 +41,14 @@ export class OldLogsTask implements ScheduledTask {
       const csp = await this.prisma.cspViolation.deleteMany({
         where: { lastSeenAt: { lt: limit } },
       });
-      return { rateLimitHits: rateLimit.count, cspViolations: csp.count };
+      const cron = await this.prisma.cronExecution.deleteMany({
+        where: { scheduledFor: { lt: limit } },
+      });
+      return {
+        rateLimitHits: rateLimit.count,
+        cspViolations: csp.count,
+        cronExecutions: cron.count,
+      };
     });
   }
 }

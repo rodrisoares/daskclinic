@@ -132,6 +132,20 @@ describe('assinatura', () => {
     expect(bells()).toEqual(Array(2).fill('A clínica está em somente leitura'));
   });
 
+  it('a clínica bloqueada trava no prazo, mas não recebe avisos', async () => {
+    const row = t.prisma.clinic.rows.find(({ id }) => id === clinic.id);
+    Object.assign(row ?? {}, { blockedAt: at('2026-12-01T12:00:00Z') });
+    await runner.runDue(at('2026-12-08T11:00:00Z'));
+    await runner.runDue(at('2026-12-12T11:00:00Z'));
+    expect(plan.status).toBe('READ_ONLY');
+    expect(bells()).toEqual([]);
+    expect(t.sent).toEqual([]);
+    // Liberada no mesmo dia, o aviso sai.
+    Object.assign(row ?? {}, { blockedAt: null });
+    await runner.runDue(at('2026-12-12T15:00:00Z'));
+    expect(bells()).toHaveLength(2);
+  });
+
   it('o fim da tolerância trava do mesmo jeito', async () => {
     Object.assign(plan, {
       ...{ status: 'PAST_DUE', pastDueSince: at('2026-12-11T02:59:59.999Z') },
@@ -184,10 +198,14 @@ it('a limpeza tira só o que passou do prazo', async () => {
   for (const day of ['2026-09-20', '2026-09-24']) {
     t.prisma.rateLimitHit.put({ hour: at(`${day}T12:00:00Z`) });
     t.prisma.cspViolation.put({ lastSeenAt: at(`${day}T12:00:00Z`) });
+    t.prisma.cronExecution.put({
+      ...{ name: 'antiga', scheduledFor: at(`${day}T12:00:00Z`) },
+    });
   }
   await runner.runDue(at('2026-12-22T11:00:00Z'));
   expect(t.prisma.pendingSignup.rows).toHaveLength(1);
   expect(executions('old-logs')).toMatchObject([
-    { metadata: { rateLimitHits: 1, cspViolations: 1 } },
+    { metadata: { rateLimitHits: 1, cspViolations: 1, cronExecutions: 1 } },
   ]);
+  expect(executions('antiga')).toHaveLength(1);
 });

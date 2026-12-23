@@ -116,7 +116,8 @@ export class SubscriptionTask implements ScheduledTask {
 
   private async notify(clinicId: string, now: Date): Promise<boolean> {
     const clinic = await this.read(clinicId);
-    if (!clinic.subscription) return false;
+    // Bloqueada, ninguém entra para ver o plano.
+    if (!clinic.subscription || clinic.blockedAt) return false;
     const due = dueNotice(clinic.subscription, clinic.timezone, now);
     if (!due) return false;
     const notice = { clinicId, kind: due.kind, reference: due.end };
@@ -170,6 +171,7 @@ export class SubscriptionTask implements ScheduledTask {
       select: {
         name: true,
         timezone: true,
+        blockedAt: true,
         subscription: {
           select: { status: true, trialEndsAt: true, pastDueSince: true },
         },
