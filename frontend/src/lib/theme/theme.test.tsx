@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import themeInit from '../../../public/theme-init.js?raw';
 import { THEME_COLORS, THEME_STORAGE_KEY } from './theme';
@@ -95,6 +95,18 @@ describe('theme-init.js', () => {
     // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call
     new Function(themeInit)();
   };
+
+  beforeEach(() => window.history.replaceState(null, '', '/entrar'));
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('no site de vendas, fica no claro mesmo com o escuro guardado', () => {
+    window.history.replaceState(null, '', '/');
+    const meta = addThemeColor();
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+    run();
+    expect(isDark()).toBe(false);
+    expect(meta.content).toBe(THEME_COLORS.light);
+  });
 
   it('põe o escuro guardado antes da página, com a mesma chave e cor', () => {
     const meta = addThemeColor();

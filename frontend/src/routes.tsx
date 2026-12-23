@@ -1,4 +1,3 @@
-import { Navigate } from 'react-router';
 import type { RouteObject } from 'react-router';
 import {
   RoutePageCrash,
@@ -9,7 +8,7 @@ import { CLINIC_ROOT, PLATFORM_ROOT } from '@/lib/navigation/profile-menus';
 import { SessionGate } from '@/components/entry/session-gate';
 import type { LegalKind } from '@/lib/legal/legal-api';
 import { LEGAL_DOCUMENTS } from '@/lib/legal/legal-documents';
-import { ENTRY } from '@/lib/navigation/entry-paths';
+import { ENTRY, SITE_PATH } from '@/lib/navigation/entry-paths';
 import { AcceptLegalPage } from '@/pages/entry/accept-legal-page';
 import { ChangePasswordPage } from '@/pages/entry/change-password-page';
 import { ChooseClinicPage } from '@/pages/entry/choose-clinic-page';
@@ -26,6 +25,7 @@ import { LegalDocumentPage } from '@/pages/legal/legal-document-page';
 import { NotificationsPage } from '@/pages/notifications/notifications-page';
 import { ProfilePage } from '@/pages/profile/profile-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
+import { SiteRoute } from '@/pages/site/site-route';
 
 /**
  * Uma tela nova entra na lista da área dela (`screens`). A tela que
@@ -43,7 +43,7 @@ function internalRoutes(
       {
         errorElement: <RouteScreenCrash />,
         children: [
-          { index: true, element: <Navigate to="/" replace /> },
+          { index: true, element: <HomeRedirect /> },
           ...screens,
           { path: '*', element: <PlaceholderPage /> },
         ],
@@ -56,6 +56,8 @@ function internalRoutes(
 const PROFILE_ROUTE = 'meu-perfil/:section?';
 
 const routes: RouteObject[] = [
+  // O site abre para todos, conectados ou não, e não espera a API.
+  { path: SITE_PATH, element: <SiteRoute /> },
   ...Object.entries(LEGAL_DOCUMENTS).map(([kind, { path }]) => ({
     path,
     element: <LegalDocumentPage kind={kind as LegalKind} />,
@@ -67,7 +69,6 @@ const routes: RouteObject[] = [
   {
     element: <SessionGate />,
     children: [
-      { path: '/', element: <HomeRedirect /> },
       { path: ENTRY.login, element: <LoginPage /> },
       { path: ENTRY.signup, element: <SignupPage /> },
       { path: ENTRY.confirmEmail, element: <ConfirmEmailPage /> },
@@ -84,7 +85,7 @@ const routes: RouteObject[] = [
         { path: 'meus-avisos', element: <NotificationsPage /> },
         { path: PROFILE_ROUTE, element: <ProfilePage /> },
       ]),
-      { path: '*', element: <Navigate to="/" replace /> },
+      { path: '*', element: <HomeRedirect /> },
     ],
   },
 ];

@@ -1,7 +1,8 @@
+import { Link } from 'react-router';
 import { BrandMark } from '@/components/brand';
 import { Icon } from '@/components/icon';
 import type { IconName } from '@/components/icon';
-import { SoonLink } from '@/components/soon-link';
+import { SITE_PATH } from '@/lib/navigation/entry-paths';
 
 const BENEFITS: { icon: IconName; title: string; text: string }[] = [
   {
@@ -33,15 +34,16 @@ export function SignupPromo() {
       aria-label="Sobre a DaskClinic"
       className="flex flex-col gap-4 bg-[image:linear-gradient(165deg,var(--promo-start)_0%,var(--promo-middle)_45%,var(--promo-end)_100%)] px-5 py-5 text-promo-text md:px-8 lg:max-w-[600px] lg:flex-[1_1_440px] lg:gap-[30px] lg:px-11 lg:pt-9 lg:pb-8"
     >
-      <SoonLink
-        label="DaskClinic: ir para o site"
+      <Link
+        to={SITE_PATH}
+        aria-label="DaskClinic: ir para o site"
         className="flex items-center gap-2.5 self-start text-promo-text no-underline outline-promo-text"
       >
         <BrandMark className="size-[38px] rounded-lg bg-promo-text text-xl text-promo-end" />
         <span className="font-heading text-[21px] font-semibold">
           DaskClinic
         </span>
-      </SoonLink>
+      </Link>
       <div className="flex flex-col gap-3 lg:mt-5 lg:gap-4">
         <p className="inline-flex items-center gap-2 self-start rounded-full bg-promo-text px-3.5 py-[7px] text-sm font-semibold text-promo-middle">
           <Icon name="gift" size={17} strokeWidth={2} />7 dias grátis, sem

@@ -9,6 +9,8 @@ export interface SignupDraft {
   email: string;
   clinicName: string;
   seats: string;
+  /** As vagas que vieram do site, para não voltarem por cima das digitadas. */
+  askedSeats: string | null;
 }
 
 let draft: SignupDraft | null = null;

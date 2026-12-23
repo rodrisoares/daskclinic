@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { PlanPriceBox } from '@/components/entry/plan-price-box';
 import { SignupPromo } from '@/components/entry/signup-promo';
@@ -22,12 +22,13 @@ import { PASSWORD_RULES, passwordProblem } from '@/lib/forms/new-password';
 import { email, requiredText } from '@/lib/forms/schemas';
 import { setFormApiError } from '@/lib/forms/set-form-api-error';
 import { useZodForm } from '@/lib/forms/use-zod-form';
-import { ENTRY } from '@/lib/navigation/entry-paths';
+import { ENTRY, SEATS_PARAM } from '@/lib/navigation/entry-paths';
 import {
   clockTime,
   dayOf,
   PLATFORM_TIME_ZONE,
 } from '@/lib/notifications/notification-times';
+import { MAX_SEATS } from '@/lib/plan/plan-prices';
 import { useSession } from '@/lib/session/session';
 import { signupApi } from '@/lib/session/session-api';
 import { readSignupDraft, rememberSignup } from '@/lib/session/signup-memory';
@@ -35,8 +36,6 @@ import { turnstileSiteKey } from '@/lib/session/turnstile-key';
 import { signupKey } from './signup-query';
 
 const TRIAL_DAYS = 7;
-/** Proteção contra erro de digitação, e não uma regra das vagas. */
-const MAX_SEATS = 999;
 const SEATS_MESSAGE = 'Digite quantas vagas, a partir de 1.';
 /** De quanto em quanto tempo busca os preços de novo, depois de uma falha. */
 const RETRY_MS = 10_000;
@@ -70,6 +69,13 @@ const schema = z.object({
     ),
 });
 
+/** As vagas escolhidas no site, se o endereço trouxer um número que vale. */
+function readAskedSeats(params: URLSearchParams): string | null {
+  const text = params.get(SEATS_PARAM) ?? '';
+  const isValid = /^[1-9]\d*$/.test(text) && Number(text) <= MAX_SEATS;
+  return isValid ? text : null;
+}
+
 /** O último dia do teste de quem começa agora: "15/12/2026". */
 const trialLastDay = (now: number) =>
   formatDate(dayOf(clockTime(now + TRIAL_DAYS * DAY_MS, PLATFORM_TIME_ZONE)));
@@ -97,7 +103,16 @@ function SignupForm() {
   // Uma falha aqui não vira aviso: ele só aparece depois do clique no botão.
   // A contagem, e não o `isError`, que volta atrás a cada nova busca.
   const showPrices = options.data ?? options.errorUpdateCount === 0;
-  const [draft] = useState(readSignupDraft);
+  const [params] = useSearchParams();
+  const [{ askedSeats, ...draft }] = useState(() => {
+    const typed = readSignupDraft();
+    const asked = readAskedSeats(params);
+    return {
+      ...typed,
+      ...(asked && asked !== typed?.askedSeats && { seats: asked }),
+      askedSeats: asked,
+    };
+  });
   const form = useZodForm(schema, {
     name: '',
     email: '',
@@ -186,6 +201,7 @@ function SignupForm() {
             email: address,
             clinicName: values.clinicName,
             seats: values.seats,
+            askedSeats,
           });
           client.setQueryData(signupKey(pending.ticket), pending);
           // Na volta, a conta dos cadastros da rede já é outra.

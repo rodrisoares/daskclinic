@@ -1,5 +1,8 @@
 import type { PendingStep } from '@/lib/session/session-api';
 
+/** O site de vendas, na raiz. */
+export const SITE_PATH = '/';
+
 /** Os endereços das telas de entrada. */
 export const ENTRY = {
   login: '/entrar',
@@ -14,6 +17,12 @@ export const ENTRY = {
   chooseClinic: '/escolher-clinica',
   acceptLegal: '/aceitar-termos',
 } as const;
+
+/** As vagas escolhidas no simulador do site, no endereço do cadastro. */
+export const SEATS_PARAM = 'vagas';
+
+export const signupPath = (seats?: number): string =>
+  seats ? `${ENTRY.signup}?${SEATS_PARAM}=${seats}` : ENTRY.signup;
 
 /** A tela de cada passo que falta. */
 export const PENDING_PATHS: Record<PendingStep, string> = {

@@ -1,0 +1,174 @@
+/*
+ * As peças das miniaturas do site: uma versão reduzida das telas do sistema.
+ * Ficam na camada de componentes, para as classes do Tailwind valerem mais.
+ */
+@layer components {
+  .mini-window {
+    overflow: hidden;
+    border: 1px solid #c9d1dc;
+    border-radius: 14px;
+    background: #f0f2f5;
+    box-shadow:
+      0 30px 60px -24px rgb(13 43 82 / 30%),
+      0 2px 6px rgb(13 43 82 / 6%);
+    color: #1a1a2e;
+    text-align: left;
+  }
+  .mini-top {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 12px;
+    border-bottom: 1px solid #e1e4e8;
+    background: #ffffff;
+  }
+  .mini-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid #d0d5dd;
+    border-radius: 7px;
+    background: #ffffff;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .mini-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 210px;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid #7d8696;
+    border-radius: 7px;
+    color: #475467;
+    font-size: 11px;
+  }
+  .mini-avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 600;
+  }
+  .mini-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: 44px;
+    padding: 10px 0;
+    border-right: 1px solid #e1e4e8;
+    background: #ffffff;
+  }
+  .mini-side-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    color: #475467;
+  }
+  .mini-side-current {
+    background: #e3f2fd;
+    color: #1565c0;
+  }
+  .mini-card {
+    border: 1px solid #e1e4e8;
+    border-radius: 10px;
+    background: #ffffff;
+  }
+  .mini-title,
+  .mini-subtitle,
+  .mini-figure {
+    font-family: var(--font-heading);
+    font-weight: 600;
+  }
+  .mini-title {
+    font-size: 17px;
+    line-height: 1.2;
+  }
+  .mini-subtitle {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .mini-figure {
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .mini-note {
+    color: #475467;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .mini-label {
+    color: #344054;
+    font-size: 11px;
+  }
+  .mini-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 17px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .mini-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid #d0d5dd;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #1a1a2e;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .mini-button-primary {
+    border-color: #1976d2;
+    background: #1976d2;
+    color: #ffffff;
+  }
+  .mini-button-whatsapp {
+    border-color: #abefc6;
+    background: #ecfdf3;
+    color: #14532d;
+  }
+  .mini-stack > * {
+    flex: none;
+  }
+  .mini-tabs {
+    display: flex;
+    flex: none;
+    gap: 14px;
+    border-bottom: 1px solid #e1e4e8;
+    color: #344054;
+    font-size: 11px;
+  }
+  .mini-tabs span {
+    padding: 0 1px 6px;
+    white-space: nowrap;
+  }
+  .mini-tabs .mini-tab-current {
+    margin-bottom: -1px;
+    border-bottom: 2px solid #1976d2;
+    color: #1565c0;
+    font-weight: 600;
+  }
+}

@@ -15,7 +15,12 @@ import { ThemeContext } from './theme-context';
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(readTheme);
 
-  useLayoutEffect(() => applyTheme(theme), [theme]);
+  const [lightHolds, setLightHolds] = useState(0);
+
+  useLayoutEffect(
+    () => applyTheme(lightHolds > 0 ? 'light' : theme),
+    [lightHolds, theme],
+  );
 
   useEffect(() => {
     // A troca feita em outra aba. Sem chave, o armazenamento foi todo limpo.
@@ -32,7 +37,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     writeStorage(THEME_STORAGE_KEY, next);
     setThemeState(next);
   }, []);
-  const value = useMemo(() => ({ theme, setTheme }), [theme, setTheme]);
+  const holdLight = useCallback(() => {
+    setLightHolds((holds) => holds + 1);
+    return () => setLightHolds((holds) => holds - 1);
+  }, []);
+  const value = useMemo(
+    () => ({ theme, setTheme, holdLight }),
+    [theme, setTheme, holdLight],
+  );
 
   return <ThemeContext value={value}>{children}</ThemeContext>;
 }

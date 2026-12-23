@@ -4,6 +4,14 @@ import { apiUrl } from '@/lib/api/api-url';
 import { EMPTY_BELL } from '../notifications';
 import { SESSIONS } from '../sessions';
 
+/** Os preços do site e do cadastro. */
+export const PRICES = {
+  baseMonthlyCents: 7990,
+  seatMonthlyCents: 2290,
+  semiannualDiscountPct: 10,
+  annualDiscountPct: 25,
+};
+
 /**
  * A API dos testes. Aqui ficam só as respostas que servem a qualquer teste; as
  * de uma tela entram no teste dela, com `server.use(...)`.
@@ -21,6 +29,7 @@ export const server = setupServer(
     () => new HttpResponse(null, { status: 204 }),
   ),
   http.get(apiUrl('/notifications/bell'), () => HttpResponse.json(EMPTY_BELL)),
+  http.get(apiUrl('/prices'), () => HttpResponse.json(PRICES)),
   // Só a Ana tem mais de uma clínica.
   http.post(apiUrl('/auth/clinic'), async ({ request }) => {
     const { clinicId } = (await request.json()) as { clinicId: string };

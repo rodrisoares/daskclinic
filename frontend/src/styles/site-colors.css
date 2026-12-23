@@ -1,0 +1,16 @@
+/*
+ * As cores próprias do site de vendas, que é sempre claro. Por isso ficam fora
+ * do `theme-colors.css`, em que toda cor tem a versão do tema escuro.
+ */
+@theme {
+  --color-site-navy: #0d2b52;
+  --color-site-text: #3d4250;
+  --color-site-link: #1565c0;
+  --color-site-line: #d0d5dd;
+  --color-site-sky: #e3f2fd;
+  --color-site-hover: #f5faff;
+  --color-site-hover-line: #90caf9;
+  /* Sobre o azul-escuro */
+  --color-site-on-navy: #d6e4f5;
+  --color-site-on-navy-soft: #c9d7ea;
+}

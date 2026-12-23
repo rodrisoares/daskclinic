@@ -8,7 +8,8 @@
   } catch (error) {
     // Sem armazenamento, fica o claro.
   }
-  if (theme !== 'dark') return;
+  // O site de vendas, na raiz, é sempre claro.
+  if (theme !== 'dark' || window.location.pathname === '/') return;
   document.documentElement.classList.add('dark');
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', '#25272c');

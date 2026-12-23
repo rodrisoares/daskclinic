@@ -9,9 +9,16 @@ export interface PriceTable {
   annualDiscountPct: number;
 }
 
+/** Proteção contra erro de digitação, e não uma regra das vagas. */
+export const MAX_SEATS = 999;
+
 export interface CyclePrice {
   cycle: 'MONTHLY' | 'SEMIANNUAL' | 'ANNUAL';
+  months: number;
   discountPct: number;
+  /** O valor base do ciclo, já com o desconto, e as vagas a mais. */
+  baseCents: number;
+  extraSeatsCents: number;
   /** O que se paga de uma vez, e quanto dá por mês. */
   totalCents: number;
   monthlyCents: number;
@@ -27,10 +34,14 @@ export function cyclePrices(table: PriceTable, seats: number): CyclePrice[] {
     const base = Math.round(
       (table.baseMonthlyCents * months * (100 - discountPct)) / 100,
     );
-    const totalCents = base + table.seatMonthlyCents * (seats - 1) * months;
+    const extraSeatsCents = table.seatMonthlyCents * (seats - 1) * months;
+    const totalCents = base + extraSeatsCents;
     return {
       cycle,
+      months,
       discountPct,
+      baseCents: base,
+      extraSeatsCents,
       totalCents,
       monthlyCents: Math.round(totalCents / months),
     };

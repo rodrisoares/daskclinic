@@ -40,7 +40,7 @@ describe('página de componentes', () => {
     expect(document.title).toBe('Componentes · DaskClinic');
 
     await user.click(screen.getByRole('link', { name: 'Voltar ao sistema' }));
-    expect(path()).toBe('/entrar');
+    expect(path()).toBe('/');
   });
 
   it('abre também com alguém no sistema', () => {

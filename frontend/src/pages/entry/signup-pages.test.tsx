@@ -137,6 +137,39 @@ describe('cadastro', () => {
     expect(button('Uma vaga a mais')).toHaveAttribute('aria-disabled', 'true');
   });
 
+  it('começa com as vagas escolhidas no site', async () => {
+    renderApp('/cadastro?vagas=7');
+    expect(field('Quantas vagas?')).toHaveValue('7');
+    expect(await screen.findByText('Preço com 7 vagas')).toBeVisible();
+  });
+
+  it.each(['0', '-1', '1000', '2.5', 'abc', '', '007', '1e2'])(
+    'um número de vagas estranho no endereço começa com 1: "%s"',
+    async (text) => {
+      renderApp(`/cadastro?vagas=${text}`);
+      expect(field('Quantas vagas?')).toHaveValue('1');
+      await screen.findByText(/431,46 por semestre/);
+    },
+  );
+
+  it('ao voltar para corrigir, as vagas digitadas valem mais que as do site', async () => {
+    onPost('', pending());
+    const { user, router } = renderApp('/cadastro?vagas=3');
+    await fill(user);
+    await user.click(button('Uma vaga a mais'));
+    await submit(user);
+    await screen.findByRole('heading', { name: 'Confirme o seu e-mail' });
+
+    await act(() => router.navigate(-1));
+    expect(field('Quantas vagas?')).toHaveValue('4');
+
+    // Uma escolha nova no site vale mais que a digitada antes.
+    await act(() => router.navigate('/'));
+    await act(() => router.navigate('/cadastro?vagas=9'));
+    expect(field('Seu nome')).toHaveValue('Júlia Prado');
+    expect(field('Quantas vagas?')).toHaveValue('9');
+  });
+
   it('enquanto os preços não chegam, guarda o lugar deles sem mostrar valor', async () => {
     renderApp('/cadastro');
     expect(screen.getByText('Carregando os preços...')).toBeInTheDocument();

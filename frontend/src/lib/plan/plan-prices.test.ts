@@ -28,6 +28,20 @@ it.each([
   },
 );
 
+it('a conta de cada ciclo separa o valor base das vagas a mais', () => {
+  expect(
+    cyclePrices(TABLE, 3).map(({ months, baseCents, extraSeatsCents }) => [
+      months,
+      baseCents,
+      extraSeatsCents,
+    ]),
+  ).toEqual([
+    [1, 7990, 4580],
+    [6, 43146, 27480],
+    [12, 71910, 54960],
+  ]);
+});
+
 it('singular e plural', () => {
   expect([seatsText(1), seatsText(2)]).toEqual(['1 vaga', '2 vagas']);
 });

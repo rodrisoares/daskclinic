@@ -120,7 +120,7 @@ describe('os termos mudaram', () => {
   it('no primeiro aceite, um por vez, sem histórico, e a marca não passa adiante', async () => {
     const first = { ...TERMS, accepted: [] };
     const { sent } = serveLegal(SESSIONS.fernanda, [first, PRIVACY]);
-    const { user, path } = renderApp('/', {
+    const { user, path } = renderApp('/entrar', {
       session: waiting(SESSIONS.fernanda),
     });
     await heading('Antes de começar, aceite os termos');
@@ -152,7 +152,7 @@ describe('os termos mudaram', () => {
 
   it('no contrato, quem é titular aceita em nome da clínica', async () => {
     serveLegal(SESSIONS.ana, [CONTRACT]);
-    renderApp('/', { session: waiting(SESSIONS.ana) });
+    renderApp('/entrar', { session: waiting(SESSIONS.ana) });
     await heading('Os termos mudaram');
     expect(
       screen.getByText('Ana Lima · Dono(a) titular da Clínica Modelo'),
@@ -169,7 +169,7 @@ describe('os termos mudaram', () => {
 
   it('se o documento mudou enquanto a pessoa lia, mostra o de agora', async () => {
     const legal = serveLegal(SESSIONS.carla, [TERMS]);
-    const { user } = renderApp('/', { session: waiting(SESSIONS.carla) });
+    const { user } = renderApp('/entrar', { session: waiting(SESSIONS.carla) });
     await screen.findByText('Termos de uso · versão 2');
     legal.change([{ ...TERMS, versionId: 'termos-3', version: 3 }]);
     server.use(
@@ -186,7 +186,9 @@ describe('os termos mudaram', () => {
 
   it('com a API fora, avisa e deixa a marca', async () => {
     serveLegal(SESSIONS.carla, [TERMS]);
-    const { user, path } = renderApp('/', { session: waiting(SESSIONS.carla) });
+    const { user, path } = renderApp('/entrar', {
+      session: waiting(SESSIONS.carla),
+    });
     await screen.findByText('Termos de uso · versão 2');
     server.use(
       http.post(apiUrl('/legal/acceptances'), () => HttpResponse.error()),
@@ -209,7 +211,7 @@ describe('os termos mudaram', () => {
         { once: true },
       ),
     );
-    const { user } = renderApp('/', { session: waiting(SESSIONS.carla) });
+    const { user } = renderApp('/entrar', { session: waiting(SESSIONS.carla) });
     await user.click(
       await screen.findByRole('button', { name: 'Tentar de novo' }),
     );
@@ -218,7 +220,7 @@ describe('os termos mudaram', () => {
 
   it('aceito em outra aba, segue adiante', async () => {
     serveLegal(SESSIONS.carla, []);
-    const { path } = renderApp('/', { session: waiting(SESSIONS.carla) });
+    const { path } = renderApp('/entrar', { session: waiting(SESSIONS.carla) });
     await waitFor(() => expect(path()).toBe('/app/inicio'));
   });
 
@@ -238,7 +240,9 @@ describe('os termos mudaram', () => {
 
   it('dá para sair sem aceitar', async () => {
     const { sent } = serveLegal(SESSIONS.carla, [TERMS]);
-    const { user, path } = renderApp('/', { session: waiting(SESSIONS.carla) });
+    const { user, path } = renderApp('/entrar', {
+      session: waiting(SESSIONS.carla),
+    });
     await user.click(
       await screen.findByRole('button', { name: 'Sair sem aceitar' }),
     );

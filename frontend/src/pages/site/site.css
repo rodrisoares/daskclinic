@@ -1,0 +1,11 @@
+/* Os links do menu do site deslizam até a seção. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.site-page) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Sobre o azul-escuro, o contorno do foco precisa ser claro. */
+.site-on-navy :focus-visible {
+  outline-color: var(--color-site-hover-line);
+}

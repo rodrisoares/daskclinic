@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderApp } from '@/test/render-app';
 
-describe('raiz', () => {
+describe('endereço que não existe', () => {
   it.each([
     ['ana', '/app/inicio'],
     ['fernanda', '/app/inicio'],
@@ -10,12 +10,12 @@ describe('raiz', () => {
     ['bruno', '/plataforma/visao-geral'],
     ['julia', '/plataforma/chamados'],
   ] as const)('%s vai para a tela inicial do papel', (as, home) => {
-    expect(renderApp('/', { as }).path()).toBe(home);
+    expect(renderApp('/nao-existe', { as }).path()).toBe(home);
     expect(screen.getByRole('navigation')).toBeInTheDocument();
   });
 
   it('sem ninguém no sistema, leva ao login', () => {
-    expect(renderApp('/').path()).toBe('/entrar');
+    expect(renderApp('/nao-existe').path()).toBe('/entrar');
   });
 });
 

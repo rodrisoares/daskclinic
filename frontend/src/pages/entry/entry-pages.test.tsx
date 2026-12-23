@@ -383,7 +383,7 @@ describe('troca da senha temporária', () => {
   it('troca e abre o sistema', async () => {
     const sent = onPost('/auth/password/change', noContent);
     onSession(SESSIONS.fernanda);
-    const { user, path } = renderApp('/', { session: pending });
+    const { user, path } = renderApp('/entrar', { session: pending });
     expect(path()).toBe('/trocar-senha');
     expect(screen.getByText(/^Ana Lima criou o seu acesso/)).toBeVisible();
     await fill(user, 'Temp#2026', 'Nova#2027');
@@ -439,7 +439,7 @@ describe('escolha da clínica', () => {
   };
 
   it('entra na escolhida', async () => {
-    const { user, path } = renderApp('/', { session: pending });
+    const { user, path } = renderApp('/entrar', { session: pending });
     expect(
       screen.getByRole('heading', {
         name: 'Olá, Ana. Em qual clínica você quer entrar?',
@@ -476,7 +476,7 @@ describe('escolha da clínica', () => {
   });
 
   it('"Entrar com outra conta" sai', async () => {
-    const { user, path } = renderApp('/', { session: pending });
+    const { user, path } = renderApp('/entrar', { session: pending });
     await user.click(button('Entrar com outra conta'));
     await waitFor(() => expect(path()).toBe('/entrar'));
   });
@@ -503,7 +503,7 @@ describe('verificação obrigatória da equipe', () => {
       HttpResponse.json({ recoveryCodes: codes }),
     );
     onSession({ ...SESSIONS.bruno });
-    const { user, path } = renderApp('/', { session: pending });
+    const { user, path } = renderApp('/entrar', { session: pending });
     const writeText = vi
       .spyOn(navigator.clipboard, 'writeText')
       .mockResolvedValue();
@@ -555,7 +555,7 @@ describe('verificação obrigatória da equipe', () => {
     };
     URL.revokeObjectURL = () => undefined;
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockReturnValue();
-    const { user } = renderApp('/', { session: pending });
+    const { user } = renderApp('/entrar', { session: pending });
     await user.click(
       await screen.findByRole('button', { name: 'Já li o QR code' }),
     );
@@ -616,13 +616,13 @@ describe('verificação obrigatória da equipe', () => {
       apiErrorResponse(409, 'TWO_FACTOR_ALREADY_ENABLED', 'x'),
     );
     onSession(SESSIONS.bruno);
-    const { path } = renderApp('/', { session: pending });
+    const { path } = renderApp('/entrar', { session: pending });
     await waitFor(() => expect(path()).toBe('/plataforma/visao-geral'));
   });
 
   it('dá para sair e configurar depois', async () => {
     onPost('/auth/two-factor/setup', setup);
-    const { user, path } = renderApp('/', { session: pending });
+    const { user, path } = renderApp('/entrar', { session: pending });
     await user.click(button('Sair e configurar depois'));
     await waitFor(() => expect(path()).toBe('/entrar'));
   });

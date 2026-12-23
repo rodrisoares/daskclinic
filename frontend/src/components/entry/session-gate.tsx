@@ -7,7 +7,6 @@ import { hasSignedInMark } from '@/lib/session/signed-in-mark';
 
 /** As telas de quem ainda não entrou. */
 const OPEN_PATHS: ReadonlySet<string> = new Set([
-  '/',
   ENTRY.login,
   ENTRY.signup,
   ENTRY.confirmEmail,

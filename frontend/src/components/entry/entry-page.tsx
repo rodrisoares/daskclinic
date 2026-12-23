@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { BrandMark, BrandName } from '@/components/brand';
 import { LegalLink } from '@/components/legal/legal-link';
 import { SoonLink } from '@/components/soon-link';
+import { SITE_PATH } from '@/lib/navigation/entry-paths';
 import { cn } from '@/lib/utils';
 
 const WIDTHS = {
@@ -46,12 +48,13 @@ export function EntryPage({
     <div className="flex min-h-svh flex-col items-center bg-surface-root px-3.5 pt-5 pb-7 md:px-6">
       <div className="my-6 flex-none">
         {linkToSite ? (
-          <SoonLink
-            label="DaskClinic: ir para o site"
+          <Link
+            to={SITE_PATH}
+            aria-label="DaskClinic: ir para o site"
             className="flex items-center gap-2.5 text-foreground no-underline"
           >
             {brand}
-          </SoonLink>
+          </Link>
         ) : (
           <div className="flex items-center gap-2.5">{brand}</div>
         )}

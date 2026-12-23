@@ -84,7 +84,7 @@ describe('ao abrir a página', () => {
     expect(screen.queryByText(ENDED)).toBeNull();
   });
 
-  it.each(['/', '/entrar', '/app/vendas'])(
+  it.each(['/entrar', '/app/vendas', '/nao-existe'])(
     'com a API fora e ninguém conectado, %s abre o login',
     async (address) => {
       const down = () => HttpResponse.error();
@@ -121,7 +121,7 @@ describe('ao abrir a página', () => {
         });
       }),
     );
-    const { user, path } = renderApp('/', { session: undefined });
+    const { user, path } = renderApp('/entrar', { session: undefined });
     await login(user);
     expect(order).toEqual([]);
     answer();
@@ -132,7 +132,7 @@ describe('ao abrir a página', () => {
 
   it('sem a marca, quem ainda tem sessão entra mesmo assim', async () => {
     serveSession(SESSIONS.ana);
-    const { path } = renderApp('/', { session: undefined });
+    const { path } = renderApp('/entrar', { session: undefined });
     await waitFor(() => expect(path()).toBe('/app/inicio'));
     expect(hasSignedInMark()).toBe(true);
   });
