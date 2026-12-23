@@ -195,6 +195,22 @@ describe('ler', () => {
     expect((await bell()).unread).toBe(1);
   });
 
+  it('vários de uma vez desfazem juntos, cada um como estava', async () => {
+    const [first, second, read] = [1, 2, 3].map((n) => note('a', n).id);
+    await act('read', { ids: [read], isRead: true });
+    const { body } = await act('read', {
+      ids: [first, second, read],
+      isRead: true,
+    });
+    expect(body.changed).toBe(2);
+    const [group, ...others] = body.undo as { ids: string[] }[];
+    expect(others).toEqual([]);
+    expect([...group.ids].sort()).toEqual([first, second].sort());
+
+    await act('undo', { undo: body.undo });
+    expect((await list()).items.filter((item) => item.isRead)).toHaveLength(1);
+  });
+
   it('o mesmo aviso em outra clínica acompanha, inclusive no desfazer', async () => {
     const other = t.clinic('Outra').id;
     const { id } = note('a', 1, { isFixed: true, groupKey: 'g' });

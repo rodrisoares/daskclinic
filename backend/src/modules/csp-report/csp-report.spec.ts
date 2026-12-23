@@ -78,6 +78,13 @@ describe('normalizeCspReport', () => {
     expect(normalize({ 'blocked-uri': blocked })?.blockedUri).toBe(expected);
   });
 
+  it('um arquivo que não é um endereço não conta como de fora', () => {
+    expect(normalize({ 'source-file': 'nem é um endereço' })).toMatchObject({
+      directive: 'script-src-elem',
+      blockedUri: 'https://malicioso.com/x.js',
+    });
+  });
+
   it('aceita o formato antigo, só com a violated-directive inteira', () => {
     expect(
       normalize({

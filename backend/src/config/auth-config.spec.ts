@@ -1,4 +1,4 @@
-import { authConfig, emailConfig } from './auth-config';
+import { authConfig, authConfigProblems, emailConfig } from './auth-config';
 import { missingSecrets } from './secrets';
 
 const secrets = missingSecrets({});
@@ -33,6 +33,21 @@ describe('authConfig', () => {
 
   it('sem as chaves, diz o que falta', () => {
     expect(() => authConfig({})).toThrow('JWT_SECRET não definida');
+  });
+
+  it.each(['3', '16', '10,5', 'doze', '-12'])(
+    'o custo da senha fora da faixa não passa: %s',
+    (BCRYPT_ROUNDS) => {
+      expect(authConfigProblems({ ...secrets, BCRYPT_ROUNDS })).toEqual([
+        expect.stringContaining(`BCRYPT_ROUNDS inválida: "${BCRYPT_ROUNDS}"`),
+      ]);
+    },
+  );
+
+  it.each([4, 15])('o custo da senha vale nas pontas da faixa: %i', (cost) => {
+    const env = { ...secrets, BCRYPT_ROUNDS: String(cost) };
+    expect(authConfigProblems(env)).toEqual([]);
+    expect(authConfig(env).bcryptRounds).toBe(cost);
   });
 });
 

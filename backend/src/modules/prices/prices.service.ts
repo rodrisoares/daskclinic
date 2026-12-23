@@ -4,8 +4,7 @@ import { ErrorCode } from '../../common/errors/error-codes';
 import { PrismaService } from '../../prisma/prisma.service';
 
 /** A tabela de preços, em centavos por mês. */
-export interface PricesView {
-  id: string;
+export interface PublicPricesView {
   /** Já com 1 vaga. */
   baseMonthlyCents: number;
   /** Cada vaga a mais. */
@@ -15,12 +14,35 @@ export interface PricesView {
   annualDiscountPct: number;
 }
 
+export interface PricesView extends PublicPricesView {
+  id: string;
+}
+
 @Injectable()
 export class PricesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** A tabela que vale agora para uma clínica nova. */
-  async current(): Promise<PricesView> {
+  /** A tabela que vale agora para uma clínica nova, no cadastro. */
+  current(): Promise<PricesView> {
+    return this.inForce('O cadastro não está disponível no momento.');
+  }
+
+  /** A mesma tabela, para quem está de fora: só os números. */
+  async published(): Promise<PublicPricesView> {
+    const table = await this.inForce(
+      'Os preços não estão disponíveis no momento.',
+    );
+    // Campo por campo: o que a tabela ganhar depois não sai daqui sozinho.
+    return {
+      baseMonthlyCents: table.baseMonthlyCents,
+      seatMonthlyCents: table.seatMonthlyCents,
+      semiannualDiscountPct: table.semiannualDiscountPct,
+      annualDiscountPct: table.annualDiscountPct,
+    };
+  }
+
+  /** `unavailable`: o que dizer quando nenhuma tabela está valendo. */
+  private async inForce(unavailable: string): Promise<PricesView> {
     const row = await this.prisma.priceTable.findFirst({
       where: { validFrom: { lte: new Date() } },
       orderBy: [{ validFrom: 'desc' }, { createdAt: 'desc' }],
@@ -35,7 +57,7 @@ export class PricesService {
     if (!row) {
       throw new DomainException({
         code: ErrorCode.SERVICE_UNAVAILABLE,
-        message: 'O cadastro não está disponível no momento.',
+        message: unavailable,
       });
     }
     return row;

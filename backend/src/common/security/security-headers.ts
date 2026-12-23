@@ -7,6 +7,11 @@ type Env = Record<string, string | undefined>;
 
 /** Por quanto tempo o navegador guarda a resposta do preflight. */
 const PREFLIGHT_MAX_AGE_SECONDS = 600;
+/**
+ * Rotas que qualquer site lê, sem cookie: só dados públicos, como os preços do
+ * site de vendas. O resto da API só atende o front.
+ */
+const OPEN_TO_ANY_SITE: ReadonlySet<string> = new Set(['/api/prices']);
 const YEAR_SECONDS = 31_536_000;
 
 /**
@@ -51,7 +56,7 @@ export function registerCors(
   app: NestFastifyApplication,
   env: Env = process.env,
 ): void {
-  app.enableCors({
+  const front = {
     origin: corsOrigins(env),
     credentials: true,
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
@@ -61,5 +66,17 @@ export function registerCors(
     // Sem isto, um OPTIONS incompleto sairia em texto, fora do formato comum.
     strictPreflight: false,
     maxAge: PREFLIGHT_MAX_AGE_SECONDS,
+  };
+  const anySite = {
+    ...front,
+    origin: '*',
+    credentials: false,
+    methods: ['GET', 'HEAD'],
+  };
+  app.enableCors({
+    delegator: (request, done) => {
+      const [path] = request.url.split('?');
+      done(null, OPEN_TO_ANY_SITE.has(path) ? anySite : front);
+    },
   });
 }
