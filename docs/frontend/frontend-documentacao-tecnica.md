@@ -299,7 +299,9 @@ O `config/security-headers.ts` monta os cabeçalhos, e o Vite os manda no `npm r
   - Um `<script>` ou `<style>` embutido é bloqueado. O `style={...}` do React funciona.
   - Uma biblioteca que injeta `<style>` precisa de outro caminho. No Base UI, é o `CSPProvider` com `disableStyleElements`.
   - Um serviço de fora entra na diretiva dele, no `contentSecurityPolicy()`. O do captcha só é liberado com a `VITE_TURNSTILE_SITE_KEY` preenchida.
-- **No `npm run dev`,** a única folga é o nonce fixo `vite-dev`, que o Vite põe nos scripts e estilos que ele embute. Um bloqueio aparece já no desenvolvimento.
+- **No `npm run dev`,** há duas folgas, que não existem no build. Qualquer outro bloqueio aparece já no desenvolvimento:
+  - o nonce fixo `vite-dev`, que o Vite põe nos scripts e estilos que ele embute;
+  - o `worker-src blob:`, com que o Vite espera o servidor reiniciar e recarrega a aba sozinho.
 - **zod:** ao montar um schema, ele testa o `eval`, e cada teste viraria um aviso. O `lib/forms/zod-setup.ts` desliga isso e precisa ser o primeiro import do `main.tsx`.
 - **Avisos:** o navegador manda cada bloqueio para `POST /api/csp-report`, na API.
 - **`VITE_API_URL`:** o endereço da API, sem caminho. Sem ela, vale `http://localhost:3002`. Um valor inválido derruba a subida. O código recebe o valor já conferido, em `import.meta.env.VITE_API_URL`. No `npm run preview`, usar o mesmo valor do build, senão a CSP bloqueia a API. O endereço do front precisa estar no `CORS_ORIGIN` da API.
