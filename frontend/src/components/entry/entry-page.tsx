@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { BrandMark, BrandName } from '@/components/brand';
+import { LegalLink } from '@/components/legal/legal-link';
 import { SoonLink } from '@/components/soon-link';
 import { cn } from '@/lib/utils';
 
@@ -9,6 +10,7 @@ const WIDTHS = {
   md: 'max-w-[460px]',
   lg: 'max-w-[520px]',
   xl: 'max-w-[560px]',
+  '2xl': 'max-w-[760px]',
 };
 
 interface EntryPageProps {
@@ -65,8 +67,8 @@ export function EntryPage({
         {children}
       </main>
       <footer className="mt-auto flex flex-wrap justify-center gap-x-5 gap-y-2 pt-7 text-[13px] text-muted-foreground">
-        <SoonLink>Termos de uso</SoonLink>
-        <SoonLink>Política de privacidade</SoonLink>
+        <LegalLink kind="TERMS_OF_USE" />
+        <LegalLink kind="PRIVACY_POLICY" />
         <SoonLink>Ajuda</SoonLink>
         <span>© 2026 DaskClinic</span>
       </footer>

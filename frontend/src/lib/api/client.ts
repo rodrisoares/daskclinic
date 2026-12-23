@@ -86,6 +86,7 @@ const STALE_CODES: ReadonlySet<string> = new Set([
   'PASSWORD_CHANGE_REQUIRED',
   'TWO_FACTOR_SETUP_REQUIRED',
   'CLINIC_REQUIRED',
+  'LEGAL_ACCEPTANCE_REQUIRED',
 ]);
 
 /** Repete o pedido uma vez, quando só o acesso de 15 minutos venceu. */

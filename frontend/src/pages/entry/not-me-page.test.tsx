@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { apiUrl } from '@/lib/api/api-url';
@@ -103,7 +103,9 @@ describe('não fui eu', () => {
     server.use(http.post(apiUrl('/auth/password/not-me/preview'), invalid));
     renderApp(link);
     await screen.findByRole('heading', { name: 'Este link não vale mais' });
-    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(within(screen.getByRole('main')).getAllByRole('link')).toHaveLength(
+      1,
+    );
     expect(
       screen.getByRole('link', { name: 'Voltar para entrar' }),
     ).toHaveAttribute('href', '/entrar');

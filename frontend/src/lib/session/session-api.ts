@@ -4,7 +4,7 @@ export type ClinicRole = 'OWNER' | 'RECEPTION' | 'PROFESSIONAL';
 export type AccountTheme = 'LIGHT' | 'DARK';
 export type PlatformRole = 'SUPER_ADMIN' | 'ATTENDANT';
 export type PendingStep =
-  'CHANGE_PASSWORD' | 'SETUP_TWO_FACTOR' | 'CHOOSE_CLINIC';
+  'CHANGE_PASSWORD' | 'SETUP_TWO_FACTOR' | 'CHOOSE_CLINIC' | 'ACCEPT_LEGAL';
 
 export interface SessionClinic {
   id: string;
@@ -73,7 +73,11 @@ export interface TwoFactorSetup {
 
 /** As rotas de entrada da API. */
 export const authApi = {
-  session: () => api.get<SessionView>('/auth/session'),
+  /** `opening`: a página acabou de abrir, e uma versão nova já pede o aceite. */
+  session: (opening = false) =>
+    api.get<SessionView>('/auth/session', {
+      params: opening ? { opening: '1' } : undefined,
+    }),
   login: (input: LoginInput) => api.post<LoginResponse>('/auth/login', input),
   loginCode: (ticket: string, code: string) =>
     api.post<LoginResponse>('/auth/login/code', { ticket, code }),

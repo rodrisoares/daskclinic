@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ApiError } from '@/lib/api/api-error';
 import { listenToSession, setCsrfToken } from '@/lib/api/session-link';
+import { isLegalPath } from '@/lib/legal/legal-documents';
 import { ENTRY, PENDING_PATHS } from '@/lib/navigation/entry-paths';
 import { PROFILE_MENUS } from '@/lib/navigation/profile-menus';
 import { readStorage, writeStorage } from '@/lib/storage';
@@ -102,6 +103,11 @@ export function SessionProvider({
   const checkedAt = useRef(0);
   /** Sobe a cada mudança feita aqui: uma leitura mais antiga é descartada. */
   const version = useRef(0);
+  /**
+   * A abertura da página, até a sessão chegar. Quem abre só o texto de um
+   * documento, em outra aba, não está abrindo o sistema.
+   */
+  const isOpening = useRef(initialSession === undefined);
 
   // Antes de qualquer pedido das telas de dentro, que rodam os efeitos primeiro.
   setCsrfToken(session?.csrfToken ?? '');
@@ -129,7 +135,10 @@ export function SessionProvider({
     checkedAt.current = Date.now();
     const started = version.current;
     try {
-      const next = await authApi.session();
+      const opening =
+        isOpening.current && !isLegalPath(window.location.pathname);
+      const next = await authApi.session(opening);
+      if (opening) isOpening.current = false;
       if (started !== version.current) return;
       setState((previous) => synced(next, previous));
     } catch (error) {
@@ -196,6 +205,7 @@ export function SessionProvider({
 
   const actions = useMemo(() => {
     const signedIn = (next: SessionView) => {
+      isOpening.current = false;
       change((previous) => entered(next, previous));
       checkedAt.current = Date.now();
       signalOtherTabs();
@@ -214,6 +224,10 @@ export function SessionProvider({
       opened: () => opening.current,
       signedIn,
       refreshed,
+      legalAccepted: async () => {
+        await reload(true);
+        signalOtherTabs();
+      },
       patchUser: (changes: Partial<SessionView['user']>) =>
         change((previous) =>
           previous.session

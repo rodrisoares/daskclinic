@@ -65,6 +65,8 @@ export interface SessionContextValue {
   signedIn: (session: SessionView) => void;
   /** A própria pessoa mudou a conta, e a API devolveu a sessão já mudada. */
   refreshed: (session: SessionView) => void;
+  /** Tudo aceito: lê a sessão de novo, aqui e nas outras abas. */
+  legalAccepted: () => Promise<void>;
   /** Uma preferência que a API já guardou, sem ler a sessão de novo. */
   patchUser: (changes: Partial<SessionView['user']>) => void;
   /** Sai. Uma falha de conexão deixa a pessoa dentro. */

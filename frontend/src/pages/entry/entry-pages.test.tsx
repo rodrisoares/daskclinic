@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiUrl } from '@/lib/api/api-url';
+import { api } from '@/lib/api/client';
 import type { SessionView } from '@/lib/session/session-api';
 import { apiErrorResponse } from '@/test/msw/api-error-response';
 import { server } from '@/test/msw/server';
@@ -451,6 +452,21 @@ describe('escolha da clínica', () => {
         name: /^Clínica Modelo Jardins, trocar/,
       }),
     ).toBeVisible();
+  });
+
+  it('abre também na aba parada, se a pessoa saiu e entrou de novo em outra', async () => {
+    onSession(pending);
+    server.use(
+      http.get(apiUrl('/dados'), () =>
+        apiErrorResponse(403, 'CLINIC_REQUIRED', 'Escolha a clínica.'),
+      ),
+    );
+    const { user, path } = renderApp('/app/agenda', { as: 'ana' });
+    await act(async () => {
+      await api.get('/dados').catch(() => undefined);
+    });
+    await user.click(await screen.findByRole('button', { name: /Jardins/ }));
+    await waitFor(() => expect(path()).toBe('/app/inicio'));
   });
 
   it('com uma clínica só, não abre', () => {

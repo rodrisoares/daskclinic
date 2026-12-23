@@ -7,7 +7,10 @@ import {
 import { InternalArea } from '@/components/layout/internal-area';
 import { CLINIC_ROOT, PLATFORM_ROOT } from '@/lib/navigation/profile-menus';
 import { SessionGate } from '@/components/entry/session-gate';
+import type { LegalKind } from '@/lib/legal/legal-api';
+import { LEGAL_DOCUMENTS } from '@/lib/legal/legal-documents';
 import { ENTRY } from '@/lib/navigation/entry-paths';
+import { AcceptLegalPage } from '@/pages/entry/accept-legal-page';
 import { ChangePasswordPage } from '@/pages/entry/change-password-page';
 import { ChooseClinicPage } from '@/pages/entry/choose-clinic-page';
 import { CodePage } from '@/pages/entry/code-page';
@@ -17,6 +20,7 @@ import { LoginPage } from '@/pages/entry/login-page';
 import { NotMePage } from '@/pages/entry/not-me-page';
 import { ResetPasswordPage } from '@/pages/entry/reset-password-page';
 import { SetupTwoFactorPage } from '@/pages/entry/setup-two-factor-page';
+import { LegalDocumentPage } from '@/pages/legal/legal-document-page';
 import { NotificationsPage } from '@/pages/notifications/notifications-page';
 import { ProfilePage } from '@/pages/profile/profile-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
@@ -50,6 +54,10 @@ function internalRoutes(
 const PROFILE_ROUTE = 'meu-perfil/:section?';
 
 const routes: RouteObject[] = [
+  ...Object.entries(LEGAL_DOCUMENTS).map(([kind, { path }]) => ({
+    path,
+    element: <LegalDocumentPage kind={kind as LegalKind} />,
+  })),
   // Quem esqueceu a senha não espera a API dizer se há alguém no sistema.
   { path: ENTRY.forgotPassword, element: <ForgotPasswordPage /> },
   { path: ENTRY.resetPassword, element: <ResetPasswordPage /> },
@@ -63,6 +71,7 @@ const routes: RouteObject[] = [
       { path: ENTRY.changePassword, element: <ChangePasswordPage /> },
       { path: ENTRY.setupTwoFactor, element: <SetupTwoFactorPage /> },
       { path: ENTRY.chooseClinic, element: <ChooseClinicPage /> },
+      { path: ENTRY.acceptLegal, element: <AcceptLegalPage /> },
       internalRoutes(CLINIC_ROOT, false, [
         { path: 'avisos', element: <NotificationsPage /> },
         { path: PROFILE_ROUTE, element: <ProfilePage /> },
