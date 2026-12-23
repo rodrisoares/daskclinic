@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import type { ReactNode } from 'react';
 import { z } from 'zod';
 import { CodeField } from '@/components/form/code-field';
 import type { CodeKind } from '@/components/form/code-field';
@@ -40,9 +41,12 @@ interface ConfirmIdentityDialogProps {
   open: boolean;
   onClose: () => void;
   title: string;
-  description: string;
+  description: ReactNode;
   confirmLabel: string;
   danger?: boolean;
+  /** O nome do campo da senha, e o erro dele vazio. */
+  passwordLabel?: string;
+  passwordRequired?: string;
   /** Pede também o código do aplicativo, ou um de recuperação. */
   withCode?: boolean;
   /** A ação. A recusa da senha ou do código volta para o campo. */
@@ -57,15 +61,15 @@ export function ConfirmIdentityDialog({
   description,
   confirmLabel,
   danger = false,
+  passwordLabel = 'Senha atual',
+  passwordRequired = 'Digite a senha atual para confirmar que é você.',
   withCode = false,
   onConfirm,
 }: ConfirmIdentityDialogProps) {
   const id = useId();
   const [kind, setKind] = useState<CodeKind>('app');
   const schema = z.object({
-    password: z
-      .string()
-      .min(1, 'Digite a senha atual para confirmar que é você.'),
+    password: z.string().min(1, passwordRequired),
     code: withCode ? CODES[kind].schema : z.string(),
   });
   const form = useZodForm(schema, { password: '', code: '' });
@@ -123,11 +127,11 @@ export function ConfirmIdentityDialog({
           }
         }}
       >
-        <p className="text-sm leading-normal text-label">{description}</p>
+        <div className="text-sm leading-normal text-label">{description}</div>
         <PasswordField
           control={form.control}
           name="password"
-          label="Senha atual"
+          label={passwordLabel}
           autoComplete="current-password"
         />
         {withCode && (

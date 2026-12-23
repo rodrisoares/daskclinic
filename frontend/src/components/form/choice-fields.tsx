@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useController } from 'react-hook-form';
 import type { FieldPath, FieldValues } from 'react-hook-form';
 import { Icon } from '@/components/icon';
+import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { CHECK, CONTROL } from './control-styles';
 import { Field, FieldError, FieldHint, OptionalMark } from './field';
@@ -230,12 +231,10 @@ export function SwitchField<
           </label>
           {hint && <FieldHint id={`${id}-hint`}>{hint}</FieldHint>}
         </span>
-        <button
-          type="button"
-          role="switch"
+        <Switch
           id={id}
           ref={fieldRef}
-          aria-checked={on}
+          on={on}
           aria-describedby={
             [hint && `${id}-hint`, error && `${id}-error`]
               .filter(Boolean)
@@ -244,19 +243,7 @@ export function SwitchField<
           disabled={field.disabled}
           onClick={() => field.onChange(!on)}
           onBlur={field.onBlur}
-          className={cn(
-            'relative h-6 w-[42px] flex-none rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-(--button-disabled-opacity) motion-reduce:transition-none',
-            on ? 'bg-brand' : 'bg-switch-off',
-          )}
-        >
-          <span
-            aria-hidden="true"
-            className={cn(
-              'absolute top-0.5 left-0.5 size-5 rounded-full bg-switch-thumb shadow-switch transition-transform motion-reduce:transition-none',
-              on && 'translate-x-[18px]',
-            )}
-          />
-        </button>
+        />
       </div>
       <FieldError id={`${id}-error`} message={error} />
     </div>

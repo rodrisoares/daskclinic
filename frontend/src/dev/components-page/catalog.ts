@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { ApiSection } from './api-section';
 import { ButtonsSection } from './buttons-section';
+import { ChoicesSection } from './choices-section';
 import { EntrySection } from './entry-section';
 import { FieldsSection } from './fields-section';
 import { NoticesSection } from './notices-section';
@@ -35,6 +36,13 @@ export const CATALOG: CatalogEntry[] = [
     light: ['vf-r1b-agenda-dia', 'vf-r8b-adm-usuarios'],
     dark: ['vf-r11b-agenda-dia', 'vf-r11b-usuarios'],
     Component: TagsSection,
+  },
+  {
+    id: 'escolhas',
+    title: 'Escolhas e chave',
+    light: ['vf-r8b-adm-usuarios'],
+    dark: ['vf-r11b-usuarios'],
+    Component: ChoicesSection,
   },
   {
     id: 'avisos',

@@ -92,6 +92,17 @@ describe('peças da página', () => {
     expect(buttons.queryByText('Salvando...')).not.toBeInTheDocument();
   });
 
+  it('as escolhas e a chave mudam com o clique', async () => {
+    const { user } = renderApp(PATH);
+    const group = await screen.findByRole('group', { name: 'Modo de ver' });
+    const table = within(group).getByRole('button', { name: 'Tabela' });
+    await user.click(table);
+    expect(table).toHaveAttribute('aria-pressed', 'true');
+    const toggle = screen.getByRole('switch', { name: 'Chave de exemplo' });
+    await user.click(toggle);
+    expect(toggle).not.toBeChecked();
+  });
+
   it('os campos com erro mostram a mensagem, e ela some quando ficam certos', async () => {
     const { user } = renderApp(PATH);
     const fields = within(sectionOf('Campos'));

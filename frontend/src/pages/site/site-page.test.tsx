@@ -25,7 +25,8 @@ async function openSite(
   address: Parameters<typeof renderApp>[0] = '/',
 ) {
   const view = renderApp(address, options);
-  await screen.findByRole('heading', { level: 1 });
+  // O primeiro teste carrega a página, que vem num pacote à parte.
+  await screen.findByRole('heading', { level: 1 }, { timeout: 10_000 });
   return view;
 }
 const pricesFail = (status = 0) =>

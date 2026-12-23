@@ -32,6 +32,7 @@ function session(
       platformRole,
       theme: 'LIGHT',
       sidebarCollapsed: null,
+      teamView: 'CARDS',
       passwordChangedAt: null,
       ...user,
     },

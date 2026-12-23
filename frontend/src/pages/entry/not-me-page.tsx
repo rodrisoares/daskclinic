@@ -34,10 +34,13 @@ function DeadLink() {
 }
 
 function AccessDetails({ access }: { access: AccessPreview }) {
+  const isRequest = access.kind === 'email-request';
   const rows = [
-    ['E-mail antigo', access.oldEmail],
+    ['Quem pediu', access.requestedBy?.name],
+    ['Clínica', access.requestedBy?.clinicName],
+    [isRequest ? 'E-mail atual' : 'E-mail antigo', access.oldEmail],
     ['E-mail novo', access.newEmail],
-    ['Aparelho', deviceText(access)],
+    ['Aparelho', isRequest ? null : deviceText(access)],
     ['Endereço (IP)', access.ip],
     ['Quando', formatDateTime(new Date(access.createdAt))],
   ].filter(([, value]) => value);
@@ -55,12 +58,38 @@ function AccessDetails({ access }: { access: AccessPreview }) {
   );
 }
 
+/** O que cada tipo de link desfaz. */
+const TEXTS: Record<
+  AccessPreview['kind'],
+  { title: string; text: (access: AccessPreview) => string; confirm: string }
+> = {
+  device: {
+    title: 'Não reconhece este acesso?',
+    text: () =>
+      'Ao confirmar, encerramos todas as sessões da sua conta, inclusive as suas, e bloqueamos a senha atual. Em seguida, você cria uma senha nova.',
+    confirm: 'Não fui eu, encerrar tudo',
+  },
+  email: {
+    title: 'Não reconhece esta troca de e-mail?',
+    text: () =>
+      'Ao confirmar, o e-mail de acesso volta a ser o antigo, encerramos todas as sessões da sua conta, inclusive as suas, e bloqueamos a senha atual. Em seguida, você cria uma senha nova.',
+    confirm: 'Não fui eu, desfazer e encerrar tudo',
+  },
+  'email-request': {
+    title: 'Não reconhece esta troca de e-mail?',
+    text: ({ requestedBy }) =>
+      `Ao confirmar, a troca é cancelada, e ${requestedBy?.name ?? 'quem pediu'} recebe um aviso. A sua senha e as suas sessões continuam como estão.`,
+    confirm: 'Não fui eu, cancelar a troca',
+  },
+};
+
 function NotMeWithToken({ token }: { token: string }) {
   const { forget } = useSession();
   const navigate = useNavigate();
   const [dead, setDead] = useState(false);
   const [working, setWorking] = useState(false);
   const [failure, setFailure] = useState('');
+  const [canceled, setCanceled] = useState(false);
   const preview = useQuery({
     queryKey: ['not-me-preview', token],
     queryFn: () => authApi.previewNotMe(token),
@@ -70,14 +99,36 @@ function NotMeWithToken({ token }: { token: string }) {
     gcTime: 0,
   });
 
+  if (canceled) {
+    return (
+      <>
+        <EntryHeading
+          icon="check"
+          tone="success"
+          title="Troca cancelada"
+          announce
+        >
+          O seu e-mail de acesso continua o mesmo.
+        </EntryHeading>
+        <Link to={ENTRY.login} className={buttonStyles({ size: 'xl' })}>
+          Voltar para entrar
+        </Link>
+      </>
+    );
+  }
   if (dead || isDead(preview.error)) return <DeadLink />;
   if (preview.data) {
-    const isEmail = preview.data.kind === 'email';
+    const { title, text, confirm: label } = TEXTS[preview.data.kind];
     const confirm = async () => {
       setWorking(true);
       setFailure('');
       try {
         const { resetToken } = await authApi.confirmNotMe(token);
+        // Só o pedido da troca foi desfeito: a senha e as sessões ficam.
+        if (!resetToken) {
+          setCanceled(true);
+          return;
+        }
         void navigate(`${ENTRY.resetPassword}#token=${resetToken}`, {
           replace: true,
         });
@@ -91,19 +142,8 @@ function NotMeWithToken({ token }: { token: string }) {
     };
     return (
       <>
-        <EntryHeading
-          icon="shield"
-          tone="warning"
-          title={
-            isEmail
-              ? 'Não reconhece esta troca de e-mail?'
-              : 'Não reconhece este acesso?'
-          }
-        >
-          {isEmail
-            ? 'Ao confirmar, o e-mail de acesso volta a ser o antigo, encerramos todas as sessões da sua conta, inclusive as suas, e bloqueamos a senha atual.'
-            : 'Ao confirmar, encerramos todas as sessões da sua conta, inclusive as suas, e bloqueamos a senha atual.'}{' '}
-          Em seguida, você cria uma senha nova.
+        <EntryHeading icon="shield" tone="warning" title={title}>
+          {text(preview.data)}
         </EntryHeading>
         <AccessDetails access={preview.data} />
         {failure && <Notice tone="error">{failure}</Notice>}
@@ -113,9 +153,7 @@ function NotMeWithToken({ token }: { token: string }) {
           loading={working}
           onClick={() => void confirm()}
         >
-          {isEmail
-            ? 'Não fui eu, desfazer e encerrar tudo'
-            : 'Não fui eu, encerrar tudo'}
+          {label}
         </Button>
         <Link
           to={ENTRY.login}
@@ -145,8 +183,8 @@ function NotMeWithToken({ token }: { token: string }) {
 
 /**
  * A tela do link "Não fui eu", dos e-mails de aparelho novo e de troca do
- * e-mail de acesso. Abrir não muda nada:
- * um antivírus também abre os links. Só o botão age.
+ * e-mail de acesso. Abrir não muda nada: um antivírus também abre os links. Só
+ * o botão age.
  */
 export function NotMePage() {
   const { hash } = useLocation();

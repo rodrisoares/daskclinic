@@ -10,6 +10,7 @@ export const ENTRY = {
   forgotPassword: '/esqueci-a-senha',
   resetPassword: '/redefinir-senha',
   notMe: '/nao-fui-eu',
+  invite: '/convite',
   signup: '/cadastro',
   confirmEmail: '/confirmar-email',
   changePassword: '/trocar-senha',

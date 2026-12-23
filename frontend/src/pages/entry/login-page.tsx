@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { EntryPage } from '@/components/entry/entry-page';
 import { EntryHeading } from '@/components/entry/entry-heading';
+import { LoginFailureNotice } from '@/components/entry/login-failure-notice';
 import { Turnstile } from '@/components/entry/turnstile';
 import { CheckboxField } from '@/components/form/choice-fields';
 import { Form } from '@/components/form/form';
@@ -13,6 +14,8 @@ import { ApiError, errorMessage } from '@/lib/api/api-error';
 import { email } from '@/lib/forms/schemas';
 import { useZodForm } from '@/lib/forms/use-zod-form';
 import { ENTRY } from '@/lib/navigation/entry-paths';
+import { loginDetails, loginFailure } from '@/lib/session/login-refusal';
+import type { LoginFailure } from '@/lib/session/login-refusal';
 import { useSession } from '@/lib/session/session';
 import { rememberKeepSignedIn } from '@/lib/session/signed-in-mark';
 import { authApi } from '@/lib/session/session-api';
@@ -34,23 +37,6 @@ export interface EntryState {
   email?: string;
 }
 
-interface Failure {
-  title: string;
-  detail?: string;
-  /** A senha foi bloqueada: só criando outra. */
-  locked?: boolean;
-}
-
-interface Details {
-  attemptsLeft?: number;
-  captchaRequired?: boolean;
-  retryInSeconds?: number;
-  supportCode?: string;
-}
-
-const attemptsText = (left: number) =>
-  `${left === 1 ? 'Resta 1 tentativa' : `Restam ${left} tentativas`} antes de a entrada ficar bloqueada por 30 minutos.`;
-
 export function LoginPage() {
   const { status, destination, endedWhileOpen, opened, signedIn } =
     useSession();
@@ -62,7 +48,7 @@ export function LoginPage() {
     password: '',
     rememberMe: true,
   });
-  const [failure, setFailure] = useState<Failure | null>(null);
+  const [failure, setFailure] = useState<LoginFailure | null>(null);
   const [lock, setLock] = useState<Lock | null>(null);
   const [captcha, setCaptcha] = useState({
     required: false,
@@ -90,8 +76,7 @@ export function LoginPage() {
 
   const refuse = (error: unknown, typedEmail: string) => {
     const code = error instanceof ApiError ? error.code : '';
-    const details = ((error instanceof ApiError && error.details) ??
-      {}) as Details;
+    const details = loginDetails(error);
     form.resetField('password');
 
     if (code === 'LOGIN_LOCKED') {
@@ -119,17 +104,9 @@ export function LoginPage() {
       error: code === 'CAPTCHA_REQUIRED' ? errorMessage(error) : '',
     }));
     setFailure(
-      code === 'INVALID_CREDENTIALS'
-        ? {
-            title: errorMessage(error),
-            detail:
-              details.attemptsLeft === undefined
-                ? undefined
-                : attemptsText(details.attemptsLeft),
-          }
-        : code === 'CAPTCHA_REQUIRED' && turnstileSiteKey()
-          ? null
-          : { title: errorMessage(error), locked: code === 'PASSWORD_LOCKED' },
+      code === 'CAPTCHA_REQUIRED' && turnstileSiteKey()
+        ? null
+        : loginFailure(error),
     );
     form.setFocus('password');
   };
@@ -142,19 +119,7 @@ export function LoginPage() {
       <EntryHeading title="Entrar">Que bom ver você de novo.</EntryHeading>
       {ended && <Notice>A sua sessão terminou. Entre de novo.</Notice>}
       {failure && (
-        <Notice tone="error" className="rounded-xl px-3.5 py-3 text-sm">
-          <strong className="font-semibold">{failure.title}</strong>
-          {failure.detail && ` ${failure.detail}`}
-          {failure.locked && (
-            <Link
-              to={ENTRY.forgotPassword}
-              state={{ email: form.watch('email') } satisfies EntryState}
-              className="mt-1 block font-medium text-inherit underline hover:no-underline"
-            >
-              Criar uma senha nova
-            </Link>
-          )}
-        </Notice>
+        <LoginFailureNotice failure={failure} email={form.watch('email')} />
       )}
       <Form
         form={form}

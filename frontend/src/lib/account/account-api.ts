@@ -1,10 +1,16 @@
 import { api } from '@/lib/api/client';
-import type { AccountTheme, SessionView } from '@/lib/session/session-api';
+import type {
+  AccountTheme,
+  ListView,
+  SessionView,
+} from '@/lib/session/session-api';
 
 /** O que a pessoa escolhe para ela, em todos os aparelhos. */
 export interface AccountPreferences {
   theme: AccountTheme;
   sidebarCollapsed: boolean;
+  /** Como a lista de usuários abre. */
+  teamView: ListView;
 }
 
 /** Uma troca de e-mail que espera o código do endereço novo. */

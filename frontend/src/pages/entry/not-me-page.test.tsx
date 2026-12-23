@@ -55,6 +55,36 @@ describe('não fui eu', () => {
     expect(confirmed).toBe(1);
   });
 
+  it('no pedido feito pela clínica, só cancela a troca', async () => {
+    server.use(
+      http.post(apiUrl('/auth/password/not-me/preview'), () =>
+        HttpResponse.json({
+          ...{ kind: 'email-request', browser: null, os: null, ip: null },
+          createdAt: '2026-12-22T17:05:00.000Z',
+          oldEmail: 'carla@exemplo.com',
+          newEmail: 'outra@exemplo.com',
+          requestedBy: { name: 'Ana Lima', clinicName: 'Clínica Modelo' },
+        }),
+      ),
+      http.post(apiUrl('/auth/password/not-me'), () =>
+        HttpResponse.json({ resetToken: null }),
+      ),
+    );
+    const { user, path } = renderApp(LINK, { as: 'carla' });
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Não fui eu, cancelar a troca',
+      }),
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Troca cancelada' }),
+    ).toBeVisible();
+    expect(path()).toBe('/nao-fui-eu');
+    // A sessão continua: a entrada leva de volta ao sistema.
+    await user.click(screen.getByRole('link', { name: 'Voltar para entrar' }));
+    await waitFor(() => expect(path()).toMatch(/^\/app/));
+  });
+
   it('na troca de e-mail, mostra os dois endereços e o que volta', async () => {
     server.use(
       http.post(apiUrl('/auth/password/not-me/preview'), () =>

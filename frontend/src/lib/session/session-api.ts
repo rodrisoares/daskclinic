@@ -3,6 +3,8 @@ import type { PriceTable } from '@/lib/plan/plan-prices';
 
 export type ClinicRole = 'OWNER' | 'RECEPTION' | 'PROFESSIONAL';
 export type AccountTheme = 'LIGHT' | 'DARK';
+/** Como uma lista abre: em cartões ou na tabela. */
+export type ListView = 'CARDS' | 'TABLE';
 export type PlatformRole = 'SUPER_ADMIN' | 'ATTENDANT';
 export type PendingStep =
   'CHANGE_PASSWORD' | 'SETUP_TWO_FACTOR' | 'CHOOSE_CLINIC' | 'ACCEPT_LEGAL';
@@ -32,6 +34,7 @@ export interface SessionView {
     theme: AccountTheme;
     /** `null` até a pessoa escolher: vale a largura da janela. */
     sidebarCollapsed: boolean | null;
+    teamView: ListView;
     passwordChangedAt: string | null;
   };
   twoFactorEnabled: boolean;
@@ -55,15 +58,20 @@ export interface LoginInput {
   captchaToken?: string;
 }
 
-/** O que o link "não fui eu" desfaz: um acesso novo ou a troca do e-mail. */
+/**
+ * O que o link "não fui eu" desfaz: um acesso novo, a troca do e-mail ou o
+ * pedido dela, feito por um dono da clínica e ainda sem valer.
+ */
 export interface AccessPreview {
-  kind: 'device' | 'email';
+  kind: 'device' | 'email' | 'email-request';
   browser: string | null;
   os: string | null;
   ip: string | null;
   createdAt: string;
   oldEmail: string | null;
   newEmail: string | null;
+  /** Quem pediu a troca, no `email-request`. */
+  requestedBy: { name: string; clinicName: string } | null;
 }
 
 /** A chave nova do aplicativo, ainda sem valer. */
@@ -125,6 +133,45 @@ export const signupApi = {
     api.post<SignupConfirmed>('/auth/signup/link', { token, password }),
 };
 
+/** O convite do link, antes de a pessoa responder. */
+export interface InvitePreview {
+  clinicName: string;
+  inviterName: string;
+  role: ClinicRole;
+  alsoAttends: boolean;
+  name: string;
+  email: string;
+  sentAt: string;
+  expiresAt: string;
+  isExpired: boolean;
+  hasRequestedNew: boolean;
+  /** Já há uma conta com este e-mail. */
+  hasAccount: boolean;
+  /** As versões em vigor dos Termos e da Política. */
+  legalVersionIds: string[];
+}
+
+interface InviteAnswer {
+  token: string;
+  acceptedVersionIds: string[];
+}
+
+/** As rotas do convite, para quem recebeu o link. */
+export const inviteApi = {
+  preview: (token: string) =>
+    api.post<InvitePreview>('/auth/invite/preview', { token }),
+  accept: (input: InviteAnswer & { name: string; password: string }) =>
+    api.post<LoginResponse>('/auth/invite/accept', input),
+  acceptWithAccount: (
+    input: InviteAnswer & { password: string; captchaToken?: string },
+  ) => api.post<LoginResponse>('/auth/invite/accept-with-account', input),
+  acceptWithCode: (input: InviteAnswer & { ticket: string; code: string }) =>
+    api.post<LoginResponse>('/auth/invite/accept-with-code', input),
+  decline: (token: string) => api.post('/auth/invite/decline', { token }),
+  requestNew: (token: string) =>
+    api.post('/auth/invite/request-new', { token }),
+};
+
 /** As rotas de entrada da API. */
 export const authApi = {
   /** `opening`: a página acabou de abrir, e uma versão nova já pede o aceite. */
@@ -150,9 +197,12 @@ export const authApi = {
   /** O acesso do link "não fui eu", para a pessoa reconhecer. */
   previewNotMe: (token: string) =>
     api.post<AccessPreview>('/auth/password/not-me/preview', { token }),
-  /** Encerra tudo, bloqueia a senha e devolve o link para criar outra. */
+  /**
+   * Encerra tudo, bloqueia a senha e devolve o link para criar outra. Sem o
+   * link, só o pedido da troca de e-mail foi cancelado.
+   */
   confirmNotMe: (token: string) =>
-    api.post<{ resetToken: string }>('/auth/password/not-me', { token }),
+    api.post<{ resetToken: string | null }>('/auth/password/not-me', { token }),
   changePassword: (
     currentPassword: string,
     newPassword: string,

@@ -16,6 +16,7 @@ import { CodePage } from '@/pages/entry/code-page';
 import { ConfirmEmailPage } from '@/pages/entry/confirm-email-page';
 import { ForgotPasswordPage } from '@/pages/entry/forgot-password-page';
 import { HomeRedirect } from '@/pages/entry/home-redirect';
+import { InvitePage } from '@/pages/entry/invite-page';
 import { LoginPage } from '@/pages/entry/login-page';
 import { NotMePage } from '@/pages/entry/not-me-page';
 import { ResetPasswordPage } from '@/pages/entry/reset-password-page';
@@ -26,6 +27,7 @@ import { NotificationsPage } from '@/pages/notifications/notifications-page';
 import { ProfilePage } from '@/pages/profile/profile-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { SiteRoute } from '@/pages/site/site-route';
+import { TeamPage } from '@/pages/team/team-page';
 
 /**
  * Uma tela nova entra na lista da área dela (`screens`). A tela que
@@ -66,6 +68,7 @@ const routes: RouteObject[] = [
   { path: ENTRY.forgotPassword, element: <ForgotPasswordPage /> },
   { path: ENTRY.resetPassword, element: <ResetPasswordPage /> },
   { path: ENTRY.notMe, element: <NotMePage /> },
+  { path: ENTRY.invite, element: <InvitePage /> },
   {
     element: <SessionGate />,
     children: [
@@ -80,6 +83,7 @@ const routes: RouteObject[] = [
       internalRoutes(CLINIC_ROOT, false, [
         { path: 'avisos', element: <NotificationsPage /> },
         { path: PROFILE_ROUTE, element: <ProfilePage /> },
+        { path: 'administracao/usuarios', element: <TeamPage /> },
       ]),
       internalRoutes(PLATFORM_ROOT, true, [
         { path: 'meus-avisos', element: <NotificationsPage /> },
