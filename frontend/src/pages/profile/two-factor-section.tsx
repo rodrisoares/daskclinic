@@ -17,6 +17,7 @@ import { errorMessage } from '@/lib/api/api-error';
 import { useSession } from '@/lib/session/session';
 import { authApi } from '@/lib/session/session-api';
 import type { TwoFactorSetup } from '@/lib/session/session-api';
+import { mandatoryText, requiringClinics } from '@/lib/team/two-factor-rules';
 import { cn } from '@/lib/utils';
 import { SectionCard } from './section-card';
 
@@ -80,6 +81,7 @@ export function TwoFactorSection() {
   });
   const { data } = query;
   const isTeam = session?.user.platformRole != null;
+  const requiring = session ? requiringClinics(session) : [];
 
   const show = (next: Dialog) => {
     setDialog(next);
@@ -223,10 +225,22 @@ export function TwoFactorSection() {
               variant="secondary"
               size="md"
               className="px-3 text-error-text"
+              disabled={requiring.length > 0}
               onClick={() => show('disable')}
             >
               Desligar
             </Button>
+          )}
+          {requiring.length > 0 && (
+            <p className="flex basis-full items-start gap-1.5 text-[13px] leading-[1.45] text-nav-text">
+              <Icon
+                name="lock"
+                size={14}
+                strokeWidth={2}
+                className="mt-[3px]"
+              />
+              {mandatoryText(requiring.map(({ name }) => name))}
+            </p>
           )}
         </StatusCard>
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-surface-border px-4 py-3">

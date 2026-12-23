@@ -16,6 +16,9 @@ import {
 } from '@/lib/team/people';
 import type { TeamPerson } from '@/lib/team/people';
 import { actionsOf, lockOf } from '@/lib/team/person-actions';
+import type { TwoFactorRequirement } from '@/lib/team/team-api';
+import { lacksRequired } from '@/lib/team/two-factor-rules';
+import { cn } from '@/lib/utils';
 import { MY_DATA_PATH } from './my-data-path';
 import {
   PersonAvatar,
@@ -40,12 +43,17 @@ const FILTERS: Record<
   },
 };
 
-const twoFactorText = ({ situation, member }: TeamPerson) =>
-  situation !== 'active' || !member
+const twoFactorText = (
+  person: TeamPerson,
+  requirements: TwoFactorRequirement[],
+) =>
+  person.situation !== 'active' || !person.member
     ? '—'
-    : member.twoFactorEnabled
+    : person.member.twoFactorEnabled
       ? 'Ligado'
-      : 'Desligado';
+      : lacksRequired(person, requirements)
+        ? 'Desligado · exigido'
+        : 'Desligado';
 
 /** A linha menor embaixo da situação. */
 function situationDetail(person: TeamPerson, timeZone: string): string {
@@ -67,6 +75,7 @@ export function TeamTable({
   now,
   timeZone,
   running,
+  requirements,
   onAction,
 }: TeamListProps) {
   const [filter, setFilter] = useState<Filter>('all');
@@ -143,16 +152,19 @@ export function TeamTable({
       header: '2FA',
       cell: (person) => (
         <span
-          className={
-            twoFactorText(person) === 'Ligado'
-              ? 'font-medium text-success-text'
-              : 'font-medium text-label'
-          }
+          className={cn(
+            'font-medium',
+            person.situation === 'active' && person.member?.twoFactorEnabled
+              ? 'text-success-text'
+              : lacksRequired(person, requirements)
+                ? 'text-tag-warning-text'
+                : 'text-label',
+          )}
         >
-          {twoFactorText(person)}
+          {twoFactorText(person, requirements)}
         </span>
       ),
-      sortValue: twoFactorText,
+      sortValue: (person) => twoFactorText(person, requirements),
     },
     {
       id: 'actions',

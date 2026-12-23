@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/icon';
 import type { IconName } from '@/components/icon';
+import { StatusTag } from '@/components/ui/status-tag';
 import { cn } from '@/lib/utils';
 
 const TONES = {
@@ -13,6 +14,8 @@ interface EntryHeadingProps {
   icon?: IconName;
   tone?: keyof typeof TONES;
   badge?: string;
+  /** A etiqueta amarela, com o cadeado: algo obrigatório. */
+  required?: string;
   title: string;
   /** Anuncia o título quando a etapa muda na mesma página. */
   announce?: boolean;
@@ -24,6 +27,7 @@ export function EntryHeading({
   icon,
   tone = 'info',
   badge,
+  required,
   title,
   announce,
   children,
@@ -47,6 +51,12 @@ export function EntryHeading({
         <span className="rounded-full bg-tag-info-bg px-2.5 py-[3px] text-xs font-medium text-tag-info-text">
           {badge}
         </span>
+      )}
+      {required && (
+        <StatusTag tone="warning" className="max-w-full whitespace-normal">
+          <Icon name="lock" size={13} strokeWidth={2} />
+          {required}
+        </StatusTag>
       )}
       <h1 className="font-heading text-2xl leading-[1.3] font-semibold">
         {title}

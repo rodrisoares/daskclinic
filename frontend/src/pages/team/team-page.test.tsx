@@ -92,7 +92,7 @@ describe('a lista', () => {
     ).toBeVisible();
     expect(
       screen.getByRole('switch', { name: /Exigir o 2FA: Donos/ }),
-    ).toBeDisabled();
+    ).not.toBeChecked();
     expect(
       within(await card('Carla Souza')).getByText(
         /aguardando confirmação: carla.nova@exemplo.com/,
@@ -564,5 +564,93 @@ describe('as pessoas', () => {
     await user.click(dialog.getByRole('button', { name: 'Deixar de atender' }));
     await waitFor(() => expect(asked).toBeGreaterThan(0));
     expect(calls[0].body).toEqual({ alsoAttends: false });
+  });
+});
+
+describe('exigir o 2FA', () => {
+  const rule = {
+    role: 'RECEPTION' as const,
+    since: new Date().toISOString(),
+    byName: 'Ana Lima',
+  };
+  const toggle = (name: string) =>
+    screen.findByRole('switch', { name: `Exigir o 2FA: ${name}` });
+
+  it('mostra quem é afetado, pede a senha e liga', async () => {
+    answer('post', '/team/two-factor-requirement', () =>
+      teamView({ twoFactorRequirements: [rule] }),
+    );
+    server.use(
+      http.get(apiUrl('/auth/session'), () => HttpResponse.json(SESSIONS.ana)),
+    );
+    const { user } = open();
+    await user.click(await toggle('Recepção'));
+    const dialog = within(
+      await screen.findByRole('dialog', {
+        name: 'Exigir o 2FA para a recepção?',
+      }),
+    );
+    expect(dialog.getByText('Ainda não têm o 2FA (2)')).toBeVisible();
+    expect(
+      dialog.getByText('Convite vencido: configura se aceitar um convite novo'),
+    ).toBeVisible();
+    await user.click(dialog.getByRole('button', { name: 'Continuar' }));
+    expect(calls).toEqual([]);
+
+    await user.click(dialog.getByRole('button', { name: 'Exigir o 2FA' }));
+    expect(
+      await dialog.findByText('Digite a sua senha para confirmar.'),
+    ).toBeVisible();
+    await user.type(
+      dialog.getByLabelText('Sua senha, para confirmar'),
+      'Modelo#2026',
+    );
+    await user.click(dialog.getByRole('button', { name: 'Exigir o 2FA' }));
+    await waitFor(async () => expect(await toggle('Recepção')).toBeChecked());
+    expect(calls).toEqual([
+      {
+        path: '/team/two-factor-requirement',
+        method: 'post',
+        body: { role: 'RECEPTION', required: true, password: 'Modelo#2026' },
+      },
+    ]);
+    expect(
+      within(await card('Lucas Pereira')).getByText('2FA exigido'),
+    ).toBeVisible();
+    expect(
+      screen.getByText('exigido para a recepção; falta 1 pessoa'),
+    ).toBeVisible();
+  });
+
+  it('a senha errada fica na janela, e a chave não muda', async () => {
+    team = teamView({ twoFactorRequirements: [rule] });
+    answer('post', '/team/two-factor-requirement', () =>
+      apiErrorResponse(400, 'INVALID_PASSWORD', 'x'),
+    );
+    const { user } = open();
+    await user.click(await toggle('Recepção'));
+    const dialog = within(
+      await screen.findByRole('dialog', {
+        name: 'Deixar de exigir o 2FA para a recepção?',
+      }),
+    );
+    expect(
+      dialog.getByText(
+        'Lucas Pereira não precisa mais configurar no próximo login.',
+      ),
+    ).toBeVisible();
+    await user.click(dialog.getByRole('button', { name: 'Continuar' }));
+    await user.type(
+      dialog.getByLabelText('Sua senha, para confirmar'),
+      'errada',
+    );
+    await user.click(dialog.getByRole('button', { name: 'Deixar de exigir' }));
+    expect(await dialog.findByText('Senha incorreta.')).toBeVisible();
+    expect(
+      screen.getByRole('switch', {
+        name: 'Exigir o 2FA: Recepção',
+        hidden: true,
+      }),
+    ).toBeChecked();
   });
 });

@@ -19,6 +19,7 @@ export const teamMember = (
   canResetTwoFactor: false,
   tempPassword: null,
   pendingEmail: null,
+  hasOwnershipRequest: false,
   ...changes,
 });
 
@@ -93,6 +94,7 @@ export function teamView(changes: Partial<TeamView> = {}): TeamView {
         newInviteRequestedAt: '2026-12-02T15:00:00.000Z',
       }),
     ],
+    twoFactorRequirements: [],
     ...changes,
   };
 }

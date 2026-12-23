@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { ConfirmIdentityDialog } from '@/components/two-factor/confirm-identity-dialog';
 import { Icon } from '@/components/icon';
+import { Notice } from '@/components/ui/notice';
 import { useNotify } from '@/hooks/use-notify';
 import { seatsText } from '@/lib/plan/plan-prices';
+import { firstNameOf } from '@/lib/session/person';
 import { useSession } from '@/lib/session/session';
 import type { ClinicRole } from '@/lib/session/session-api';
 import {
@@ -17,6 +19,7 @@ import type { TeamPerson } from '@/lib/team/people';
 import type { TeamViewer } from '@/lib/team/person-actions';
 import { teamApi } from '@/lib/team/team-api';
 import type { TeamSeats } from '@/lib/team/team-api';
+import { ROLE_GROUP } from '@/lib/team/two-factor-rules';
 import { useTeamAction } from '@/lib/team/use-team';
 import { ActionDialog } from './action-dialog';
 import { RoleOptions } from './role-options';
@@ -35,6 +38,8 @@ const payLess = ({ isHolder, holderName }: TeamViewer) =>
   isHolder
     ? 'Para pagar menos, diminua a quantidade em Meu plano; vale a partir do ciclo seguinte.'
     : `Para pagar menos, quem é titular${holderName ? `, ${holderName},` : ''} diminui a quantidade em Meu plano; vale a partir do ciclo seguinte.`;
+
+const REQUEST_CANCELED = 'O pedido de titularidade aberto será cancelado.';
 
 export function RoleDialog({
   open,
@@ -58,6 +63,7 @@ export function RoleDialog({
         ...(needsSeat
           ? ['A pessoa ganha agenda e passa a ocupar uma vaga.']
           : []),
+        ...(person.member?.hasOwnershipRequest ? [REQUEST_CANCELED] : []),
         ...(had && !will
           ? [
               'A pessoa perde a agenda. A vaga dela fica livre; a fatura não muda.',
@@ -116,6 +122,7 @@ export function DeactivateDialog({
       title={`Desativar ${person.name}?`}
       effects={[
         'O acesso cai na hora, em todos os aparelhos.',
+        ...(person.member?.hasOwnershipRequest ? [REQUEST_CANCELED] : []),
         ...(person.takesSeat
           ? [
               `A vaga dessa pessoa fica livre na hora. A fatura não muda: a clínica continua com ${seatsText(seats.total)}. ${payLess(viewer)}`,
@@ -222,7 +229,11 @@ export function DisableTwoFactorDialog({
   open,
   onClose,
   person,
-}: Pick<PersonDialogProps, 'open' | 'onClose' | 'person'>) {
+  required,
+}: Pick<PersonDialogProps, 'open' | 'onClose' | 'person'> & {
+  /** A clínica exige o 2FA do papel da pessoa. */
+  required: boolean;
+}) {
   const run = useTeamAction();
   const notify = useNotify();
   return (
@@ -231,15 +242,24 @@ export function DisableTwoFactorDialog({
       onClose={onClose}
       title={`Desligar o 2FA de ${person.name}?`}
       description={
-        <ul className="flex list-disc flex-col gap-1.5 pl-[18px]">
-          <li>
-            Use só quando a pessoa perdeu o celular e os códigos de recuperação.
-            Depois, ela entra só com a senha e pode ligar o 2FA de novo em Meu
-            perfil.
-          </li>
-          <li>{person.name} recebe um aviso de segurança por e-mail.</li>
-          <li>A ação fica na auditoria, com você e o horário.</li>
-        </ul>
+        <div className="flex flex-col gap-3.5">
+          <ul className="flex list-disc flex-col gap-1.5 pl-[18px]">
+            <li>
+              Use só quando a pessoa perdeu o celular e os códigos de
+              recuperação. Depois, ela entra só com a senha e pode ligar o 2FA
+              de novo em Meu perfil.
+            </li>
+            <li>{person.name} recebe um aviso de segurança por e-mail.</li>
+            <li>A ação fica na auditoria, com você e o horário.</li>
+          </ul>
+          {required && (
+            <Notice tone="warning">
+              O 2FA é exigido para {ROLE_GROUP[person.role]}:{' '}
+              {firstNameOf(person.name)} configura de novo no próximo login, com
+              o celular novo.
+            </Notice>
+          )}
+        </div>
       }
       passwordLabel="Sua senha, para confirmar"
       passwordRequired="Digite a sua senha para confirmar."

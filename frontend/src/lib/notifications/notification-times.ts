@@ -62,16 +62,21 @@ const weekdayDate = (day: string, today: string) =>
 const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
-/** Quando um aviso chegou: "há 2 min", "hoje, 07:02" ou "04/12, 16:50". */
-export function sinceText(at: string, now: number, timeZone: string): string {
-  const minutes = Math.floor((now - Date.parse(at)) / MINUTE);
-  if (minutes < 60) return `há ${Math.max(1, minutes)} min`;
+/** "hoje, 07:02", "ontem, 19:10" ou "04/12, 16:50". */
+export function momentText(at: string, now: number, timeZone: string): string {
   const clock = clockTime(at, timeZone);
   const today = dayOf(clockTime(now, timeZone));
   const day = dayOf(clock);
   if (day === today) return `hoje, ${timeOf(clock)}`;
   if (day === addDays(today, -1)) return `ontem, ${timeOf(clock)}`;
   return `${shortDate(day, today)}, ${timeOf(clock)}`;
+}
+
+/** Quando um aviso chegou: "há 2 min", "hoje, 07:02" ou "04/12, 16:50". */
+export function sinceText(at: string, now: number, timeZone: string): string {
+  const minutes = Math.floor((now - Date.parse(at)) / MINUTE);
+  if (minutes < 60) return `há ${Math.max(1, minutes)} min`;
+  return momentText(at, now, timeZone);
 }
 
 /** O título de um dia da lista: "Hoje", "Ontem" ou "Sexta, 04/12". */

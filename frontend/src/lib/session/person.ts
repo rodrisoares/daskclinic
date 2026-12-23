@@ -82,6 +82,20 @@ export const inClinic = (name: string): string =>
 export const ofClinic = (name: string): string =>
   /^cl[ií]nica\b/i.test(name) ? `da ${name}` : `de ${name}`;
 
+/** "pela Clínica Modelo", mas "por Instituto Aurora". */
+export const byClinic = (name: string): string =>
+  /^cl[ií]nica\b/i.test(name) ? `pela ${name}` : `por ${name}`;
+
+/** Começo de frase: "A Clínica Modelo", mas "Instituto Aurora". */
+export const theClinic = (name: string): string =>
+  /^cl[ií]nica\b/i.test(name) ? `A ${name}` : name;
+
+/** "Ana, Bia e Carla". */
+export const joinNames = (names: readonly string[]): string =>
+  names.length < 2
+    ? names.join('')
+    : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
+
 /** A pessoa das telas, a partir do que a API contou. */
 export function toPerson(session: SessionView): Person {
   const { id, name, platformRole } = session.user;

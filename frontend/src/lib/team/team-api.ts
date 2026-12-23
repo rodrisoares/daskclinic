@@ -23,6 +23,15 @@ export interface TeamMember {
   tempPassword: { expiresAt: string | null } | null;
   /** O e-mail novo que espera a pessoa confirmar. */
   pendingEmail: string | null;
+  /** Tem um pedido de titularidade aberto, que cai se sair ou mudar de papel. */
+  hasOwnershipRequest: boolean;
+}
+
+/** Um papel que precisa do 2FA para entrar na clínica. */
+export interface TwoFactorRequirement {
+  role: ClinicRole;
+  since: string;
+  byName: string;
 }
 
 export interface TeamInvite {
@@ -53,6 +62,7 @@ export interface TeamView {
   holderName: string | null;
   members: TeamMember[];
   invites: TeamInvite[];
+  twoFactorRequirements: TwoFactorRequirement[];
 }
 
 export interface NewPerson {
@@ -102,6 +112,13 @@ export const teamApi = {
   reactivate: (id: string) => api.post<TeamView>(`${member(id)}/reactivate`),
   disableTwoFactor: (id: string, password: string) =>
     api.post<TeamView>(`${member(id)}/two-factor/disable`, { password }),
+
+  requireTwoFactor: (role: ClinicRole, required: boolean, password: string) =>
+    api.post<TeamView>('/team/two-factor-requirement', {
+      role,
+      required,
+      password,
+    }),
 
   setAttendance: (alsoAttends: boolean) =>
     api.post<TeamView>('/team/attendance', { alsoAttends }),

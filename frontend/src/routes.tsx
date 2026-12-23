@@ -25,6 +25,7 @@ import { SignupPage } from '@/pages/entry/signup-page';
 import { LegalDocumentPage } from '@/pages/legal/legal-document-page';
 import { NotificationsPage } from '@/pages/notifications/notifications-page';
 import { ProfilePage } from '@/pages/profile/profile-page';
+import { OwnershipPage } from '@/pages/ownership/ownership-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { SiteRoute } from '@/pages/site/site-route';
 import { TeamPage } from '@/pages/team/team-page';
@@ -84,6 +85,7 @@ const routes: RouteObject[] = [
         { path: 'avisos', element: <NotificationsPage /> },
         { path: PROFILE_ROUTE, element: <ProfilePage /> },
         { path: 'administracao/usuarios', element: <TeamPage /> },
+        { path: 'administracao/titularidade', element: <OwnershipPage /> },
       ]),
       internalRoutes(PLATFORM_ROOT, true, [
         { path: 'meus-avisos', element: <NotificationsPage /> },

@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { StepList } from '@/components/ui/step-list';
 
 export type SetupStep = 'qr' | 'code' | 'codes';
 
@@ -26,35 +26,13 @@ export function SetupSteps({
   current: SetupStep;
   variant?: keyof typeof VARIANTS;
 }) {
-  const at = STEPS.indexOf(current);
   const { label, code, className } = VARIANTS[variant];
-  const names = { qr: 'Ler o QR code', code, codes: 'Guardar os códigos' };
   return (
-    <ol aria-label={label} className={cn('flex flex-wrap gap-1.5', className)}>
-      {STEPS.map((id, index) => (
-        <li
-          key={id}
-          aria-current={index === at ? 'step' : undefined}
-          className={cn(
-            'flex items-center gap-2 rounded-full py-[5px] pr-3 pl-[5px] text-[13px]',
-            index === at && 'bg-tag-info-bg font-semibold text-tag-info-text',
-            index < at && 'bg-tag-success-bg text-tag-success-text',
-            index > at && 'bg-tag-neutral-bg text-subtle',
-          )}
-        >
-          <span
-            aria-hidden="true"
-            className={cn(
-              'flex size-[22px] items-center justify-center rounded-full text-xs font-bold',
-              index === at ? 'bg-brand text-brand-foreground' : 'bg-surface',
-            )}
-          >
-            {index + 1}
-          </span>
-          {names[id]}
-          {index < at && <span className="sr-only">, feita</span>}
-        </li>
-      ))}
-    </ol>
+    <StepList
+      label={label}
+      steps={['Ler o QR code', code, 'Guardar os códigos']}
+      current={STEPS.indexOf(current)}
+      className={className}
+    />
   );
 }

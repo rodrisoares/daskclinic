@@ -670,6 +670,30 @@ describe('verificação em duas etapas', () => {
     expect(button('Ativar a verificação')).toBeVisible();
   });
 
+  it('exigida pela clínica, não dá para desligar', async () => {
+    on('get', '/auth/two-factor', json(ON));
+    renderApp(ADDRESS, {
+      session: {
+        ...SESSIONS.fernanda,
+        twoFactorEnabled: true,
+        clinics: [
+          {
+            ...SESSIONS.fernanda.clinics[0],
+            twoFactorRequiredSince: new Date().toISOString(),
+          },
+        ],
+      },
+    });
+    expect(
+      await screen.findByRole('button', { name: 'Desligar' }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText(
+        'A Clínica Modelo exige a verificação em duas etapas. Enquanto exigir, não dá para desligar.',
+      ),
+    ).toBeVisible();
+  });
+
   it('desliga com a senha e o código', async () => {
     on('get', '/auth/two-factor', json(ON), json(OFF));
     on('get', '/auth/session', json(SESSIONS.ana));

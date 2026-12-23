@@ -20,6 +20,8 @@ export interface SessionClinic {
   lastAccessAt: string | null;
   /** Desde quando a pessoa está nela. */
   joinedAt: string;
+  /** Desde quando ela exige o 2FA do papel da pessoa. */
+  twoFactorRequiredSince: string | null;
 }
 
 /** Quem entrou, como a API conta. */
@@ -40,6 +42,8 @@ export interface SessionView {
   twoFactorEnabled: boolean;
   /** O passo que falta antes de usar o sistema. */
   pending: PendingStep | null;
+  /** Falta o 2FA, e a página foi aberta de novo: a API pede a senha. */
+  setupNeedsPassword: boolean;
   tempPassword: { expiresAt: string | null; setByName: string | null } | null;
   clinics: SessionClinic[];
   activeClinicId: string | null;
@@ -213,7 +217,7 @@ export const authApi = {
       newPassword,
       signOutOthers,
     }),
-  /** Fora do primeiro acesso, a API pede a senha. */
+  /** Só logo depois do login a API não pede a senha. */
   startTwoFactor: (password?: string) =>
     api.post<TwoFactorSetup>('/auth/two-factor/setup', { password }),
   enableTwoFactor: (code: string) =>

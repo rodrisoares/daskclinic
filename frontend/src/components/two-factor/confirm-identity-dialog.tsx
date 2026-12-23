@@ -8,7 +8,7 @@ import { PasswordField } from '@/components/form/text-fields';
 import { Button } from '@/components/ui/button';
 import { Modal, ModalCancel } from '@/components/ui/modal';
 import { ApiError } from '@/lib/api/api-error';
-import { setFormApiError } from '@/lib/forms/set-form-api-error';
+import { setPasswordError } from '@/lib/forms/set-password-error';
 import { useZodForm } from '@/lib/forms/use-zod-form';
 import {
   APP_CODE_INCOMPLETE,
@@ -105,13 +105,7 @@ export function ConfirmIdentityDialog({
             await onConfirm(identity);
           } catch (error) {
             const reason = error instanceof ApiError ? error.code : '';
-            if (reason === 'INVALID_PASSWORD') {
-              form.setError(
-                'password',
-                { type: 'api', message: 'Senha incorreta.' },
-                { shouldFocus: true },
-              );
-            } else if (withCode && reason === 'TWO_FACTOR_CODE_INVALID') {
+            if (withCode && reason === 'TWO_FACTOR_CODE_INVALID') {
               form.setError(
                 'code',
                 {
@@ -123,7 +117,7 @@ export function ConfirmIdentityDialog({
                 },
                 { shouldFocus: true },
               );
-            } else setFormApiError(form, error);
+            } else setPasswordError(form, error);
           }
         }}
       >

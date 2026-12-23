@@ -13,7 +13,12 @@ import type { ClinicRole } from '@/lib/session/session-api';
 import { lastAccessText, ROLE_IN_TEXT, shortDay } from '@/lib/team/people';
 import type { TeamPerson } from '@/lib/team/people';
 import type { TeamViewer } from '@/lib/team/person-actions';
-import type { TeamSeats } from '@/lib/team/team-api';
+import type { TeamSeats, TwoFactorRequirement } from '@/lib/team/team-api';
+import {
+  requiredSummary,
+  requirementOf,
+  sinceBy,
+} from '@/lib/team/two-factor-rules';
 import { cn } from '@/lib/utils';
 import { PersonAvatar, PersonName } from './person-view';
 
@@ -82,10 +87,12 @@ const plural = (count: number, one: string, many: string) =>
 export function TeamSummary({
   seats,
   people,
+  requirements = [],
   viewer,
 }: {
   seats?: TeamSeats;
   people?: TeamPerson[];
+  requirements?: TwoFactorRequirement[];
   viewer: TeamViewer;
 }) {
   const count = (has: (person: TeamPerson) => boolean) =>
@@ -117,7 +124,7 @@ export function TeamSummary({
       value:
         people &&
         `${count(({ situation, member }) => situation === 'active' && member?.twoFactorEnabled === true)} de ${active}`,
-      detail: people && 'opcional; recomendado para donos',
+      detail: people && requiredSummary(people, requirements),
     },
   ];
   return (
@@ -213,22 +220,25 @@ const REQUIRED_ROLES: { role: ClinicRole; label: string }[] = [
   { role: 'RECEPTION', label: 'Recepção' },
 ];
 
-/** Exigir o 2FA por papel. As chaves ainda não ligam. */
+/** Exigir o 2FA por papel. A chave abre a janela que confirma. */
 export function RequireTwoFactor({
   people,
   now,
   timeZone,
+  requirements,
+  onChange,
 }: {
   people: TeamPerson[];
   now: number;
   timeZone: string;
+  requirements: TwoFactorRequirement[];
+  onChange: (role: ClinicRole) => void;
 }) {
   const active = people.filter(({ situation }) => situation === 'active');
   return (
     <Panel
       icon="shieldCheck"
       title="Exigir a verificação em duas etapas (2FA)"
-      tag={<StatusTag className="px-2 py-0.5">Em breve</StatusTag>}
       description="Escolha os papéis que precisam do 2FA para entrar. Por padrão, nenhum. Qualquer dono liga e desliga, com a própria senha, e a mudança vai para a auditoria."
       aside={
         <SoonLink className="self-center text-[13px] font-medium max-md:py-1.5">
@@ -240,20 +250,28 @@ export function RequireTwoFactor({
         {REQUIRED_ROLES.map(({ role, label }) => {
           const all = active.filter((person) => person.role === role);
           const missing = all.filter(({ member }) => !member?.twoFactorEnabled);
+          const rule = requirementOf(requirements, role);
           return (
             <li
               key={role}
-              className="flex min-w-0 flex-col gap-3 rounded-[14px] border border-surface-border p-4"
+              className={cn(
+                'flex min-w-0 flex-col gap-3 rounded-[14px] border p-4',
+                rule
+                  ? 'border-success-soft-border bg-success-soft'
+                  : 'border-surface-border',
+              )}
             >
               <div className="flex items-start gap-3">
                 <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
                   <h3 className="text-base font-semibold">{label}</h3>
-                  <StatusTag>Não exigido</StatusTag>
+                  <StatusTag tone={rule ? 'success' : 'neutral'}>
+                    {rule ? 'Exigido' : 'Não exigido'}
+                  </StatusTag>
                 </div>
                 <Switch
-                  on={false}
-                  disabled
-                  aria-label={`Exigir o 2FA: ${label} (em breve)`}
+                  on={rule !== undefined}
+                  aria-label={`Exigir o 2FA: ${label}`}
+                  onClick={() => onChange(role)}
                 />
               </div>
               <p className="flex flex-col gap-0.5">
@@ -263,12 +281,19 @@ export function RequireTwoFactor({
                   </strong>
                   <span className="text-[13px] text-subtle">com 2FA</span>
                 </span>
-                <span className="text-xs leading-[1.4] text-subtle">
-                  Não exigido: o 2FA é opcional
+                <span
+                  className={cn(
+                    'text-xs leading-[1.4]',
+                    rule ? 'text-success-text' : 'text-subtle',
+                  )}
+                >
+                  {rule
+                    ? sinceBy(rule, now, timeZone)
+                    : 'Não exigido: o 2FA é opcional'}
                 </span>
               </p>
               {missing.length > 0 && (
-                <div className="flex flex-col gap-1.5">
+                <div className="mt-auto flex flex-col gap-1.5">
                   <span className="text-xs font-semibold tracking-[.04em] text-subtle uppercase">
                     Sem 2FA
                   </span>
@@ -276,32 +301,44 @@ export function RequireTwoFactor({
                     {missing.map((person) => (
                       <li
                         key={person.id}
-                        className="flex items-center gap-2 rounded-lg border border-surface-border px-2.5 py-2"
+                        className={cn(
+                          'flex flex-wrap items-center gap-2 rounded-lg border px-2.5 py-2',
+                          rule
+                            ? 'border-warning-soft-border bg-warning-soft'
+                            : 'border-surface-border',
+                        )}
                       >
                         <PersonAvatar
                           person={person}
                           className="size-7 text-[11px]"
                         />
-                        <span className="flex min-w-0 flex-1 flex-col gap-px">
+                        <span className="flex min-w-0 flex-1 basis-28 flex-col gap-px">
                           <span className="text-sm font-semibold wrap-anywhere">
                             <PersonName person={person} />
                           </span>
-                          {person.member && (
-                            <span className="text-xs leading-[1.35] text-subtle">
-                              {person.member.lastAccess &&
-                              !person.member.tempPassword
-                                ? `Último acesso: ${lastAccessText(person.member, now, timeZone).split(' · ')[0].toLowerCase()}`
-                                : 'Ainda não entrou'}
+                          {rule ? (
+                            <span className="text-xs leading-[1.35] text-warning-soft-text">
+                              Configura no próximo login
                             </span>
+                          ) : (
+                            person.member && (
+                              <span className="text-xs leading-[1.35] text-subtle">
+                                {person.member.lastAccess &&
+                                !person.member.tempPassword
+                                  ? `Último acesso: ${lastAccessText(person.member, now, timeZone).split(' · ')[0].toLowerCase()}`
+                                  : 'Ainda não entrou'}
+                              </span>
+                            )
                           )}
                         </span>
+                        {rule && <StatusTag tone="warning">Exigido</StatusTag>}
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
               {missing.length === 0 && all.length > 0 && (
-                <p className="flex items-center gap-1.5 text-[13px] text-success-text">
+                <p className="mt-auto flex items-center gap-1.5 text-[13px] text-success-text">
                   <Icon name="check" size={16} strokeWidth={2} />
                   Todos têm o 2FA.
                 </p>

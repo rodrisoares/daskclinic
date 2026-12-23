@@ -15,6 +15,7 @@ import { RecoveryCodes } from '@/components/two-factor/recovery-codes';
 import { SetupSteps } from '@/components/two-factor/setup-steps';
 import type { SetupStep } from '@/components/two-factor/setup-steps';
 import { Button } from '@/components/ui/button';
+import { StepList } from '@/components/ui/step-list';
 import { useNotify } from '@/hooks/use-notify';
 import { checkConfirmation, newPasswordFields } from '@/lib/forms/new-password';
 import { useZodForm } from '@/lib/forms/use-zod-form';
@@ -144,7 +145,19 @@ export function EntrySection() {
           title="Âmbar, para o que parou"
         />
         <EntryHeading badge="Primeiro acesso" title="Com um selo" />
+        <EntryHeading
+          icon="shieldCheck"
+          required="Exigido pela Clínica Modelo"
+          title="Com a etiqueta de obrigatório"
+        />
         <EntryNote>Uma explicação, na caixa cinza.</EntryNote>
+        <Example title="Etapas em sequência">
+          <StepList
+            label="Etapas de exemplo"
+            steps={['Feita', 'Atual', 'Depois']}
+            current={1}
+          />
+        </Example>
         <Example title="Quadrado da clínica">
           <ClinicBadge clinic={{ initials: 'CM', color: 'azul' }} />
           <ClinicBadge clinic={{ initials: 'MJ', color: 'verde' }} />

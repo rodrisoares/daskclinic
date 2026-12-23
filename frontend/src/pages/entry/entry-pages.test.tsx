@@ -627,3 +627,73 @@ describe('verificação obrigatória da equipe', () => {
     await waitFor(() => expect(path()).toBe('/entrar'));
   });
 });
+
+describe('2FA exigido pela clínica', () => {
+  const required = { twoFactorRequiredSince: new Date().toISOString() };
+  const pending: SessionView = {
+    ...SESSIONS.fernanda,
+    pending: 'SETUP_TWO_FACTOR',
+    clinics: [{ ...SESSIONS.fernanda.clinics[0], ...required }],
+  };
+  const setup = () =>
+    HttpResponse.json({
+      secret: 'ABCD EFGH',
+      qrCodeDataUrl: 'data:image/png;base64,',
+    });
+
+  it('conta quem exige, desde quando e quem desliga', async () => {
+    onPost('/auth/two-factor/setup', setup);
+    renderApp('/entrar', { session: pending });
+    expect(
+      await screen.findByRole('heading', { name: 'A clínica exige o 2FA' }),
+    ).toBeVisible();
+    expect(screen.getByText('Exigido pela Clínica Modelo')).toBeVisible();
+    expect(
+      screen.getByText(/^Desde hoje, .*, a Clínica Modelo pede .* recepção\./),
+    ).toBeVisible();
+    expect(screen.getByText(/Um dono ou uma dona da clínica/)).toBeVisible();
+  });
+
+  it('exigido por duas clínicas, diz as duas; de donos, só o suporte', async () => {
+    onPost('/auth/two-factor/setup', setup);
+    renderApp('/entrar', {
+      session: {
+        ...SESSIONS.ana,
+        pending: 'SETUP_TWO_FACTOR',
+        clinics: SESSIONS.ana.clinics.map((clinic) => ({
+          ...clinic,
+          ...required,
+        })),
+      },
+    });
+    expect(
+      await screen.findByText(
+        'Exigido por Clínica Modelo e Clínica Modelo Jardins',
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/Só o suporte desliga o 2FA de donos/),
+    ).toBeVisible();
+  });
+
+  it('ao reabrir a página, pede a senha antes do QR code', async () => {
+    const setups = onPost(
+      '/auth/two-factor/setup',
+      apiErrorResponse(400, 'INVALID_PASSWORD', 'x'),
+      setup(),
+    );
+    const { user } = renderApp('/entrar', {
+      session: { ...pending, setupNeedsPassword: true },
+    });
+    const field = await screen.findByLabelText('Sua senha, para confirmar');
+    expect(setups).toHaveLength(0);
+    await user.type(field, 'errada');
+    await user.click(button('Continuar'));
+    expect(await screen.findByText('Senha incorreta.')).toBeVisible();
+    await user.click(button('Continuar'));
+    expect(
+      await screen.findByRole('button', { name: 'Já li o QR code' }),
+    ).toBeVisible();
+    expect(setups).toHaveLength(2);
+  });
+});

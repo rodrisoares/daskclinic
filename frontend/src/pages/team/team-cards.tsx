@@ -18,6 +18,8 @@ import type {
   PersonActionId,
   TeamViewer,
 } from '@/lib/team/person-actions';
+import type { TwoFactorRequirement } from '@/lib/team/team-api';
+import { lacksRequired, requirementOf } from '@/lib/team/two-factor-rules';
 import { MY_DATA_PATH } from './my-data-path';
 import {
   PersonAvatar,
@@ -34,6 +36,7 @@ export interface TeamListProps {
   timeZone: string;
   /** A ação em andamento, como "resend:id". */
   running: string | null;
+  requirements: TwoFactorRequirement[];
   onAction: (action: PersonActionId, person: TeamPerson) => void;
 }
 
@@ -57,10 +60,13 @@ const GROUPS = [
 
 /** As linhas de dados do cartão. */
 function factsOf(
-  { member, invite, situation }: TeamPerson,
+  person: TeamPerson,
   now: number,
   timeZone: string,
+  requirements: TwoFactorRequirement[],
 ): [string, string][] {
+  const { member, invite, situation, role } = person;
+  const required = requirementOf(requirements, role) !== undefined;
   if (invite) {
     const { newInviteRequestedAt: asked } = invite;
     return [
@@ -79,7 +85,12 @@ function factsOf(
         ['Situação', deactivatedText(member, timeZone)],
       ]
     : [
-        ['2FA', member.twoFactorEnabled ? 'Ligado' : 'Desligado'],
+        [
+          '2FA',
+          member.twoFactorEnabled
+            ? `Ligado${required ? ' · exigido' : ''}`
+            : `Desligado${required ? ' · configura no próximo login' : ''}`,
+        ],
         ['Último acesso', lastAccessText(member, now, timeZone)],
       ];
 }
@@ -131,7 +142,7 @@ function PersonCard({
   'people'
 >) {
   const id = useId();
-  const { viewer, now, timeZone, running, onAction } = props;
+  const { viewer, now, timeZone, running, requirements, onAction } = props;
   const { situation, takesSeat, invite, member } = person;
   const isMe = member?.isMe ?? false;
   const lock = lockOf(person, viewer);
@@ -166,9 +177,12 @@ function PersonCard({
             </StatusTag>
           </>
         )}
+        {lacksRequired(person, requirements) && (
+          <StatusTag tone="warning">2FA exigido</StatusTag>
+        )}
       </div>
       <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-2.5 gap-y-1 text-[13px] leading-[1.4]">
-        {factsOf(person, now, timeZone).map(([label, value]) => (
+        {factsOf(person, now, timeZone, requirements).map(([label, value]) => (
           <div key={label} className="contents">
             <dt className="text-subtle">{label}</dt>
             <dd className="wrap-anywhere">{value}</dd>

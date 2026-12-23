@@ -11,12 +11,13 @@ import { useSavePreference } from '@/lib/account/use-save-preference';
 import { ApiError, errorMessage } from '@/lib/api/api-error';
 import { PLATFORM_TIME_ZONE } from '@/lib/notifications/notification-times';
 import { useSession } from '@/lib/session/session';
-import type { ListView } from '@/lib/session/session-api';
+import type { ClinicRole, ListView } from '@/lib/session/session-api';
 import { attends, dateText, freeSeats, peopleOf } from '@/lib/team/people';
 import type { TeamPerson } from '@/lib/team/people';
 import type { PersonActionId, TeamViewer } from '@/lib/team/person-actions';
 import { teamApi } from '@/lib/team/team-api';
 import type { TeamView } from '@/lib/team/team-api';
+import { requirementOf } from '@/lib/team/two-factor-rules';
 import { useTeam, useTeamAction } from '@/lib/team/use-team';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { AddPersonDialog } from './add-person-dialog';
@@ -29,6 +30,7 @@ import {
   ReactivateDialog,
   RoleDialog,
 } from './person-dialogs';
+import { RequireTwoFactorDialog } from './require-two-factor-dialog';
 import { TeamCards } from './team-cards';
 import {
   AttendancePanel,
@@ -84,6 +86,12 @@ function Team({ team, viewer }: { team: TeamView; viewer: TeamViewer }) {
   const [isOpen, setIsOpen] = useState(false);
   const [running, setRunning] = useState<string | null>(null);
   const [chosenView, setChosenView] = useState<ListView | null>(null);
+  const [ruleDialog, setRuleDialog] = useState<{
+    role: ClinicRole;
+    turningOn: boolean;
+    open: boolean;
+    round: number;
+  } | null>(null);
   const saveView = useSavePreference('teamView', () => setChosenView(null));
   const view = chosenView ?? session?.user.teamView ?? 'CARDS';
 
@@ -160,7 +168,11 @@ function Team({ team, viewer }: { team: TeamView; viewer: TeamViewer }) {
   };
 
   const attendance = () => me && openDialog('attendance', me);
-  const list = { people, viewer, now, timeZone, running, onAction: act };
+  const requirements = team.twoFactorRequirements;
+  const list = {
+    ...{ people, viewer, now, timeZone, running, requirements },
+    onAction: act,
+  };
   const shared = dialog && {
     open: isOpen,
     onClose: () => setIsOpen(false),
@@ -175,7 +187,17 @@ function Team({ team, viewer }: { team: TeamView; viewer: TeamViewer }) {
         {...{ people, viewer, timeZone, running }}
         onSend={(person) => act('new-invite', person)}
       />
-      <RequireTwoFactor {...{ people, now, timeZone }} />
+      <RequireTwoFactor
+        {...{ people, now, timeZone, requirements }}
+        onChange={(role) =>
+          setRuleDialog((before) => ({
+            role,
+            turningOn: !requirementOf(requirements, role),
+            open: true,
+            round: (before?.round ?? 0) + 1,
+          }))
+        }
+      />
       <div className="flex flex-wrap items-center gap-3">
         <p className="min-w-0 flex-1 basis-72 text-sm leading-[1.45] text-label">
           {viewer.isHolder
@@ -240,9 +262,23 @@ function Team({ team, viewer }: { team: TeamView; viewer: TeamViewer }) {
           viewer={viewer}
         />
       )}
+      {ruleDialog && (
+        <RequireTwoFactorDialog
+          key={`2fa-${ruleDialog.round}`}
+          {...{ role: ruleDialog.role, turningOn: ruleDialog.turningOn }}
+          open={ruleDialog.open}
+          onClose={() =>
+            setRuleDialog((before) => before && { ...before, open: false })
+          }
+          people={people}
+        />
+      )}
       {dialog && shared && (
         <PersonDialog
           key={dialog.round}
+          required={
+            requirementOf(requirements, dialog.person.role) !== undefined
+          }
           kind={dialog.kind}
           timeZone={timeZone}
           {...shared}
@@ -255,14 +291,21 @@ function Team({ team, viewer }: { team: TeamView; viewer: TeamViewer }) {
 function PersonDialog({
   kind,
   timeZone,
+  required,
   ...props
-}: Parameters<typeof RoleDialog>[0] & { kind: DialogKind; timeZone: string }) {
+}: Parameters<typeof RoleDialog>[0] & {
+  kind: DialogKind;
+  timeZone: string;
+  required: boolean;
+}) {
   if (kind === 'edit')
     return <EditPersonDialog {...props} timeZone={timeZone} />;
   if (kind === 'role') return <RoleDialog {...props} />;
   if (kind === 'deactivate') return <DeactivateDialog {...props} />;
   if (kind === 'reactivate') return <ReactivateDialog {...props} />;
-  if (kind === 'two-factor') return <DisableTwoFactorDialog {...props} />;
+  if (kind === 'two-factor') {
+    return <DisableTwoFactorDialog {...props} required={required} />;
+  }
   if (kind === 'temp-password') return <TempPasswordDialog {...props} />;
   if (kind === 'attendance') return <AttendanceDialog {...props} />;
   if (kind === 'new-invite') {
@@ -314,6 +357,7 @@ function OwnerTeamPage({ isHolder }: { isHolder: boolean }) {
           <TeamSummary
             seats={data?.seats}
             people={data && peopleOf(data)}
+            requirements={data?.twoFactorRequirements}
             viewer={viewer}
           />
           {data ? <Team team={data} viewer={viewer} /> : <Loading />}
