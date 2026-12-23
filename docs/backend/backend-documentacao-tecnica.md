@@ -446,6 +446,9 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `GET /auth/two-factor`, `POST /setup`, `/enable`, `/disable` e `/recovery-codes` | o 2FA. Desligar e gerar códigos pedem a senha e um código |
 | `GET /legal/documents/:slug` | o texto em vigor de um documento, sem login: `terms-of-use`, `privacy-policy` ou `data-processing-agreement` |
 | `GET /legal/pending` e `POST /legal/acceptances` | o que falta aceitar, e o aceite de uma versão |
+| `GET` e `POST /auth/signup` | o que o cadastro mostra (preços, versões dos documentos e se pede o captcha); começa um cadastro e devolve o comprovante (`ticket`) |
+| `POST /auth/signup/status`, `/resend` e `/confirm` | pelo comprovante: como está o cadastro, outro código e a confirmação, que cria a clínica e entra |
+| `POST /auth/signup/link/preview` e `/link` | pelo link do e-mail: de quem é o cadastro, e a confirmação com a senha dele |
 | `POST /webhooks/resend` | os avisos de entrega, com a assinatura conferida |
 
 ### O que as telas recebem
@@ -469,6 +472,20 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 - **Última pendência:** o `ACCEPT_LEGAL` vem depois da senha, do 2FA e da escolha da clínica. Até o aceite, as outras rotas respondem `LEGAL_ACCEPTANCE_REQUIRED` (403), e o banco nega os dados da clínica.
 - **Só a versão em vigor é aceita.** Se ela mudou enquanto a pessoa lia, a resposta é `LEGAL_VERSION_OUTDATED` (409). Aceitar de novo o que já foi aceito não grava nada.
 - **Histórico:** o `pending` traz, de cada documento, a versão que ela substitui e as que a pessoa já aceitou.
+
+### Cadastro da clínica (`modules/auth/signup/`)
+
+- **Nada nasce antes da confirmação:** o cadastro fica no `PendingSignup`. Ao confirmar, uma transação só cria a conta, a clínica, o vínculo de titular, a assinatura em teste e os três aceites, e apaga a linha.
+- **Código e link:** o código de 6 números vale 15 minutos, com 5 tentativas. O link vale 24 horas e pede a senha do cadastro: sem ela, quem usasse o e-mail de outra pessoa ficaria com a conta quando ela clicasse.
+- **E-mail que já tem conta:** as respostas são iguais em tudo (`emailTaken`), e o e-mail avisa que a conta existe.
+- **Dois cadastros do mesmo e-mail:** cada um tem o seu código e o seu link. O primeiro confirmado vale, e os outros deixam de valer. Uma trava do banco pelo e-mail faz um esperar o outro.
+- **Fim do teste:** 23:59 do 7º dia depois do cadastro, no fuso da clínica (`trialEnd()`).
+- **Endereço da clínica (`slug`):** sai do nome, com número se repetir. Os endereços das telas do sistema são reservados (`clinic-slug.ts`): uma tela pública nova entra nessa lista.
+- **Limpeza:** cada cadastro novo apaga os que passaram das 24 horas.
+- **E-mail temporário:** recusado com `EMAIL_DISPOSABLE`, pela lista de `disposable-domains.data.ts`.
+- **Limites:** 4 envios por hora por e-mail (o primeiro e 3 reenvios), somando todos os cadastros dele, com 60 segundos entre os reenvios; captcha a partir do 3º cadastro da mesma rede em 1 hora; por IP, por minuto, 10 cadastros, 10 senhas do link e 30 códigos.
+- **Preços:** `PricesService.current()` traz a tabela que vale agora para uma clínica nova.
+- **Peças divididas com a troca de e-mail:** `email-code.ts` (o código), `send-limiter.ts` (os envios) e `email-in-use.ts` (o e-mail que já tem dono).
 
 ### Limites do login
 
@@ -503,6 +520,7 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `account.*` | senha trocada ou redefinida; 2FA ligado ou desligado; códigos de recuperação renovados ou usados; nome ou celular mudado (`details.fields`, sem os valores); e-mail trocado (`email_changed`) ou devolvido pelo "não fui eu" (`email_restored`) | em todas |
 
 - **`legal.accepted`:** o aceite de um documento, com o tipo e a versão nos detalhes. Vai só para a clínica aberta.
+- **`clinic.created`:** a clínica criada pelo cadastro, com as vagas e o fim do teste. Vai para a clínica e para a plataforma.
 - **Não são registrados:** o "Sair", o pedido do link de senha e menos de 5 senhas erradas sem entrada.
 - **O bloqueio é gravado depois da resposta:** a demora diria a quem tenta que a conta existe. Uma falha nele vai para o log, e o bloqueio continua valendo.
 
@@ -549,7 +567,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
 
 ### Dados de exemplo (`npm run seed`)
 
-O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas, descritas no guia de instalação, os documentos com os aceites e os avisos do sino. Cada funcionalidade nova acrescenta a sua parte.
+O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas, descritas no guia de instalação, as assinaturas, com a tabela de preços, os documentos com os aceites e os avisos do sino. Cada funcionalidade nova acrescenta a sua parte.
 
 - **Travas:** só grava num banco da própria máquina (também olha o `?host=` da URL), recusa `NODE_ENV=production` e recusa um banco com migration faltando.
 - **Tudo ou nada:** as partes rodam em ordem, numa transação só. Se uma falha, nada fica gravado, e a mensagem diz qual foi. Dois seeds ao mesmo tempo esperam um pelo outro.
@@ -565,9 +583,10 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 845 testes em 66 arquivos.
+- **Hoje:** 899 testes em 70 arquivos.
   - `modules/auth/*.spec.ts` e `modules/auth/two-factor/*.spec.ts`: o login inteiro pela API, com um banco falso em memória (`src/test/auth/`).
   - `modules/auth/account/*.spec.ts`: os dados pessoais, o tema e a troca de e-mail, com o que muda em outra aba no meio do pedido.
+  - `modules/auth/signup/*.spec.ts`: o cadastro inteiro pela API, os limites, o e-mail que já tem conta e as regras do endereço e do fim do teste. O `signup.int-spec.ts` confere no banco duas confirmações ao mesmo tempo.
   - `modules/auth/access.guard.spec.ts`: quem entra em cada tipo de rota, e a conferência de que toda rota diz quem entra.
   - `modules/permissions/permissions.spec.ts`: a matriz, comparada com a especificação.
   - `modules/email/email.spec.ts`: o conteúdo, o envio, os bloqueios e a assinatura dos avisos.
@@ -620,7 +639,7 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 165 testes em 18 arquivos.
+- **Hoje:** 171 testes em 19 arquivos.
   - `modules/auth/auth.int-spec.ts`: o login no banco, com o papel da API: a sessão inteira, renovações e códigos do 2FA ao mesmo tempo, o link de senha, o isolamento das contas e as regras das tabelas.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.
   - `database/app-role.int-spec.ts`: os comandos do `db:role` rodados de verdade para um papel provisório, numa transação que volta atrás. Inclui a senha em SCRAM e o banco de teste fechado para PUBLIC.

@@ -64,6 +64,7 @@ frontend/
 │   │   ├── legal/           # os documentos: nomes, endereços, datas e pedidos
 │   │   ├── navigation/      # o menu de cada perfil e as seções do Meu perfil
 │   │   ├── notifications/   # os avisos: pedidos, datas, tipos, ações e tempo real
+│   │   ├── plan/            # os preços por quantidade de vagas e ciclo
 │   │   ├── session/         # a sessão da API: quem está usando e em qual clínica
 │   │   ├── theme/           # o tema
 │   │   ├── storage.ts       # localStorage que não derruba a tela
@@ -110,6 +111,9 @@ frontend/
 | Endereço | Tela |
 |---|---|
 | `/entrar` | o login e o aviso de bloqueio |
+| `/cadastro` | o cadastro da clínica, com as vagas e o preço nos três ciclos |
+| `/confirmar-email` | o código do cadastro. Sem um cadastro nesta aba, volta ao `/cadastro` |
+| `/confirmar-email#token=...` | o link do e-mail, que pede a senha do cadastro |
 | `/verificacao` | o código do 2FA. O vale fica no estado da navegação; sem ele, volta ao login |
 | `/esqueci-a-senha` e `/redefinir-senha#token=...` | pedir o link e criar a senha nova. Abrem sem esperar a sessão |
 | `/nao-fui-eu#token=...` | o link dos e-mails de aparelho novo e de troca do e-mail de acesso. Só o botão age, porque um antivírus também abre os links |
@@ -121,6 +125,9 @@ frontend/
 
 - **`useSession()`** (`lib/session/`) traz o `status`, a sessão da API, a pessoa, a clínica e o `destination`: o passo que falta, a tela de antes ou o Início. A raiz e as telas de entrada só mandam para ele. Nas telas de dentro, `usePerson()`.
 - **A conta mudou aqui:** `refreshed(sessão)`, quando a API devolve a sessão inteira (nome, e-mail), que avisa as outras abas; `patchUser({ ... })`, para uma preferência já gravada.
+- **Cadastro:** o comprovante fica no `sessionStorage`, então o F5 continua na confirmação só naquela aba. O que foi digitado fica na memória (`signup-memory.ts`), sem a senha nem o aceite, para o "Corrija aqui".
+  - Os preços vêm da API, e as contas dos ciclos estão em `lib/plan/plan-prices.ts`. Com a API fora, o quadro some, sem aviso, e a tela tenta de novo a cada 10 segundos. O erro só aparece depois do clique no botão, como no login. No carregando, o quadro já tem a altura final, para o que está embaixo não fugir do toque.
+  - O painel azul (`SignupPromo`) tem as próprias cores (`--promo-*`), iguais nos dois temas. Abaixo de 1024 px, fica só o alto dele.
 - **Aceite dos documentos:** a página diz à API que abriu (`opening=1`) só na primeira leitura da sessão, e nunca nas páginas dos textos. As leituras seguintes não pedem aceite novo a quem já está dentro.
   - Depois de cada aceite a lista é buscada de novo. Vazia, o `legalAccepted()` lê a sessão e avisa as outras abas.
   - Link para um texto: `LegalLink`, que abre em outra aba.
@@ -154,7 +161,8 @@ frontend/
   - toda coluna de dado precisa do `sortValue`, e o TypeScript recusa sem ele. As de botões usam `kind: 'actions'`, `'detail'` ou `'choose'`, e o título vem pronto.
   - abaixo de 768 px de tela, ou de `minWidth` (640) de largura própria, vira cartões. A primeira coluna de dado é o título do cartão, e um dado vazio não aparece nele.
   - lista que vem da API em partes: passar `sort` e `onSortChange`, e a API ordena. Tabela de ordem fixa: `fixedOrder`.
-- **Campos:** `TextField` (também e-mail, data e hora), `TextareaField`, `PasswordField`, `MaskedField`, `MoneyField`, `SelectField`, `RadioField`, `CheckboxField` e `SwitchField`.
+- **Campos:** `TextField` (também e-mail, data e hora), `TextareaField`, `PasswordField`, `MaskedField`, `MoneyField`, `SelectField`, `RadioField`, `CheckboxField`, `SwitchField` e `NumberStepperField` (uma quantidade, com menos e mais).
+- **Erro do formulário todo:** aparece em cima, e o `Form` rola até ele quando está fora da vista.
   - As regras prontas estão em `lib/forms/schemas.ts`. O campo guarda o texto com máscara, e o que chega ao `onSubmit` já sai limpo: CPF só com números, data em "aaaa-mm-dd", dinheiro em centavos e vazio como `null`.
   - O CNPJ aceita letras nas 12 primeiras posições, como nos emitidos desde julho de 2026.
 - **"Cancelar" da janela:** usar o `ModalCancel`, com o mesmo `busy`. Um botão comum que chama o `onClose` fecharia sem perguntar.
@@ -267,7 +275,7 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 647 testes em 37 arquivos.
+- **Hoje:** 674 testes em 39 arquivos.
   - `pages/profile/profile-page.test.tsx`: as seções de cada papel, o celular, os dados, a troca do e-mail, a senha, o 2FA, as sessões e o tema.
   - `lib/account/*.test.ts(x)`: o tema da conta, com a falha e os cliques seguidos, e os textos dos aparelhos.
   - `lib/session/*.test.ts(x)`: a abertura, a sessão que termina, as duas abas, os papéis e as cores.

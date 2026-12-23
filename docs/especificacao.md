@@ -192,11 +192,24 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - O dono informa nome, e-mail, senha e nome da clínica.
   - Escolhe a quantidade de vagas (padrão 1) e vê o preço no mensal, no semestral e no anual, pela tabela que vale para clínicas novas naquele dia (RN-PLT-12). O ciclo fica para "Meu plano", até a 1ª fatura (padrão mensal). Quem vem do simulador do site chega com a quantidade já preenchida (RF-SITE-03).
   - Confirma o e-mail por código ou por link. O código vale 15 minutos, com 5 tentativas; o link vale 24 horas. O reenvio espera 60 segundos, com no máximo 3 por hora.
+  - O link pede a senha do cadastro, para ninguém criar uma conta com o e-mail de outra pessoa (decidido em 22/12/2026).
   - A clínica é criada já em teste grátis.
   - O Turnstile aparece a partir do 3º cadastro feito da mesma rede em 1 hora.
   - Campo opcional "Tenho um cupom" (RF-ADM-11), que também aceita o código de indicação (RF-PLT-20). Quem chega pelo link de indicação já vem com o código preenchido.
   - Aceite obrigatório dos Termos de uso, da Política de privacidade e do Contrato de tratamento de dados (RF-PLT-19).
   - Se o e-mail já tiver conta, a tela segue igual para "confirmar e-mail", e o e-mail enviado diz que a conta já existe, com os links para entrar e para redefinir a senha. O cadastro nunca revela quais e-mails têm conta.
+  - Decidido em 22/12/2026:
+    - depois de confirmar, aparece "E-mail confirmado", com o fim do teste e "Ir para o Início". O passo a passo (RF-PLT-03) entra ali quando existir;
+    - com dois cadastros do mesmo e-mail, cada um tem o próprio código e link. O primeiro confirmado vale, e os outros acabam. O limite de envios soma todos;
+    - "Corrija aqui" volta com tudo preenchido, menos a senha e o aceite. O F5 na confirmação continua na tela, só naquela aba;
+    - o cadastro não confirmado é apagado depois de 24 horas;
+    - um e-mail temporário (descartável) é recusado;
+    - o endereço da clínica sai do nome, com um número se já existir. Os nomes das telas do sistema são reservados;
+    - o "Eu também atendo" nasce desligado, e o passo a passo pergunta;
+    - o campo de vagas aceita de 1 a 999, só para evitar erro de digitação;
+    - a mesma rede faz até 10 cadastros por minuto, além do Turnstile;
+    - com o servidor fora do ar, a tela abre sem o quadro de preços e sem aviso, e os preços aparecem quando ele volta. O erro só aparece depois do clique em "Criar conta e começar o teste";
+    - o painel azul diz "quem atende registra, e quem é titular acompanha os números do dia", no lugar do texto do mockup, para não supor o gênero de ninguém. No celular e no tablet em pé, fica só o alto dele.
 - **RF-PLT-02 [E]** Criação pelo super admin: o super admin cria a clínica e convida o dono por e-mail. Os 7 dias de teste começam quando o dono cria a conta.
 - **RF-PLT-03 [E]** Passo a passo inicial, feito no primeiro acesso:
   1. Tipo de clínica: harmonização facial, estética facial e corporal, micropigmentação e sobrancelhas, depilação a laser, dermatologia estética ou outro.
@@ -206,7 +219,7 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   5. Serviços, pré-carregados conforme o tipo escolhido.
   6. Convite para a equipe (opcional), com as vagas livres e o "Aumentar para N vagas" (RF-PLT-18).
   7. Link público pronto.
-- **RF-PLT-04 [E]** Teste grátis de 7 dias com tudo liberado, sem pedir cartão, com a quantidade de vagas escolhida no cadastro. Durante o teste, o titular aumenta ou diminui as vagas à vontade, sem custo, e a 1ª fatura sai com a quantidade do fim do teste.
+- **RF-PLT-04 [E]** Teste grátis de 7 dias com tudo liberado, sem pedir cartão, com a quantidade de vagas escolhida no cadastro. O teste vai até as 23:59 do 7º dia depois do cadastro, no fuso da clínica (decidido em 22/12/2026). Durante o teste, o titular aumenta ou diminui as vagas à vontade, sem custo, e a 1ª fatura sai com a quantidade do fim do teste.
 - **RF-PLT-11 [E]** Tour de boas-vindas, numa janela com passos, como no DaskFinances:
   - um passo por funcionalidade, com título, texto curto e uma dica;
   - botões Voltar e Próximo, indicador de progresso e "Pular tour";

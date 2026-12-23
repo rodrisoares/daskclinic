@@ -135,6 +135,8 @@ A senha de todas é `Modelo#2026`.
 
 **Os e-mails** do sistema, como o do link para criar uma senha nova, não são enviados na sua máquina: o texto, com o link, aparece na janela da API.
 
+**Para testar o cadastro de uma clínica,** abra <http://localhost:5173/cadastro> ou clique em "Teste grátis por 7 dias" na tela "Entrar". O código e o link de confirmação aparecem na janela da API. Das clínicas de exemplo, a Modelo tem a assinatura ativa, com 4 vagas; a Jardins está em teste, com 2 vagas e 3 dias pela frente; e a Aurora, em teste de 7 dias, com 1 vaga.
+
 ## No dia a dia
 
 1. Abra o Docker Desktop.

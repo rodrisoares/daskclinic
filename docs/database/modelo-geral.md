@@ -136,10 +136,11 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 - `confirmedAt`, `canceledAt`, `undoneAt`, `confirmedIp`, `confirmedBrowser`, `confirmedOs`, `notMeTokenHash`, `notMeExpiresAt`. Até a confirmação, a pessoa continua entrando com o e-mail antigo.
 
 **`PendingSignup`** · tipo T. O cadastro pelo site antes da confirmação do e-mail (RF-PLT-01), numa tabela própria (decidido em 17/12/2026).
-- `email`, `name`, `passwordHash`, `clinicName`, `seats`, `couponCode`, `referralCode`, `acceptedVersionIds` (os 3 documentos aceitos), `ip`
-- `codeHash`, `codeAttempts`, `codeExpiresAt` (15 min, 5 tentativas), `linkTokenHash`, `linkExpiresAt` (24 h), `sendCount`, `lastSentAt`
-- `completedAt`
-- Se o e-mail já tiver conta, nada é criado aqui, e o e-mail enviado avisa que a conta existe. A tela segue igual, e o cadastro nunca revela quem tem conta.
+- `email`, `name`, `passwordHash`, `clinicName`, `seats`, `acceptedVersionIds` (os 3 documentos aceitos), `ip`, `userAgent`, `createdAt`. O `couponCode` e o `referralCode` entram com os cupons.
+- `codeHash`, `codeAttempts`, `codeExpiresAt` (15 min, 5 tentativas), `linkTokenHash`, `linkExpiresAt` (24 h)
+- `emailTaken`: o e-mail já tinha conta. A linha existe para a tela responder igual, mas não vira conta, e o e-mail enviado avisa que a conta existe.
+- A linha é apagada ao confirmar ou quando o link vence. A contagem dos envios fica na memória da API (decidido em 22/12/2026).
+- A tela segue igual, e o cadastro nunca revela quem tem conta.
 
 ### Clínica e equipe
 
@@ -184,6 +185,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 
 **`PriceTable`** · tipo P. Cada versão da tabela de preços (RF-ADM-04). Não é editada: uma tabela nova gera uma linha nova, e assim fica o histórico.
 - `baseMonthlyCents` (7990), `seatMonthlyCents` (2290), `semiannualDiscountPct` (10), `annualDiscountPct` (25)
+- Primeira versão criada: os preços, os descontos, o `validFrom`, o `createdById` e o `createdAt`. As outras colunas entram com a cobrança e com a cota de fotos.
 - `storageBaseGb` (2), `storagePerSeatGb` (1), `storageBlockGb` e `storageBlockPriceCents` (RN-PLT-15)
 - `paymentInstructions` (chave PIX e texto que aparece em "Meu plano" e na fatura)
 - `validFrom` (para as clínicas novas) e `existingClinicsFrom` (para as atuais, com aviso de 30 dias, RN-PLT-12)
@@ -197,6 +199,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 - `billingDocumentType`, `billingDocument`, `billingEmail` (dados de cobrança, RF-PLT-14)
 - `cancelRequestedAt`, `cancelReason`, `cancelReasonText`, `cancelEffectiveAt`, `canceledById`, `purgeAt` (90 dias depois, RN-PLT-09)
 - `provider` (`MANUAL`; outro quando houver a integração, RF-PLT-08), `providerRef`
+- Primeira versão criada: `status`, `priceTableId`, `cycle`, `seats`, as datas do teste e as do período. As outras colunas entram com a cobrança, o cancelamento e a cota de fotos.
 - O desconto da clínica e o cupom ficam no Grupo 5 e são lidos na hora de gerar a fatura.
 
 **`SeatChange`** · tipo CP. O histórico de cada mudança de vagas. A cobrança precisa dele: a vaga criada no meio do ciclo é cobrada pelo mês cheio, e uma vaga retirada e criada de novo no mesmo ciclo é cobrada uma vez só (RN-PLT-10).

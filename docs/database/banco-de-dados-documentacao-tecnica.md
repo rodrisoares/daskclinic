@@ -271,6 +271,18 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **Aceite não se perde:** as chaves são `ON DELETE RESTRICT`.
 - **Na `Session`,** o `openedAt` é a última vez que a pessoa entrou ou abriu a página. Só as versões que já valiam nessa hora são exigidas.
 
+### Cadastro e assinatura
+
+| Tabela | Tipo | O que guarda |
+|---|---|---|
+| `PendingSignup` | T | um cadastro à espera da confirmação do e-mail: os dados, os hashes do código e do link, os prazos e as versões aceitas |
+| `PriceTable` | P | uma versão da tabela de preços, em centavos por mês, com os descontos dos ciclos e desde quando vale |
+| `Subscription` | CP | a assinatura da clínica, uma por clínica: a situação, a tabela de preços, o ciclo, as vagas e as datas do teste |
+
+- **`PendingSignup` se apaga:** ao confirmar, ou quando o link passa das 24 horas. Os prazos dos envios ficam na memória da API.
+- **A primeira tabela de preços** vem na migration, para o cadastro funcionar num banco vazio.
+- **Regras no banco:** e-mail em minúsculas, pelo menos 1 vaga, e uma assinatura em teste sempre com o começo e o fim.
+
 ### Auditoria
 
 | Tabela | Tipo | O que guarda |
