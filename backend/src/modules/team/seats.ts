@@ -66,7 +66,7 @@ export async function assertFreeSeat(
   });
 }
 
-interface Prices {
+export interface SeatPrices {
   baseMonthlyCents: number;
   seatMonthlyCents: number;
   semiannualDiscountPct: number;
@@ -75,7 +75,7 @@ interface Prices {
 
 /** O valor do plano por mês. O desconto do ciclo vale só no valor base. */
 export function monthlyCents(
-  prices: Prices,
+  prices: SeatPrices,
   cycle: 'MONTHLY' | 'SEMIANNUAL' | 'ANNUAL',
   seats: number,
 ): number {

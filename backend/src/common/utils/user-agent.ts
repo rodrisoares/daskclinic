@@ -39,10 +39,9 @@ const OS_PATTERNS: Array<[RegExp, string]> = [
   [/Linux/i, 'Linux'],
 ];
 
-function detectDevice(ua: string): string | null {
+function detectDevice(ua: string): string {
   if (/iPad|Tablet|PlayBook/i.test(ua)) return 'Tablet';
   if (/iPhone|iPod|Android.*Mobile|Mobile/i.test(ua)) return 'Mobile';
-  if (!ua) return null;
   return 'Desktop';
 }
 

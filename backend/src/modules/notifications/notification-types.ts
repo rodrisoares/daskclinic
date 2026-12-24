@@ -34,6 +34,10 @@ export const TWO_FACTOR_LINK = '/app/meu-perfil/verificacao';
 
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 
+/** A página de uma clínica, no painel da plataforma. */
+export const platformClinicLink = (clinicId: string) =>
+  `/plataforma/clinicas/${clinicId}`;
+
 /** Um aviso novo, antes de saber de quem é. */
 export interface NewNotification {
   /** A clínica, ou `null` no sino da plataforma. */

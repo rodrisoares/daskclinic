@@ -15,8 +15,8 @@ describe('preços no banco', () => {
   const clean = () => admin.query('TRUNCATE "PriceTable" CASCADE');
   const publish = (base: number, validFrom: string, createdAt = 'now()') =>
     admin.query(
-      `INSERT INTO "PriceTable" (id, "baseMonthlyCents", "seatMonthlyCents", "semiannualDiscountPct", "annualDiscountPct", "validFrom", "createdAt")
-       VALUES (gen_random_uuid(), ${base}, 2290, 10, 25, ${validFrom}, ${createdAt})`,
+      `INSERT INTO "PriceTable" (id, number, "baseMonthlyCents", "seatMonthlyCents", "semiannualDiscountPct", "annualDiscountPct", "validFrom", "createdAt")
+       VALUES (gen_random_uuid(), (SELECT coalesce(max(number), 0) + 1 FROM "PriceTable"), ${base}, 2290, 10, 25, ${validFrom}, ${createdAt})`,
     );
   const read = () => app.inject({ method: 'GET', url: '/api/prices' });
 

@@ -3,11 +3,9 @@ import type { SubscriptionNoticeKind } from '@prisma/client';
 import { endOfDay, localDate, localHour } from '../../common/utils/zoned-time';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import { EmailService } from '../email/email.service';
-import { PLAN_LINK } from '../notifications/notification-types';
-import { NotificationsService } from '../notifications/notifications.service';
+import { OwnerNotifier } from '../subscription/owner-notifier';
 import { graceEnd, lockDate } from '../subscription/situation';
-import { noticeEmail, noticeText } from '../subscription/subscription-texts';
+import { noticeText } from '../subscription/subscription-texts';
 import { forEachClinic } from './for-each-clinic';
 import type { ScheduledTask } from './task';
 
@@ -64,8 +62,7 @@ export class SubscriptionTask implements ScheduledTask {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
-    private readonly notifications: NotificationsService,
-    private readonly email: EmailService,
+    private readonly owners: OwnerNotifier,
   ) {}
 
   async run(now: Date) {
@@ -127,42 +124,17 @@ export class SubscriptionTask implements ScheduledTask {
     });
     if (count === 0) return false;
     try {
-      await this.send(clinicId, clinic, due);
+      await this.owners.tell(
+        clinicId,
+        due.kind.toLowerCase(),
+        noticeText(due.kind, clinic, due.end, due.because),
+      );
     } catch (err: unknown) {
       // Sem a marca, a próxima hora tenta de novo.
       await this.prisma.subscriptionNotice.deleteMany({ where: notice });
       throw err;
     }
     return true;
-  }
-
-  /** O sino de todos os donos, e o e-mail de quem é titular. */
-  private async send(
-    clinicId: string,
-    clinic: { name: string; timezone: string },
-    { kind, end, because }: DueNotice,
-  ): Promise<void> {
-    const text = noticeText(kind, clinic, end, because);
-    const owners = await this.prisma.clinicMember.findMany({
-      where: { clinicId, role: 'OWNER', isActive: true },
-      select: {
-        userId: true,
-        isHolder: true,
-        user: { select: { email: true } },
-      },
-    });
-    for (const { userId, isHolder, user } of owners) {
-      await this.notifications.send(userId, [
-        {
-          clinicId,
-          kind: `subscription.${kind.toLowerCase()}`,
-          category: 'subscription',
-          ...{ title: text.title, body: text.body },
-          ...{ link: PLAN_LINK, screen: 'Meu plano' },
-        },
-      ]);
-      if (isHolder) await this.email.send(noticeEmail(user.email, text));
-    }
   }
 
   private read(clinicId: string) {

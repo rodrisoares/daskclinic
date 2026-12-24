@@ -24,14 +24,32 @@ const OPERATORS: Record<string, (value: unknown, operand: unknown) => boolean> =
       (value as string).startsWith(operand as string),
   };
 
+const isRow = (value: unknown): value is Row =>
+  value !== null &&
+  typeof value === 'object' &&
+  !isDate(value) &&
+  !Array.isArray(value);
+
 function matches(row: Row, where: Where): boolean {
   return Object.entries(where).every(([key, wanted]) => {
     if (key === 'OR') return (wanted as Where[]).some((w) => matches(row, w));
     if (key === 'AND') return (wanted as Where[]).every((w) => matches(row, w));
     const value = row[key] ?? null;
+    if (Array.isArray(value) && isRow(wanted)) {
+      const { some, none } = wanted as { some?: Where; none?: Where };
+      return (
+        (!some || value.some((item) => matches(item as Row, some))) &&
+        (!none || !value.some((item) => matches(item as Row, none)))
+      );
+    }
+    // Uma relação de um para um, com o filtro dentro dela.
+    if (isRow(value) && isRow(wanted) && !('isNot' in wanted)) {
+      return matches(value, wanted);
+    }
     if (wanted !== null && typeof wanted === 'object' && !isDate(wanted)) {
       return Object.entries(wanted).every(([operator, operand]) => {
-        if (operator === 'not') return value !== (operand ?? null);
+        if (operator === 'not' || operator === 'isNot')
+          return value !== (operand ?? null);
         if (value === null) return false;
         return OPERATORS[operator](value, operand);
       });
@@ -104,7 +122,7 @@ function table(
     findUnique: find,
     findUniqueOrThrow: find,
     findFirst: find,
-    findMany: (args: Search) =>
+    findMany: (args: Search = {}) =>
       Promise.resolve(search(args).map((row) => ({ ...row }))),
     count: (args: Search) => Promise.resolve(search(args).length),
     groupBy: ({ by: [key], where }: { by: string[]; where: Where }) => {
@@ -158,8 +176,7 @@ export function createFakePrisma() {
   const clinic: ReturnType<typeof table> = table((row) => ({
     blockedAt: null,
     ...row,
-    subscription:
-      subscription.rows.find(({ clinicId }) => clinicId === row.id) ?? null,
+    subscription: plan(row.id) ?? null,
     members: clinicMember.rows
       .filter(({ clinicId, isHolder }) => clinicId === row.id && isHolder)
       .map(({ userId }) => ({
@@ -215,7 +232,7 @@ export function createFakePrisma() {
   clinicMember.findMany = async ({
     where: { user: person, ...where } = {},
     ...rest
-  }) => {
+  } = {}) => {
     const rows = await Promise.all(
       (await findMembers({ ...rest, where })).map(withPerson),
     );
@@ -225,8 +242,13 @@ export function createFakePrisma() {
   };
   clinicMember.findFirst = async (args) =>
     (await clinicMember.findMany(args)).at(0) ?? null;
+  clinicMember.count = async (args) =>
+    (await clinicMember.findMany(args)).length;
   const session = table();
-  const emailChangeRequest = table();
+  const emailChangeRequest = table(undefined, (row) => {
+    row.codeHash ??= null;
+    row.confirmTokenHash ??= null;
+  });
   const findChange = emailChangeRequest.findFirst;
   emailChangeRequest.findFirst = async ({
     where: { user: _user, ...where } = {},
@@ -268,6 +290,8 @@ export function createFakePrisma() {
   const priceTable = table();
   const legalDocumentVersion = table();
   const legalAcceptance = table();
+  legalDocumentVersion.findUnique = async (args) =>
+    (await legalDocumentVersion.findMany(args)).at(0) ?? null;
   // As versões vêm com os aceites delas, e o filtro fica com quem lê.
   const findVersions = legalDocumentVersion.findMany;
   legalDocumentVersion.findMany = async (args) =>
@@ -305,7 +329,7 @@ export function createFakePrisma() {
     fresh.forEach(twoFactorRequirement.put);
     return Promise.resolve({ count: fresh.length });
   };
-  twoFactorRequirement.findMany = ({ where = {} }) =>
+  twoFactorRequirement.findMany = ({ where = {} } = {}) =>
     Promise.resolve(
       twoFactorRequirement.rows
         .filter((row) => matches(row, where))
@@ -315,16 +339,100 @@ export function createFakePrisma() {
         })),
     );
 
+  const clinicInvite = table(
+    (row) => ({
+      ...row,
+      clinic: clinic.rows.find(({ id }) => id === row.clinicId),
+      invitedBy: user.rows.find(({ id }) => id === row.invitedById),
+    }),
+    (row) => {
+      row.status ??= 'PENDING';
+      row.sendCount ??= 1;
+      row.becomesHolder ??= false;
+      row.newInviteRequestedAt ??= null;
+    },
+  );
+  const seatChange = table();
+  const personOf = (id: unknown) =>
+    user.rows.find((item) => item.id === id) ?? null;
+
+  // As telas da plataforma leem a clínica inteira, com tudo o que é dela.
+  const priceChange = unique('clinicId', 'priceTableId');
+  const plan = (clinicId: unknown) => {
+    const row = subscription.rows.find((item) => item.clinicId === clinicId);
+    return (
+      row && {
+        ...row,
+        priceTable: priceTable.rows.find(({ id }) => id === row.priceTableId),
+      }
+    );
+  };
+  const findChanges = priceChange.findMany;
+  priceChange.findMany = async ({ where = {}, orderBy, take } = {}) =>
+    (await findChanges({ orderBy }))
+      .map((row) => ({
+        ...row,
+        priceTable: priceTable.rows.find(({ id }) => id === row.priceTableId),
+        clinic: {
+          ...clinic.rows.find(({ id }) => id === row.clinicId),
+          subscription: plan(row.clinicId) ?? null,
+        },
+      }))
+      .filter((row) => matches(row, where))
+      .slice(0, take);
+  const wholeClinic = async (row: Row): Promise<Row> => {
+    const mine = <T extends Row>(rows: T[]) =>
+      rows.filter(({ clinicId }) => clinicId === row.id);
+    return {
+      ...{ type: null, blockedAt: null, blockedKind: null },
+      ...{ blockedReason: null, createdById: null },
+      ...row,
+      subscription: plan(row.id) ?? null,
+      blockedBy: personOf(row.blockedById),
+      createdBy: personOf(row.createdById),
+      members: await Promise.all(
+        mine(clinicMember.rows).map(async (item) => ({
+          ...{ lastAccessAt: null, deactivatedAt: null, ...item },
+          user: {
+            ...(await user.findUnique({ where: { id: item.userId } })),
+            emailChanges: emailChangeRequest.rows.filter(
+              (change) =>
+                change.userId === item.userId &&
+                !change.confirmedAt &&
+                !change.canceledAt &&
+                change.confirmTokenHash,
+            ),
+          },
+        })),
+      ),
+      invites: mine(clinicInvite.rows),
+      seatChanges: mine(seatChange.rows)
+        .map((item) => ({ ...item, changedBy: personOf(item.changedById) }))
+        .reverse(),
+      priceChanges: (
+        await priceChange.findMany({ where: { clinicId: row.id } })
+      ).filter((item) => !item.appliedAt && !item.canceledAt),
+    };
+  };
+  clinic.findMany = async ({ where = {} } = {}) =>
+    (await Promise.all(clinic.rows.map(wholeClinic))).filter((row) =>
+      matches(row, where),
+    );
+  const findClinic = clinic.findUnique;
+  clinic.findUnique = async (args) => {
+    const row = await findClinic(args);
+    return row && 'include' in args
+      ? wholeClinic({ ...row, subscription: undefined })
+      : row;
+  };
+
   const fake = {
     pendingSignup: table(),
     priceTable,
     subscription,
-    clinicInvite: table(undefined, (row) => {
-      row.status ??= 'PENDING';
-      row.sendCount ??= 1;
-      row.newInviteRequestedAt ??= null;
-    }),
-    seatChange: table(),
+    clinicInvite,
+    seatChange,
+    priceChange,
     subscriptionNotice: unique('clinicId', 'kind', 'reference'),
     cronExecution: unique('name', 'scheduledFor'),
     rateLimitHit: table(),

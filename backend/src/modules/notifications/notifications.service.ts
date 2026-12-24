@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import { runAsUser } from '../../common/context/request-context';
+import { runAsSystem, runAsUser } from '../../common/context/request-context';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { DEFAULT_TIME_ZONE, zonedToUtc } from '../../common/utils/zoned-time';
@@ -65,6 +65,21 @@ export class NotificationsService {
         data: notifications.map((item) => ({ ...item, userId })),
       }),
     );
+  }
+
+  /** Põe um aviso no sino de cada super admin. */
+  async sendToSuperAdmins(
+    notification: Omit<NewNotification, 'clinicId'>,
+  ): Promise<void> {
+    const people = await runAsSystem(() =>
+      this.prisma.user.findMany({
+        where: { platformRole: 'SUPER_ADMIN', isActive: true },
+        select: { id: true },
+      }),
+    );
+    for (const { id } of people) {
+      await this.send(id, [{ ...notification, clinicId: null }]);
+    }
   }
 
   /** O sino. Sem clínica escolhida, só a contagem de cada uma. */

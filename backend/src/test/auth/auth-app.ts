@@ -90,6 +90,7 @@ export async function createAuthApp(
       theme: 'LIGHT',
       sidebarCollapsed: null,
       teamView: 'CARDS',
+      clinicsView: 'CARDS',
       passwordChangedAt: null,
       passwordHash: PASSWORD_HASH,
       platformRole: null,

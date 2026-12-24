@@ -6,6 +6,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CspReportModule } from './modules/csp-report/csp-report.module';
 import { ErrorLogModule } from './modules/error-log/error-log.module';
 import { HealthModule } from './modules/health/health.module';
+import { PlatformModule } from './modules/platform/platform.module';
 import { RateLimitModule } from './modules/rate-limit/rate-limit.module';
 import { SubscriptionModule } from './modules/subscription/subscription.module';
 import { TasksModule } from './modules/tasks/tasks.module';
@@ -27,6 +28,7 @@ import { PrismaModule } from './prisma/prisma.module';
     CspReportModule,
     TeamModule,
     SubscriptionModule,
+    PlatformModule,
     TasksModule,
   ],
 })

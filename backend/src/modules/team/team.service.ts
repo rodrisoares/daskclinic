@@ -14,7 +14,7 @@ import type { AuditAction } from '../audit/audit-actions';
 import { AuditService } from '../audit/audit.service';
 import {
   EmailChangeService,
-  OPEN_EMAIL_CHANGE,
+  OPEN_BY_CODE,
 } from '../auth/account/email-change.service';
 import type {
   AccountPerson,
@@ -242,7 +242,7 @@ export class TeamService {
     await runAsUserInClinic(userId, clinicId, () =>
       this.prisma.$transaction(async (tx) => {
         const { count } = await tx.emailChangeRequest.updateMany({
-          where: { userId, requestedClinicId: clinicId, ...OPEN_EMAIL_CHANGE },
+          where: { userId, requestedClinicId: clinicId, ...OPEN_BY_CODE },
           data: { canceledAt: new Date() },
         });
         if (count === 0) return;
@@ -492,7 +492,7 @@ export class TeamService {
           where: {
             newEmail: email,
             requestedClinicId: clinicId,
-            ...OPEN_EMAIL_CHANGE,
+            ...OPEN_BY_CODE,
           },
           select: { id: true },
         }),

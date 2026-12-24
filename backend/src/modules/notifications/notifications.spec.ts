@@ -191,6 +191,9 @@ describe('ler', () => {
       0,
     );
 
+    const unread = await act('read', { ids: [id], isRead: false });
+    expect(unread.body.changed).toBe(1);
+    await act('read', { ids: [id], isRead: true });
     expect(outcome(await act('undo', { undo: body.undo }))).toBe('204');
     expect((await bell()).unread).toBe(1);
   });

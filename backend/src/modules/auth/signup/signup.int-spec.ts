@@ -101,8 +101,8 @@ describe('cadastro no banco', () => {
       );
     }
     await admin.query(
-      `INSERT INTO "PriceTable" (id, "baseMonthlyCents", "seatMonthlyCents", "semiannualDiscountPct", "annualDiscountPct", "validFrom")
-       VALUES ($1, 7990, 2290, 10, 25, now() - interval '1 day')`,
+      `INSERT INTO "PriceTable" (id, number, "baseMonthlyCents", "seatMonthlyCents", "semiannualDiscountPct", "annualDiscountPct", "validFrom")
+       VALUES ($1, 1, 7990, 2290, 10, 25, now() - interval '1 day')`,
       [PRICES],
     );
   });
@@ -182,6 +182,7 @@ describe('cadastro no banco', () => {
       await expect(
         prisma.priceTable.create({
           data: {
+            number: 1,
             baseMonthlyCents: 1,
             seatMonthlyCents: 1,
             semiannualDiscountPct: 0,

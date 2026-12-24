@@ -1,3 +1,5 @@
+import type { Prisma } from '@prisma/client';
+import { AuditService } from './audit.service';
 import {
   advance,
   type AuthApp,
@@ -329,4 +331,21 @@ describe('fim das sessões', () => {
       }),
     ]);
   });
+});
+
+it('fora de um pedido, o contexto volta vazio depois do registro', async () => {
+  const seen: unknown[][] = [];
+  const tx = {
+    $queryRaw: (_sql: unknown, ...values: unknown[]) => seen.push(values),
+  } as unknown as Prisma.TransactionClient;
+  await new AuditService().record(
+    tx,
+    { clinicIds: [], platform: false },
+    {
+      action: 'clinic.created',
+      actorId: null,
+      client: { ip: '', userAgent: '' },
+    },
+  );
+  expect(seen).toEqual([['', '']]);
 });

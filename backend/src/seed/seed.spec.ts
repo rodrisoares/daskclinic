@@ -143,9 +143,7 @@ describe('seedDatabase', () => {
 
   it('sem opções, confere as migrations do projeto', async () => {
     hasTable = false;
-    await expect(seedDatabase(prisma)).rejects.toThrow(
-      /_subscription_situation\)/,
-    );
+    await expect(seedDatabase(prisma)).rejects.toThrow(/_platform_clinics\)/);
   });
 });
 
@@ -157,6 +155,18 @@ describe('runSeed', () => {
     (url) =>
       expect(runSeed({ url, env: {}, log })).rejects.toThrow(/npm run setup/),
   );
+
+  it('diz em qual banco vai gravar e devolve a falha da conexão', async () => {
+    const print = jest.spyOn(console, 'log').mockImplementation();
+    const url = (port: string) =>
+      `postgresql://x:y@localhost${port}/daskclinic`;
+    // Na porta 1 ninguém responde.
+    await expect(
+      runSeed({ url: url(':1'), env: {}, parts: [] }),
+    ).rejects.toThrow();
+    expect(print).toHaveBeenCalledWith('banco: daskclinic, em localhost:1.');
+    print.mockRestore();
+  });
 
   it('recusa outro servidor antes de conectar', async () => {
     await expect(

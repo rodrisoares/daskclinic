@@ -11,6 +11,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'cadastro',
   'configurar-verificacao',
   'confirmar-email',
+  'confirmar-novo-email',
   'contrato-de-tratamento-de-dados',
   'dev',
   'entrar',

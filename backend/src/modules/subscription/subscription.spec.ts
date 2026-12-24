@@ -247,6 +247,15 @@ describe('clínica bloqueada', () => {
     });
   });
 
+  it('sem titular, a tela não inventa um nome', async () => {
+    holder.isHolder = false;
+    expect((await asAna.get('/subscription')).body.holderName).toBeNull();
+    block();
+    expect((await asAna.get('/auth/session')).body.blocked).toMatchObject({
+      holderName: null,
+    });
+  });
+
   it('quem tem outra clínica troca para ela', async () => {
     const other = t.clinic('Outra');
     t.join(String(holder.userId), other.id);

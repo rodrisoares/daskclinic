@@ -8,7 +8,10 @@ import { ErrorCode } from '../../common/errors/error-codes';
 import { inBackground } from '../../common/utils/in-background';
 import { PrismaService } from '../../prisma/prisma.service';
 import { type AuditedPerson, AuditService } from '../audit/audit.service';
-import { TEAM_LINK } from '../notifications/notification-types';
+import {
+  platformClinicLink,
+  TEAM_LINK,
+} from '../notifications/notification-types';
 import { NotificationsService } from '../notifications/notifications.service';
 import { OPEN_EMAIL_CHANGE } from './account/email-change.service';
 import type { ClientInfo } from './auth-types';
@@ -25,8 +28,8 @@ export interface UnknownAccess {
   /** Só na troca de e-mail: o que volta a valer e o que deixa de valer. */
   oldEmail: string | null;
   newEmail: string | null;
-  /** Quem da clínica pediu a troca. */
-  requestedBy: { name: string; clinicName: string } | null;
+  /** Quem pediu a troca. Sem a clínica, foi o suporte. */
+  requestedBy: { name: string; clinicName: string | null } | null;
 }
 
 interface Found {
@@ -36,6 +39,8 @@ interface Found {
   use: (tx: Prisma.TransactionClient, now: Date) => Promise<boolean>;
   /** Só na troca que ainda não vale: avisa quem a pediu. */
   onCanceled?: () => void;
+  /** A clínica por onde o suporte a pediu. */
+  supportClinicId?: string;
 }
 
 const USER_SELECT = {
@@ -77,7 +82,8 @@ export class NotMeService {
     token: string,
     client: ClientInfo,
   ): Promise<{ resetToken: string | null }> {
-    const { user, access, use, onCanceled } = await this.findByToken(token);
+    const { user, access, use, onCanceled, supportClinicId } =
+      await this.findByToken(token);
     const userId = user.id;
     const now = new Date();
     if (onCanceled) {
@@ -89,6 +95,18 @@ export class NotMeService {
             by: 'person',
             client,
           });
+          if (!supportClinicId) return;
+          await this.audit.record(
+            tx,
+            { clinicIds: [], platform: true },
+            {
+              action: 'account.email_change_refused',
+              actorId: userId,
+              entity: { type: 'User', id: userId },
+              client,
+              onPlatform: { aboutClinic: supportClinicId },
+            },
+          );
         }),
       );
       onCanceled();
@@ -237,18 +255,22 @@ export class NotMeService {
 
   private pendingChange(change: PendingChange): Found {
     const { id, user, requestedBy, requestedClinic } = change;
+    const bySupport = Boolean(change.confirmTokenHash);
     return {
       user,
+      supportClinicId: bySupport ? requestedClinic?.id : undefined,
       access: {
         ...{ kind: 'email-request', browser: null, os: null, ip: null },
         createdAt: change.createdAt,
         oldEmail: change.previousEmail,
         newEmail: change.newEmail,
-        requestedBy: requestedBy &&
-          requestedClinic && {
-            name: requestedBy.name,
-            clinicName: requestedClinic.name,
-          },
+        requestedBy: bySupport
+          ? { name: 'A equipe da DaskClinic', clinicName: null }
+          : requestedBy &&
+            requestedClinic && {
+              name: requestedBy.name,
+              clinicName: requestedClinic.name,
+            },
       },
       use: async (tx, now) => {
         const { count } = await tx.emailChangeRequest.updateMany({
@@ -262,13 +284,22 @@ export class NotMeService {
         inBackground(this.logger, 'aviso de troca recusada', () =>
           this.notifications.send(requestedBy.id, [
             {
-              clinicId: requestedClinic.id,
+              ...(bySupport
+                ? {
+                    clinicId: null,
+                    category: 'clinics' as const,
+                    link: platformClinicLink(requestedClinic.id),
+                    screen: 'Clínicas',
+                  }
+                : {
+                    clinicId: requestedClinic.id,
+                    category: 'team' as const,
+                    link: TEAM_LINK,
+                    screen: 'Usuários',
+                  }),
               kind: 'team.email_change_refused',
-              category: 'team',
               title: 'Troca de e-mail cancelada',
               body: `${user.name} não reconheceu a troca de e-mail, e ela foi cancelada.`,
-              link: TEAM_LINK,
-              screen: 'Usuários',
             },
           ]),
         );
@@ -282,6 +313,7 @@ interface PendingChange {
   createdAt: Date;
   previousEmail: string;
   newEmail: string;
+  confirmTokenHash: string | null;
   user: AuditedPerson & { name: string };
   requestedBy: { id: string; name: string } | null;
   requestedClinic: { id: string; name: string } | null;

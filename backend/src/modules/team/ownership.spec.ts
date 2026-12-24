@@ -11,6 +11,7 @@ import { Browser, outcome } from '../../test/auth/browser';
 import { ConfirmationService } from '../auth/confirmation.service';
 import { generateTotpSecret, totpCodeAt } from '../auth/two-factor/totp';
 import { sealTotpSecret } from '../auth/two-factor/totp-secret';
+import { cancelOwnershipRequest } from './ownership-request';
 import type { OwnershipView } from './ownership.service';
 import type { TeamView } from './team-view.service';
 
@@ -218,6 +219,30 @@ describe('titularidade', () => {
     );
     expect((await view()).request).toBeNull();
     expect(actions()).toEqual(['ownership.requested', 'ownership.declined']);
+  });
+
+  it('quem pediu já saiu da clínica: a recusa vale, sem aviso', async () => {
+    await ask();
+    await t.settle();
+    const id = await openId();
+    const before = t.sent.length;
+    const [theirs] = t.prisma.clinicMember.rows;
+    theirs.isActive = false;
+    theirs.isHolder = false;
+    pauloMember.isHolder = true;
+    expect(outcome(await answer(id, 'decline'))).toBe('200');
+    expect(await t.mails()).toHaveLength(before);
+  });
+
+  it('fechado por outra pessoa no meio: não há o que cancelar', async () => {
+    const tx = {
+      ownershipTransfer: {
+        findFirst: () => Promise.resolve({ id: 'pedido' }),
+        updateMany: () => Promise.resolve({ count: 0 }),
+      },
+    } as unknown as Prisma.TransactionClient;
+    const who = { clinicId: 'c', toUserId: 'p' };
+    expect(await cancelOwnershipRequest(tx, who)).toBeNull();
   });
 
   it('cancelado: avisa só no sino, e o pedido não vale mais', async () => {

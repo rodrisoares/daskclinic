@@ -69,6 +69,8 @@ export const ErrorCode = {
   EMAIL_UNCHANGED: 'EMAIL_UNCHANGED',
   /** A troca de e-mail foi cancelada ou concluída em outra aba. */
   EMAIL_CHANGE_MISSING: 'EMAIL_CHANGE_MISSING',
+  /** O link que confirma o e-mail novo venceu ou já foi usado. */
+  EMAIL_LINK_INVALID: 'EMAIL_LINK_INVALID',
   /** Código do e-mail errado. `details.attemptsLeft`. */
   EMAIL_CODE_INVALID: 'EMAIL_CODE_INVALID',
   /** O código do e-mail venceu ou gastou as tentativas: falta outro. */
@@ -136,6 +138,7 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   NOT_ME_LINK_INVALID: HttpStatus.BAD_REQUEST,
   EMAIL_UNCHANGED: HttpStatus.BAD_REQUEST,
   EMAIL_CHANGE_MISSING: HttpStatus.CONFLICT,
+  EMAIL_LINK_INVALID: HttpStatus.BAD_REQUEST,
   EMAIL_CODE_INVALID: HttpStatus.BAD_REQUEST,
   EMAIL_CODE_EXPIRED: HttpStatus.BAD_REQUEST,
   EMAIL_DISPOSABLE: HttpStatus.BAD_REQUEST,

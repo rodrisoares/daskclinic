@@ -1,4 +1,10 @@
 import type { ClinicRole } from '@prisma/client';
+import {
+  forClinic,
+  namedClinic,
+  ofClinic,
+} from '../../common/utils/clinic-text';
+import { fullDate } from '../../common/utils/zoned-time';
 import { authConfig } from '../../config/auth-config';
 import type { EmailToSend } from '../email/email.service';
 import { TEAM_LINK } from '../notifications/notification-types';
@@ -22,15 +28,9 @@ const ROLE_AS: Record<ClinicRole, string> = {
 
 const url = (path: string) => `${authConfig().appUrl}${path}`;
 
-const longDate = (date: Date, timeZone: string) =>
-  new Intl.DateTimeFormat('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    timeZone,
-  }).format(date);
-
 /** O link vai depois do `#`, que o navegador não manda a servidor nenhum. */
+export const inviteUrl = (token: string) => `${url('/convite')}#token=${token}`;
+
 export function inviteEmail({
   to,
   inviter,
@@ -53,12 +53,12 @@ export function inviteEmail({
       subject: `${inviter} convidou você para a ${clinic.name}`,
       headline: `Convite para a ${clinic.name}`,
       paragraphs: [
-        `${inviter} convidou você para entrar na ${clinic.name} como ${ROLE_AS[role]}, na DaskClinic. O convite vale até ${longDate(expiresAt, clinic.timezone)}.`,
+        `${inviter} convidou você para entrar na ${clinic.name} como ${ROLE_AS[role]}, na DaskClinic. O convite vale até ${fullDate(expiresAt, clinic.timezone)}.`,
         'Se você já tem conta com este e-mail, é só entrar com a sua senha.',
       ],
       button: {
         label: 'Ver o convite',
-        url: `${url('/convite')}#token=${token}`,
+        url: inviteUrl(token),
       },
       footnote:
         'Se você não conhece esta clínica, ignore este e-mail ou recuse o convite pela página.',
@@ -80,6 +80,53 @@ export const inviteTexts = {
     body: `O convite de ${name} venceu, e a pessoa pediu outro.`,
   }),
 };
+
+/** Os avisos à plataforma sobre o convite de quem vai ser titular. */
+export const holderInviteTexts = {
+  declined: (name: string, clinicName: string) => ({
+    title: 'Convite recusado',
+    body: `${name} recusou o convite ${ofClinic(clinicName)}.`,
+  }),
+  requested: (name: string, clinicName: string) => ({
+    title: 'Pedido de convite novo',
+    body: `O convite de ${name} para ${forClinic(clinicName)} venceu, e a pessoa pediu outro.`,
+  }),
+};
+
+/** O convite de quem vai ser titular de uma clínica criada pela plataforma. */
+export function holderInviteEmail({
+  to,
+  name,
+  clinic,
+  hasAccount,
+  expiresAt,
+  token,
+}: {
+  to: string;
+  name: string;
+  clinic: { name: string; timezone: string };
+  hasAccount: boolean;
+  expiresAt: Date;
+  token: string;
+}): EmailToSend {
+  const start = hasAccount ? 'Entre com a sua conta' : 'Crie a sua conta';
+  return {
+    to,
+    template: 'holder-invite',
+    content: {
+      subject: `Sua clínica na DaskClinic: ${clinic.name}`,
+      headline: `Olá, ${name.split(' ')[0]}`,
+      paragraphs: [
+        `A equipe da DaskClinic criou ${namedClinic(clinic.name)} para você. ${start} para começar o teste grátis de 7 dias, com todos os recursos.`,
+      ],
+      button: {
+        label: hasAccount ? 'Entrar com a minha conta' : 'Criar minha conta',
+        url: inviteUrl(token),
+      },
+      footnote: `O convite vale até ${fullDate(expiresAt, clinic.timezone)}. Se não foi você que pediu, ignore este e-mail.`,
+    },
+  };
+}
 
 /** O e-mail repete o aviso do sino. */
 export function inviteNewsEmail(

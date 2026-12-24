@@ -5,6 +5,7 @@ import { Browser, outcome } from '../../test/auth/browser';
 import { SECURITY_NOTICES, securityEmail } from '../auth/security-emails';
 import { renderHtml, renderText } from './email-layout';
 import { ConsoleProvider, ResendProvider } from './email-provider';
+import { EmailModule } from './email.module';
 import { EmailService } from './email.service';
 
 const content = {
@@ -264,4 +265,17 @@ describe('avisos do Resend', () => {
     }
     expect(log().deliveredAt).toBeNull();
   });
+});
+
+it('sem a chave do Resend, os e-mails só aparecem no terminal', () => {
+  const [{ useFactory }] = Reflect.getMetadata('providers', EmailModule) as [
+    { useFactory: () => { name: string } },
+  ];
+  const { RESEND_API_KEY: original } = process.env;
+  delete process.env.RESEND_API_KEY;
+  expect(useFactory()).toBeInstanceOf(ConsoleProvider);
+  process.env.RESEND_API_KEY = 're_teste';
+  expect(useFactory()).toBeInstanceOf(ResendProvider);
+  delete process.env.RESEND_API_KEY;
+  if (original) process.env.RESEND_API_KEY = original;
 });

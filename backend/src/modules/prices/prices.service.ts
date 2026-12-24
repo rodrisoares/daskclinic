@@ -44,7 +44,7 @@ export class PricesService {
   /** `unavailable`: o que dizer quando nenhuma tabela está valendo. */
   private async inForce(unavailable: string): Promise<PricesView> {
     const row = await this.prisma.priceTable.findFirst({
-      where: { validFrom: { lte: new Date() } },
+      where: { validFrom: { lte: new Date() }, canceledAt: null },
       orderBy: [{ validFrom: 'desc' }, { createdAt: 'desc' }],
       select: {
         id: true,

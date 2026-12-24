@@ -7,6 +7,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { PricesModule } from '../prices/prices.module';
 import { AccountController } from './account/account.controller';
 import { EmailChangeService } from './account/email-change.service';
+import { EmailConfirmController } from './account/email-confirm.controller';
 import { ProfileService } from './account/profile.service';
 import { AccessGuard } from './access.guard';
 import { AuthController } from './auth.controller';
@@ -19,6 +20,7 @@ import { PasswordHasher } from './password-hasher';
 import { PasswordService } from './password.service';
 import { SecurityNotifier } from './security-notifier';
 import { SessionService } from './session.service';
+import { NewClinicNotifier } from './signup/new-clinic-notifier';
 import { SignupController } from './signup/signup.controller';
 import { SignupService } from './signup/signup.service';
 import { TokenService } from './token.service';
@@ -45,6 +47,7 @@ import { TwoFactorService } from './two-factor/two-factor.service';
     PasswordController,
     TwoFactorController,
     AccountController,
+    EmailConfirmController,
     SignupController,
   ],
   providers: [
@@ -63,6 +66,7 @@ import { TwoFactorService } from './two-factor/two-factor.service';
     ProfileService,
     EmailChangeService,
     SignupService,
+    NewClinicNotifier,
     { provide: APP_GUARD, useClass: AccessGuard },
   ],
   // O que a equipe e os convites usam da conta de cada pessoa.
@@ -74,8 +78,11 @@ import { TwoFactorService } from './two-factor/two-factor.service';
     ConfirmationService,
     SecurityNotifier,
     EmailChangeService,
+    SignupService,
+    NewClinicNotifier,
     NotificationsModule,
     LegalModule,
+    PricesModule,
   ],
 })
 export class AuthModule {}

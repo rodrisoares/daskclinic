@@ -186,6 +186,8 @@ model User {
   sidebarCollapsed       Boolean?
   /// Como a lista de usuários abre.
   teamView               ListView               @default(CARDS)
+  /// Como as listas de clínicas da plataforma abrem.
+  clinicsView            ListView               @default(CARDS)
   isActive               Boolean                @default(true)
   emailVerifiedAt        DateTime?
   passwordChangedAt      DateTime?
@@ -219,10 +221,13 @@ model User {
   ownershipSent          OwnershipTransfer[]    @relation("OwnershipFrom")
   ownershipReceived      OwnershipTransfer[]    @relation("OwnershipTo")
   twoFactorRequirements  TwoFactorRequirement[]
-  legalVersions          LegalDocumentVersion[]
+  legalVersions          LegalDocumentVersion[] @relation("LegalAuthor")
+  legalVersionsEdited    LegalDocumentVersion[] @relation("LegalEditor")
   legalAcceptances       LegalAcceptance[]
-  priceTables            PriceTable[]
+  priceTables            PriceTable[]           @relation("PriceAuthor")
+  priceTablesCanceled    PriceTable[]           @relation("PriceCanceler")
   blockedClinics         Clinic[]               @relation("ClinicBlockedBy")
+  createdClinics         Clinic[]               @relation("ClinicCreatedBy")
 }
 
 /// A troca do e-mail de acesso, confirmada pelo código mandado ao novo. Tipo U.
@@ -233,7 +238,10 @@ model EmailChangeRequest {
   previousEmail     String    @db.VarChar(254)
   newEmail          String    @db.VarChar(254)
   /// HMAC do código de 6 números, que vale 15 minutos e 5 tentativas.
-  codeHash          String    @db.VarChar(64)
+  codeHash          String?   @db.VarChar(64)
+  /// No lugar do código, na troca pedida pelo suporte: SHA-256 do link mandado
+  /// ao e-mail novo, que vale 24 horas.
+  confirmTokenHash  String?   @unique @db.VarChar(64)
   attempts          Int       @default(0)
   expiresAt         DateTime
   sendCount         Int       @default(1)
@@ -325,19 +333,42 @@ model Session {
   @@index([activeClinicId])
 }
 
+enum ClinicType {
+  FACIAL_AND_BODY
+  FACIAL_HARMONIZATION
+  BODY
+  MICROPIGMENTATION
+  LASER_HAIR_REMOVAL
+  DERMATOLOGY
+  OTHER
+}
+
+/// Por que uma clínica foi bloqueada.
+enum ClinicBlockKind {
+  FRAUD
+  ABUSE
+  COURT_ORDER
+}
+
 /// A clínica. Tipo CP, com o `id` no lugar do `clinicId`.
 model Clinic {
   id                    String                 @id @default(uuid())
   name                  String                 @db.VarChar(120)
   /// O nome no link público.
   slug                  String                 @unique @db.VarChar(80)
+  /// Vazio no cadastro pelo site, que não pergunta.
+  type                  ClinicType?
   timezone              String                 @default("America/Sao_Paulo") @db.VarChar(60)
   /// O bloqueio fica fora da assinatura: ao desbloquear, a situação de antes
   /// volta. O motivo e quem bloqueou são obrigatórios. O banco confere.
   blockedAt             DateTime?
+  blockedKind           ClinicBlockKind?
   blockedReason         String?                @db.VarChar(500)
   blockedById           String?
   blockedBy             User?                  @relation("ClinicBlockedBy", fields: [blockedById], references: [id], onDelete: Restrict)
+  /// O super admin que a criou. Vazio: veio do cadastro do site.
+  createdById           String?
+  createdBy             User?                  @relation("ClinicCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
   members               ClinicMember[]
@@ -352,8 +383,10 @@ model Clinic {
   twoFactorRequirements TwoFactorRequirement[]
   emailChanges          EmailChangeRequest[]
   subscriptionNotices   SubscriptionNotice[]
+  priceChanges          PriceChange[]
 
   @@index([blockedById])
+  @@index([createdById])
 }
 
 /// O vínculo de uma pessoa com uma clínica, com o papel. Tipo CP. No banco, um
@@ -400,6 +433,9 @@ model ClinicInvite {
   name                 String       @db.VarChar(120)
   role                 ClinicRole
   alsoAttends          Boolean      @default(false)
+  /// O de quem o super admin convida para uma clínica nova. Cancelado, foi
+  /// recusado: só o suporte o manda de novo.
+  becomesHolder        Boolean      @default(false)
   /// SHA-256 do link. Reenviar troca o link, e o anterior para de funcionar.
   tokenHash            String       @unique @db.VarChar(64)
   status               InviteStatus @default(PENDING)
@@ -597,11 +633,16 @@ model LegalDocumentVersion {
   effectiveAt   DateTime
   createdById   String?
   createdAt     DateTime          @default(now())
-  createdBy     User?             @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  /// Só uma versão que ainda não começou a valer pode ser editada.
+  updatedAt     DateTime?
+  updatedById   String?
+  createdBy     User?             @relation("LegalAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy     User?             @relation("LegalEditor", fields: [updatedById], references: [id], onDelete: Restrict)
   acceptances   LegalAcceptance[]
 
   @@unique([kind, version])
   @@index([createdById])
+  @@index([updatedById])
 }
 
 /// O aceite de uma pessoa, com a clínica aberta na hora. No contrato, é a
@@ -659,21 +700,47 @@ model PendingSignup {
 /// Tipo P.
 model PriceTable {
   id                    String         @id @default(uuid())
+  /// "Tabela 2". Uma cancelada fica com o número dela.
+  number                Int            @unique
   /// O valor base do mês, já com 1 vaga, e o de cada vaga a mais.
   baseMonthlyCents      Int
   seatMonthlyCents      Int
   /// O desconto de cada ciclo, só no valor base.
   semiannualDiscountPct Int
   annualDiscountPct     Int
-  /// A partir de quando vale para as clínicas novas.
+  /// A partir de quando vale para as clínicas novas e para as que já existem.
   validFrom             DateTime
+  existingClinicsFrom   DateTime?
+  canceledAt            DateTime?
+  canceledById          String?
   createdById           String?
   createdAt             DateTime       @default(now())
-  createdBy             User?          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdBy             User?          @relation("PriceAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  canceledBy            User?          @relation("PriceCanceler", fields: [canceledById], references: [id], onDelete: Restrict)
   subscriptions         Subscription[]
+  changes               PriceChange[]
 
   @@index([validFrom(sort: Desc)])
   @@index([createdById])
+  @@index([canceledById])
+}
+
+/// A passagem de uma clínica para outra tabela de preços: 30 dias depois do
+/// aviso, no mínimo.
+model PriceChange {
+  id           String     @id @default(uuid())
+  clinicId     String
+  priceTableId String
+  appliesAt    DateTime
+  notifiedAt   DateTime?
+  appliedAt    DateTime?
+  canceledAt   DateTime?
+  createdAt    DateTime   @default(now())
+  clinic       Clinic     @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  priceTable   PriceTable @relation(fields: [priceTableId], references: [id], onDelete: Restrict)
+
+  @@unique([clinicId, priceTableId])
+  @@index([priceTableId])
 }
 
 enum SubscriptionStatus {

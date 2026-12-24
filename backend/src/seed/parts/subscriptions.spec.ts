@@ -12,6 +12,7 @@ it('a Modelo ativa, a Jardins a 3 dias do fim do teste e a Aurora no começo', a
     priceTable: { upsert: (args: Upsert) => prices.push(args) },
     subscription: { upsert: (args: Upsert) => saved.push(args) },
     subscriptionNotice: { deleteMany: () => Promise.resolve({ count: 0 }) },
+    priceChange: { deleteMany: () => Promise.resolve({ count: 0 }) },
     clinic: { updateMany: (args: unknown) => blocks.push(args) },
   };
   const now = new Date('2026-12-22T12:00:00Z');

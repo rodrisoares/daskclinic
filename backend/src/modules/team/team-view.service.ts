@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { ClinicRole, SubscriptionStatus } from '@prisma/client';
 import { runAsClinic, runAsSystem } from '../../common/context/request-context';
 import { PrismaService } from '../../prisma/prisma.service';
-import { OPEN_EMAIL_CHANGE } from '../auth/account/email-change.service';
+import { OPEN_BY_CODE } from '../auth/account/email-change.service';
 import type { AuthSession } from '../auth/auth-types';
 import { countUsedSeats, monthlyCents, takesSeat } from './seats';
 import { activeMembership } from './team-access';
@@ -189,7 +189,7 @@ export class TeamViewService {
         select: { userId: true, browser: true, os: true },
       });
       const changes = await this.prisma.emailChangeRequest.findMany({
-        where: { userId, requestedClinicId: clinicId, ...OPEN_EMAIL_CHANGE },
+        where: { userId, requestedClinicId: clinicId, ...OPEN_BY_CODE },
         select: { userId: true, newEmail: true },
       });
       return { rows, sessions: { chosen: sessions, direct }, changes };

@@ -20,6 +20,15 @@ export interface AuditEntry {
   /** O que ajuda a entender, sem dados pessoais. */
   details?: Prisma.InputJsonObject;
   client: { ip: string; userAgent: string };
+  /**
+   * Só na auditoria da plataforma: a clínica não vê o motivo nem o antes e
+   * depois. `aboutClinic` diz de qual clínica é, se a `entity` não for ela.
+   */
+  onPlatform?: {
+    aboutClinic?: string;
+    reason?: string;
+    changes?: Prisma.InputJsonObject;
+  };
 }
 
 /** A pessoa e os lugares em que ela atua. */
@@ -67,7 +76,11 @@ export class AuditService {
       await tx.platformAuditLog.create({
         data: {
           ...common,
-          clinicId: entity?.type === 'Clinic' ? entity.id : undefined,
+          clinicId:
+            entry.onPlatform?.aboutClinic ??
+            (entity?.type === 'Clinic' ? entity.id : undefined),
+          reason: entry.onPlatform?.reason,
+          changes: entry.onPlatform?.changes,
           targetType: entity?.type,
           targetId: entity?.id,
         },

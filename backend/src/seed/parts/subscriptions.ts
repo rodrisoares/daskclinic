@@ -11,6 +11,7 @@ const DAY_MS = 24 * 60 * 60_000;
 /** A mesma linha que a migration cria. */
 export const FIRST_PRICE_TABLE_ID = seedId('price-table:2026-12-15');
 const FIRST_PRICES = {
+  number: 1,
   baseMonthlyCents: 7990,
   seatMonthlyCents: 2290,
   semiannualDiscountPct: 10,
@@ -92,20 +93,32 @@ export const subscriptions: SeedPart = {
         create: { clinicId: clinicId(clinic), ...data },
         update: data,
       });
+      // A clínica nasce junto com o teste: só a Aurora é de hoje.
+      await tx.clinic.updateMany({
+        where: { id: clinicId(clinic) },
+        data: { createdAt: startedAt },
+      });
     }
     // Os avisos do teste saem de novo depois de restaurar os exemplos.
     const ids = SUBSCRIPTIONS.map(({ clinic }) => clinicId(clinic));
     await tx.subscriptionNotice.deleteMany({
       where: { clinicId: { in: ids } },
     });
+    await tx.priceChange.deleteMany({ where: { clinicId: { in: ids } } });
     await tx.clinic.updateMany({
       where: { id: { in: ids } },
-      data: { blockedAt: null, blockedReason: null, blockedById: null },
+      data: {
+        blockedAt: null,
+        blockedKind: null,
+        blockedReason: null,
+        blockedById: null,
+      },
     });
     await tx.clinic.updateMany({
       where: { id: clinicId('bloqueada') },
       data: {
         blockedAt: new Date(now.getTime() - 3 * DAY_MS),
+        blockedKind: 'ABUSE',
         blockedReason: 'Bloqueio de exemplo.',
         blockedById: userId('bruno'),
       },

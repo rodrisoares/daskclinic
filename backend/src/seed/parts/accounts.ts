@@ -352,6 +352,7 @@ async function savePerson(
     theme: 'LIGHT' as const,
     sidebarCollapsed: null,
     teamView: 'CARDS' as const,
+    clinicsView: 'CARDS' as const,
     passwordHash,
     passwordChangedAt: tempPasswordFrom
       ? null

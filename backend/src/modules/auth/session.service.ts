@@ -72,6 +72,7 @@ const SESSION_SELECT = {
       theme: true,
       sidebarCollapsed: true,
       teamView: true,
+      clinicsView: true,
       passwordChangedAt: true,
       isActive: true,
       mustChangePassword: true,

@@ -25,17 +25,22 @@ import {
 import { PasswordHasher } from '../auth/password-hasher';
 import { SecurityNotifier } from '../auth/security-notifier';
 import { SessionService } from '../auth/session.service';
-import type { AcceptedKind } from '../legal/legal-documents';
+import { NewClinicNotifier } from '../auth/signup/new-clinic-notifier';
+import { trialEnd } from '../auth/signup/trial';
+import { ACCEPTED_KINDS, type AcceptedKind } from '../legal/legal-documents';
 import { LegalService } from '../legal/legal.service';
 import {
   isReadOnly,
   SITUATION_SELECT,
   situationOf,
 } from '../subscription/situation';
-import { TEAM_LINK } from '../notifications/notification-types';
+import {
+  platformClinicLink,
+  TEAM_LINK,
+} from '../notifications/notification-types';
 import { NotificationsService } from '../notifications/notifications.service';
 import { inviteInvalid } from './team-access';
-import { inviteNewsEmail, inviteTexts } from './team-texts';
+import { holderInviteTexts, inviteNewsEmail, inviteTexts } from './team-texts';
 import type {
   AcceptInviteDto,
   AcceptWithAccountDto,
@@ -45,12 +50,16 @@ import { isUniqueViolation } from './team.service';
 
 /** O contrato de tratamento de dados é só de quem é titular. */
 const KINDS: readonly AcceptedKind[] = ['TERMS_OF_USE', 'PRIVACY_POLICY'];
+const kindsOf = ({ becomesHolder }: { becomesHolder: boolean }) =>
+  becomesHolder ? ACCEPTED_KINDS : KINDS;
 
 /** O convite, como a página o mostra a quem abriu o link. */
 export interface InvitePreview {
   clinicName: string;
   inviterName: string;
   role: ClinicRole;
+  /** O super admin criou a clínica: quem aceita vira titular. */
+  becomesHolder: boolean;
   alsoAttends: boolean;
   name: string;
   email: string;
@@ -81,6 +90,7 @@ export class InviteAcceptService {
     private readonly sessions: SessionService,
     private readonly notifier: SecurityNotifier,
     private readonly notifications: NotificationsService,
+    private readonly newClinics: NewClinicNotifier,
   ) {}
 
   async preview(token: string): Promise<InvitePreview> {
@@ -92,12 +102,15 @@ export class InviteAcceptService {
           select: { id: true },
         }),
       ),
-      this.legal.inForce(KINDS),
+      this.legal.inForce(kindsOf(invite)),
     ]);
     return {
       clinicName: invite.clinic.name,
-      inviterName: invite.invitedBy.name,
+      inviterName: invite.becomesHolder
+        ? 'A equipe da DaskClinic'
+        : invite.invitedBy.name,
       role: invite.role,
+      becomesHolder: invite.becomesHolder,
       alsoAttends: invite.alsoAttends,
       name: invite.name,
       email: invite.email,
@@ -117,7 +130,7 @@ export class InviteAcceptService {
     client: ClientInfo,
   ): Promise<OpenedSession> {
     const invite = await this.findOpen(token);
-    await this.legal.assertInForce(acceptedVersionIds, KINDS);
+    await this.legal.assertInForce(acceptedVersionIds, kindsOf(invite));
     if (await isEmailTaken(this.prisma, invite.email)) throw accountExists();
     const passwordHash = await this.hasher.hash(password);
     const userId = randomUUID();
@@ -157,7 +170,7 @@ export class InviteAcceptService {
     client: ClientInfo,
   ): Promise<LoginResult> {
     const invite = await this.findOpen(token);
-    await this.legal.assertInForce(acceptedVersionIds, KINDS);
+    await this.legal.assertInForce(acceptedVersionIds, kindsOf(invite));
     const result = await this.logins.login(
       { email: invite.email, password, rememberMe: false, captchaToken },
       client,
@@ -174,7 +187,7 @@ export class InviteAcceptService {
     client: ClientInfo,
   ): Promise<OpenedSession> {
     const invite = await this.findOpen(token);
-    await this.legal.assertInForce(acceptedVersionIds, KINDS);
+    await this.legal.assertInForce(acceptedVersionIds, kindsOf(invite));
     const result = await this.logins.verifyCode(
       ticket,
       code,
@@ -193,6 +206,14 @@ export class InviteAcceptService {
       canceledAt: new Date(),
     });
     if (!declined) throw inviteInvalid();
+    if (invite.becomesHolder) {
+      this.tellPlatform(
+        invite,
+        'invite_declined',
+        holderInviteTexts.declined(invite.name, invite.clinic.name),
+      );
+      return;
+    }
     this.tell(invite, 'invite_declined', {
       ...inviteTexts.declined(invite.name, invite.role),
     });
@@ -213,6 +234,14 @@ export class InviteAcceptService {
     );
     // Dois cliques juntos: o segundo não avisa de novo.
     if (!changed) return;
+    if (invite.becomesHolder) {
+      this.tellPlatform(
+        invite,
+        'invite_requested',
+        holderInviteTexts.requested(invite.name, invite.clinic.name),
+      );
+      return;
+    }
     this.tell(invite, 'invite_requested', inviteTexts.requested(invite.name));
   }
 
@@ -247,6 +276,7 @@ export class InviteAcceptService {
     const { id, clinicId, role, alsoAttends } = invite;
     const versions = await this.legal.versions(versionIds);
     const now = new Date();
+    const trialEndsAt = trialEnd(now, invite.clinic.timezone);
     await runAsUserInClinic(userId, clinicId, () =>
       this.prisma.$transaction(async (tx) => {
         await createUser?.(tx);
@@ -263,7 +293,10 @@ export class InviteAcceptService {
           },
         });
         if (count === 0) throw inviteInvalid();
-        const place = { role, alsoAttends, joinedAt: now };
+        const place = {
+          ...{ role, alsoAttends, joinedAt: now },
+          ...(invite.becomesHolder && { isHolder: true }),
+        };
         const member = await tx.clinicMember.findFirst({
           where: { clinicId, userId },
           select: { id: true, isActive: true },
@@ -309,8 +342,28 @@ export class InviteAcceptService {
             client,
           },
         );
+        if (!invite.becomesHolder) return;
+        await tx.subscription.updateMany({
+          where: { clinicId, status: 'TRIAL', trialEndsAt: null },
+          data: { trialStartedAt: now, trialEndsAt },
+        });
+        await this.audit.record(
+          tx,
+          { clinicIds: [clinicId], platform: true },
+          {
+            action: 'clinic.trial_started',
+            actorId: userId,
+            entity: { type: 'Clinic', id: clinicId },
+            details: { trialEndsAt: trialEndsAt.toISOString() },
+            client,
+          },
+        );
       }),
     );
+    if (invite.becomesHolder) {
+      const { name, timezone } = invite.clinic;
+      this.newClinics.tell({ id: clinicId, name, timezone, trialEndsAt });
+    }
   }
 
   /** Abre já a clínica do convite, e não a última usada. */
@@ -324,7 +377,7 @@ export class InviteAcceptService {
   }
 
   private async change(
-    { id, clinicId, tokenHash }: FoundInvite,
+    { id, clinicId, tokenHash, becomesHolder }: FoundInvite,
     action: AuditAction,
     client: ClientInfo,
     data: Prisma.ClinicInviteUpdateManyMutationInput,
@@ -339,11 +392,12 @@ export class InviteAcceptService {
         if (count === 0) return false;
         await this.audit.record(
           tx,
-          { clinicIds: [clinicId], platform: false },
+          { clinicIds: [clinicId], platform: becomesHolder },
           {
             ...{ action, client },
             actorId: null,
             entity: { type: 'ClinicInvite', id },
+            onPlatform: { aboutClinic: clinicId },
           },
         );
         return true;
@@ -352,7 +406,26 @@ export class InviteAcceptService {
   }
 
   private tellAccepted(invite: FoundInvite, name: string): void {
+    // De uma clínica nova, a plataforma já foi avisada.
+    if (invite.becomesHolder) return;
     this.tell(invite, 'invite_accepted', inviteTexts.accepted(name), false);
+  }
+
+  /** Sem ninguém na clínica ainda, quem fica sabendo é o super admin. */
+  private tellPlatform(
+    { clinicId }: FoundInvite,
+    kind: string,
+    text: { title: string; body: string },
+  ): void {
+    inBackground(this.logger, `aviso ${kind} da plataforma`, () =>
+      this.notifications.sendToSuperAdmins({
+        kind: `clinics.${kind}`,
+        category: 'clinics',
+        ...text,
+        link: platformClinicLink(clinicId),
+        screen: 'Clínicas',
+      }),
+    );
   }
 
   /** Avisa quem convidou ou, se não é mais dono daqui, quem é titular. */

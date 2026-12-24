@@ -8,6 +8,14 @@ export const ofClinic = (name: string) =>
 export const inClinic = (name: string) =>
   isFeminine(name) ? `na ${name}` : `em ${name}`;
 
+/** Depois de "para": "a Clínica Modelo", mas "Instituto Aurora". */
+export const forClinic = (name: string) =>
+  isFeminine(name) ? `a ${name}` : name;
+
+/** Depois de "criou": "a Clínica Modelo", mas "a clínica Instituto Aurora". */
+export const namedClinic = (name: string) =>
+  isFeminine(name) ? `a ${name}` : `a clínica ${name}`;
+
 /** Começo de frase: "A Clínica Modelo", mas "Instituto Aurora". */
 export const theClinic = (name: string) =>
   isFeminine(name) ? `A ${name}` : name;

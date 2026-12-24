@@ -49,7 +49,7 @@ export class InvitesService {
     assertCanManage(auth, role);
     await this.team.assertNotInTeam(clinicId, email);
     this.checkSendLimit(email);
-    const { token, data } = newLink(clinicId);
+    const { token, data } = newInviteLink(clinicId);
     const person = { role, alsoAttends: role === 'OWNER' && alsoAttends };
     const invite = await this.inClinic(clinicId, async (tx) => {
       const seats = await lockSeats(tx, clinicId);
@@ -139,7 +139,7 @@ export class InvitesService {
     client: ClientInfo,
   ): Promise<void> {
     const { id, clinicId } = invite;
-    const { token, data } = newLink(clinicId);
+    const { token, data } = newInviteLink(clinicId);
     await this.inClinic(clinicId, async (tx) => {
       const seats = await lockSeats(tx, clinicId);
       // O vencido já soltou a vaga dele. O pendente a mantém.
@@ -257,7 +257,7 @@ export class InvitesService {
  * O link leva a clínica junto do segredo: antes do login, é ela que diz ao
  * banco de quem é o convite.
  */
-function newLink(clinicId: string) {
+export function newInviteLink(clinicId: string) {
   const token = `${clinicId}.${randomBytes(32).toString('base64url')}`;
   const now = new Date();
   return {

@@ -45,6 +45,10 @@ describe('normalizeCspReport', () => {
     });
   });
 
+  it('uma origem que não é um endereço não conta como de fora', () => {
+    expect(normalize({ 'source-file': 'about' })).not.toBeNull();
+  });
+
   it('separa o aviso que só observa e corta o endereço que não é um', () => {
     expect(
       normalize({ disposition: 'report', 'blocked-uri': 'nem é um endereço' }),

@@ -32,6 +32,7 @@ import { SendLimiter } from '../send-limiter';
 import { SessionService } from '../session.service';
 import { TurnstileService } from '../turnstile.service';
 import { freeSlug, slugOf } from './clinic-slug';
+import { NewClinicNotifier } from './new-clinic-notifier';
 import { isDisposableEmail } from './disposable-email';
 import type { StartSignupDto } from './signup.dto';
 import { accountExistsEmail, signupCodeEmail } from './signup-emails';
@@ -92,6 +93,7 @@ export class SignupService {
     private readonly notifier: SecurityNotifier,
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
+    private readonly newClinics: NewClinicNotifier,
   ) {}
 
   async options({ network }: ClientInfo): Promise<SignupOptions> {
@@ -350,6 +352,12 @@ export class SignupService {
       }
     }
 
+    this.newClinics.tell({
+      id: ids.clinic,
+      name: row.clinicName,
+      timezone: DEFAULT_TIME_ZONE,
+      trialEndsAt,
+    });
     const { sessionId, tokens } = await this.sessions.open(
       {
         id: ids.user,
@@ -363,7 +371,8 @@ export class SignupService {
     return { userId: ids.user, sessionId, tokens, trialEndsAt };
   }
 
-  private async pickSlug(clinicName: string): Promise<string> {
+  /** Um endereço livre. Outra clínica ainda pode pegá-lo antes de gravar. */
+  async pickSlug(clinicName: string): Promise<string> {
     const base = slugOf(clinicName);
     const rows = await runAsSystem(() =>
       this.prisma.clinic.findMany({

@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { type EmailChangeRequest, Prisma } from '@prisma/client';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { runAsUser } from '../../../common/context/request-context';
+import {
+  runAsSystem,
+  runAsUser,
+} from '../../../common/context/request-context';
 import { safeEqual, sha256 } from '../../../common/crypto/sha256';
 import { DomainException } from '../../../common/errors/domain.exception';
 import { ErrorCode } from '../../../common/errors/error-codes';
@@ -26,7 +29,9 @@ import {
 import { isEmailTaken } from '../email-in-use';
 import {
   emailChangeCodeEmail,
+  emailChangeLinkEmail,
   emailChangeRequestedEmail,
+  emailChangeRequestedBySupportEmail,
   emailInUseEmail,
 } from '../security-emails';
 import { SecurityNotifier } from '../security-notifier';
@@ -34,6 +39,8 @@ import { SendLimiter } from '../send-limiter';
 import { NOT_ME_TTL_MS, SessionService } from '../session.service';
 
 export const MAX_SENDS_PER_HOUR = 3;
+/** O link da troca pedida pelo suporte. */
+export const LINK_TTL_MS = 24 * 60 * 60_000;
 const SCOPE = 'email-change';
 
 /** A troca que espera o código, como o front a mostra. */
@@ -60,6 +67,8 @@ export const OPEN_EMAIL_CHANGE = {
   canceledAt: null,
 } as const;
 const OPEN = OPEN_EMAIL_CHANGE;
+/** A troca que se confirma com o código. A do suporte tem um link. */
+export const OPEN_BY_CODE = { ...OPEN, confirmTokenHash: null } as const;
 
 /**
  * A troca do e-mail de acesso. O novo só vale depois do código mandado a ele,
@@ -111,7 +120,7 @@ export class EmailChangeService {
     newEmail: string,
     requester: EmailChangeRequester,
   ): Promise<void> {
-    const token = randomBytes(32).toString('base64url');
+    const token = newToken();
     await this.open(person, newEmail, {
       requestedById: requester.id,
       requestedClinicId: requester.clinic.id,
@@ -124,16 +133,92 @@ export class EmailChangeService {
     );
   }
 
+  /**
+   * A troca feita pelo suporte, para quem perdeu o acesso ao e-mail: o link vai
+   * para o e-mail novo, e basta clicar, sem entrar na conta. Quem chama já
+   * confirmou a identidade e conferiu que o e-mail está livre.
+   */
+  async requestBySupport(
+    person: AccountPerson,
+    newEmail: string,
+    requester: { id: string; clinicId: string },
+  ): Promise<void> {
+    this.limiter.count(person.id);
+    const [link, notMe] = [newToken(), newToken()];
+    const now = new Date();
+    await this.replaceOpen(person.id, {
+      id: randomUUID(),
+      previousEmail: person.email,
+      newEmail,
+      requestedById: requester.id,
+      requestedClinicId: requester.clinicId,
+      confirmTokenHash: sha256(link),
+      notMeTokenHash: sha256(notMe),
+      expiresAt: new Date(now.getTime() + LINK_TTL_MS),
+      lastSentAt: now,
+    });
+    this.notifier.send(emailChangeLinkEmail(newEmail, link));
+    this.notifier.changedByTeam(
+      person,
+      'email_change_requested',
+      emailChangeRequestedBySupportEmail(person.email, notMe),
+    );
+  }
+
+  /** Abrir o link só mostra o e-mail novo: quem muda é o "Confirmar". */
+  async previewLink(token: string): Promise<{ newEmail: string }> {
+    const { newEmail } = await this.findByLink(token);
+    return { newEmail };
+  }
+
+  /** Todas as sessões saem: quem clicou não está dentro de nenhuma. */
+  async confirmLink(token: string, client: ClientInfo): Promise<void> {
+    const { user, ...change } = await this.findByLink(token);
+    await this.apply(
+      { ...user, email: change.previousEmail },
+      change,
+      client,
+      change.requestedClinicId ?? undefined,
+    );
+  }
+
+  private async findByLink(token: string) {
+    const change = await runAsSystem(() =>
+      this.prisma.emailChangeRequest.findFirst({
+        where: {
+          confirmTokenHash: sha256(token),
+          expiresAt: { gt: new Date() },
+          ...OPEN,
+          user: { isActive: true },
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              platformRole: true,
+              memberships: {
+                where: { isActive: true },
+                select: { clinic: { select: { id: true, timezone: true } } },
+              },
+            },
+          },
+        },
+      }),
+    );
+    if (change) return change;
+    throw linkInvalid();
+  }
+
   /** Antes de gravar o resto: o limite de códigos recusa a edição inteira. */
-  assertCanRequest(userId: string): void {
+  assertCanRequest(userId: string, what: 'código' | 'link' = 'código'): void {
     const retryInSeconds = this.limiter.waitFor(userId);
     if (retryInSeconds === 0) return;
     throw new DomainException({
       code: ErrorCode.RATE_LIMITED,
       message:
         this.limiter.fullFor(userId) === null
-          ? 'Este e-mail acabou de receber um código. Espere um pouco para mandar outro.'
-          : 'Este e-mail já recebeu 3 códigos na última hora. Espere para mandar outro.',
+          ? `Este e-mail acabou de receber um ${what}. Espere um pouco para mandar outro.`
+          : `Este e-mail já recebeu 3 ${what === 'link' ? 'links' : 'códigos'} na última hora. Espere para mandar outro.`,
       details: { retryInSeconds },
     });
   }
@@ -153,7 +238,6 @@ export class EmailChangeService {
     const now = new Date();
     const data = {
       id,
-      userId,
       previousEmail: email,
       newEmail,
       ...byTeam,
@@ -164,17 +248,25 @@ export class EmailChangeService {
       lastSentAt: now,
       ...OPEN,
     };
+    await this.replaceOpen(userId, data);
+    await this.sendCode(userId, newEmail, code, Boolean(byTeam));
+    return this.view({ userId, ...data });
+  }
+
+  /** Uma troca aberta por pessoa: a nova derruba a anterior. */
+  private async replaceOpen(
+    userId: string,
+    data: Omit<Prisma.EmailChangeRequestUncheckedCreateInput, 'userId'>,
+  ): Promise<void> {
     await runAsUser(userId, () =>
       this.prisma.$transaction(async (tx) => {
         await tx.emailChangeRequest.updateMany({
           where: { userId, ...OPEN },
-          data: { canceledAt: now },
+          data: { canceledAt: new Date() },
         });
-        await tx.emailChangeRequest.create({ data });
+        await tx.emailChangeRequest.create({ data: { userId, ...data } });
       }),
     );
-    await this.sendCode(userId, newEmail, code, Boolean(byTeam));
-    return this.view(data);
   }
 
   /** Outro código, para o mesmo e-mail. O anterior deixa de valer. */
@@ -211,7 +303,7 @@ export class EmailChangeService {
   async cancel({ user }: AuthSession): Promise<void> {
     await runAsUser(user.id, () =>
       this.prisma.emailChangeRequest.updateMany({
-        where: { userId: user.id, ...OPEN },
+        where: { userId: user.id, ...OPEN_BY_CODE },
         data: { canceledAt: new Date() },
       }),
     );
@@ -230,8 +322,24 @@ export class EmailChangeService {
     const open = await this.findOpen(userId);
     if (!open) throw changeMissing();
     await this.checkCode(open, code);
+    await this.apply(accountPerson(auth), open, client);
+    await this.sessions.revokeAll(userId, 'email_changed', {
+      except: auth.sessionId,
+    });
+  }
 
-    const token = randomBytes(32).toString('base64url');
+  private async apply(
+    person: AccountPerson,
+    open: Pick<
+      EmailChangeRequest,
+      'id' | 'codeHash' | 'newEmail' | 'previousEmail'
+    >,
+    client: ClientInfo,
+    /** A clínica por onde o suporte pediu a troca. */
+    supportClinicId?: string,
+  ): Promise<void> {
+    const userId = person.id;
+    const token = newToken();
     const { browser, os } = parseUserAgent(client.userAgent);
     try {
       await runAsUser(userId, () =>
@@ -249,7 +357,8 @@ export class EmailChangeService {
               notMeExpiresAt: new Date(now.getTime() + NOT_ME_TTL_MS),
             },
           });
-          if (count === 0) throw changeMissing();
+          if (count === 0)
+            throw supportClinicId ? linkInvalid() : changeMissing();
           await tx.user.updateMany({
             where: { id: userId },
             data: {
@@ -260,11 +369,24 @@ export class EmailChangeService {
               passwordResetExpiresAt: null,
             },
           });
-          await this.audit.recordAccount(tx, accountPerson(auth), {
+          await this.audit.recordAccount(tx, person, {
             action: 'account.email_changed',
             by: 'person',
             client,
           });
+          if (supportClinicId) {
+            await this.audit.record(
+              tx,
+              { clinicIds: [], platform: true },
+              {
+                action: 'account.email_changed',
+                actorId: userId,
+                entity: { type: 'User', id: userId },
+                client,
+                onPlatform: { aboutClinic: supportClinicId },
+              },
+            );
+          }
         }),
       );
     } catch (err: unknown) {
@@ -275,11 +397,12 @@ export class EmailChangeService {
         message: 'Este e-mail não pode mais ser usado. Escolha outro.',
       });
     }
-    await this.sessions.revokeAll(userId, 'email_changed', {
-      except: auth.sessionId,
-    });
+    // Sem uma sessão para poupar, saem todas.
+    if (supportClinicId) {
+      await this.sessions.revokeAll(userId, 'email_changed');
+    }
     this.notifier.emailChanged(
-      { ...accountPerson(auth), email: open.previousEmail },
+      { ...person, email: open.previousEmail },
       client,
       token,
     );
@@ -309,7 +432,7 @@ export class EmailChangeService {
       }),
     );
     const typed = hashCode(SCOPE, open.id, code);
-    if (count === 1 && safeEqual(typed, open.codeHash)) return;
+    if (count === 1 && safeEqual(typed, open.codeHash ?? '')) return;
     throw codeWrong(CODE_MAX_ATTEMPTS - attempts);
   }
 
@@ -333,7 +456,7 @@ export class EmailChangeService {
   private findOpen(userId: string): Promise<EmailChangeRequest | null> {
     return runAsUser(userId, () =>
       this.prisma.emailChangeRequest.findFirst({
-        where: { userId, ...OPEN },
+        where: { userId, ...OPEN_BY_CODE },
       }),
     );
   }
@@ -367,6 +490,14 @@ export class EmailChangeService {
     };
   }
 }
+
+const newToken = () => randomBytes(32).toString('base64url');
+
+const linkInvalid = () =>
+  new DomainException({
+    code: ErrorCode.EMAIL_LINK_INVALID,
+    message: 'Este link não vale mais. Peça outro ao suporte.',
+  });
 
 const changeMissing = () =>
   new DomainException({

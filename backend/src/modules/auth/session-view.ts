@@ -39,6 +39,7 @@ export interface SessionView {
     sidebarCollapsed: boolean | null;
     /** Como a lista de usuários abre. */
     teamView: ListView;
+    clinicsView: ListView;
     passwordChangedAt: Date | null;
   };
   twoFactorEnabled: boolean;
@@ -79,6 +80,7 @@ export function sessionView(auth: AuthSession, csrfToken: string): SessionView {
       theme: user.theme,
       sidebarCollapsed: user.sidebarCollapsed,
       teamView: user.teamView,
+      clinicsView: user.clinicsView,
       passwordChangedAt: user.passwordChangedAt,
     },
     twoFactorEnabled: auth.twoFactorEnabled,

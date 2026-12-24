@@ -71,8 +71,31 @@ export const AUDIT_ACTIONS = {
   'clinic.seats_changed': 'clinic',
   /** O teste ou a tolerância acabou sem pagamento. `details.because`. */
   'clinic.read_only': 'clinic',
-  /** Pelo cadastro do site. `details`: as vagas e o fim do teste. */
+  /**
+   * `details`: as vagas e, no cadastro pelo site, o fim do teste.
+   * `byPlatform`: criada pelo super admin.
+   */
   'clinic.created': 'clinic',
+  /** Quem vai ser titular aceitou o convite. `details.trialEndsAt`. */
+  'clinic.trial_started': 'clinic',
+  /** O convite de quem vai ser titular, pelo super admin. */
+  'clinic.holder_invite_resent': 'clinic',
+  /** `details.fields`: nome ou e-mail, sem os valores. */
+  'clinic.holder_invite_updated': 'clinic',
+  /** `details.kind`: fraude, abuso ou ordem judicial. */
+  'clinic.blocked': 'clinic',
+  'clinic.unblocked': 'clinic',
+  /** `details`: `from` e `to`. */
+  'clinic.trial_extended': 'clinic',
+  /** `details`: as tabelas e os valores por mês, de antes e de agora. */
+  'clinic.price_changed': 'clinic',
+  /** Uma tabela de preços nova, com as datas dela. */
+  'prices.scheduled': 'platform',
+  'prices.canceled': 'platform',
+  /** `details`: o documento e a versão. */
+  'legal.version_published': 'platform',
+  /** Editada antes de começar a valer. */
+  'legal.version_updated': 'platform',
 } as const;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;

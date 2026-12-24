@@ -67,6 +67,7 @@ export interface AuthSession {
     theme: Theme;
     sidebarCollapsed: boolean | null;
     teamView: ListView;
+    clinicsView: ListView;
     passwordChangedAt: Date | null;
     tempPasswordExpiresAt: Date | null;
     tempPasswordSetBy: { name: string } | null;

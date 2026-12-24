@@ -124,8 +124,8 @@ describe('equipe no banco', () => {
       );
     }
     await admin.query(
-      `INSERT INTO "PriceTable" (id, "baseMonthlyCents", "seatMonthlyCents", "semiannualDiscountPct", "annualDiscountPct", "validFrom")
-       VALUES ($1, 7990, 2290, 10, 25, now() - interval '1 day')`,
+      `INSERT INTO "PriceTable" (id, number, "baseMonthlyCents", "seatMonthlyCents", "semiannualDiscountPct", "annualDiscountPct", "validFrom")
+       VALUES ($1, 1, 7990, 2290, 10, 25, now() - interval '1 day')`,
       [PRICES],
     );
     await admin.query(
@@ -287,8 +287,8 @@ describe('equipe no banco', () => {
     expect(await runAsClinic(CLINIC, count)).toEqual([1, 1]);
     expect(await runAsClinic(OTHER_CLINIC, count)).toEqual([0, 0]);
     expect(await runAsUser(ANA, count)).toEqual([0, 0]);
-    // A plataforma acompanha as vagas, mas não vê os convites.
-    expect(await runAsSystem(count)).toEqual([0, 1]);
+    // A plataforma acompanha as vagas e os convites de cada clínica.
+    expect(await runAsSystem(count)).toEqual([1, 1]);
     await expect(
       runAsClinic(CLINIC, () =>
         prisma.seatChange.updateMany({ data: { toSeats: 9 } }),

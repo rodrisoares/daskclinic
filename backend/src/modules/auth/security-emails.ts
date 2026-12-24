@@ -7,6 +7,7 @@ import type { ClientInfo } from './auth-types';
 const FORGOT_PATH = '/esqueci-a-senha';
 const RESET_PATH = '/redefinir-senha';
 const NOT_ME_PATH = '/nao-fui-eu';
+const CONFIRM_EMAIL_PATH = '/confirmar-novo-email';
 export const PROFILE_PATH = '/app/meu-perfil';
 
 const url = (path: string) => `${authConfig().appUrl}${path}`;
@@ -81,6 +82,26 @@ export function emailChangeCodeEmail(
   };
 }
 
+/** A troca pedida pelo suporte: basta o clique, sem entrar na conta. */
+export function emailChangeLinkEmail(to: string, token: string): EmailToSend {
+  return {
+    to,
+    template: 'email-change-link',
+    content: {
+      subject: 'Confirme o seu e-mail novo na DaskClinic',
+      headline: 'Confirme o seu e-mail novo',
+      paragraphs: [
+        'A equipe da DaskClinic, a pedido seu, vai trocar o e-mail de acesso da sua conta para este. Clique em Confirmar para começar a usá-lo. O link vale 24 horas e funciona uma vez só.',
+      ],
+      button: {
+        label: 'Confirmar',
+        url: `${url(CONFIRM_EMAIL_PATH)}#token=${token}`,
+      },
+      footnote: 'Se não foi você que pediu, ignore este e-mail: nada muda.',
+    },
+  };
+}
+
 /** Para a conta que já usa o e-mail que outra pessoa pediu. */
 export function emailInUseEmail(to: string): EmailToSend {
   return {
@@ -136,6 +157,28 @@ export function emailChangeRequestedEmail(
       headline: 'Pediram para trocar o seu e-mail de acesso',
       paragraphs: [
         `${name}, da ${clinic.name}, pediu para trocar o seu e-mail de acesso. Nada muda até você confirmar o código enviado ao e-mail novo.`,
+      ],
+      button: {
+        label: 'Não fui eu',
+        url: `${url(NOT_ME_PATH)}#token=${token}`,
+      },
+    },
+  };
+}
+
+/** O mesmo aviso, quando foi o suporte. */
+export function emailChangeRequestedBySupportEmail(
+  to: string,
+  token: string,
+): EmailToSend {
+  return {
+    to,
+    template: 'email-change-requested',
+    content: {
+      subject: 'Pediram para trocar o seu e-mail da DaskClinic',
+      headline: 'Pediram para trocar o seu e-mail de acesso',
+      paragraphs: [
+        'A equipe da DaskClinic pediu para trocar o seu e-mail de acesso. Nada muda até o e-mail novo ser confirmado.',
       ],
       button: {
         label: 'Não fui eu',

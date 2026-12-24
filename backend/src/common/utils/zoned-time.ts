@@ -97,3 +97,16 @@ export const localHour = (instant: Date, timeZone: string): number =>
       hour: 'numeric',
     }).format(instant),
   );
+
+/** "30/12/2026", no fuso indicado. */
+export const fullDate = (date: Date, timeZone: string): string =>
+  new Intl.DateTimeFormat('pt-BR', {
+    timeZone,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(date);
+
+/** O começo de um dia (`2026-12-22`) no fuso, ou `null` se ele não existe. */
+export const startOfDay = (day: string, timeZone: string): Date | null =>
+  zonedToUtc(`${day}T00:00`, timeZone);
