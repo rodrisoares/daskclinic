@@ -12,6 +12,10 @@ export const inClinic = (name: string) =>
 export const forClinic = (name: string) =>
   isFeminine(name) ? `a ${name}` : name;
 
+/** "à Clínica Modelo", mas "a Instituto Aurora". */
+export const toClinic = (name: string) =>
+  isFeminine(name) ? `à ${name}` : `a ${name}`;
+
 /** Depois de "criou": "a Clínica Modelo", mas "a clínica Instituto Aurora". */
 export const namedClinic = (name: string) =>
   isFeminine(name) ? `a ${name}` : `a clínica ${name}`;

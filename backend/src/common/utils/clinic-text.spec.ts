@@ -1,4 +1,10 @@
-import { inClinic, joinNames, ofClinic, theClinic } from './clinic-text';
+import {
+  inClinic,
+  joinNames,
+  ofClinic,
+  theClinic,
+  toClinic,
+} from './clinic-text';
 
 it('concorda com "Clínica" e não supõe o gênero dos outros nomes', () => {
   expect(ofClinic('Clínica Modelo')).toBe('da Clínica Modelo');
@@ -7,6 +13,8 @@ it('concorda com "Clínica" e não supõe o gênero dos outros nomes', () => {
   expect(ofClinic('Instituto Aurora')).toBe('de Instituto Aurora');
   expect(inClinic('Instituto Aurora')).toBe('em Instituto Aurora');
   expect(theClinic('Instituto Aurora')).toBe('Instituto Aurora');
+  expect(toClinic('Clínica Modelo')).toBe('à Clínica Modelo');
+  expect(toClinic('Instituto Aurora')).toBe('a Instituto Aurora');
 });
 
 it('junta os nomes', () => {

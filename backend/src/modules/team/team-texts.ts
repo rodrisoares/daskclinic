@@ -1,8 +1,10 @@
 import type { ClinicRole } from '@prisma/client';
 import {
   forClinic,
+  inClinic,
   namedClinic,
   ofClinic,
+  toClinic,
 } from '../../common/utils/clinic-text';
 import { fullDate } from '../../common/utils/zoned-time';
 import { authConfig } from '../../config/auth-config';
@@ -50,10 +52,10 @@ export function inviteEmail({
     to,
     template: 'team-invite',
     content: {
-      subject: `${inviter} convidou você para a ${clinic.name}`,
-      headline: `Convite para a ${clinic.name}`,
+      subject: `${inviter} convidou você para ${forClinic(clinic.name)}`,
+      headline: `Convite para ${forClinic(clinic.name)}`,
       paragraphs: [
-        `${inviter} convidou você para entrar na ${clinic.name} como ${ROLE_AS[role]}, na DaskClinic. O convite vale até ${fullDate(expiresAt, clinic.timezone)}.`,
+        `${inviter} convidou você para entrar ${inClinic(clinic.name)} como ${ROLE_AS[role]}, na DaskClinic. O convite vale até ${fullDate(expiresAt, clinic.timezone)}.`,
         'Se você já tem conta com este e-mail, é só entrar com a sua senha.',
       ],
       button: {
@@ -138,7 +140,7 @@ export function inviteNewsEmail(
     to,
     template: 'team-invite-news',
     content: {
-      subject: `${title} na ${clinicName}`,
+      subject: `${title} ${inClinic(clinicName)}`,
       headline: title,
       paragraphs: [body],
       button: { label: 'Abrir Usuários', url: url(TEAM_LINK) },
@@ -148,7 +150,7 @@ export function inviteNewsEmail(
 
 export const roleChangedText = (role: ClinicRole, clinicName: string) => ({
   title: 'Seu papel mudou',
-  body: `Agora você é ${ROLE_NOW[role]} na ${clinicName}.`,
+  body: `Agora você é ${ROLE_NOW[role]} ${inClinic(clinicName)}.`,
 });
 
 export function reactivatedEmail(to: string, clinicName: string): EmailToSend {
@@ -156,10 +158,10 @@ export function reactivatedEmail(to: string, clinicName: string): EmailToSend {
     to,
     template: 'team-reactivated',
     content: {
-      subject: `O seu acesso à ${clinicName} voltou`,
+      subject: `O seu acesso ${toClinic(clinicName)} voltou`,
       headline: 'O seu acesso voltou',
       paragraphs: [
-        `O seu acesso à ${clinicName} voltou. Entre com o mesmo e-mail e a mesma senha.`,
+        `O seu acesso ${toClinic(clinicName)} voltou. Entre com o mesmo e-mail e a mesma senha.`,
       ],
       button: { label: 'Entrar', url: url('/entrar') },
     },

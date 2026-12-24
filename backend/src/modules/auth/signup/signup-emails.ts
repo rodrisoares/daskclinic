@@ -1,3 +1,4 @@
+import { namedClinic } from '../../../common/utils/clinic-text';
 import {
   DEFAULT_TIME_ZONE,
   shortDateTime,
@@ -21,7 +22,7 @@ export function signupCodeEmail(
       subject: 'Confirme o seu e-mail na DaskClinic',
       headline: 'Confirme o seu e-mail',
       paragraphs: [
-        `Falta pouco para criar a ${clinicName}. Digite este código na tela do cadastro:`,
+        `Falta pouco para criar ${namedClinic(clinicName)}. Digite este código na tela do cadastro:`,
         code,
         'O código vale 15 minutos, com 5 tentativas.',
         'O link vale 24 horas e pede a senha que você criou.',

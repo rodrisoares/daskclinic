@@ -1,3 +1,4 @@
+import { ofClinic } from '../../common/utils/clinic-text';
 import { parseUserAgent } from '../../common/utils/user-agent';
 import { authConfig } from '../../config/auth-config';
 import type { EmailToSend } from '../email/email.service';
@@ -156,7 +157,7 @@ export function emailChangeRequestedEmail(
       subject: 'Pediram para trocar o seu e-mail da DaskClinic',
       headline: 'Pediram para trocar o seu e-mail de acesso',
       paragraphs: [
-        `${name}, da ${clinic.name}, pediu para trocar o seu e-mail de acesso. Nada muda até você confirmar o código enviado ao e-mail novo.`,
+        `${name}, ${ofClinic(clinic.name)}, pediu para trocar o seu e-mail de acesso. Nada muda até você confirmar o código enviado ao e-mail novo.`,
       ],
       button: {
         label: 'Não fui eu',
@@ -202,7 +203,7 @@ export function editedByTeamEmail(
       subject: 'Os dados da sua conta da DaskClinic mudaram',
       headline: 'Os dados da sua conta mudaram',
       paragraphs: [
-        `${name}, da ${clinic.name}, mudou ${what}. Se não reconhece a mudança, fale com a clínica.`,
+        `${name}, ${ofClinic(clinic.name)}, mudou ${what}. Se não reconhece a mudança, fale com a clínica.`,
       ],
       button: { label: 'Abrir o Meu perfil', url: url(PROFILE_PATH) },
     },
