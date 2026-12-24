@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import {
+  ClosedInSupport,
   RequirePermission,
   WorksInReadOnly,
 } from '../../common/access/access.decorators';
@@ -15,6 +16,7 @@ import {
 /** Administração › Meu plano, e o quadro da assinatura no Início dos donos. */
 @Controller('subscription')
 @RequirePermission('clinic.subscription', 'VIEW')
+@ClosedInSupport()
 @RateLimit({ name: 'subscription', limit: 60, windowSeconds: 60, by: 'user' })
 export class SubscriptionController {
   constructor(private readonly subscriptions: SubscriptionService) {}

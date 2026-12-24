@@ -17,13 +17,20 @@ import type { AuditAction } from '../audit/audit-actions';
 import { LegalService } from '../legal/legal.service';
 import { permissionsOf } from '../permissions/permissions';
 import { SITUATION_SELECT, situationOf } from '../subscription/situation';
+import { endOfAccess } from '../support-access/support-access-rules';
+import {
+  lastView,
+  SupportAccessStore,
+} from '../support-access/support-access.store';
 import type { SessionTokens } from './auth-cookies';
 import { sessionEnded } from './auth-messages';
 import {
-  accountPerson,
   type AuthSession,
   type ClientInfo,
+  loggedIn,
   type SignIn,
+  type SupportEnded,
+  type SupportSession,
   twoFactorRequiredSince,
 } from './auth-types';
 import {
@@ -47,6 +54,48 @@ const ACTIVITY_EVERY_MS = 60_000;
 /** O link "não fui eu" do e-mail de aparelho novo. */
 export const NOT_ME_TTL_MS = 24 * 60 * 60_000;
 
+/** O que a sessão lê da pessoa, com as clínicas dela. */
+const PERSON_SELECT = {
+  id: true,
+  name: true,
+  email: true,
+  phone: true,
+  platformRole: true,
+  theme: true,
+  sidebarCollapsed: true,
+  teamView: true,
+  clinicsView: true,
+  passwordChangedAt: true,
+  isActive: true,
+  mustChangePassword: true,
+  tempPasswordExpiresAt: true,
+  tempPasswordSetBy: { select: { name: true } },
+  twoFactor: { select: { enabledAt: true } },
+  memberships: {
+    where: { isActive: true },
+    orderBy: { clinic: { name: 'asc' } },
+    select: {
+      id: true,
+      role: true,
+      isHolder: true,
+      alsoAttends: true,
+      joinedAt: true,
+      lastAccessAt: true,
+      clinic: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          ...SITUATION_SELECT,
+          twoFactorRequirements: {
+            select: { role: true, createdAt: true },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
 /** O que o guard lê de cada sessão. */
 const SESSION_SELECT = {
   id: true,
@@ -62,48 +111,8 @@ const SESSION_SELECT = {
   openedAt: true,
   twoFactorDue: true,
   createdAt: true,
-  user: {
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      phone: true,
-      platformRole: true,
-      theme: true,
-      sidebarCollapsed: true,
-      teamView: true,
-      clinicsView: true,
-      passwordChangedAt: true,
-      isActive: true,
-      mustChangePassword: true,
-      tempPasswordExpiresAt: true,
-      tempPasswordSetBy: { select: { name: true } },
-      twoFactor: { select: { enabledAt: true } },
-      memberships: {
-        where: { isActive: true },
-        orderBy: { clinic: { name: 'asc' } },
-        select: {
-          id: true,
-          role: true,
-          isHolder: true,
-          alsoAttends: true,
-          joinedAt: true,
-          lastAccessAt: true,
-          clinic: {
-            select: {
-              id: true,
-              name: true,
-              slug: true,
-              ...SITUATION_SELECT,
-              twoFactorRequirements: {
-                select: { role: true, createdAt: true },
-              },
-            },
-          },
-        },
-      },
-    },
-  },
+  supportAccessId: true,
+  user: { select: PERSON_SELECT },
 } as const;
 
 export interface SessionListItem {
@@ -125,6 +134,65 @@ export interface AuditedEnd {
   client: ClientInfo;
 }
 
+type SessionRow = Prisma.SessionGetPayload<{ select: typeof SESSION_SELECT }>;
+type PersonRow = Prisma.UserGetPayload<{ select: typeof PERSON_SELECT }>;
+
+interface ViewedAccess {
+  person: PersonRow;
+  support: SupportSession;
+}
+
+const signInOf = (row: SessionRow) => ({
+  method: row.signInMethod,
+  passwordFailures: row.passwordFailures,
+  codeFailures: row.codeFailures,
+});
+
+/** A pessoa e as clínicas dela, com a situação de cada uma agora. */
+function personOf(row: PersonRow) {
+  const {
+    twoFactor,
+    isActive: _isActive,
+    mustChangePassword: _mustChange,
+    memberships,
+    ...user
+  } = row;
+  return {
+    user,
+    twoFactorEnabled: Boolean(twoFactor?.enabledAt),
+    memberships: memberships.map(({ clinic, ...member }) => {
+      const { blockedAt: _blockedAt, subscription: _plan, ...shown } = clinic;
+      return {
+        ...member,
+        clinic: { ...shown, situation: situationOf(clinic) },
+      };
+    }),
+  };
+}
+
+/**
+ * A sessão do acesso de suporte: tudo é da pessoa vista. O que falta a ela
+ * (trocar a senha, aceitar um documento) espera por ela, e nem o bloqueio da
+ * clínica barra a entrada.
+ */
+function viewedSession(
+  row: SessionRow,
+  { person, support }: ViewedAccess,
+): AuthSession {
+  const { user, twoFactorEnabled, memberships } = personOf(person);
+  const [active] = memberships;
+  return {
+    ...{ sessionId: row.id, user, signIn: signInOf(row), twoFactorEnabled },
+    ...{ memberships, active, permissions: permissionsOf(active) },
+    pending: support.expiresAt <= new Date() ? 'SUPPORT_TIME_UP' : null,
+    blocked: null,
+    openedAt: row.openedAt,
+    reopened: row.openedAt > row.createdAt,
+    support,
+    supportEnded: null,
+  };
+}
+
 const ttlOf = (persistent: boolean) =>
   persistent ? PERSISTENT_TTL_SECONDS : IDLE_TTL_SECONDS;
 const inSeconds = (seconds: number) => new Date(Date.now() + seconds * 1000);
@@ -137,6 +205,7 @@ export class SessionService {
     private readonly tokens: TokenService,
     private readonly audit: AuditService,
     private readonly legal: LegalService,
+    private readonly supportAccess: SupportAccessStore,
   ) {}
 
   /**
@@ -245,21 +314,20 @@ export class SessionService {
       await this.touch(row.id, row.userId, row.persistent);
     }
 
-    const { twoFactor, isActive, mustChangePassword, ...rest } = row.user;
-    const { memberships: rows, ...user } = rest;
-    const memberships = rows.map(({ clinic, ...member }) => {
-      const { blockedAt: _blockedAt, subscription: _plan, ...shown } = clinic;
-      return {
-        ...member,
-        clinic: { ...shown, situation: situationOf(clinic) },
-      };
-    });
+    const access = row.supportAccessId
+      ? await this.supportOf(row.supportAccessId, row.user)
+      : null;
+    if (access?.viewed) return viewedSession(row, access.viewed);
+
+    const { mustChangePassword } = row.user;
+    const { user, twoFactorEnabled, memberships } = personOf(row.user);
     const active =
       memberships.find(({ clinic }) => clinic.id === row.activeClinicId) ??
       (memberships.length === 1 ? memberships[0] : null);
-    const twoFactorEnabled = Boolean(twoFactor?.enabledAt);
+    const supportEnded = access?.ended ?? null;
     let pending: PendingStep | null = null;
-    if (mustChangePassword) pending = 'CHANGE_PASSWORD';
+    if (supportEnded) pending = 'SUPPORT_ENDED';
+    else if (mustChangePassword) pending = 'CHANGE_PASSWORD';
     else if (
       !twoFactorEnabled &&
       (user.platformRole ||
@@ -284,11 +352,7 @@ export class SessionService {
     return {
       sessionId: row.id,
       user,
-      signIn: {
-        method: row.signInMethod,
-        passwordFailures: row.passwordFailures,
-        codeFailures: row.codeFailures,
-      },
+      signIn: signInOf(row),
       twoFactorEnabled,
       memberships,
       active,
@@ -300,7 +364,80 @@ export class SessionService {
           : null,
       openedAt: row.openedAt,
       reopened: row.openedAt > row.createdAt,
+      support: null,
+      supportEnded,
     };
+  }
+
+  /**
+   * O acesso de suporte da sessão: a pessoa vista, ou por que ele terminou. O
+   * prazo e a pessoa valem na hora, sem esperar a varredura de cada minuto.
+   */
+  private async supportOf(
+    accessId: string,
+    staff: PersonRow,
+  ): Promise<{ viewed?: ViewedAccess; ended?: SupportEnded } | null> {
+    const access = await this.supportAccess.find(accessId);
+    if (!access) return null;
+    const { clinicId, clinic } = access;
+    const last = lastView(access);
+    let because = access.endedReason;
+    if (!because) {
+      const person = await this.viewedPerson(clinicId, last.userId);
+      because = endOfAccess(
+        {
+          expiresAt: access.expiresAt,
+          staffIsActive: staff.platformRole !== null,
+          memberIsActive: person !== null,
+          hasSession: true,
+        },
+        new Date(),
+      );
+      if (person && staff.platformRole && !because) {
+        const { id, name, email, platformRole } = staff;
+        return {
+          viewed: {
+            person,
+            support: {
+              accessId,
+              clinicId,
+              staff: { id, name, email, platformRole },
+              reason: access.reason,
+              startedAt: access.startedAt,
+              expiresAt: access.expiresAt,
+              writeUnlockedUntil: access.writeUnlockedUntil,
+              wasUnlocked: access.views.some((view) => view.wasUnlocked),
+            },
+          },
+        };
+      }
+      because ??= 'SESSION_ENDED';
+      await this.supportAccess.finish(access, because);
+    }
+    return {
+      ended: {
+        ...{ clinicId, clinicName: clinic.name, because },
+        viewedAsName: last.user.name,
+      },
+    };
+  }
+
+  /** A pessoa vista, só com a clínica do acesso. */
+  private async viewedPerson(
+    clinicId: string,
+    userId: string,
+  ): Promise<PersonRow | null> {
+    const person = await runAsSystem(() =>
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: PERSON_SELECT,
+      }),
+    );
+    if (!person?.isActive || person.platformRole) return null;
+    const memberships = person.memberships.filter(
+      ({ clinic }) => clinic.id === clinicId,
+    );
+    return memberships.length > 0 ? { ...person, memberships } : null;
   }
 
   private async blockOf(clinicId: string): Promise<AuthSession['blocked']> {
@@ -457,7 +594,7 @@ export class SessionService {
     }
     await this.revokeAll(userId, 'token_reuse', {
       audit: {
-        person: accountPerson(auth),
+        person: loggedIn(auth),
         action: 'access.token_reused',
         by: 'system',
         client,

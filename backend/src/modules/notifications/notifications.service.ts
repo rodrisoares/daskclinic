@@ -1,11 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import { runAsSystem, runAsUser } from '../../common/context/request-context';
+import {
+  currentRequestContext,
+  runAsSystem,
+  runAsUser,
+} from '../../common/context/request-context';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { DEFAULT_TIME_ZONE, zonedToUtc } from '../../common/utils/zoned-time';
 import { PrismaService } from '../../prisma/prisma.service';
-import type { AuthSession } from '../auth/auth-types';
+import { rlsSettings } from '../../prisma/rls-client';
+import { type AuthSession, hidesValues } from '../auth/auth-types';
 import type {
   BellView,
   ChangeResult,
@@ -67,6 +72,25 @@ export class NotificationsService {
     );
   }
 
+  /**
+   * Põe avisos no sino de alguém dentro de uma transação já aberta: ou o que
+   * aconteceu e o aviso ficam, ou nenhum. O resto dela segue como quem a abriu.
+   */
+  async sendWithin(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    notifications: readonly NewNotification[],
+  ): Promise<void> {
+    await enterUser(tx, userId);
+    await tx.notification.createMany({
+      data: notifications.map((item) => ({ ...item, userId })),
+    });
+    await enterUser(
+      tx,
+      rlsSettings(currentRequestContext() ?? { kind: 'request' }).userId,
+    );
+  }
+
   /** Põe um aviso no sino de cada super admin. */
   async sendToSuperAdmins(
     notification: Omit<NewNotification, 'clinicId'>,
@@ -124,7 +148,7 @@ export class NotificationsService {
       }),
     ]);
     return {
-      items: items.map((row) => view(row, now)),
+      items: items.map((row) => view(row, now, auth)),
       unread,
       unreadByClinic,
       nextReturnAt: next?.snoozedUntil ?? null,
@@ -174,7 +198,7 @@ export class NotificationsService {
       select: VIEW,
     });
     return {
-      items: rows.map((row) => view(row, now)),
+      items: rows.map((row) => view(row, now, auth)),
       page,
       pageSize: PAGE_SIZE,
       total,
@@ -287,6 +311,9 @@ export class NotificationsService {
     });
   }
 }
+
+const enterUser = (tx: Prisma.TransactionClient, userId: string) =>
+  tx.$queryRaw`SELECT set_config('app.user_id', ${userId}, true) AS user_id`;
 
 const STATE = {
   id: true,
@@ -441,11 +468,16 @@ function undoOf(rows: StateRow[]): UndoGroup[] {
   return [...groups.values()];
 }
 
+/** Um valor em reais, como os avisos o escrevem. */
+const MONEY = /R\$\s?\d[\d.]*(,\d{2})?/g;
+
 const view = (
   { readAt, snoozedUntil, ...row }: ViewRow,
   now: Date,
+  auth: AuthSession,
 ): NotificationView => ({
   ...row,
+  body: hidesValues(auth) ? row.body.replace(MONEY, 'R$ •••') : row.body,
   isRead: readAt !== null,
   snoozedUntil: snoozedUntil && snoozedUntil > now ? snoozedUntil : null,
 });

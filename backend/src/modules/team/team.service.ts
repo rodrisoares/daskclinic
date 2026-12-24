@@ -21,6 +21,7 @@ import type {
   AuthSession,
   ClientInfo,
 } from '../auth/auth-types';
+import { supportClosed } from '../auth/auth-messages';
 import { ConfirmationService } from '../auth/confirmation.service';
 import { isEmailTaken } from '../auth/email-in-use';
 import { PasswordHasher } from '../auth/password-hasher';
@@ -28,6 +29,7 @@ import { editedByTeamEmail } from '../auth/security-emails';
 import { SecurityNotifier } from '../auth/security-notifier';
 import { SessionService } from '../auth/session.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { SupportAccessStore } from '../support-access/support-access.store';
 import { assertFreeSeat, lockSeats, takesSeat } from './seats';
 import {
   activeMembership,
@@ -80,6 +82,7 @@ export class TeamService {
     private readonly emails: EmailChangeService,
     private readonly notifier: SecurityNotifier,
     private readonly notifications: NotificationsService,
+    private readonly supportAccess: SupportAccessStore,
   ) {}
 
   /** Cria a conta com uma senha temporária, que o dono passa à pessoa. */
@@ -180,12 +183,13 @@ export class TeamService {
         message: 'Os seus dados, você muda no Meu perfil.',
       });
     }
+    const newEmail = email === user.email ? undefined : email;
+    if (newEmail && auth.support) throw supportClosed();
     await this.confirmation.confirmPassword(auth, password, client);
     const fields = [
       ...(name === undefined || name === user.name ? [] : ['name']),
       ...(phone === undefined || phone === user.phone ? [] : ['phone']),
     ];
-    const newEmail = email === user.email ? undefined : email;
     if (newEmail) {
       await this.assertNotInTeam(clinicId, newEmail);
       this.emails.assertCanRequest(user.id);
@@ -329,6 +333,10 @@ export class TeamService {
         await this.cancelOwnership(tx, auth, client, member.user.id);
       }),
     );
+    // Quem estava sendo visto pelo suporte: o aviso do fim chega já à tela.
+    inBackground(this.logger, 'fim do acesso de suporte', async () => {
+      await this.supportAccess.sweep(new Date());
+    });
   }
 
   async reactivate(

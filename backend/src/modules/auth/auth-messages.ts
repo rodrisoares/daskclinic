@@ -28,3 +28,9 @@ export const tooManyAttempts = (retryInSeconds: number) =>
     message: 'Muitas tentativas. Espere um pouco e tente de novo.',
     details: { retryInSeconds },
   });
+
+export const supportClosed = () =>
+  new DomainException({
+    code: ErrorCode.SUPPORT_CLOSED,
+    message: 'Isto fica sempre fechado no acesso de suporte.',
+  });

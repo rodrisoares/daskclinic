@@ -6,6 +6,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { FastifyRequest } from 'fastify';
 import {
+  CLOSED_IN_SUPPORT,
   type PendingStep,
   ROUTE_ACCESS,
   type RouteAccess,
@@ -18,7 +19,12 @@ import { corsOrigins } from '../../config/cors-origins';
 import { reaches } from '../permissions/permissions';
 import { isReadOnly } from '../subscription/situation';
 import { ACCESS_COOKIE, readCookie } from './auth-cookies';
-import type { AuthenticatedRequest, AuthSession } from './auth-types';
+import { supportClosed } from './auth-messages';
+import type {
+  AuthenticatedRequest,
+  AuthSession,
+  SupportSession,
+} from './auth-types';
 import { SessionService } from './session.service';
 import { TokenService } from './token.service';
 
@@ -50,6 +56,14 @@ const PENDING_ERRORS: Record<
   ACCEPT_LEGAL: {
     code: ErrorCode.LEGAL_ACCEPTANCE_REQUIRED,
     message: 'Aceite os documentos da DaskClinic antes de continuar.',
+  },
+  SUPPORT_TIME_UP: {
+    code: ErrorCode.SUPPORT_TIME_UP,
+    message: 'O tempo do acesso de suporte acabou. Renove ou encerre.',
+  },
+  SUPPORT_ENDED: {
+    code: ErrorCode.SUPPORT_ENDED,
+    message: 'O acesso de suporte terminou.',
   },
 };
 
@@ -96,7 +110,7 @@ export class AccessGuard implements CanActivate {
     if (
       writes &&
       !this.tokens.isCsrfTokenValid(
-        auth.sessionId,
+        csrfSubject(auth),
         request.headers[CSRF_HEADER],
       )
     ) {
@@ -105,6 +119,13 @@ export class AccessGuard implements CanActivate {
     request.auth = auth;
     applyIdentity(auth);
     assertAllowed(access, auth);
+    if (writes && auth.support && access.kind !== 'support') {
+      const closed = this.reflector.getAllAndOverride<boolean | undefined>(
+        CLOSED_IN_SUPPORT,
+        [context.getHandler(), context.getClass()],
+      );
+      assertSupportWrites(closed || access.kind === 'session', auth.support);
+    }
     if (writes && access.kind === 'permission') {
       const works = this.reflector.getAllAndOverride<boolean | undefined>(
         WORKS_READ_ONLY,
@@ -156,10 +177,7 @@ function assertAllowed(
   auth: AuthSession,
 ): void {
   const { pending } = auth;
-  if (
-    pending &&
-    !(access.kind === 'session' && access.allow.includes(pending))
-  ) {
+  if (pending && !('allow' in access && access.allow.includes(pending))) {
     throw new DomainException(PENDING_ERRORS[pending]);
   }
   if (access.kind === 'permission') {
@@ -170,11 +188,36 @@ function assertAllowed(
     const role = auth.user.platformRole;
     if (!role || !access.roles.includes(role)) throw forbidden();
   }
+  if (access.kind === 'support' && !auth.support && !auth.supportEnded) {
+    throw forbidden();
+  }
+}
+
+/** O que o acesso de suporte grava: nada, até liberar as alterações. */
+function assertSupportWrites(
+  isClosed: boolean,
+  { writeUnlockedUntil }: SupportSession,
+): void {
+  if (isClosed) throw supportClosed();
+  if (writeUnlockedUntil && writeUnlockedUntil.getTime() > Date.now()) return;
+  throw new DomainException({
+    code: ErrorCode.SUPPORT_READ_ONLY,
+    message:
+      'Só leitura: libere as alterações na faixa do topo para fazer isso.',
+  });
 }
 
 /** Sem assinatura válida, a equipe vê tudo e não altera nada. */
 export function assertNotReadOnly({ active }: AuthSession): void {
-  if (!active || !isReadOnly(active.clinic.situation)) return;
+  if (!active) return;
+  // Só o acesso de suporte chega aqui com a clínica bloqueada.
+  if (active.clinic.situation === 'BLOCKED') {
+    throw new DomainException({
+      code: ErrorCode.CLINIC_READ_ONLY,
+      message: 'A clínica está bloqueada. Dá para ver, mas não alterar.',
+    });
+  }
+  if (!isReadOnly(active.clinic.situation)) return;
   throw new DomainException({
     code: ErrorCode.CLINIC_READ_ONLY,
     message:
@@ -188,14 +231,34 @@ export function assertNotReadOnly({ active }: AuthSession): void {
  * Quem ainda precisa trocar a senha, configurar o 2FA ou aceitar um documento
  * não recebe a clínica nem o papel da plataforma: o banco também nega.
  */
-function applyIdentity({ user, active, pending }: AuthSession): void {
+function applyIdentity(auth: AuthSession): void {
+  const { user, active, pending, support } = auth;
   const blocked = pending !== null && pending !== 'CHOOSE_CLINIC';
   setRequestIdentity({
     userId: user.id,
     ...(!blocked && active && { clinicId: active.clinic.id }),
     ...(!blocked && user.platformRole && { platformRole: user.platformRole }),
+    ...(support && {
+      support: {
+        accessId: support.accessId,
+        clinicId: support.clinicId,
+        staffId: support.staff.id,
+        viewedAsUserId: user.id,
+      },
+    }),
   });
 }
+
+/**
+ * De que sai o token do CSRF. No acesso de suporte é outro: uma aba que ficou
+ * na conta de antes não grava na de agora, nem o contrário.
+ */
+export const csrfSubject = ({
+  sessionId,
+  support,
+  user,
+}: AuthSession): string =>
+  support ? `${sessionId}:${support.accessId}:${user.id}` : sessionId;
 
 const csrfInvalid = () =>
   new DomainException({

@@ -46,6 +46,8 @@ export interface ClinicMemberView {
   alsoAttends: boolean;
   takesSeat: boolean;
   isActive: boolean;
+  /** O acesso de suporte só vê como alguém ativo e de fora da plataforma. */
+  canBeViewed: boolean;
   twoFactorEnabled: boolean;
   lastAccessAt: Date | null;
   deactivatedAt: Date | null;
@@ -120,6 +122,8 @@ const DETAIL = {
             id: true,
             name: true,
             email: true,
+            isActive: true,
+            platformRole: true,
             twoFactor: { select: { enabledAt: true } },
             emailChanges: {
               where: {
@@ -249,6 +253,7 @@ export class ClinicsViewService {
         alsoAttends: item.alsoAttends,
         takesSeat: item.isActive && takesSeat(item),
         isActive: item.isActive,
+        canBeViewed: item.isActive && user.isActive && !user.platformRole,
         twoFactorEnabled: Boolean(user.twoFactor?.enabledAt),
         lastAccessAt: item.lastAccessAt,
         deactivatedAt: item.deactivatedAt,

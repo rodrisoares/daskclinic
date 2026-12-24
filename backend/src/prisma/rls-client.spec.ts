@@ -62,7 +62,12 @@ const FULL: RequestContextStore = {
   userId: 'u-1',
   clinicId: 'c-1',
   platformRole: 'ATTENDANT',
-  supportAccessId: 's-1',
+  support: {
+    accessId: 's-1',
+    clinicId: 'c-1',
+    staffId: 'u-2',
+    viewedAsUserId: 'u-1',
+  },
 };
 
 /** O cliente pelo proxy, como o código da API o vê. */
@@ -366,6 +371,19 @@ describe('createRlsClient', () => {
       'O $extends criaria um cliente do Prisma sem o RLS',
     );
     expect(client.$extends).not.toHaveBeenCalled();
+  });
+
+  it('um modelo que o cliente gerado não tem continua sem existir', () => {
+    const { rls } = setup();
+
+    expect((rls as unknown as Record<string, unknown>).clinic).toBeUndefined();
+  });
+
+  it('uma transação que não é função nem lote fica para o Prisma recusar', async () => {
+    const { client, rls } = setup();
+    client.$transaction.mockRejectedValueOnce(new Error('recusada'));
+
+    await expect(rls.$transaction('errada')).rejects.toThrow('recusada');
   });
 
   it('o resto do cliente passa direto, ligado ao cliente original', () => {

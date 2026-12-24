@@ -30,7 +30,7 @@ import {
   setDeviceCookie,
   setSessionCookies,
 } from './auth-cookies';
-import { isInUse } from './access.guard';
+import { csrfSubject, isInUse } from './access.guard';
 import { accountPerson, type AuthSession, type ClientInfo } from './auth-types';
 import { Client, CurrentAuth } from './current-auth.decorator';
 import { LoginService } from './login.service';
@@ -147,16 +147,19 @@ export class AuthController {
     'SETUP_TWO_FACTOR',
     'CLINIC_BLOCKED',
     'ACCEPT_LEGAL',
+    'SUPPORT_TIME_UP',
+    'SUPPORT_ENDED',
   )
   async session(
     @CurrentAuth() auth: AuthSession,
     @Query() { opening }: ReadSessionDto,
   ): Promise<SessionView> {
-    if (opening) {
+    // No acesso de suporte, a página aberta não é a da pessoa vista.
+    if (opening && !auth.support) {
       await this.sessions.markOpened(auth);
       return this.view({ sessionId: auth.sessionId, userId: auth.user.id });
     }
-    return sessionView(auth, this.tokens.csrfToken(auth.sessionId));
+    return sessionView(auth, this.tokens.csrfToken(csrfSubject(auth)));
   }
 
   @Post('clinic')
@@ -218,9 +221,7 @@ export class AuthController {
     sessionId: string;
     userId: string;
   }): Promise<SessionView> {
-    return sessionView(
-      await this.sessions.load(claims),
-      this.tokens.csrfToken(claims.sessionId),
-    );
+    const auth = await this.sessions.load(claims);
+    return sessionView(auth, this.tokens.csrfToken(csrfSubject(auth)));
   }
 }

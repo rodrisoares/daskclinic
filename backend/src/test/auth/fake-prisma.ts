@@ -426,7 +426,34 @@ export function createFakePrisma() {
       : row;
   };
 
+  // O acesso de suporte vem com quem entrou, a clínica e quem foi visto.
+  const supportAccessView = table(undefined, (row) => {
+    row.endedAt ??= null;
+    row.wasUnlocked ??= false;
+  });
+  const wholeAccess = (row: Row): Row => ({
+    ...row,
+    platformUser: personOf(row.platformUserId),
+    clinic: clinic.rows.find(({ id }) => id === row.clinicId),
+    views: supportAccessView.rows
+      .filter(({ supportAccessId }) => supportAccessId === row.id)
+      .map((view) => ({ ...view, user: personOf(view.userId) })),
+    sessions: session.rows.filter(
+      (item) => item.supportAccessId === row.id && !item.revokedAt,
+    ),
+  });
+  const supportAccess = table(wholeAccess, (row) => {
+    row.endedAt ??= null;
+    row.endedReason ??= null;
+    row.writeUnlockedUntil ??= null;
+  });
+  const findAccesses = supportAccess.findMany;
+  supportAccess.findMany = async (args) =>
+    (await findAccesses(args)).map(wholeAccess);
+
   const fake = {
+    supportAccess,
+    supportAccessView,
     pendingSignup: table(),
     priceTable,
     subscription,

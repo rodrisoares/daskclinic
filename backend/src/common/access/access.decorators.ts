@@ -11,13 +11,18 @@ export type PendingStep =
   | 'SETUP_TWO_FACTOR'
   | 'CHOOSE_CLINIC'
   | 'CLINIC_BLOCKED'
-  | 'ACCEPT_LEGAL';
+  | 'ACCEPT_LEGAL'
+  /** O tempo do acesso de suporte acabou: renovar ou encerrar. */
+  | 'SUPPORT_TIME_UP'
+  /** O acesso de suporte terminou, e a tela ainda não sabe. */
+  | 'SUPPORT_ENDED';
 
 export type RouteAccess =
   | { kind: 'public'; identify: boolean; anyOrigin: boolean }
   | { kind: 'session'; allow: readonly PendingStep[] }
   | { kind: 'permission'; key: PermissionKey; minimum: PermissionLevel }
-  | { kind: 'platform'; roles: readonly StaffRole[] };
+  | { kind: 'platform'; roles: readonly StaffRole[] }
+  | { kind: 'support'; allow: readonly PendingStep[] };
 
 export const ROUTE_ACCESS = 'route-access';
 
@@ -67,3 +72,16 @@ export const WorksInReadOnly = () => SetMetadata(WORKS_READ_ONLY, true);
 /** A equipe da plataforma. */
 export const PlatformOnly = (...roles: StaffRole[]) =>
   access({ kind: 'platform', roles });
+
+/** Os controles do acesso de suporte em andamento: liberar, renovar, encerrar. */
+export const SupportOnly = (...allow: PendingStep[]) =>
+  access({ kind: 'support', allow });
+
+export const CLOSED_IN_SUPPORT = 'closed-in-support';
+
+/**
+ * Uma gravação que o acesso de suporte nunca faz, nem com as alterações
+ * liberadas: senha, 2FA, e-mail, titularidade, vagas, exportação e
+ * anonimização. As da conta da pessoa (`@LoggedIn`) já ficam fechadas sem ele.
+ */
+export const ClosedInSupport = () => SetMetadata(CLOSED_IN_SUPPORT, true);

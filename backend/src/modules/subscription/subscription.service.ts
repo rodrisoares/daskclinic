@@ -7,7 +7,11 @@ import { PrismaService } from '../../prisma/prisma.service';
 import type { AuditAction } from '../audit/audit-actions';
 import { AuditService } from '../audit/audit.service';
 import { assertNotReadOnly } from '../auth/access.guard';
-import type { AuthSession, ClientInfo } from '../auth/auth-types';
+import {
+  type AuthSession,
+  type ClientInfo,
+  hidesValues,
+} from '../auth/auth-types';
 import { lockSeats, monthlyCents, takesSeat } from '../team/seats';
 import { activeMembership } from '../team/team-access';
 import { graceEnd, type Situation, situationOf } from './situation';
@@ -37,9 +41,12 @@ export interface SubscriptionView {
   /** A pessoa dispensou o aviso deste teste. */
   isTrialNoticeDismissed: boolean;
   cycle: BillingCycle;
-  /** Por mês, no ciclo da clínica: com 1 vaga, e cada vaga a mais. */
-  baseCents: number;
-  seatCents: number;
+  /**
+   * Por mês, no ciclo da clínica: com 1 vaga, e cada vaga a mais. `null` para
+   * o atendente no acesso de suporte.
+   */
+  baseCents: number | null;
+  seatCents: number | null;
   seats: number;
   seatHolders: SeatHolderView[];
 }
@@ -106,8 +113,10 @@ export class SubscriptionService {
         dismissedUntil && trialEndsAt && dismissedUntil >= trialEndsAt,
       ),
       cycle,
-      baseCents,
-      seatCents: monthlyCents(priceTable, cycle, 2) - baseCents,
+      baseCents: hidesValues(auth) ? null : baseCents,
+      seatCents: hidesValues(auth)
+        ? null
+        : monthlyCents(priceTable, cycle, 2) - baseCents,
       seats: subscription.seats,
       seatHolders: [
         ...members.filter(takesSeat).map(({ id, role, user }) => ({

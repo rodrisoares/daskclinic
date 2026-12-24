@@ -36,7 +36,7 @@ export function rlsSettings(store: RequestContextStore): RlsSettings {
     userId: store.userId ?? '',
     clinicId: store.clinicId ?? '',
     platformRole: store.platformRole ?? '',
-    supportAccess: store.supportAccessId ? 'true' : 'false',
+    supportAccess: store.support ? 'true' : 'false',
   };
 }
 

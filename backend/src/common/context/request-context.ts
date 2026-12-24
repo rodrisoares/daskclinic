@@ -20,6 +20,15 @@ export type PlatformRole = StaffRole | 'SYSTEM';
  */
 export type RequestContextKind = 'request' | 'system' | 'clinic' | 'user';
 
+/** Quem está no acesso de suporte ("ver como"), e como quem. */
+export interface SupportActor {
+  readonly accessId: string;
+  readonly clinicId: string;
+  /** Quem é, da equipe da plataforma. */
+  readonly staffId: string;
+  readonly viewedAsUserId: string;
+}
+
 /** Quem pede e de qual clínica: a origem dos GUCs do RLS. */
 export interface RequestContextStore {
   readonly kind: RequestContextKind;
@@ -30,7 +39,7 @@ export interface RequestContextStore {
   /** O papel na plataforma (`app.platform_role`). */
   readonly platformRole?: PlatformRole;
   /** O acesso de suporte ("ver como") em andamento. Liga o `app.support_access`. */
-  readonly supportAccessId?: string;
+  readonly support?: SupportActor;
 }
 
 /** O que o guard de login grava no contexto da requisição. */
@@ -38,7 +47,7 @@ export interface RequestIdentity {
   userId?: string;
   clinicId?: string;
   platformRole?: StaffRole;
-  supportAccessId?: string;
+  support?: SupportActor;
 }
 
 type MutableStore = {
@@ -99,13 +108,25 @@ export function setRequestIdentity(identity: RequestIdentity): void {
       `Papel da plataforma inválido numa requisição: ${String(identity.platformRole)}.`,
     );
   }
-  for (const key of ['userId', 'clinicId', 'supportAccessId'] as const) {
+  for (const key of ['userId', 'clinicId'] as const) {
     if (identity[key] !== undefined) {
       requireId(identity[key], `setRequestIdentity({ ${key} })`);
     }
   }
+  for (const id of Object.values(identity.support ?? {})) {
+    requireId(id, 'setRequestIdentity({ support })');
+  }
   Object.assign(store as MutableStore, identity);
 }
+
+/**
+ * O que é do acesso de suporte continua sendo, mesmo quando o código troca de
+ * contexto: o conteúdo clínico segue fechado, e a auditoria sabe quem foi.
+ */
+const inheritSupport = () => {
+  const support = storage.getStore()?.support;
+  return support && { support };
+};
 
 /**
  * Roda o código como o sistema (`app.platform_role = SYSTEM`), acima das
@@ -114,7 +135,11 @@ export function setRequestIdentity(identity: RequestIdentity): void {
  */
 export function runAsSystem<T>(callback: () => T): T {
   return storage.run(
-    Object.freeze({ kind: 'system', platformRole: 'SYSTEM' }),
+    Object.freeze({
+      kind: 'system',
+      platformRole: 'SYSTEM',
+      ...inheritSupport(),
+    }),
     callback,
   );
 }
@@ -129,6 +154,7 @@ export function runAsClinic<T>(clinicId: string, callback: () => T): T {
     Object.freeze({
       kind: 'clinic',
       clinicId: requireId(clinicId, 'runAsClinic()'),
+      ...inheritSupport(),
     }),
     callback,
   );
@@ -140,7 +166,11 @@ export function runAsClinic<T>(clinicId: string, callback: () => T): T {
  */
 export function runAsUser<T>(userId: string, callback: () => T): T {
   return storage.run(
-    Object.freeze({ kind: 'user', userId: requireId(userId, 'runAsUser()') }),
+    Object.freeze({
+      kind: 'user',
+      userId: requireId(userId, 'runAsUser()'),
+      ...inheritSupport(),
+    }),
     callback,
   );
 }
@@ -160,6 +190,7 @@ export function runAsUserInClinic<T>(
       kind: 'user',
       userId: requireId(userId, 'runAsUserInClinic()'),
       clinicId: requireId(clinicId, 'runAsUserInClinic()'),
+      ...inheritSupport(),
     }),
     callback,
   );

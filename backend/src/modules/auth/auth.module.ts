@@ -23,6 +23,7 @@ import { SessionService } from './session.service';
 import { NewClinicNotifier } from './signup/new-clinic-notifier';
 import { SignupController } from './signup/signup.controller';
 import { SignupService } from './signup/signup.service';
+import { SupportAccessStore } from '../support-access/support-access.store';
 import { TokenService } from './token.service';
 import { TurnstileService } from './turnstile.service';
 import { LoginTicketService } from './two-factor/login-ticket.service';
@@ -52,6 +53,7 @@ import { TwoFactorService } from './two-factor/two-factor.service';
   ],
   providers: [
     TokenService,
+    SupportAccessStore,
     SessionService,
     PasswordHasher,
     LoginAttemptsService,
@@ -71,6 +73,8 @@ import { TwoFactorService } from './two-factor/two-factor.service';
   ],
   // O que a equipe e os convites usam da conta de cada pessoa.
   exports: [
+    SupportAccessStore,
+    TwoFactorService,
     TokenService,
     SessionService,
     PasswordHasher,

@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import { currentRequestContext } from '../../common/context/request-context';
+import {
+  currentRequestContext,
+  type SupportActor,
+} from '../../common/context/request-context';
 import { rlsSettings } from '../../prisma/rls-client';
 import { AUDIT_ACTIONS, type AuditAction } from './audit-actions';
 
@@ -29,6 +32,8 @@ export interface AuditEntry {
     reason?: string;
     changes?: Prisma.InputJsonObject;
   };
+  /** O acesso de suporte, se não for o do pedido em andamento. */
+  support?: SupportActor;
 }
 
 /** A pessoa e os lugares em que ela atua. */
@@ -36,6 +41,34 @@ export interface AuditedPerson {
   id: string;
   platformRole: string | null;
   memberships: readonly { clinic: { id: string } }[];
+}
+
+/**
+ * Quem fez, na auditoria de uma clínica. No acesso de suporte, é alguém da
+ * plataforma, e não a pessoa vista. Em outra clínica da mesma conta, que não
+ * tem nada com o acesso, fica só que foi a plataforma.
+ */
+function actorOf(
+  { actorId, details }: AuditEntry,
+  support: SupportActor | undefined,
+  clinicId: string,
+) {
+  const actorKind = actorId ? ('USER' as const) : ('SYSTEM' as const);
+  if (!support) return { actorKind, actorUserId: actorId, details };
+  const actorUserId = actorId && support.staffId;
+  if (support.clinicId !== clinicId) {
+    return {
+      ...{ actorKind, actorUserId },
+      details: actorId ? { ...details, byPlatform: true } : details,
+    };
+  }
+  return {
+    actorKind: actorId ? ('SUPPORT' as const) : actorKind,
+    actorUserId,
+    details,
+    supportAccessId: support.accessId,
+    viewedAsUserId: support.viewedAsUserId,
+  };
 }
 
 /**
@@ -50,11 +83,10 @@ export class AuditService {
     entry: AuditEntry,
   ): Promise<void> {
     const { action, actorId, entity, details } = entry;
+    const support = entry.support ?? currentRequestContext()?.support;
     const common = {
       action,
       category: AUDIT_ACTIONS[action],
-      actorUserId: actorId,
-      details,
       ip: entry.client.ip.slice(0, 64),
       userAgent: entry.client.userAgent.slice(0, 400),
     };
@@ -63,21 +95,32 @@ export class AuditService {
       await tx.auditLog.create({
         data: {
           ...common,
+          ...actorOf(entry, support, clinicId),
           clinicId,
-          actorKind: actorId ? 'USER' : 'SYSTEM',
           entityType: entity?.type,
           entityId: entity?.id,
         },
         select: { id: true },
       });
     }
-    if (places.platform) {
+    // O que o suporte faz na clínica fica também na auditoria da plataforma.
+    const bySupport = support && places.clinicIds.includes(support.clinicId);
+    if (places.platform || bySupport) {
       await enterContext(tx, '', 'SYSTEM');
       await tx.platformAuditLog.create({
         data: {
           ...common,
+          actorUserId: actorId && (support?.staffId ?? actorId),
+          details: support
+            ? {
+                ...details,
+                supportAccessId: support.accessId,
+                viewedAsUserId: support.viewedAsUserId,
+              }
+            : details,
           clinicId:
             entry.onPlatform?.aboutClinic ??
+            support?.clinicId ??
             (entity?.type === 'Clinic' ? entity.id : undefined),
           reason: entry.onPlatform?.reason,
           changes: entry.onPlatform?.changes,

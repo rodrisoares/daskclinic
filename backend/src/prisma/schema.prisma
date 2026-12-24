@@ -226,6 +226,8 @@ model User {
   legalAcceptances       LegalAcceptance[]
   priceTables            PriceTable[]           @relation("PriceAuthor")
   priceTablesCanceled    PriceTable[]           @relation("PriceCanceler")
+  supportAccesses        SupportAccess[]        @relation("SupportStaff")
+  supportViews           SupportAccessView[]
   blockedClinics         Clinic[]               @relation("ClinicBlockedBy")
   createdClinics         Clinic[]               @relation("ClinicCreatedBy")
 }
@@ -290,46 +292,50 @@ model UserTwoFactor {
 
 /// Uma sessão aberta num aparelho. Tipo U. Encerrada, ela fica, com o motivo.
 model Session {
-  id                String    @id @default(uuid())
+  id                String         @id @default(uuid())
   userId            String
   /// SHA-256 do token de renovação em uso, e o do anterior.
-  tokenHash         String    @db.VarChar(64)
-  previousTokenHash String?   @db.VarChar(64)
+  tokenHash         String         @db.VarChar(64)
+  previousTokenHash String?        @db.VarChar(64)
   rotatedAt         DateTime?
   /// "Manter conectado".
-  persistent        Boolean   @default(false)
+  persistent        Boolean        @default(false)
   /// A clínica escolhida depois do login.
   activeClinicId    String?
-  userAgent         String?   @db.VarChar(400)
-  browser           String?   @db.VarChar(60)
-  os                String?   @db.VarChar(60)
-  device            String?   @db.VarChar(40)
-  ip                String?   @db.VarChar(64)
+  userAgent         String?        @db.VarChar(400)
+  browser           String?        @db.VarChar(60)
+  os                String?        @db.VarChar(60)
+  device            String?        @db.VarChar(40)
+  ip                String?        @db.VarChar(64)
   expiresAt         DateTime
-  lastActivityAt    DateTime  @default(now())
+  lastActivityAt    DateTime       @default(now())
   revokedAt         DateTime?
-  revokedReason     String?   @db.VarChar(60)
+  revokedReason     String?        @db.VarChar(60)
   /// Como a pessoa entrou: PASSWORD, APP_CODE ou RECOVERY_CODE.
-  signInMethod      String?   @db.VarChar(20)
+  signInMethod      String?        @db.VarChar(20)
   /// Quantas vezes errou antes de entrar.
-  passwordFailures  Int       @default(0)
-  codeFailures      Int       @default(0)
+  passwordFailures  Int            @default(0)
+  codeFailures      Int            @default(0)
   /// SHA-256 do cookie do navegador, que diz se a conta já entrou por ele.
-  deviceIdHash      String?   @db.VarChar(64)
+  deviceIdHash      String?        @db.VarChar(64)
   /// SHA-256 do link "não fui eu", que vale 24 horas e uma vez só.
-  notMeTokenHash    String?   @unique @db.VarChar(64)
+  notMeTokenHash    String?        @unique @db.VarChar(64)
   notMeExpiresAt    DateTime?
   /// A última vez em que a página foi aberta: só as versões dos documentos que
   /// já valiam nessa hora pedem o aceite.
-  openedAt          DateTime  @default(now())
+  openedAt          DateTime       @default(now())
   /// Ao abrir a página, a pessoa não tinha o 2FA e uma clínica dela o exigia.
-  twoFactorDue      Boolean   @default(false)
-  createdAt         DateTime  @default(now())
-  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  activeClinic      Clinic?   @relation(fields: [activeClinicId], references: [id], onDelete: SetNull)
+  twoFactorDue      Boolean        @default(false)
+  /// O acesso de suporte aberto nesta sessão. Fica até a tela saber do fim dele.
+  supportAccessId   String?
+  createdAt         DateTime       @default(now())
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeClinic      Clinic?        @relation(fields: [activeClinicId], references: [id], onDelete: SetNull)
+  supportAccess     SupportAccess? @relation(fields: [supportAccessId], references: [id], onDelete: SetNull)
 
   @@index([userId, revokedAt])
   @@index([userId, deviceIdHash])
+  @@index([supportAccessId])
   @@index([activeClinicId])
 }
 
@@ -384,6 +390,8 @@ model Clinic {
   emailChanges          EmailChangeRequest[]
   subscriptionNotices   SubscriptionNotice[]
   priceChanges          PriceChange[]
+  supportAccesses       SupportAccess[]
+  supportViews          SupportAccessView[]
 
   @@index([blockedById])
   @@index([createdById])
@@ -541,7 +549,9 @@ model AuditLog {
   createdAt       DateTime       @default(now())
   clinic          Clinic         @relation(fields: [clinicId], references: [id], onDelete: Restrict)
   actor           User?          @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+  supportAccess   SupportAccess? @relation(fields: [clinicId, supportAccessId], references: [clinicId, id], onDelete: Restrict)
 
+  @@index([clinicId, supportAccessId])
   @@index([clinicId, createdAt(sort: Desc)])
   @@index([clinicId, actorUserId, createdAt(sort: Desc)])
   @@index([clinicId, patientId])
@@ -584,7 +594,7 @@ model Notification {
   /// O tipo, que dá a cor, o ícone e o filtro (`security`).
   category     String    @db.VarChar(30)
   title        String    @db.VarChar(120)
-  body         String    @db.VarChar(500)
+  body         String    @db.VarChar(1000)
   /// A tela que ele abre, no front, e o nome dela.
   link         String    @db.VarChar(300)
   screen       String    @db.VarChar(80)
@@ -892,4 +902,61 @@ model TwoFactorRequirement {
 
   @@unique([clinicId, role])
   @@index([requiredById])
+}
+
+enum SupportEndReason {
+  /// Quem estava no suporte encerrou.
+  MANUAL
+  /// O tempo acabou, e ninguém renovou.
+  EXPIRED
+  /// A pessoa vista deixou de estar ativa na clínica.
+  MEMBER_GONE
+  /// A mesma pessoa do suporte entrou por outro aparelho.
+  REPLACED
+  /// A sessão de quem estava no suporte acabou, ou a conta perdeu o papel.
+  SESSION_ENDED
+}
+
+/// O "ver como": alguém da plataforma dentro de uma clínica, com o motivo.
+model SupportAccess {
+  id                 String              @id @default(uuid())
+  clinicId           String
+  platformUserId     String
+  reason             String              @db.VarChar(500)
+  startedAt          DateTime            @default(now())
+  /// 15 minutos, contados do começo ou da última renovação.
+  expiresAt          DateTime
+  /// Até quando dá para alterar. Vazio: só leitura.
+  writeUnlockedUntil DateTime?
+  endedAt            DateTime?
+  endedReason        SupportEndReason?
+  clinic             Clinic              @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  platformUser       User                @relation("SupportStaff", fields: [platformUserId], references: [id], onDelete: Restrict)
+  views              SupportAccessView[]
+  sessions           Session[]
+  auditLogs          AuditLog[]
+
+  @@unique([clinicId, id])
+  @@index([clinicId, startedAt(sort: Desc)])
+  @@index([platformUserId])
+}
+
+/// Cada pessoa vista no acesso, com o papel que ela tinha.
+model SupportAccessView {
+  id              String        @id @default(uuid())
+  clinicId        String
+  supportAccessId String
+  userId          String
+  role            ClinicRole
+  isHolder        Boolean       @default(false)
+  startedAt       DateTime      @default(now())
+  endedAt         DateTime?
+  /// As alterações foram liberadas enquanto ela era vista.
+  wasUnlocked     Boolean       @default(false)
+  clinic          Clinic        @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  supportAccess   SupportAccess @relation(fields: [clinicId, supportAccessId], references: [clinicId, id], onDelete: Restrict)
+  user            User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([clinicId, supportAccessId])
+  @@index([userId])
 }

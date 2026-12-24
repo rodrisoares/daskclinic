@@ -99,6 +99,16 @@ export const ErrorCode = {
   TWO_FACTOR_NOT_ENABLED: 'TWO_FACTOR_NOT_ENABLED',
   /** O 2FA desta conta é obrigatório e não pode ser desligado. */
   TWO_FACTOR_MANDATORY: 'TWO_FACTOR_MANDATORY',
+  /** No acesso de suporte, sem as alterações liberadas. */
+  SUPPORT_READ_ONLY: 'SUPPORT_READ_ONLY',
+  /** Sempre fechado no acesso de suporte. */
+  SUPPORT_CLOSED: 'SUPPORT_CLOSED',
+  /** Os 15 minutos acabaram: falta renovar ou encerrar. */
+  SUPPORT_TIME_UP: 'SUPPORT_TIME_UP',
+  /** O acesso de suporte terminou: a tela ainda não sabe. */
+  SUPPORT_ENDED: 'SUPPORT_ENDED',
+  /** Já há um acesso aberto. `details`: `clinicName` e `viewedAsName`. */
+  SUPPORT_ALREADY_OPEN: 'SUPPORT_ALREADY_OPEN',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -154,6 +164,11 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   TWO_FACTOR_ALREADY_ENABLED: HttpStatus.CONFLICT,
   TWO_FACTOR_NOT_ENABLED: HttpStatus.CONFLICT,
   TWO_FACTOR_MANDATORY: HttpStatus.FORBIDDEN,
+  SUPPORT_READ_ONLY: HttpStatus.FORBIDDEN,
+  SUPPORT_CLOSED: HttpStatus.FORBIDDEN,
+  SUPPORT_TIME_UP: HttpStatus.FORBIDDEN,
+  SUPPORT_ENDED: HttpStatus.FORBIDDEN,
+  SUPPORT_ALREADY_OPEN: HttpStatus.CONFLICT,
 };
 
 /** O código de um status quando a exceção não traz um próprio. */

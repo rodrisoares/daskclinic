@@ -89,6 +89,16 @@ export const AUDIT_ACTIONS = {
   'clinic.trial_extended': 'clinic',
   /** `details`: as tabelas e os valores por mês, de antes e de agora. */
   'clinic.price_changed': 'clinic',
+  /** O acesso de suporte. O motivo fica no próprio acesso e na plataforma. */
+  'support.started': 'support',
+  /** Passou a ver como outra pessoa. */
+  'support.switched': 'support',
+  /** Liberou as alterações por 5 minutos, ou voltou para só leitura. */
+  'support.unlocked': 'support',
+  'support.locked': 'support',
+  'support.renewed': 'support',
+  /** `details`: `because` e se as alterações foram liberadas. */
+  'support.ended': 'support',
   /** Uma tabela de preços nova, com as datas dela. */
   'prices.scheduled': 'platform',
   'prices.canceled': 'platform',

@@ -9,6 +9,7 @@ import { HealthModule } from './modules/health/health.module';
 import { PlatformModule } from './modules/platform/platform.module';
 import { RateLimitModule } from './modules/rate-limit/rate-limit.module';
 import { SubscriptionModule } from './modules/subscription/subscription.module';
+import { SupportAccessModule } from './modules/support-access/support-access.module';
 import { TasksModule } from './modules/tasks/tasks.module';
 import { TeamModule } from './modules/team/team.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -29,6 +30,7 @@ import { PrismaModule } from './prisma/prisma.module';
     TeamModule,
     SubscriptionModule,
     PlatformModule,
+    SupportAccessModule,
     TasksModule,
   ],
 })

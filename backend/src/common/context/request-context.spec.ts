@@ -4,6 +4,7 @@ import {
   runAsClinic,
   runAsSystem,
   runAsUser,
+  runAsUserInClinic,
   runInRequestContext,
   setRequestIdentity,
   type StaffRole,
@@ -13,6 +14,12 @@ const CLINIC_A = '0b5f6c1e-7d39-4a8e-9a51-1f0a8f3e2c11';
 const CLINIC_B = '3e8d1f20-5a6b-4c7d-8e9f-a0b1c2d3e4f5';
 const USER_A = '6d2a7b90-3c4e-4f1a-8b7d-5e9c0a1b2c33';
 const SUPPORT_A = '9c0d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f';
+const SUPPORT = {
+  accessId: SUPPORT_A,
+  clinicId: CLINIC_A,
+  staffId: USER_A,
+  viewedAsUserId: USER_A,
+};
 
 /** Um UUID diferente para cada número. */
 const uuid = (n: number) =>
@@ -128,7 +135,7 @@ describe('contexto de uma requisição', () => {
       setRequestIdentity({
         clinicId: CLINIC_A,
         platformRole: 'ATTENDANT',
-        supportAccessId: SUPPORT_A,
+        support: SUPPORT,
       });
       return currentRequestContext();
     });
@@ -138,7 +145,30 @@ describe('contexto de uma requisição', () => {
       userId: USER_A,
       clinicId: CLINIC_A,
       platformRole: 'ATTENDANT',
-      supportAccessId: SUPPORT_A,
+      support: SUPPORT,
+    });
+  });
+
+  it('o acesso de suporte continua valendo ao trocar de contexto', () => {
+    runInRequestContext(() => {
+      setRequestIdentity({ support: SUPPORT });
+      const inside = [
+        runAsSystem(currentRequestContext),
+        runAsClinic(CLINIC_A, currentRequestContext),
+        runAsUser(USER_A, currentRequestContext),
+        runAsUserInClinic(USER_A, CLINIC_A, currentRequestContext),
+      ];
+      for (const store of inside) expect(store?.support).toEqual(SUPPORT);
+    });
+    expect(runAsSystem(currentRequestContext)).not.toHaveProperty('support');
+  });
+
+  it('recusa um acesso de suporte com um id que não é UUID', () => {
+    runInRequestContext(() => {
+      expect(() =>
+        setRequestIdentity({ support: { ...SUPPORT, staffId: 'x' } }),
+      ).toThrow('setRequestIdentity({ support }) precisa de um id em UUID');
+      expect(currentRequestContext()).toEqual({ kind: 'request' });
     });
   });
 
@@ -182,7 +212,7 @@ describe('contexto de uma requisição', () => {
     });
   });
 
-  it.each(['userId', 'clinicId', 'supportAccessId'] as const)(
+  it.each(['userId', 'clinicId'] as const)(
     'recusa o %s que não é UUID em minúsculas, sem repetir o valor',
     (key) => {
       runInRequestContext(() => {

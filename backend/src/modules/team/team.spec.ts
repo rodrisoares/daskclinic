@@ -18,6 +18,7 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const NEW_PASSWORD = 'Outra-senha2';
 const TEMP = 'Provisoria#3';
+import { TeamService } from './team.service';
 
 type Row = Record<string, unknown>;
 let t: AuthApp;
@@ -929,6 +930,15 @@ describe('vagas', () => {
     expect(outcome(await increase(9))).toBe('409 CONFLICT');
     expect(outcome(await increase(1000))).toBe('400 VALIDATION_ERROR');
     expect(outcome(await increase(4, asPaulo))).toBe('403 FORBIDDEN');
+  });
+
+  it('só um dono liga o "Eu também atendo"', async () => {
+    const auth = { active: { id: 'x', role: 'RECEPTION', clinic: {} } };
+    await expect(
+      t.app
+        .get(TeamService)
+        .setAttendance(auth as never, true, { ip: '' } as never),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 
   it('o "Eu também atendo" ocupa e solta a vaga', async () => {

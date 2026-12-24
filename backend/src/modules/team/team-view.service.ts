@@ -3,16 +3,19 @@ import type { ClinicRole, SubscriptionStatus } from '@prisma/client';
 import { runAsClinic, runAsSystem } from '../../common/context/request-context';
 import { PrismaService } from '../../prisma/prisma.service';
 import { OPEN_BY_CODE } from '../auth/account/email-change.service';
-import type { AuthSession } from '../auth/auth-types';
+import { type AuthSession, hidesValues } from '../auth/auth-types';
 import { countUsedSeats, monthlyCents, takesSeat } from './seats';
 import { activeMembership } from './team-access';
 
 export interface SeatsView {
   total: number;
   used: number;
-  /** O valor do plano hoje e com uma vaga a mais. */
-  monthlyCents: number;
-  nextMonthlyCents: number;
+  /**
+   * O valor do plano hoje e com uma vaga a mais. `null` para o atendente no
+   * acesso de suporte.
+   */
+  monthlyCents: number | null;
+  nextMonthlyCents: number | null;
   isTrial: boolean;
 }
 
@@ -104,8 +107,12 @@ export class TeamViewService {
       seats: {
         total: seats,
         used,
-        monthlyCents: monthlyCents(priceTable, cycle, seats),
-        nextMonthlyCents: monthlyCents(priceTable, cycle, seats + 1),
+        monthlyCents: hidesValues(auth)
+          ? null
+          : monthlyCents(priceTable, cycle, seats),
+        nextMonthlyCents: hidesValues(auth)
+          ? null
+          : monthlyCents(priceTable, cycle, seats + 1),
         isTrial: status === ('TRIAL' satisfies SubscriptionStatus),
       },
       holderName: members.find(({ isHolder }) => isHolder)?.name ?? null,

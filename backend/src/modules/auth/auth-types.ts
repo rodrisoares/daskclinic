@@ -1,4 +1,9 @@
-import type { ClinicRole, ListView, Theme } from '@prisma/client';
+import type {
+  ClinicRole,
+  ListView,
+  SupportEndReason,
+  Theme,
+} from '@prisma/client';
 import type { FastifyRequest } from 'fastify';
 import type { PendingStep } from '../../common/access/access.decorators';
 import type { StaffRole } from '../../common/context/request-context';
@@ -87,7 +92,48 @@ export interface AuthSession {
   openedAt: Date;
   /** A página foi aberta de novo depois do login. */
   reopened: boolean;
+  /**
+   * O acesso de suporte em andamento. Com ele, o `user`, a clínica e as
+   * permissões são os da pessoa vista, e quem está logado fica no `staff`.
+   */
+  support: SupportSession | null;
+  /** O acesso que terminou, até a tela saber. */
+  supportEnded: SupportEnded | null;
 }
+
+export interface SupportSession {
+  accessId: string;
+  clinicId: string;
+  staff: {
+    id: string;
+    name: string;
+    email: string;
+    platformRole: StaffRole;
+  };
+  reason: string;
+  startedAt: Date;
+  expiresAt: Date;
+  writeUnlockedUntil: Date | null;
+  /** Em algum momento do acesso, mesmo que não agora. */
+  wasUnlocked: boolean;
+}
+
+export interface SupportEnded {
+  clinicId: string;
+  clinicName: string;
+  viewedAsName: string;
+  because: SupportEndReason;
+}
+
+/** Quem está logado de verdade, também no acesso de suporte. */
+export const loggedIn = (auth: AuthSession): AccountPerson =>
+  auth.support
+    ? { ...auth.support.staff, memberships: [] }
+    : accountPerson(auth);
+
+/** O atendente não vê os valores da clínica, nem vendo como um dono. */
+export const hidesValues = ({ support }: AuthSession): boolean =>
+  support?.staff.platformRole === 'ATTENDANT';
 
 /** Quem recebe um aviso de segurança: no e-mail e no sino de cada clínica. */
 export interface AccountPerson extends AuditedPerson {

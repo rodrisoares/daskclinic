@@ -7,7 +7,11 @@ import { inBackground } from '../../common/utils/in-background';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuditAction } from '../audit/audit-actions';
 import { AuditService } from '../audit/audit.service';
-import type { AuthSession, ClientInfo } from '../auth/auth-types';
+import {
+  type AuthSession,
+  type ClientInfo,
+  hidesValues,
+} from '../auth/auth-types';
 import { ConfirmationService } from '../auth/confirmation.service';
 import { SecurityNotifier } from '../auth/security-notifier';
 import { SendLimiter } from '../auth/send-limiter';
@@ -53,7 +57,11 @@ export interface OwnershipView {
   } | null;
   /** Para quem passou a titularidade, até a próxima transferência. */
   passedTo: { name: string; at: Date } | null;
-  plan: { monthlyCents: number; cycle: 'MONTHLY' | 'SEMIANNUAL' | 'ANNUAL' };
+  /** Sem o valor para o atendente, no acesso de suporte. */
+  plan: {
+    monthlyCents: number | null;
+    cycle: 'MONTHLY' | 'SEMIANNUAL' | 'ANNUAL';
+  };
 }
 
 type Answer = 'accepted' | 'declined';
@@ -130,7 +138,12 @@ export class OwnershipService {
         last?.respondedAt && last.fromUserId === me && !isHolder
           ? { name: holder.name, at: last.respondedAt }
           : null,
-      plan: { monthlyCents: monthlyCents(priceTable, cycle, seats), cycle },
+      plan: {
+        monthlyCents: hidesValues(auth)
+          ? null
+          : monthlyCents(priceTable, cycle, seats),
+        cycle,
+      },
     };
   }
 

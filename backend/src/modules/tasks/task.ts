@@ -1,7 +1,12 @@
 import type { Prisma } from '@prisma/client';
 
-/** De quanto em quanto tempo: toda hora cheia, ou todo dia numa hora. */
+/**
+ * De quanto em quanto tempo: todo minuto, toda hora cheia, ou todo dia numa
+ * hora. A de todo minuto não vai para o histórico, que ela encheria, e pode
+ * rodar em duas instâncias da API ao mesmo tempo.
+ */
 export type Schedule =
+  | { every: 'minute' }
   | { every: 'hour' }
   /** A hora é a de São Paulo. */
   | { every: 'day'; atHour: number };

@@ -6,11 +6,13 @@ import { Test } from '@nestjs/testing';
 import { configureApp, createFastifyAdapter } from '../../app.factory';
 import { AppModule } from '../../app.module';
 import {
+  CLOSED_IN_SUPPORT,
   LoggedIn,
   PlatformOnly,
   Public,
   RequirePermission,
   ROUTE_ACCESS,
+  type RouteAccess,
   WorksInReadOnly,
 } from '../../common/access/access.decorators';
 import { currentRequestContext } from '../../common/context/request-context';
@@ -126,6 +128,8 @@ function signedIn(changes: Partial<AuthSession> = {}, role = 'PROFESSIONAL') {
     permissions: permissionsOf(active),
     pending: null,
     blocked: null,
+    support: null,
+    supportEnded: null,
     ...changes,
   });
 }
@@ -205,6 +209,45 @@ it('toda rota da API diz quem entra', () => {
         );
     });
   expect(missing).toEqual([]);
+});
+
+/** Uma gravação nova da clínica entra aqui, ou ganha o `@ClosedInSupport()`. */
+it('no acesso de suporte, só estas gravações abrem com as alterações liberadas', () => {
+  const reflector = new Reflector();
+  const open = app
+    .get(DiscoveryService)
+    .getControllers()
+    .filter(({ metatype }) => metatype && metatype !== FixtureController)
+    .flatMap(({ metatype }) => {
+      const type = metatype as { name: string; prototype: object };
+      const prototype = type.prototype as Record<string, () => unknown>;
+      return Object.getOwnPropertyNames(prototype)
+        .filter((name) => {
+          const targets = [prototype[name], metatype as () => unknown];
+          const method = Reflect.getMetadata(
+            METHOD_METADATA,
+            prototype[name],
+          ) as RequestMethod | undefined;
+          return (
+            method !== undefined &&
+            method !== RequestMethod.GET &&
+            reflector.getAllAndOverride<RouteAccess>(ROUTE_ACCESS, targets)
+              .kind === 'permission' &&
+            !reflector.getAllAndOverride<boolean>(CLOSED_IN_SUPPORT, targets)
+          );
+        })
+        .map((name) => `${type.name}.${name}`);
+    });
+  expect(open).toEqual([
+    'TeamController.invite',
+    'TeamController.resend',
+    'TeamController.updateInvite',
+    'TeamController.cancelInvite',
+    'TeamController.update',
+    'TeamController.changeRole',
+    'TeamController.deactivate',
+    'TeamController.reactivate',
+  ]);
 });
 
 it('uma rota que não diz quem entra não abre', async () => {

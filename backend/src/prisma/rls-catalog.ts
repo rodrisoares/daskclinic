@@ -52,6 +52,8 @@ export const RLS_CATALOG = {
   TwoFactorRequirement: 'CP',
   SubscriptionNotice: 'C',
   CronExecution: 'PO',
+  SupportAccess: 'CP',
+  SupportAccessView: 'CP',
 } as const satisfies Record<Prisma.ModelName, RlsTableType>;
 
 /**

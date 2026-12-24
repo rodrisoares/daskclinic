@@ -3,6 +3,7 @@ import { legal } from './parts/legal';
 import { newClinic } from './parts/new-clinic';
 import { notifications } from './parts/notifications';
 import { subscriptions } from './parts/subscriptions';
+import { supportAccess } from './parts/support-access';
 import { team } from './parts/team';
 import type { SeedPart } from './seed-part';
 
@@ -19,4 +20,5 @@ export const SEED_PARTS: readonly SeedPart[] = [
   newClinic,
   legal,
   notifications,
+  supportAccess,
 ];

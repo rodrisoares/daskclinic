@@ -3,7 +3,7 @@ import { runAsUser } from '../../common/context/request-context';
 import { PrismaService } from '../../prisma/prisma.service';
 import { FixedWindowCounter } from '../rate-limit/fixed-window';
 import { invalidPassword, sessionEnded } from './auth-messages';
-import { accountPerson, type AuthSession, type ClientInfo } from './auth-types';
+import { type AuthSession, type ClientInfo, loggedIn } from './auth-types';
 import { PasswordHasher } from './password-hasher';
 import { SecurityNotifier } from './security-notifier';
 import { SessionService } from './session.service';
@@ -34,7 +34,7 @@ export class ConfirmationService {
     password: string,
     client: ClientInfo,
   ): Promise<void> {
-    const userId = auth.user.id;
+    const userId = loggedIn(auth).id;
     const { passwordHash } = await runAsUser(userId, () =>
       this.prisma.user.findUniqueOrThrow({
         where: { id: userId },
@@ -67,23 +67,20 @@ export class ConfirmationService {
       return result;
     }
     if (count < CONFIRMATION_MAX_FAILURES) throw refused();
+    const person = loggedIn(auth);
     const ended = await this.sessions.revoke(
-      auth.user.id,
+      person.id,
       auth.sessionId,
       'confirmation_failures',
       {
-        person: accountPerson(auth),
+        person,
         action: 'access.confirmation_failed',
         by: 'system',
         client,
       },
     );
     if (ended) {
-      this.notifier.notify(
-        'confirmation-attempts',
-        accountPerson(auth),
-        client,
-      );
+      this.notifier.notify('confirmation-attempts', person, client);
     }
     throw sessionEnded();
   }

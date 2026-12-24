@@ -19,7 +19,10 @@ const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
 /** O último horário marcado que já passou. */
-export function lastSlot(schedule: Schedule, now: Date): Date {
+export function lastSlot(
+  schedule: Exclude<Schedule, { every: 'minute' }>,
+  now: Date,
+): Date {
   if (schedule.every === 'hour') {
     return new Date(Math.floor(now.getTime() / HOUR_MS) * HOUR_MS);
   }
@@ -86,8 +89,12 @@ export class TaskRunner implements OnModuleDestroy {
   }
 
   private async runTask(task: ScheduledTask, now: Date): Promise<void> {
-    const { name } = task;
-    const slot = lastSlot(task.schedule, now);
+    const { name, schedule } = task;
+    if (schedule.every === 'minute') {
+      await task.run(now);
+      return;
+    }
+    const slot = lastSlot(schedule, now);
     if (this.checked.get(name) === slot.getTime()) return;
     const { count } = await runAsSystem(() =>
       this.prisma.cronExecution.createMany({

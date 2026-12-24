@@ -7,7 +7,10 @@ import {
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
-import { RequirePermission } from '../../common/access/access.decorators';
+import {
+  ClosedInSupport,
+  RequirePermission,
+} from '../../common/access/access.decorators';
 import type { AuthSession, ClientInfo } from '../auth/auth-types';
 import { Client, CurrentAuth } from '../auth/current-auth.decorator';
 import { RateLimit } from '../rate-limit/rate-limit.guard';
@@ -23,6 +26,7 @@ const Id = () => Param('id', ParseUUIDPipe);
  */
 @Controller('ownership')
 @RequirePermission('clinic.users')
+@ClosedInSupport()
 @RateLimit({ name: 'ownership', limit: 60, windowSeconds: 60, by: 'user' })
 export class OwnershipController {
   constructor(private readonly ownership: OwnershipService) {}

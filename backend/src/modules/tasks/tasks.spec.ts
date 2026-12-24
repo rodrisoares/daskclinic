@@ -88,6 +88,17 @@ describe('horários', () => {
     expect(executions('pior')).toMatchObject([{ error: 'texto solto' }]);
   });
 
+  it('a de cada minuto roda sempre, sem deixar uma linha por rodada', async () => {
+    const run = jest.fn().mockResolvedValue({});
+    const alone = new TaskRunner(t.prisma as unknown as PrismaService, [
+      { name: 'minuto', schedule: { every: 'minute' }, run },
+    ]);
+    await alone.runDue(at('2026-12-01T11:00:00Z'));
+    await alone.runDue(at('2026-12-01T11:00:30Z'));
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(executions('minuto')).toEqual([]);
+  });
+
   it('começa na subida e para no desligamento', async () => {
     runner.start();
     await runner.onModuleDestroy();

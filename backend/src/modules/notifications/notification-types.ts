@@ -27,6 +27,8 @@ export const NOTIFICATION_CATEGORIES = [
 
 /** A tela de Usuários, no front. */
 export const TEAM_LINK = '/app/administracao/usuarios';
+/** A central de avisos, para um aviso que não abre outra tela. */
+export const BELL_LINK = '/app/avisos';
 export const PLAN_LINK = '/app/administracao/plano';
 export const OWNERSHIP_LINK = '/app/administracao/titularidade';
 /** O 2FA, em Meu perfil. */

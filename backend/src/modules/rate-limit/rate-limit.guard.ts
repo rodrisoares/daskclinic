@@ -45,8 +45,12 @@ export class RateLimitGuard implements CanActivate {
     );
     if (!rule) return true;
     const request = context.switchToHttp().getRequest<FastifyRequest>();
+    const asking = currentRequestContext();
+    // No acesso de suporte, conta quem está nele, e não a pessoa vista.
     const userId =
-      rule.by === 'user' ? currentRequestContext()?.userId : undefined;
+      rule.by === 'user'
+        ? (asking?.support?.staffId ?? asking?.userId)
+        : undefined;
     this.rateLimit.enforce(rule, {
       method: request.method,
       route: routeOf(request),

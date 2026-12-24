@@ -2,10 +2,12 @@ import type { ClinicRole, ListView, Theme } from '@prisma/client';
 import type { PendingStep } from '../../common/access/access.decorators';
 import type { StaffRole } from '../../common/context/request-context';
 import type { PermissionMap } from '../permissions/permissions';
-import type { Situation } from '../subscription/situation';
+import { isReadOnly, type Situation } from '../subscription/situation';
+import { renewUntil } from '../support-access/support-access-rules';
 import {
   type AuthSession,
   type Membership,
+  type SupportEnded,
   twoFactorRequiredSince,
 } from './auth-types';
 
@@ -23,6 +25,27 @@ interface ClinicView {
   lastAccessAt: Date | null;
   /** Desde quando a clínica exige o 2FA do papel da pessoa. */
   twoFactorRequiredSince: Date | null;
+}
+
+/** Os prazos vão em segundos: o relógio do aparelho pode estar errado. */
+export interface SupportView {
+  accessId: string;
+  clinicId: string;
+  staffName: string;
+  staffRole: StaffRole;
+  reason: string;
+  /** Desde que o acesso começou. */
+  usedSeconds: number;
+  /** 0: o tempo acabou. */
+  secondsLeft: number;
+  /** Até quando dá para renovar. */
+  renewSecondsLeft: number;
+  /** 0: só leitura. */
+  unlockedSecondsLeft: number;
+  /** As alterações já foram liberadas neste acesso. */
+  wasUnlocked: boolean;
+  /** Bloqueada, cancelada ou em somente leitura, a clínica não se altera. */
+  canUnlock: boolean;
 }
 
 /** O que o front sabe de quem entrou. */
@@ -54,6 +77,10 @@ export interface SessionView {
   clinics: ClinicView[];
   activeClinicId: string | null;
   permissions: PermissionMap | null;
+  /** O acesso de suporte em andamento: o resto é da pessoa vista. */
+  support: SupportView | null;
+  /** O acesso de suporte que terminou, até a tela dizer que já sabe. */
+  supportEnded: SupportEnded | null;
   /** Vai no `X-CSRF-Token` de toda gravação. */
   csrfToken: string;
 }
@@ -67,6 +94,26 @@ const clinicView = (membership: Membership): ClinicView => {
     twoFactorRequiredSince: twoFactorRequiredSince(membership),
   };
 };
+
+const secondsUntil = (date: Date | null) =>
+  date ? Math.max(0, Math.ceil((date.getTime() - Date.now()) / 1000)) : 0;
+
+function supportView({ support, active }: AuthSession): SupportView | null {
+  if (!support || !active) return null;
+  const { accessId, clinicId, staff, reason, startedAt, expiresAt } = support;
+  const { situation } = active.clinic;
+  return {
+    ...{ accessId, clinicId, reason },
+    staffName: staff.name,
+    staffRole: staff.platformRole,
+    usedSeconds: Math.floor((Date.now() - startedAt.getTime()) / 1000),
+    secondsLeft: secondsUntil(expiresAt),
+    renewSecondsLeft: secondsUntil(renewUntil(expiresAt)),
+    unlockedSecondsLeft: secondsUntil(support.writeUnlockedUntil),
+    wasUnlocked: support.wasUnlocked,
+    canUnlock: situation !== 'BLOCKED' && !isReadOnly(situation),
+  };
+}
 
 export function sessionView(auth: AuthSession, csrfToken: string): SessionView {
   const { user } = auth;
@@ -97,6 +144,8 @@ export function sessionView(auth: AuthSession, csrfToken: string): SessionView {
     clinics: auth.memberships.map(clinicView),
     activeClinicId: auth.active?.clinic.id ?? null,
     permissions: auth.permissions,
+    support: supportView(auth),
+    supportEnded: auth.supportEnded,
     csrfToken,
   };
 }

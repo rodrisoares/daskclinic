@@ -9,7 +9,10 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { RequirePermission } from '../../common/access/access.decorators';
+import {
+  ClosedInSupport,
+  RequirePermission,
+} from '../../common/access/access.decorators';
 import type { AuthSession, ClientInfo } from '../auth/auth-types';
 import { Client, CurrentAuth } from '../auth/current-auth.decorator';
 import { RateLimit } from '../rate-limit/rate-limit.guard';
@@ -94,6 +97,7 @@ export class TeamController {
 
   @Post('members')
   @HttpCode(200)
+  @ClosedInSupport()
   async create(
     @Body() body: CreateMemberDto,
     @CurrentAuth() auth: AuthSession,
@@ -115,6 +119,7 @@ export class TeamController {
   }
 
   @Delete('members/:id/email-change')
+  @ClosedInSupport()
   async cancelEmailChange(
     @Id() id: string,
     @CurrentAuth() auth: AuthSession,
@@ -126,6 +131,7 @@ export class TeamController {
 
   @Post('members/:id/temp-password')
   @HttpCode(200)
+  @ClosedInSupport()
   async setTempPassword(
     @Id() id: string,
     @Body() { tempPassword }: TempPasswordDto,
@@ -172,6 +178,7 @@ export class TeamController {
 
   @Post('members/:id/two-factor/disable')
   @HttpCode(200)
+  @ClosedInSupport()
   @RequirePermission('clinic.reset-two-factor')
   async disableTwoFactor(
     @Id() id: string,
@@ -186,6 +193,7 @@ export class TeamController {
   /** Exigir o 2FA de um papel, ou deixar de exigir. */
   @Post('two-factor-requirement')
   @HttpCode(200)
+  @ClosedInSupport()
   @RequirePermission('clinic.require-two-factor')
   async requireTwoFactor(
     @Body() body: TwoFactorRequirementDto,
@@ -198,6 +206,7 @@ export class TeamController {
 
   @Post('attendance')
   @HttpCode(200)
+  @ClosedInSupport()
   async setAttendance(
     @Body() { alsoAttends }: AttendanceDto,
     @CurrentAuth() auth: AuthSession,
@@ -209,6 +218,7 @@ export class TeamController {
 
   @Post('seats')
   @HttpCode(200)
+  @ClosedInSupport()
   @RequirePermission('clinic.seats')
   async increaseSeats(
     @Body() { seats }: IncreaseSeatsDto,

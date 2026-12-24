@@ -43,6 +43,9 @@ const CLINIC_A = '11111111-1111-4111-8111-111111111111';
 const CLINIC_B = '22222222-2222-4222-8222-222222222222';
 const USER_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const SUPPORT_A = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+const supportOf = (accessId: string) => ({
+  ...{ accessId, clinicId: CLINIC_B, staffId: USER_A, viewedAsUserId: USER_A },
+});
 
 /** O que as funções do banco leem dos GUCs, como as políticas vão ler. */
 interface GucRow {
@@ -124,7 +127,7 @@ describe('proxy do RLS no banco', () => {
             userId: USER_A,
             clinicId: CLINIC_B,
             platformRole: 'ATTENDANT',
-            supportAccessId: SUPPORT_A,
+            support: supportOf(SUPPORT_A),
           });
           return gucsOf(prisma);
         }),
@@ -248,7 +251,9 @@ class HeaderIdentityGuard implements CanActivate {
       userId: header('x-user'),
       clinicId: header('x-clinic'),
       platformRole: header('x-role') as StaffRole | undefined,
-      supportAccessId: header('x-support'),
+      ...(header('x-support') && {
+        support: supportOf(header('x-support') as string),
+      }),
     });
     return true;
   }
