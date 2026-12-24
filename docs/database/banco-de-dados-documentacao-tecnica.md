@@ -246,11 +246,11 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 
 | Tabela | Tipo | O que guarda |
 |---|---|---|
-| `User` | própria | a conta: nome, e-mail (único, em minúsculas), hash da senha, papel na plataforma, senha temporária, o link de redefinição (só o hash), o celular, o tema, o menu recolhido e o jeito de ver a equipe (`teamView`) |
-| `EmailChangeRequest` | U | uma troca do e-mail de acesso: o antigo, o novo, o hash do código, as tentativas, de onde foi confirmada e o link "não fui eu" |
+| `User` | própria | a conta: nome, e-mail (único, em minúsculas), hash da senha, papel na plataforma, senha temporária, o link de redefinição (só o hash), o celular, o tema, o menu recolhido e o jeito de ver a equipe e a lista de clínicas (`teamView` e `clinicsView`) |
+| `EmailChangeRequest` | U | uma troca do e-mail de acesso: o antigo, o novo, o hash do código ou do link, as tentativas, de onde foi confirmada e o link "não fui eu" |
 | `UserTwoFactor` | U | o segredo do 2FA cifrado, o último código usado e os hashes dos códigos de recuperação |
 | `Session` | U | um aparelho conectado: o hash do token de renovação, a validade, a clínica ativa e como terminou |
-| `Clinic` | CP | a clínica, com o bloqueio (quando, por quê e quem). A coluna do dono é o próprio `id` |
+| `Clinic` | CP | a clínica, com o tipo, quem a criou pelo painel e o bloqueio (quando, o tipo, por quê e quem). A coluna do dono é o próprio `id` |
 | `ClinicMember` | CP | o vínculo de uma pessoa com uma clínica: papel, titular, "Eu também atendo" e se está ativo |
 | `EmailLog` | PO | cada e-mail enviado, sem o conteúdo: para quem, modelo, situação e as datas de entrega |
 | `EmailSuppression` | PO | os endereços que não recebem mais e-mail, com o motivo |
@@ -259,6 +259,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **Campos que a API nunca devolve:** `passwordHash` e `passwordResetTokenHash` saem das consultas pelo `omit` global do Prisma (`OMITTED_FIELDS`). Quem precisa de um deles pede com `omit: { campo: false }` ou no `select`. Os outros segredos (`secretEncrypted`, `recoveryCodeHashes`, `tokenHash`, `codeHash` e `notMeTokenHash`) ficam nas tabelas do tipo U, que só os serviços da conta leem, e a resposta é montada campo a campo.
 - **`EmailChangeRequest`:** uma aberta por pessoa (índice parcial `EmailChangeRequest_open_key`) e o e-mail novo em minúsculas (`CHECK`). A linha fica depois de confirmada, cancelada ou desfeita.
 - **Troca pedida por um dono:** `requestedById` e `requestedClinicId`. Vazios, a própria pessoa pediu.
+- **Código ou link** (`EmailChangeRequest_one_proof`): a troca feita pelo suporte tem o `confirmTokenHash`; as outras, o `codeHash`.
 - **`sidebarCollapsed` vazio:** a pessoa ainda não escolheu, e vale a largura da janela.
 - **Regras no banco:** e-mail em minúsculas; um titular por clínica (índice parcial `ClinicMember_holder_key`); o titular é um dono ativo; o "Eu também atendo" é só de dono; uma pessoa tem um vínculo por clínica.
 
@@ -266,7 +267,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 
 | Tabela | Tipo | O que guarda |
 |---|---|---|
-| `LegalDocumentVersion` | P | uma versão de um documento: o texto, o resumo e os itens do que mudou, se é provisória e desde quando vale. Única por documento e número |
+| `LegalDocumentVersion` | P | uma versão de um documento: o texto, o resumo e os itens do que mudou, se é provisória, desde quando vale e quem editou a agendada. Única por documento e número |
 | `LegalAcceptance` | CP | o aceite: a versão, a pessoa, a clínica, a data, o IP e o navegador. Único pelos três primeiros |
 
 - **Aceite não se perde:** as chaves são `ON DELETE RESTRICT`.
@@ -277,28 +278,29 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | Tabela | Tipo | O que guarda |
 |---|---|---|
 | `PendingSignup` | T | um cadastro à espera da confirmação do e-mail: os dados, os hashes do código e do link, os prazos e as versões aceitas |
-| `PriceTable` | P | uma versão da tabela de preços, em centavos por mês, com os descontos dos ciclos e desde quando vale |
+| `PriceTable` | P | uma versão da tabela de preços, em centavos por mês, com o número, os descontos dos ciclos, as datas das clínicas novas e das atuais, e o cancelamento |
+| `PriceChange` | CP | a mudança de preço de uma clínica: a tabela nova, quando vale, e quando foi avisada, aplicada ou cancelada. Única por clínica e tabela |
 | `Subscription` | CP | a assinatura da clínica, uma por clínica: a situação, a tabela de preços, o ciclo, as vagas e as datas do teste, do atraso, da somente leitura e do cancelamento |
 | `SubscriptionNotice` | C | um aviso da assinatura já enviado: o tipo e o prazo a que ele se refere. A chave única evita o repetido |
 
 - **`PendingSignup` se apaga:** ao confirmar, ou quando o link passa das 24 horas. Os prazos dos envios ficam na memória da API.
 - **A primeira tabela de preços** vem na migration, para o cadastro funcionar num banco vazio.
-- **Regras no banco:** e-mail em minúsculas, pelo menos 1 vaga, e uma assinatura em teste sempre com o começo e o fim.
+- **Regras no banco:** e-mail em minúsculas, pelo menos 1 vaga, e uma assinatura em teste com o começo e o fim. Sem os dois, o teste espera o convite ser aceito.
 - **Cada situação com a sua data** (`Subscription_situation_dates`): o atraso exige o começo dele; a somente leitura, e só ela, tem o `readOnlySince`; e a cancelada exige o fim e o dia em que os dados se apagam.
-- **Bloqueio inteiro ou nenhum** (`Clinic_blocked`): a data, o motivo e quem bloqueou andam juntos.
+- **Bloqueio inteiro ou nenhum** (`Clinic_blocked`): a data, o tipo, o motivo e quem bloqueou andam juntos.
 - **No `ClinicMember`,** `trialNoticeDismissedUntil` diz até quando a pessoa dispensou o quadro do teste.
 
 ### Equipe e vagas
 
 | Tabela | Tipo | O que guarda |
 |---|---|---|
-| `ClinicInvite` | C | um convite: o e-mail, o nome, o papel, o hash do link, a validade, os envios, quem convidou e como terminou |
+| `ClinicInvite` | CP | um convite: o e-mail, o nome, o papel, se a pessoa vira titular (`becomesHolder`), o hash do link, a validade, os envios, quem convidou e como terminou |
 | `OwnershipTransfer` | C | um pedido de titularidade: de quem, para quem, a situação e as datas. Um aberto por clínica (índice parcial `OwnershipTransfer_one_open_per_clinic`) |
 | `TwoFactorRequirement` | CP | um papel que precisa do 2FA para entrar na clínica, quem ligou e quando |
 | `SeatChange` | CP | cada mudança na quantidade de vagas: de quanto para quanto, quem mudou e, quando foi a plataforma, o motivo |
 
 - **Vencido é calculado** pelo `expiresAt`: o `status` continua `PENDING`. Um convite recusado fica `CANCELED`, e a auditoria diz que foi recusa.
-- **Regras no banco:** um convite aberto por e-mail em cada clínica (índice parcial `ClinicInvite_one_open_per_email`), e-mail em minúsculas, "Eu também atendo" só de dono, e a data certa para cada situação.
+- **Regras no banco:** um convite aberto por e-mail em cada clínica (índice parcial `ClinicInvite_one_open_per_email`), e-mail em minúsculas, "Eu também atendo" só de dono, e a data certa para cada situação. O convite de titular é de dono, e há um por clínica (índice parcial `ClinicInvite_one_holder_per_clinic`).
 - **O link é lido antes do login,** então a API procura o convite como o sistema.
 - **Vaga ocupada não é gravada:** é a soma dos vínculos ativos com agenda e dos convites de quem terá agenda, abertos e não vencidos.
 
@@ -363,6 +365,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261226130000_team_view_preference` | o tipo `ListView` e a coluna `teamView` na `User` |
 | `20261227120000_ownership_and_required_two_factor` | a `OwnershipTransfer` (tipo C), a `TwoFactorRequirement` (tipo CP) e o `Session.twoFactorDue` (seção 7) |
 | `20261228120000_subscription_situation` | o bloqueio na `Clinic`, as datas da situação na `Subscription`, a `SubscriptionNotice` (tipo C) e a `CronExecution` (tipo PO) (seção 7) |
+| `20261229120000_platform_clinics` | o tipo, a origem e o tipo do bloqueio na `Clinic`, o convite de titular, o link da troca de e-mail, a próxima tabela de preços, a `PriceChange` (tipo CP) e a edição do documento agendado. A `ClinicInvite` passa do tipo C para o CP (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;

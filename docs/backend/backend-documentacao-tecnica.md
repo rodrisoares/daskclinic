@@ -104,6 +104,8 @@ backend/
 │   │   ├── team/               # a equipe, os convites e as vagas (seção 10)
 │   │   ├── subscription/       # a situação da assinatura e o Meu plano (seção 10)
 │   │   ├── tasks/              # as tarefas agendadas (seção 10)
+│   │   ├── platform/           # o painel: clínicas, preços e documentos (seção 10)
+│   │   ├── prices/             # os preços públicos e a mudança de preço de cada clínica
 │   │   ├── email/              # envio pelo Resend, registro e avisos de entrega
 │   │   ├── csp-report/         # POST /api/csp-report: os bloqueios da CSP do front
 │   │   ├── rate-limit/         # o limite geral, o @RateLimit() e o registro das recusas
@@ -440,10 +442,11 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `GET /auth/session` e `POST /auth/clinic` | quem está logado, as clínicas e as permissões; escolhe ou troca de clínica |
 | `GET` e `DELETE /auth/sessions`, `DELETE /auth/sessions/:id` | os aparelhos conectados |
 | `POST /auth/password/forgot`, `/reset/preview`, `/reset` e `/change` | redefinir e trocar a senha. Na troca, `signOutOthers: false` deixa os outros aparelhos conectados |
-| `POST /auth/password/not-me/preview` e `/not-me` | o link "não fui eu": mostra o acesso (`kind: 'device'`) ou a troca de e-mail (`kind: 'email'`); encerra tudo, bloqueia a senha e devolve o token para criar outra. Na troca pedida pela clínica (`kind: 'email-request'`), só cancela, e o token vem vazio |
+| `POST /auth/password/not-me/preview` e `/not-me` | o link "não fui eu": mostra o acesso (`kind: 'device'`) ou a troca de e-mail (`kind: 'email'`); encerra tudo, bloqueia a senha e devolve o token para criar outra. Na troca pedida pela clínica ou pelo suporte (`kind: 'email-request'`), só cancela, e o token vem vazio |
 | `PATCH /account/profile` | o nome e o celular, cada um por si: o que não vem fica como está, e o celular vazio é apagado. Devolve a sessão |
-| `PATCH /account/preferences` | o tema, o menu recolhido e o jeito de ver a equipe (`teamView`), cada um por si |
+| `PATCH /account/preferences` | o tema, o menu recolhido e o jeito de ver a equipe e a lista de clínicas (`teamView` e `clinicsView`), cada um por si |
 | `GET`, `POST` e `DELETE /account/email-change`, `POST .../resend` e `.../confirm` | a troca do e-mail de acesso |
+| `POST /auth/email-confirm/preview` e `/auth/email-confirm` | o link da troca feita pelo suporte: para qual e-mail, e a confirmação, sem login |
 | `GET /notifications` e `/notifications/bell` | a central, em páginas de 20, e o sino, com os 20 mais recentes |
 | `POST /notifications/read`, `/read-all`, `/snooze`, `/cancel-snooze`, `/remove`, `/clear-read` e `/undo` | mudam os avisos. Cada resposta traz o `undo`, que o "Desfazer" manda de volta |
 | `GET /notifications/stream` | o tempo real (SSE) |
@@ -464,6 +467,12 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `POST /subscription/trial-notice` | dispensa o quadro do teste, ou o mostra de novo, para quem pede |
 | `GET /ownership`, `POST /ownership/requests` e `.../:id/cancel`, `/accept` e `/decline` | a titularidade: quem é titular, o pedido aberto e a resposta. Todas devolvem a tela inteira |
 | `POST /auth/invite/preview`, `/accept`, `/accept-with-account`, `/accept-with-code`, `/decline` e `/request-new` | pelo link do convite: de quem é, aceitar com conta nova, com a senha ou com o código do 2FA, recusar e pedir outro |
+| `GET /platform/clinics` e `/platform/clinics/:id` | a lista, com o "Para agir agora", e uma clínica. O atendente recebe sem os valores |
+| `POST /platform/clinics`, `POST .../:id/holder-invite/resend` e `PATCH .../:id/holder-invite` | cria a clínica com o convite de titular, reenvia e corrige |
+| `POST /platform/clinics/:id/block`, `/unblock`, `/extend-trial` e `/seats` | as ações sobre a clínica |
+| `POST /platform/clinics/:id/members/:memberId/email` e `/two-factor/disable` | a troca do e-mail e o 2FA de alguém, pelo suporte |
+| `GET` e `POST /platform/prices`, `POST .../:id/cancel` | as tabelas de preço, a próxima e o cancelamento |
+| `GET /platform/documents`, `GET .../:kind/acceptances`, `POST .../:kind/versions`, `GET` e `PATCH .../versions/:id` | os documentos, quem aceitou, a versão nova, o texto e a edição da agendada |
 | `POST /webhooks/resend` | os avisos de entrega, com a assinatura conferida |
 
 ### O que as telas recebem
@@ -535,11 +544,22 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 - **Bloqueada:** vira a pendência `CLINIC_BLOCKED`, e a sessão traz `blocked`, com a data e o nome de quem é titular. O motivo nunca sai na resposta.
 - **Vagas:** usam a mesma trava da equipe. Se a equipe mudou no meio, a resposta é `CONFLICT`, com o texto pronto para a tela.
 
+### Painel da plataforma (`modules/platform/`)
+
+- **Quem entra:** só a equipe (`@PlatformOnly`). As ações, os preços e os documentos são do super admin. O atendente lê as clínicas, e os valores nem saem na resposta. Limite: 120 pedidos por minuto por pessoa.
+- **Toda ação** devolve a clínica (ou a tela) atualizada, grava a auditoria da clínica e a da plataforma na mesma transação e só depois avisa. O motivo vai só para a da plataforma.
+- **Senha:** bloquear, corrigir o convite, trocar e-mail, desligar o 2FA e cancelar a tabela. Errada, `INVALID_PASSWORD` (400).
+- **Clínica sem titular:** o convite tem `becomesHolder`, e o teste começa no aceite. O link só sai na resposta de quem criou ou reenviou.
+- **Mudança de preço** (`modules/prices/price-changes.service.ts`): ao salvar a tabela, cada clínica com valor diferente ganha uma `PriceChange` e o aviso. A tarefa `price-change` avisa quem faltou e troca a tabela no dia de cada uma. O ciclo já pago espera a renovação.
+- **Documentos:** a data é à 0h de Brasília. A versão que já começou não se edita.
+- **Avisos à clínica:** `OwnerNotifier` (`modules/subscription/`): o sino de todos os donos e o e-mail do titular.
+
 ### Tarefas agendadas (`modules/tasks/`)
 
 | Tarefa | Quando | O que faz |
 |---|---|---|
 | `subscription-situation` | toda hora | grava a somente leitura de quem passou do prazo e manda os avisos, a partir das 8h da clínica |
+| `price-change` | toda hora | avisa as clínicas da mudança de preço e aplica a tabela nova no dia de cada uma |
 | `expired-signups` | toda hora | apaga os cadastros que ninguém confirmou em 24 horas |
 | `old-logs` | às 3h de São Paulo | apaga o `RateLimitHit`, o `CspViolation` e o `CronExecution` com mais de 90 dias |
 
@@ -587,6 +607,7 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 - **`team.*`:** convites, contas criadas, dados, papel, desativação, "Eu também atendo", 2FA desligado e a exigência do 2FA de um papel, só na clínica aberta.
 - **`ownership.*`:** o pedido, o cancelamento, a recusa e o aceite da titularidade. O `clinic.seats_changed` traz as vagas de antes e de depois.
 - **`clinic.created`:** a clínica criada pelo cadastro, com as vagas e o fim do teste. Vai para a clínica e para a plataforma.
+- **`clinic.*` do painel:** bloqueio, desbloqueio, teste estendido, começo do teste, convite de titular e preço mudado. **`prices.*`** e **`legal.version_*`** ficam só na plataforma, e a edição da versão agendada guarda o antes e o depois.
 - **Não são registrados:** o "Sair", o pedido do link de senha e menos de 5 senhas erradas sem entrada.
 - **O bloqueio é gravado depois da resposta:** a demora diria a quem tenta que a conta existe. Uma falha nele vai para o log, e o bloqueio continua valendo.
 
@@ -633,7 +654,7 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
 
 ### Dados de exemplo (`npm run seed`)
 
-O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas, descritas no guia de instalação, as assinaturas, com a tabela de preços, os documentos com os aceites, os avisos do sino e a equipe da Clínica Modelo, com dois convites. Cada funcionalidade nova acrescenta a sua parte.
+O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas, descritas no guia de instalação, as assinaturas, com a tabela de preços, os documentos com os aceites, os avisos do sino e a equipe da Clínica Modelo, com dois convites, e uma clínica criada pelo painel, à espera do titular. Cada funcionalidade nova acrescenta a sua parte.
 
 - **Travas:** só grava num banco da própria máquina (também olha o `?host=` da URL), recusa `NODE_ENV=production` e recusa um banco com migration faltando.
 - **Tudo ou nada:** as partes rodam em ordem, numa transação só. Se uma falha, nada fica gravado, e a mensagem diz qual foi. Dois seeds ao mesmo tempo esperam um pelo outro.
@@ -706,7 +727,8 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 190 testes em 22 arquivos.
+- **Hoje:** 212 testes em 24 arquivos.
+  - `modules/platform/platform.int-spec.ts`: o painel no banco: o que cada papel lê, as ações, os preços e os documentos.
   - `modules/team/team.int-spec.ts`: o isolamento, as regras das tabelas, duas pessoas disputando a última vaga e a titularidade aceita e cancelada ao mesmo tempo.
   - `modules/auth/auth.int-spec.ts`: o login no banco, com o papel da API: a sessão inteira, renovações e códigos do 2FA ao mesmo tempo, o link de senha, o isolamento das contas e as regras das tabelas.
   - `prisma/init-migration.int-spec.ts`: as extensões, as funções dos GUCs lidas pelo papel dos testes, a busca sem acento num índice de trigramas, o gatilho das tabelas só de inclusão e os limites do papel.

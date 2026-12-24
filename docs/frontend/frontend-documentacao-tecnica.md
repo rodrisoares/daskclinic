@@ -54,7 +54,7 @@ frontend/
 │   │   ├── subscription/    # o quadro da assinatura, a faixa e os botões com cadeado
 │   │   ├── two-factor/      # as etapas e os códigos de recuperação do 2FA
 │   │   └── data-table/      # a tabela, os cartões e a ordenação
-│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil), team/ (Usuários), ownership/ (a titularidade), plan/ (Meu plano), home/ (o Início) e a tela em construção
+│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil), team/ (Usuários), ownership/ (a titularidade), plan/ (Meu plano), home/ (o Início), platform/ (clínicas, preços e documentos) e a tela em construção
 │   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
 │   │   ├── account/         # a conta: pedidos, tema, menu recolhido e textos dos aparelhos
@@ -65,6 +65,7 @@ frontend/
 │   │   ├── legal/           # os documentos: nomes, endereços, datas e pedidos
 │   │   ├── navigation/      # o menu de cada perfil e as seções do Meu perfil
 │   │   ├── notifications/   # os avisos: pedidos, datas, tipos, ações e tempo real
+│   │   ├── platform/        # o painel: pedidos, textos, filtros e dias no horário de Brasília
 │   │   ├── plan/            # os preços por quantidade de vagas e ciclo, e as vagas de uma equipe
 │   │   ├── session/         # a sessão da API: quem está usando e em qual clínica
 │   │   ├── subscription/    # a assinatura: pedidos, textos do quadro, datas e a conta das vagas
@@ -134,7 +135,8 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 | `/verificacao` | o código do 2FA. O vale fica no estado da navegação; sem ele, volta ao login |
 | `/esqueci-a-senha` e `/redefinir-senha#token=...` | pedir o link e criar a senha nova. Abrem sem esperar a sessão |
 | `/nao-fui-eu#token=...` | o link dos e-mails de aparelho novo e de troca do e-mail de acesso. Só o botão age, porque um antivírus também abre os links |
-| `/convite#token=...` | o convite da clínica: criar a conta, ou entrar com a que já existe. Abre sem esperar a sessão |
+| `/convite#token=...` | o convite da clínica: criar a conta, ou entrar com a que já existe. Abre sem esperar a sessão. O de titular aceita também o Contrato |
+| `/confirmar-novo-email#token=...` | a troca de e-mail feita pelo suporte: um clique em "Confirmar", sem senha |
 | `/trocar-senha` | a senha temporária, e o aviso de que ela venceu |
 | `/configurar-verificacao` | o 2FA obrigatório: da equipe da plataforma, ou exigido pela clínica. Quem reabriu a página digita a senha antes do QR code |
 | `/escolher-clinica` | para quem tem mais de uma |
@@ -236,6 +238,23 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 - **A clínica mudou com a tela aberta:** o cliente da API recarrega a sessão quando recebe `CLINIC_READ_ONLY` ou `CLINIC_BLOCKED`. A faixa e os cadeados aparecem, ou a pessoa vai para `/clinica-bloqueada`.
 - **Meu plano:** `/app/administracao/plano`. As vagas funcionam. As partes da cobrança aparecem desligadas, com "Em breve", em `plan-parts.tsx`.
 - **Vagas:** as contas e os textos do diálogo estão em `lib/subscription/seat-change.ts`.
+
+### Plataforma
+
+| Endereço | Tela | Quem vê |
+|---|---|---|
+| `/plataforma/clinicas` | a lista, com o "Para agir agora" | super admin e atendente (sem valores) |
+| `/plataforma/clinicas/:id` | uma clínica, com as abas e as ações | os dois; as ações, só o super admin |
+| `/plataforma/clinicas/nova` | a Nova clínica, em 4 etapas | super admin |
+| `/plataforma/planos` | Planos e preços | super admin |
+| `/plataforma/documentos` | Documentos | super admin |
+
+- **Tela de outro papel:** "Página não encontrada", com o `missing` do `PlaceholderPage`.
+- **Ações:** `useClinicAction(id)` e `useViewAction(chave)` trocam a tela pela resposta e a buscam de novo quando ela está velha.
+- **Filtros da lista:** ficam no endereço. Na primeira carga, a área inteira espera, porque só os dados dizem se há algo para agir agora em cima dos filtros.
+- **Parte sem dados:** "Em breve", como no Início e no Meu plano.
+- **Textos e contas:** em `lib/platform/`. O dia dos preços e dos documentos é o de Brasília; o do teste, o da clínica.
+- **Peças novas:** `FilterPills`, `SearchFilter` e `SelectFilter` (filtros) e `LegalText` (o texto de um documento).
 
 ### Avisos do sino
 

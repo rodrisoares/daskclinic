@@ -133,7 +133,7 @@ A senha de todas é `Modelo#2026`.
 | `larissa.prado@exemplo.com` | profissional da Clínica Serena | vê a faixa de somente leitura |
 | `helena.rocha@exemplo.com` | titular do Studio Derme, cancelado há 2 dias | vê no Início as datas do cancelamento |
 | `vera.campos@exemplo.com` | titular da Pele & Laser Moema, bloqueada | só vê a tela da clínica bloqueada |
-| `bruno.teixeira@daskclinic.com.br` | super admin da plataforma | precisa configurar a verificação em duas etapas |
+| `bruno.teixeira@daskclinic.com.br` | super admin da plataforma | precisa configurar a verificação em duas etapas. Vê Clínicas, Planos e preços e Documentos |
 | `julia.ramos@daskclinic.com.br` | atendente da plataforma | digita o código da verificação em duas etapas |
 
 **O código da Júlia:** num aplicativo autenticador, como o Google Authenticator, adicione uma conta pela chave `K5QWG3DJNZUWGZLYMFWXA3DFOJSXG5DF`. Sem o aplicativo, use um destes códigos de recuperação, que valem uma vez cada:

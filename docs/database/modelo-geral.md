@@ -97,6 +97,8 @@ erDiagram
   Clinic ||--o{ TwoFactorRequirement : "exige o 2FA"
   Clinic ||--|| Subscription : "assinatura"
   PriceTable ||--o{ Subscription : "preço aplicado"
+  Clinic ||--o{ PriceChange : "mudança de preço"
+  PriceTable ||--o{ PriceChange : "preço novo"
   Clinic ||--o{ SeatChange : "mudanças de vagas"
   Clinic ||--o{ StorageBlockChange : "mudanças de espaço extra"
   Clinic ||--o{ Invoice : "faturas"
@@ -116,7 +118,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 - `name`, `email` (único, em minúsculas), `phone` (celular; é da conta e vale em todas as clínicas, RN-ACE-16), `passwordHash`
 - `platformRole` (`SUPER_ADMIN` | `ATTENDANT` | vazio). A equipe da plataforma não tem vínculo com clínicas (RN-ACE-09).
 - `theme` (`LIGHT` padrão | `DARK`, RF-ACE-12) e `sidebarCollapsed` (o menu lembra a escolha; vazio enquanto a pessoa não escolhe)
-- `teamView` (`CARDS` padrão | `TABLE`): como a pessoa vê a equipe em Usuários
+- `teamView` e `clinicsView` (`CARDS` padrão | `TABLE`): como a pessoa vê a equipe em Usuários e, na plataforma, a lista de clínicas
 - Segurança, como no DaskFinances:
   - `emailVerifiedAt`;
   - `mustChangePassword` e `tempPasswordExpiresAt` (senha temporária de 24 h, RF-ACE-05);
@@ -135,7 +137,8 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 
 **`EmailChangeRequest`** · tipo U. Troca de e-mail com código (RN-ACE-12 e RN-ACE-16).
 - `userId`, `previousEmail`, `newEmail`, `codeHash`, `attempts`, `expiresAt` (15 min), `sendCount`, `lastSentAt`
-- `requestedById` e `requestedClinicId`: quem pediu e em qual clínica, quando foi um dono. Vazios, a própria pessoa pediu. O `source` e o `reason` entram com a troca feita pela plataforma
+- `requestedById` e `requestedClinicId`: quem pediu e em qual clínica, quando foi um dono. Na troca feita pelo suporte, quem pediu é o super admin. Vazios, a própria pessoa pediu
+- `confirmTokenHash`: o link de 24 horas da troca pelo suporte, no lugar do código. Cada troca tem um ou outro. O motivo e como a identidade foi confirmada ficam na auditoria da plataforma
 - `confirmedAt`, `canceledAt`, `undoneAt`, `confirmedIp`, `confirmedBrowser`, `confirmedOs`, `notMeTokenHash`, `notMeExpiresAt`. Até a confirmação, a pessoa continua entrando com o e-mail antigo.
 
 **`PendingSignup`** · tipo T. O cadastro pelo site antes da confirmação do e-mail (RF-PLT-01), numa tabela própria (decidido em 17/12/2026).
@@ -148,12 +151,13 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 ### Clínica e equipe
 
 **`Clinic`** · tipo CP. A clínica; os dados vêm do cadastro e de Configurações › Dados da clínica (RF-CFG-01).
-- `name`, `slug` (o nome no link, único), `type` (`ClinicType`: harmonização facial, estética facial e corporal, micropigmentação e sobrancelhas, depilação a laser, dermatologia estética, outro)
+- `name`, `slug` (o nome no link, único), `type` (`ClinicType`, vazio no cadastro pelo site: estética facial e corporal, harmonização facial, estética corporal, micropigmentação e sobrancelhas, depilação a laser, dermatologia estética, outro)
+- `createdById`: o super admin que criou a clínica. Vazio, ela veio do cadastro pelo site
 - `documentType` (`CPF` | `CNPJ`), `document`, `phone`, `whatsapp`, endereço (`zipCode`, `street`, `number`, `complement`, `district`, `city`, `state`), `timezone` (padrão `America/Sao_Paulo`)
 - `brandColor`, `logoFileId` (vai para `StoredFile`)
 - `referralCode` (único, RF-PLT-20), `onboardingCompletedAt` (passo a passo inicial, RF-PLT-03)
 - `isDemo` (RF-ADM-10 e RN-ADM-01)
-- `blockedAt`, `blockedReason`, `blockedById`. O bloqueio fica aqui, fora da assinatura, porque ao desbloquear a clínica volta à situação em que estava (RN-ADM-02).
+- `blockedAt`, `blockedKind` (`FRAUD` | `ABUSE` | `COURT_ORDER`), `blockedReason`, `blockedById`. O bloqueio fica aqui, fora da assinatura, porque ao desbloquear a clínica volta à situação em que estava (RN-ADM-02).
 - `storageUsedBytes` (somado a cada envio), `storageExtraBytes` (espaço dado pelo super admin, sem cobrança, RN-PLT-15). A cota é a das vagas, mais os blocos contratados (`Subscription.storageBlocks`), mais o `storageExtraBytes`.
 - `lastActivityAt`, `purgedAt` (dados eliminados; a linha fica, por causa das faturas, RN-PLT-09)
 
@@ -173,9 +177,9 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 - Mudar o papel apaga os ajustes da pessoa.
 - A permissão que vale é o padrão do papel, trocado pelo ajuste quando ele existe.
 
-**`ClinicInvite`** · tipo C. O convite por e-mail já com o papel (RF-ACE-04), 7 dias de validade.
+**`ClinicInvite`** · tipo CP (era C até 23/12/2026: o painel mostra o convite do titular). O convite por e-mail já com o papel (RF-ACE-04), 7 dias de validade.
 - `email`, `name`, `role`, `alsoAttends`
-- `becomesHolder`: o convite de dono feito pelo super admin, que cria o titular (RF-ADM-02). Entra com a clínica criada pelo super admin
+- `becomesHolder`: o convite de dono feito pelo super admin, que cria o titular (RF-ADM-02). Um por clínica (índice parcial)
 - Um convite aberto por e-mail em cada clínica (índice parcial)
 - `tokenHash`, `status` (`PENDING` | `ACCEPTED` | `CANCELED`; "vencido" é calculado pelo `expiresAt`, e o recusado fica `CANCELED`), `expiresAt`, `sendCount`, `lastSentAt`, `newInviteRequestedAt` ("Pedir um convite novo", RN-ACE-11)
 - `invitedById`, `acceptedAt`, `acceptedUserId`, `canceledAt`
@@ -194,16 +198,19 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 
 **`PriceTable`** · tipo P. Cada versão da tabela de preços (RF-ADM-04). Não é editada: uma tabela nova gera uma linha nova, e assim fica o histórico.
 - `baseMonthlyCents` (7990), `seatMonthlyCents` (2290), `semiannualDiscountPct` (10), `annualDiscountPct` (25)
-- Primeira versão criada: os preços, os descontos, o `validFrom`, o `createdById` e o `createdAt`. As outras colunas entram com a cobrança e com a cota de fotos.
+- `number`: o número que a tela mostra, na ordem de criação. `canceledAt` e `canceledById`: a mudança cancelada antes de começar
+- Criadas até agora: o número, os preços, os descontos, as duas datas, o cancelamento, o `createdById` e o `createdAt`. As outras colunas entram com a cobrança e com a cota de fotos.
 - `storageBaseGb` (2), `storagePerSeatGb` (1), `storageBlockGb` e `storageBlockPriceCents` (RN-PLT-15)
 - `paymentInstructions` (chave PIX e texto que aparece em "Meu plano" e na fatura)
 - `validFrom` (para as clínicas novas) e `existingClinicsFrom` (para as atuais, com aviso de 30 dias, RN-PLT-12)
 - `createdById`, `createdAt`
 
+**`PriceChange`** · tipo CP. A mudança de preço de cada clínica (RN-PLT-12, 23/12/2026): `priceTableId`, `appliesAt`, `notifiedAt`, `appliedAt`, `canceledAt`, `createdAt`. Única por (`clinicId`, `priceTableId`), para o aviso não sair duas vezes.
+
 **`Subscription`** · tipo CP. A assinatura da clínica, uma por clínica.
 - `status` (`TRIAL` | `ACTIVE` | `PAST_DUE` | `READ_ONLY` | `CANCELED`). A situação "Bloqueada" fica na `Clinic`.
 - `priceTableId`, `cycle` e `nextCycle` (`MONTHLY` | `SEMIANNUAL` | `ANNUAL`; a troca vale na próxima fatura, RF-PLT-15), `seats` (vagas contratadas, no mínimo 1), `storageBlocks` (blocos de espaço extra contratados, RN-PLT-18)
-- `trialStartedAt`, `trialEndsAt`, `currentPeriodStart`, `currentPeriodEnd`
+- `trialStartedAt` e `trialEndsAt` (vazios até aceitarem o convite, na clínica criada pelo super admin), `currentPeriodStart`, `currentPeriodEnd`
 - `pastDueSince` (tolerância de 7 dias, RN-PLT-05), `readOnlySince`, `proofGraceUntil` ("Já paguei" segura a clínica por até 2 dias úteis, RF-PLT-06)
 - `billingDocumentType`, `billingDocument`, `billingEmail` (dados de cobrança, RF-PLT-14)
 - `cancelRequestedAt`, `cancelReason`, `cancelReasonText`, `cancelEffectiveAt`, `canceledById`, `purgeAt` (90 dias depois, RN-PLT-09)
@@ -232,7 +239,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 ### Documentos e arquivos
 
 **`LegalDocumentVersion`** · tipo P. Cada versão de um documento (RF-ADM-14).
-- `kind` (`TERMS_OF_USE` | `PRIVACY_POLICY` | `DATA_PROCESSING_AGREEMENT` | `LINK_PRIVACY_POLICY`), `version`, `body`, `changeSummary`, `changeItems` (a lista do que mudou, cada item com título e texto), `isProvisional` (mostra a faixa de texto provisório), `effectiveAt`, `createdById`
+- `kind` (`TERMS_OF_USE` | `PRIVACY_POLICY` | `DATA_PROCESSING_AGREEMENT` | `LINK_PRIVACY_POLICY`), `version`, `body`, `changeSummary`, `changeItems` (a lista do que mudou, cada item com título e texto), `isProvisional` (mostra a faixa de texto provisório), `effectiveAt`, `createdById`, `updatedAt` e `updatedById` (a agendada editada)
 - Uma versão nova é exigida no próximo acesso de quem precisa aceitá-la (RN-PLT-16). O acesso é a entrada ou a abertura da página, marcada no `Session.openedAt`.
 
 **`LegalAcceptance`** · tipo CP. O aceite de uma pessoa (RF-PLT-19): `versionId`, `userId`, `clinicId` (a clínica em nome de quem aceitou; no contrato de tratamento de dados, é a do titular), `acceptedAt`, `ip`, `userAgent`. O aceite da política do link pela paciente fica no Grupo 2, junto com o paciente.

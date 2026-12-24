@@ -210,7 +210,7 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
     - a mesma rede faz até 10 cadastros por minuto, além do Turnstile;
     - com o servidor fora do ar, a tela abre sem o quadro de preços e sem aviso, e os preços aparecem quando ele volta. O erro só aparece depois do clique em "Criar conta e começar o teste";
     - o painel azul diz "quem atende registra, e quem é titular acompanha os números do dia", no lugar do texto do mockup, para não supor o gênero de ninguém. No celular e no tablet em pé, fica só o alto dele.
-- **RF-PLT-02 [E]** Criação pelo super admin: o super admin cria a clínica e convida o dono por e-mail. Os 7 dias de teste começam quando o dono cria a conta.
+- **RF-PLT-02 [E]** Criação pelo super admin: o super admin cria a clínica e convida o dono por e-mail. Os 7 dias de teste começam quando o dono aceita o convite, com conta nova ou com a que já tem.
 - **RF-PLT-03 [E]** Passo a passo inicial, feito no primeiro acesso:
   1. Tipo de clínica: harmonização facial, estética facial e corporal, micropigmentação e sobrancelhas, depilação a laser, dermatologia estética ou outro.
   2. Dados da clínica.
@@ -309,6 +309,12 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
 - **RN-PLT-10:** uma vaga criada no meio do ciclo é cobrada pelo **mês cheio**: a próxima fatura inclui o valor integral dela no ciclo em que foi criada, além do ciclo seguinte, mesmo que ninguém a ocupe ainda. Diminuir a quantidade vale a partir do ciclo seguinte e não gera devolução. Se uma vaga for retirada e criada de novo no mesmo ciclo, ela é cobrada uma vez só. Nos ciclos semestral e anual, a próxima fatura cobra os meses que faltam até o fim do ciclo, contando o mês da criação como cheio, sem desconto, porque o desconto do ciclo vale só para o valor base (RF-PLT-15). A redução vale na renovação.
 - **RN-PLT-11:** o tour aparece uma vez por usuário e por papel. O dono o vê logo depois do passo a passo inicial. A equipe o vê no primeiro acesso, depois da troca obrigatória da senha, se houver. Quem ganha um papel novo, em outra clínica ou na mesma, vê o tour desse papel. Fechar o tour com Esc ou "Pular tour" conta como visto; ele pode ser revisto pelo menu de ajuda.
 - **RN-PLT-12:** quando o super admin muda a tabela de preços (RF-ADM-04), as clínicas novas pagam o preço novo assim que a tabela começa a valer, sem precisar de aviso. As atuais passam a pagar a partir de uma data escolhida por ele, com aviso de pelo menos 30 dias por e-mail e no sino. Ciclos semestrais e anuais já pagos não mudam.
+  - Decidido em 23/12/2026:
+    - o aviso sai no dia em que a tabela é salva: no sino, para todos os donos; por e-mail, só para o titular. As canceladas não recebem, e as bloqueadas recebem;
+    - a clínica cujo valor não muda não recebe o aviso;
+    - a clínica criada entre o aviso e o preço novo é avisada assim que nasce, e só muda de preço 30 dias depois;
+    - quem já pagou o semestre ou o ano muda na renovação;
+    - ao cancelar a mudança, as clínicas recebem o aviso de que o preço não muda. Se ainda houver uma mudança anterior agendada, recebem de novo o aviso dela.
 - **RN-PLT-13:** o desconto da clínica e o cupom não se somam: vale o maior (RF-ADM-11). Os dois somam com o desconto do ciclo (RF-PLT-15): primeiro sai o desconto do ciclo, no valor base; depois, o cupom ou o desconto da clínica vale sobre o total. No semestral e no anual, um cupom ou desconto de N meses desconta N meses da fatura do ciclo (decidido em 15/12/2026).
 - **RN-PLT-14:** regras das vagas (decididas em 15/12/2026):
   - no mínimo 1 vaga, sem máximo;
@@ -492,6 +498,8 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - o "não fui eu" de uma troca pedida pela clínica e ainda não confirmada só cancela a troca, e quem pediu é avisado no sino. A senha e as sessões ficam (decidido em 23/12/2026);
   - no convite pendente, corrigir o e-mail cancela o link anterior e manda um convite novo para o endereço certo;
   - o super admin só troca o e-mail de acesso, e só no suporte: para quem perdeu o acesso ao e-mail e a clínica não consegue resolver, como o próprio titular. Ele faz isso na aba Equipe da página da clínica (RF-ADM-01), depois de confirmar a identidade, com a senha e o motivo. A troca vai para a auditoria da clínica e da plataforma, e a pessoa recebe o aviso. O atendente não troca.
+  - na troca feita pelo suporte (decidido em 23/12/2026): o e-mail novo recebe um link, que vale 24 horas, e a página pede só um clique em "Confirmar", sem senha. O e-mail antigo e o sino avisam na hora do pedido, com o "não fui eu", que cancela a troca e avisa no sino o super admin que pediu;
+  - na mesma aba, o super admin desliga o 2FA de quem perdeu o celular e os códigos, com a identidade confirmada, o motivo e a senha. A pessoa é avisada (decidido em 23/12/2026).
 - **RN-ACE-17:** exigência do 2FA pela clínica (RF-ACE-13, decidido em 15/12/2026):
   - o 2FA é da conta. Por isso, quem tem um papel exigido em qualquer uma das suas clínicas passa a usar o 2FA no login, e ele vale em todas elas;
   - enquanto alguma clínica exigir, a pessoa não consegue desligar o próprio 2FA em "Meu perfil";
@@ -1341,15 +1349,24 @@ A base é o painel admin do DaskFinances (impersonação, faturas, cupons, manut
 **Requisitos**
 - **RF-ADM-01 [E]** Clínicas:
   - **Lista:** nome, titular, situação, ciclo e valor por mês, vagas (em uso e contratadas), data de criação e última atividade. Filtros por situação e ciclo; busca por nome, CNPJ ou e-mail do titular. A clínica de demonstração fica fora da lista.
+  - **"Para agir agora", em cima da lista** (decidido em 23/12/2026): só os cartões com caso real, que são os testes que terminam em até 3 dias, as tolerâncias que terminam hoje ou amanhã e as clínicas novas do dia. Sem nenhum, a seção some. Com mais de uma clínica nova, o botão ordena a lista pelas mais novas.
+  - **Atendente:** vê a mesma lista e o mesmo detalhe, só com o ciclo, sem valores nem ações.
+  - A lista em cartões ou tabela fica gravada na conta. A dos aceites dos documentos, não (decidido em 23/12/2026).
   - **Detalhe, sem nenhum dado de paciente:** dados da clínica e de cobrança, donos e titular, equipe (papel, último acesso e 2FA), assinatura (com as vagas), desconto e faturas, uso em números (pacientes, agendamentos no mês e espaço para fotos usado contra a cota, RN-PLT-15), chamados, acessos do suporte, contatos registrados pela lista de clínicas em risco (RF-ADM-15), aceites dos documentos (RF-ADM-14), indicações (RF-ADM-16) e histórico de ações. Na equipe, o super admin pode trocar o e-mail de acesso de alguém, só no suporte (RN-ACE-16).
-- **RF-ADM-02 [E]** Criar uma clínica e convidar o dono: nome da clínica, tipo, nome e e-mail do dono, quantidade de vagas (padrão 1), ciclo e desconto opcional (RF-ADM-11). O convite vale 7 dias e pode ser reenviado. O teste começa quando o dono cria a conta (RF-PLT-02).
+- **RF-ADM-02 [E]** Criar uma clínica e convidar o dono: nome da clínica, tipo, nome e e-mail do dono, quantidade de vagas (padrão 1), ciclo e desconto opcional (RF-ADM-11). O convite vale 7 dias e pode ser reenviado. O teste começa quando o dono aceita (RF-PLT-02).
+  - Decidido em 23/12/2026:
+    - tipos: estética facial e corporal, harmonização facial, estética corporal, micropigmentação e sobrancelhas, depilação a laser, dermatologia estética e outro tipo;
+    - reenviar gera um link novo, com mais 7 dias, e o anterior para de valer. Vale também para o convite vencido ou recusado, com 1 minuto entre os envios e até 3 por hora;
+    - "Copiar o link do convite" só aparece logo depois de criar ou de reenviar naquela tela;
+    - até o aceite, a clínica fica na lista com a marca "Convite pendente", "Convite vencido" ou "Convite recusado". Dá para corrigir o nome e o e-mail, com a senha, mudar as vagas e bloquear. Bloqueada, o convite não pode ser aceito;
+    - os super admins recebem no sino, sem e-mail, a clínica nova cadastrada, a recusa do convite e o pedido de um convite novo.
 - **RF-ADM-03 [E]** Ações sobre a clínica:
-  - **Bloquear e desbloquear,** conforme a RN-ADM-02. Bloquear pede a senha do super admin; desbloquear, não.
-  - **Estender o teste:** +3, +7 ou +14 dias, ou até uma data, com motivo obrigatório. O titular é avisado. Também reabre o teste de quem caiu em "somente leitura" sem pagar.
-  - **Mudar a quantidade de vagas,** com motivo obrigatório. A mudança vai para a auditoria da plataforma, e o titular é avisado (RN-PLT-14).
+  - **Bloquear e desbloquear,** conforme a RN-ADM-02. Bloquear pede a senha do super admin; desbloquear, não. O tipo (fraude, abuso ou ordem judicial) e a explicação vão no e-mail para o titular. Nas outras ações, o motivo fica só na auditoria da plataforma (decidido em 23/12/2026).
+  - **Estender o teste:** +3, +7 ou +14 dias, ou até uma data, com motivo obrigatório. O titular é avisado. Também reabre o teste de quem caiu em "somente leitura" sem pagar. A conta parte do último dia do teste ou, se ele já acabou, de hoje. "Até uma data" vai no máximo a 90 dias de hoje (decidido em 23/12/2026).
+  - **Mudar a quantidade de vagas,** com motivo obrigatório. A mudança vai para a auditoria da plataforma, e o titular é avisado (RN-PLT-14). Vale em todas as situações, menos na cancelada (decidido em 23/12/2026).
   - **Dar espaço extra para fotos,** com motivo obrigatório e registro na auditoria da plataforma (RN-PLT-15).
   - **Cancelar:** com motivo e a senha do super admin. Ele escolhe quando vale: no fim do período pago ou na hora. A eliminação dos dados conta a partir dessa data (RN-PLT-09).
-- **RF-ADM-04 [E]** Planos e preços: valor base, valor por vaga adicional, descontos dos ciclos semestral e anual (em %, só sobre o valor base, RF-PLT-15), adicionais, espaço para fotos (GB com a 1ª vaga, GB por vaga a mais, tamanho e preço do bloco adicional, RN-PLT-15), instruções de pagamento (chave PIX e o texto que aparece em "Meu plano" e na fatura) e o histórico das tabelas de preço. A mudança de preço segue a RN-PLT-12. Uma tabela agendada não é editada: o super admin cancela a mudança, com a senha, e cria outra.
+- **RF-ADM-04 [E]** Planos e preços: valor base, valor por vaga adicional, descontos dos ciclos semestral e anual (em %, só sobre o valor base, RF-PLT-15), adicionais, espaço para fotos (GB com a 1ª vaga, GB por vaga a mais, tamanho e preço do bloco adicional, RN-PLT-15), instruções de pagamento (chave PIX e o texto que aparece em "Meu plano" e na fatura) e o histórico das tabelas de preço. A mudança de preço segue a RN-PLT-12. Uma tabela agendada não é editada: o super admin cancela a mudança, com a senha, e cria outra. Só dá para cancelar antes da data das clínicas novas. Os limites contra erro de digitação são R$ 0,01 a R$ 100.000,00 no valor base e descontos de 0% a 99% (decidido em 23/12/2026).
 - **RF-ADM-05 [E]** Faturas de todas as clínicas:
   - situações: Aberta, Vencida, Paga e Cancelada. Quando o dono usa o "Já paguei", a fatura ganha a marca "comprovante enviado", com link para o chamado;
   - registrar pagamento: valor, data, forma (PIX, boleto, transferência ou cartão) e observação. Aceita pagamento parcial, e a fatura só fica paga com o total, como no DaskFinances;
@@ -1406,6 +1423,7 @@ A base é o painel admin do DaskFinances (impersonação, faturas, cupons, manut
   - O "Meu perfil" é o mesmo dos usuários das clínicas, sem a parte das clínicas.
 - **RF-ADM-14 [E]** Documentos (decidido em 15/12/2026): Termos de uso, Política de privacidade (incluída em 22/12/2026), Contrato de tratamento de dados e a política de privacidade do link (RN-LNK-13).
   - Cada versão tem o texto, o resumo do que mudou, a lista dos itens que mudaram (título e texto de cada um, decidido em 22/12/2026) e a data em que começa a valer. O super admin agenda a versão nova, que segue a RN-PLT-16.
+  - Decidido em 23/12/2026: a data é a partir de amanhã, à 0h de Brasília; são de 1 a 10 itens do que mudou; e o texto novo parte do que está em vigor. A versão agendada pode ser editada até a véspera, e a auditoria guarda o antes e o depois. Não há como cancelá-la.
   - Para cada versão, a tela mostra quem aceitou e quem falta.
   - Os textos de verdade vêm da P-11. No mockup, textos de exemplo.
 - **RF-ADM-15 [I]** Clínicas em risco (decidido em 15/12/2026): lista própria no menu da plataforma, com o motivo de cada clínica, há quanto tempo e o último contato. "Registrar contato" guarda o canal, o resumo e uma data para olhar de novo, e os contatos aparecem no detalhe da clínica. A contagem entra em "Para agir agora" (RF-ADM-07). As regras estão na RN-ADM-06.
