@@ -916,10 +916,13 @@ Ela registra pagamentos, faturas, bloqueios, testes estendidos, vagas, preços, 
 ### Acesso de suporte e equipe da plataforma
 
 **`SupportAccess`** · tipo CP. O "ver como" (RF-ADM-06), no modelo do `ImpersonationSession` do DaskFinances.
-- `platformUserId`, `clinicId`, `viewedAsUserId`, `reason`, `ticketId`
+- `platformUserId`, `clinicId`, `reason` (até 500 letras) e, com os chamados, `ticketId`
 - `startedAt`, `expiresAt` (15 min, renovável), `writeUnlockedUntil` ("Liberar alterações", 5 min)
-- `endedAt`, `endedReason`
+- `endedAt`, `endedReason` (`MANUAL`, `EXPIRED`, `MEMBER_GONE`, `REPLACED` ou `SESSION_ENDED`)
+- Só um aberto por pessoa da equipe.
 - Enquanto está ativo, a API grava `app.support_access = true`, e as tabelas CC não respondem (Grupo 1).
+
+**`SupportAccessView`** · tipo CP. Cada pessoa vista num acesso, porque dá para trocar de usuário: `supportAccessId`, `userId`, o papel e a titularidade na hora, `startedAt`, `endedAt` e `wasUnlocked` (se as alterações foram liberadas).
 
 **`PlatformInvite`** · tipo PO. O convite para a equipe da plataforma (RF-ADM-13): `email`, `name`, `role`, `tokenHash`, `status`, `expiresAt` (7 dias), `invitedById`, `acceptedAt`. O primeiro super admin é criado por um comando no servidor.
 

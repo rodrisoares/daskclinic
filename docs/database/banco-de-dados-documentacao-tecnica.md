@@ -331,6 +331,18 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **Na `Session`,** `deviceIdHash` é o hash do cookie do navegador; `notMeTokenHash` e `notMeExpiresAt` são do link "não fui eu".
 - **Na `User`,** `passwordLockedAt` marca a senha bloqueada pelo "não fui eu". Criar outra a limpa.
 
+### Acesso de suporte
+
+| Tabela | Tipo | O que guarda |
+|---|---|---|
+| `SupportAccess` | CP | cada acesso de alguém da equipe a uma clínica: o motivo, o começo, até quando vale, até quando as alterações estão liberadas, o fim e por quê |
+| `SupportAccessView` | CP | cada pessoa vista no acesso, com o papel na hora, o começo, o fim e se as alterações foram liberadas |
+
+- **Um por vez:** dois índices únicos parciais deixam um acesso aberto por pessoa da equipe e uma pessoa vista por acesso.
+- **`Session.supportAccessId`:** aponta o acesso em andamento daquela sessão. A sessão continua a de quem é do suporte.
+- **`AuditLog`:** um registro `SUPPORT` exige o `supportAccessId` e o `viewedAsUserId` (CHECK).
+- **`Notification.body`:** até 1.000 letras, para caber o motivo inteiro.
+
 ### Tarefas agendadas
 
 | Tabela | Tipo | O que guarda |
@@ -366,6 +378,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261227120000_ownership_and_required_two_factor` | a `OwnershipTransfer` (tipo C), a `TwoFactorRequirement` (tipo CP) e o `Session.twoFactorDue` (seção 7) |
 | `20261228120000_subscription_situation` | o bloqueio na `Clinic`, as datas da situação na `Subscription`, a `SubscriptionNotice` (tipo C) e a `CronExecution` (tipo PO) (seção 7) |
 | `20261229120000_platform_clinics` | o tipo, a origem e o tipo do bloqueio na `Clinic`, o convite de titular, o link da troca de e-mail, a próxima tabela de preços, a `PriceChange` (tipo CP) e a edição do documento agendado. A `ClinicInvite` passa do tipo C para o CP (seção 7) |
+| `20261230120000_support_access` | o tipo `SupportEndReason`, a `SupportAccess` e a `SupportAccessView` (tipo CP), a coluna `supportAccessId` na `Session`, a regra do registro do suporte na `AuditLog` e o texto maior na `Notification` (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;

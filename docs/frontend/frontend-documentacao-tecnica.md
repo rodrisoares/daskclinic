@@ -245,6 +245,7 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 |---|---|---|
 | `/plataforma/clinicas` | a lista, com o "Para agir agora" | super admin e atendente (sem valores) |
 | `/plataforma/clinicas/:id` | uma clínica, com as abas e as ações | os dois; as ações, só o super admin |
+| `/plataforma/clinicas/:id/suporte` | entrar pelo acesso de suporte, em 3 etapas | super admin e atendente |
 | `/plataforma/clinicas/nova` | a Nova clínica, em 4 etapas | super admin |
 | `/plataforma/planos` | Planos e preços | super admin |
 | `/plataforma/documentos` | Documentos | super admin |
@@ -255,6 +256,17 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 - **Parte sem dados:** "Em breve", como no Início e no Meu plano.
 - **Textos e contas:** em `lib/platform/`. O dia dos preços e dos documentos é o de Brasília; o do teste, o da clínica.
 - **Peças novas:** `FilterPills`, `SearchFilter` e `SelectFilter` (filtros) e `LegalText` (o texto de um documento).
+
+### Acesso de suporte
+
+- **Entrar:** `pages/platform/support-entry-page.tsx`. A sessão que a API devolve entra pelo `signedIn(sessão, endereço)`, e a clínica abre como a pessoa a vê.
+- **A faixa e as janelas** (`components/support/`): o `SupportFrame` fica em volta da moldura. A altura da faixa vai para a variável `--shell-top`, que o topo, o menu e o que é fixo usam.
+- **O tempo** é o da API. Quando acaba, a janela de renovar cobre a tela; quando o acesso termina, a tela volta à página da clínica com o motivo.
+- **Botão que grava:** sem liberar, o `WriteButton` mostra o cadeado. O que nunca abre leva `closedInSupport`. O `OpenButton` funciona em somente leitura, mas fica fechado no suporte.
+- **Preferências:** mudam só na tela, sem gravar na conta de ninguém.
+- **Valores:** `useHidesPrices()` diz se quem vê é o atendente.
+- **"Agora na plataforma":** a barra com os acessos em andamento, só nas telas do super admin.
+- **Etapas:** o `useStepFocus()` leva o foco ao título da etapa nova. A Nova clínica também o usa.
 
 ### Avisos do sino
 

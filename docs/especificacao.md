@@ -1373,19 +1373,28 @@ A base é o painel admin do DaskFinances (impersonação, faturas, cupons, manut
   - cancelar, com motivo, e gerar uma fatura avulsa, com itens e vencimento;
   - a fatura não é editada: o super admin cancela e gera outra.
 - **RF-ADM-06 [E]** Acesso de suporte, para o super admin e o atendente, com os números do DaskFinances:
-  - **Entrada:** escolher "ver como" um usuário ativo da clínica, informar o motivo ou o número do chamado e confirmar com a senha ou o código do 2FA.
-  - **Tempo:** 15 minutos, que podem ser renovados.
+  - **Entrada:** escolher "ver como" um usuário ativo da clínica, informar o motivo ou o número do chamado e confirmar com a senha ou o código do 2FA. Enquanto os chamados não existem, "Um chamado" aparece desligado, com "Em breve".
+  - **Situações:** entra em qualquer clínica, até na bloqueada. Na bloqueada, na somente leitura e na cancelada, só vê: nem o suporte altera nada.
+  - **Um acesso por pessoa da equipe:** com outro aberto, a tela avisa e oferece encerrar o outro. Duas pessoas do suporte podem estar na mesma clínica.
+  - **Tempo:** 15 minutos, que podem ser renovados sem limite. No fim, a tela para e dá 5 minutos para renovar, sem senha e sem aviso novo. Sem resposta, o acesso termina.
   - **Alterações:** o acesso começa só para leitura. "Liberar alterações" pede a senha de novo e vale 5 minutos.
-  - **O que fica fechado:** ficha, fotos e termos ficam ocultos (RN-ADM-03). Senha, 2FA, exportação e anonimização ficam sempre fechadas.
+  - **O que fica fechado:** ficha, fotos e termos ficam ocultos (RN-ADM-03). Senha, 2FA, exportação e anonimização ficam sempre fechadas. Também ficam, mesmo com as alterações liberadas:
+    - a conta da pessoa (nome, celular, e-mail, aparelhos e aceites), a titularidade, as vagas e os avisos do sino, que o suporte só vê;
+    - em Usuários, criar conta com senha temporária, definir outra senha, exigir ou desligar o 2FA e trocar o e-mail de acesso.
+  - **O que as alterações liberam em Usuários:** convidar por e-mail, corrigir nome e celular, mudar o papel, desativar e reativar.
+  - **Pendências da pessoa vista** (senha temporária, 2FA, termos): o suporte pula e vê a clínica. O tema, o menu e o modo de ver a lista são os da pessoa, e mudá-los não grava nada.
+  - **Pessoa vista desativada no meio:** o acesso termina na hora.
+  - **"Sair":** encerra o acesso e volta à página da clínica no painel, ainda conectado.
   - **Faixa fixa no topo:** mostra que é um acesso de suporte, como quem ele está vendo e o tempo restante, com os botões Liberar alterações, Trocar usuário e Encerrar.
-  - **Avisos:** todos os donos e o usuário visto recebem um aviso no sino ao começar e ao terminar, com o motivo.
+  - **Avisos:** todos os donos e o usuário visto recebem um aviso no sino ao começar e ao terminar, com o motivo. Na troca de usuário, os donos e a pessoa nova recebem o de início, e a anterior, o de fim.
+  - **Histórico:** os 5 últimos acessos na tela de entrar, e todos na aba Suporte da clínica, de 20 em 20. O atendente vê os mesmos.
   - **Registro:** cada ação vai para a auditoria da clínica como "Suporte DaskClinic, vendo como …" e para a auditoria da plataforma (RF-ADM-12).
 - **RF-ADM-07 [E]** Visão geral:
   - **números:** clínicas ativas, em teste, atrasadas, em "somente leitura" e bloqueadas; receita recorrente do mês; conversão dos testes em clientes pagantes;
   - **"Para agir agora":** testes que terminam em 3 dias, faturas vencidas, tolerâncias no fim, comprovantes para conferir, chamados perto do prazo e clínicas em risco (RF-ADM-15);
   - **evolução de 12 meses:** receita recorrente, clínicas novas e cancelamentos, mês a mês;
   - **motivos de cancelamento** escolhidos pelos titulares (RF-PLT-13), com a contagem de cada um;
-  - **indicadores no topo,** como no DaskFinances: manutenção ativa, avisos no ar e acessos de suporte em andamento.
+  - **indicadores no topo,** como no DaskFinances: manutenção ativa, avisos no ar e acessos de suporte em andamento. Ficam nas telas do super admin, e a barra some quando não há nenhum.
 - **RF-ADM-08 [I]** Avisos para as clínicas e modo de manutenção:
   - **Aviso** (faixa no topo, como os banners do DaskFinances):
     - campos: título, texto, tom (informativo, atenção, crítico ou novidade), link, início e fim;
@@ -1440,6 +1449,7 @@ A base é o painel admin do DaskFinances (impersonação, faturas, cupons, manut
 - **RN-ADM-04:** o atendente vê as Clínicas (sem valores nem faturas), o Suporte e o acesso de suporte, e o painel dele abre em Chamados.
   - Também vê a lista de clínicas em risco, sem valores, e registra os contatos (RF-ADM-15). Documentos e Indicações ficam só com o super admin.
   - Ele pode liberar alterações no acesso de suporte com a senha, como o super admin.
+  - No Meu plano da clínica, vê a situação, as datas e as vagas. No lugar dos preços: "Os valores ficam com o super admin."
   - No Suporte, ele atende a fila, cria e edita modelos de resposta e lê os artigos da central. Escrever artigos e mudar o horário de atendimento e os prazos é só do super admin.
   - Não bloqueia clínicas, não estende testes e não mexe em vagas, preços, cupons, descontos, faturas nem demonstração. O grupo Plataforma do menu (avisos, manutenção, saúde do sistema, auditoria, equipe e documentos) não aparece para ele.
   - No sino, recebe só os avisos de chamados.

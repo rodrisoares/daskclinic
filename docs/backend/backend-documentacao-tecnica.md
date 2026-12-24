@@ -414,6 +414,8 @@ Toda rota diz quem entra. Uma rota sem marca responde 500, e um teste confere to
 | `@LoggedIn()` | quem tem sessão. As pendências aceitas (`CHANGE_PASSWORD`, `SETUP_TWO_FACTOR`, `CHOOSE_CLINIC`, `CLINIC_BLOCKED`, `ACCEPT_LEGAL`) são ditas na rota |
 | `@RequirePermission(chave, mínimo)` | quem tem a permissão na clínica ativa. O mínimo padrão é `OWN`: "só consulta" e "pede ao dono" não passam |
 | `@PlatformOnly(papel)` | a equipe da plataforma |
+| `@SupportOnly()` | quem está num acesso de suporte: os controles dele |
+| `@ClosedInSupport()` | não muda quem entra: a gravação nunca funciona no acesso de suporte, nem com as alterações liberadas |
 | `@WorksInReadOnly()` | não muda quem entra: deixa a gravação funcionar com a clínica em somente leitura |
 
 O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sessão no banco e grava quem pede no contexto do RLS. Com uma pendência, o banco também nega os dados da clínica.
@@ -470,6 +472,9 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `GET /platform/clinics` e `/platform/clinics/:id` | a lista, com o "Para agir agora", e uma clínica. O atendente recebe sem os valores |
 | `POST /platform/clinics`, `POST .../:id/holder-invite/resend` e `PATCH .../:id/holder-invite` | cria a clínica com o convite de titular, reenvia e corrige |
 | `POST /platform/clinics/:id/block`, `/unblock`, `/extend-trial` e `/seats` | as ações sobre a clínica |
+| `GET /platform/support-access` | os acessos de suporte em andamento, em toda a plataforma |
+| `GET /platform/clinics/:id/support-access` e `POST` na mesma rota | o histórico de uma clínica e a entrada |
+| `GET /support-access/people`, `POST /support-access/unlock`, `/lock`, `/switch`, `/renew` e `/end` | os controles, dentro do acesso: quem dá para ver, liberar, voltar para só leitura, trocar, renovar e encerrar |
 | `POST /platform/clinics/:id/members/:memberId/email` e `/two-factor/disable` | a troca do e-mail e o 2FA de alguém, pelo suporte |
 | `GET` e `POST /platform/prices`, `POST .../:id/cancel` | as tabelas de preço, a próxima e o cancelamento |
 | `GET /platform/documents`, `GET .../:kind/acceptances`, `POST .../:kind/versions`, `GET` e `PATCH .../versions/:id` | os documentos, quem aceitou, a versão nova, o texto e a edição da agendada |
@@ -554,10 +559,23 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 - **Documentos:** a data é à 0h de Brasília. A versão que já começou não se edita.
 - **Avisos à clínica:** `OwnerNotifier` (`modules/subscription/`): o sino de todos os donos e o e-mail do titular.
 
+### Acesso de suporte (`modules/support-access/`)
+
+- **A sessão continua a de quem é do suporte.** O `Session.supportAccessId` aponta o acesso, e o `AccessGuard` monta quem pede como a pessoa vista: a clínica, o papel e as permissões dela. O `platformRole` fica vazio, senão a regra CP abriria as outras clínicas, e o `app.support_access` esconde as tabelas CC.
+- **Prazos** (`support-access-rules.ts`): 15 minutos por acesso, 5 com as alterações liberadas e 5 para renovar depois do fim.
+- **Gravação:** sem liberar, `SUPPORT_READ_ONLY`. As de `@ClosedInSupport()` e as da conta (`@LoggedIn`), `SUPPORT_CLOSED`. Com a clínica bloqueada, em somente leitura ou cancelada, `CLINIC_READ_ONLY`.
+- **Fim do tempo:** `SUPPORT_TIME_UP` até renovar ou encerrar; depois, `SUPPORT_ENDED`.
+- **Um acesso por pessoa da equipe:** `SUPPORT_ALREADY_OPEN` (409) sai antes de gastar a senha ou o código. Com `endOther`, encerra o outro.
+- **Fim sem clique:** o `sweep()` do `SupportAccessStore` fecha os vencidos, os da pessoa desativada e os de sessão encerrada. Roda a cada minuto e logo depois de desativar alguém.
+- **CSRF:** o token vale para a sessão, o acesso e a pessoa vista. Trocar de usuário dá um novo.
+- **Auditoria:** `actorKind SUPPORT`, com o acesso e a pessoa vista. Entrar, liberar, trocar, renovar e encerrar vão para a da clínica e a da plataforma.
+- **Atendente:** não recebe os preços do Meu plano, e os valores em R$ dos avisos do sino saem como "R$ •••".
+
 ### Tarefas agendadas (`modules/tasks/`)
 
 | Tarefa | Quando | O que faz |
 |---|---|---|
+| `support-access` | todo minuto | encerra os acessos de suporte que acabaram e manda o aviso de fim. Não vai para o `CronExecution` |
 | `subscription-situation` | toda hora | grava a somente leitura de quem passou do prazo e manda os avisos, a partir das 8h da clínica |
 | `price-change` | toda hora | avisa as clínicas da mudança de preço e aplica a tabela nova no dia de cada uma |
 | `expired-signups` | toda hora | apaga os cadastros que ninguém confirmou em 24 horas |
