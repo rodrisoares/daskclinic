@@ -2,7 +2,7 @@
 
 Sistema online (SaaS) de gestão para clínicas de estética: agenda, pacientes, atendimento, financeiro e vendas. Cada clínica tem os seus dados isolados das demais, e o paciente não tem login: ele usa só os links públicos da clínica.
 
-> **Situação:** em construção. Hoje o repositório tem a estrutura da API e do front, com as checagens e os testes, e as duas partes já conversam entre si e com o banco. O front abre no site de vendas e já tem o cadastro da clínica, o login, o Meu perfil e a central de avisos. As outras telas de dentro aparecem como "em construção".
+> **Situação:** em construção. Hoje o repositório tem a estrutura da API e do front, com as checagens e os testes, e as duas partes já conversam entre si e com o banco. O front abre no site de vendas e já tem o cadastro da clínica, o login, o Início, o Meu perfil, os avisos, a equipe, o plano e o painel da plataforma, com o acesso de suporte. As outras telas de dentro aparecem como "em construção".
 
 ## Tecnologias
 
@@ -66,7 +66,7 @@ O `db:role` cria o papel `daskclinic_app`, sem superusuário, com a senha da `DA
 
 ### Dados de exemplo
 
-O `npm run seed`, em `backend/`, põe no banco os dados fictícios para testar. Hoje são três clínicas e as contas de cada papel, com a senha no [guia de instalação](docs/guia-de-instalacao.md#contas-de-exemplo). Os outros dados entram junto com cada funcionalidade. Rodar de novo volta os exemplos ao original e não mexe no que foi cadastrado à mão. Ele só grava num banco da própria máquina.
+O `npm run seed`, em `backend/`, põe no banco os dados fictícios para testar. Hoje são oito clínicas, uma em cada situação da assinatura, e as contas de cada papel, com a senha no [guia de instalação](docs/guia-de-instalacao.md#contas-de-exemplo). Os outros dados entram junto com cada funcionalidade. Rodar de novo volta os exemplos ao original e não mexe no que foi cadastrado à mão. Ele só grava num banco da própria máquina.
 
 ### Dia a dia
 

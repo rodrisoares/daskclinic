@@ -85,7 +85,7 @@ Depois, ponha os dados de exemplo:
 npm run seed
 ```
 
-Ele cria três clínicas, os documentos de exemplo, os avisos do sino e as contas para entrar, que estão em [Contas de exemplo](#contas-de-exemplo). Rodar de novo volta os exemplos ao original e não mexe no que você cadastrou.
+Ele cria oito clínicas, os documentos de exemplo, os avisos do sino e as contas para entrar, que estão em [Contas de exemplo](#contas-de-exemplo). Rodar de novo volta os exemplos ao original e não mexe no que você cadastrou.
 
 ## 5. Subir a API
 
@@ -109,7 +109,7 @@ npm run dev
 
 Deixe esta janela aberta também e abra <http://localhost:5173> no navegador.
 
-**Deu certo se** aparecer o site de vendas da DaskClinic, com os preços no fim da seção "Perfis". Clique em "Entrar" e use uma das [contas de exemplo](#contas-de-exemplo) para ver o menu dela. As telas de dentro ainda dizem "em construção". Em <http://localhost:5173/dev/componentes>, a seção "Conversa com a API" deve dizer que o banco está no ar.
+**Deu certo se** aparecer o site de vendas da DaskClinic, com os preços no fim da seção "Perfis". Clique em "Entrar" e use uma das [contas de exemplo](#contas-de-exemplo) para ver o menu dela. Algumas telas de dentro ainda dizem "em construção". Em <http://localhost:5173/dev/componentes>, a seção "Conversa com a API" deve dizer que o banco está no ar.
 
 Com tudo no ar, siga para [Agora teste](#agora-teste), no fim deste guia.
 
@@ -133,20 +133,35 @@ A senha de todas é `Modelo#2026`.
 | `larissa.prado@exemplo.com` | profissional da Clínica Serena | vê a faixa de somente leitura |
 | `helena.rocha@exemplo.com` | titular do Studio Derme, cancelado há 2 dias | vê no Início as datas do cancelamento |
 | `vera.campos@exemplo.com` | titular da Pele & Laser Moema, bloqueada | só vê a tela da clínica bloqueada |
-| `bruno.teixeira@daskclinic.com.br` | super admin da plataforma | precisa configurar a verificação em duas etapas. Vê Clínicas, Planos e preços e Documentos |
-| `julia.ramos@daskclinic.com.br` | atendente da plataforma | digita o código da verificação em duas etapas |
+| `bruno.teixeira@daskclinic.com.br` | super admin da plataforma | precisa configurar a verificação em duas etapas. Cuida de Clínicas, Planos e preços e Documentos |
+| `julia.ramos@daskclinic.com.br` | atendente da plataforma | digita o código da verificação em duas etapas. Vê as clínicas, sem os valores |
 
 **O código da Júlia:** num aplicativo autenticador, como o Google Authenticator, adicione uma conta pela chave `K5QWG3DJNZUWGZLYMFWXA3DFOJSXG5DF`. Sem o aplicativo, use um destes códigos de recuperação, que valem uma vez cada:
 
 `X7PM-4QXB`, `9TFB-2KWC`, `H5NV-8RZA`, `Q63D-5MYF`, `W2XK-7PGN`, `R8B7-3HQN`, `M4TC-6WJS`, `C9KQ-2DXW`, `T5GH-8VBX`, `B3WY-7CFP`
 
-**Convites:** a Clínica Modelo tem um pendente, da Marina Castro, e um vencido, da Tatiane Moura. Para ter o link, entre como Ana, abra Administração › Usuários e clique em "Reenviar convite": sem o serviço de e-mail configurado, ele sai no terminal da API.
+**Convites:** a Clínica Modelo tem um pendente, da Marina Castro, e um vencido, da Tatiane Moura. Para ter o link, entre como Ana, abra Administração › Usuários e clique em "Reenviar convite", no da Marina, ou em "Enviar convite novo", no da Tatiane. O Espaço Vitta Estética espera a titular, Simone Barros: entre como Bruno, abra a clínica e reenvie o convite. O link sai na janela da API.
 
 **Para repetir um teste,** como a senha temporária vencida do Lucas, a configuração do Bruno ou o aceite dos documentos, rode o `npm run seed` de novo: as contas voltam a este estado.
 
 **Os e-mails** do sistema, como o do link para criar uma senha nova, não são enviados na sua máquina: o texto, com o link, aparece na janela da API.
 
-**Para testar o cadastro de uma clínica,** abra <http://localhost:5173/cadastro> ou clique em "Teste grátis" no site. O código e o link de confirmação aparecem na janela da API. Das clínicas de exemplo, a Modelo tem a assinatura ativa, com 4 vagas; a Jardins está em teste, com 2 vagas e 3 dias pela frente; e a Aurora, em teste de 7 dias, com 1 vaga.
+**Para testar o cadastro de uma clínica,** abra <http://localhost:5173/cadastro> ou clique em "Testar 7 dias grátis" no site. O código e o link de confirmação aparecem na janela da API.
+
+**As clínicas de exemplo** mostram cada situação da assinatura:
+
+| Clínica | Situação |
+|---|---|
+| Clínica Modelo | ativa, com 4 vagas |
+| Clínica Modelo Jardins | em teste, com 2 vagas e 3 dias pela frente |
+| Instituto Aurora | em teste de 7 dias, com 1 vaga |
+| Espaço Bella Pele | atrasada, ainda no prazo extra |
+| Clínica Serena | em somente leitura |
+| Studio Derme | cancelada |
+| Pele & Laser Moema | bloqueada |
+| Espaço Vitta Estética | em teste, com o convite da titular pendente |
+
+**Para testar o acesso de suporte,** entre como Júlia ou Bruno, abra a página de uma clínica e clique em "Entrar pelo acesso de suporte". Você vê o sistema como a pessoa escolhida, só para leitura, por 15 minutos. Os donos recebem um aviso no sino.
 
 ## No dia a dia
 

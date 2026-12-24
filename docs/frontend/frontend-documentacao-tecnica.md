@@ -4,7 +4,7 @@
 
 ## 1. Visão geral
 
-O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, os componentes comuns (tabela, campos, janelas, avisos e estados), as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. A raiz (`/`) é o site de vendas. As telas de entrada estão prontas e falam com a API: login, código do 2FA, senha esquecida, redefinida e temporária, 2FA obrigatório da equipe e escolha da clínica. As telas de dentro mostram "Esta tela está em construção.".
+O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, os componentes comuns (tabela, campos, janelas, avisos e estados), as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. A raiz (`/`) é o site de vendas. As telas de entrada estão prontas e falam com a API: login, código do 2FA, senha esquecida, redefinida e temporária, 2FA obrigatório da equipe e escolha da clínica. Por dentro, estão prontos o Início, os avisos, o Meu perfil, Usuários, Meu plano, a titularidade e, na plataforma, clínicas, preços, documentos e o acesso de suporte. As outras telas mostram "Esta tela está em construção.".
 
 ## 2. Tecnologias
 
@@ -208,6 +208,8 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 
 - **Endereço:** `/app/administracao/usuarios`, só para donos. Os cartões e a tabela mostram as mesmas pessoas e ações.
 - **Quem pode o quê:** `lib/team/person-actions.ts`. O `actionsOf()` diz as ações de cada pessoa, e o `lockOf()`, por que uma está travada. Ação nova entra ali, e não na tela.
+- **Cancelar um convite** pergunta antes, no `CancelInviteDialog`. Reenviar age com um clique.
+- **O nome da clínica numa frase:** `inClinic()`, `ofClinic()`, `theClinic()` e `clinicArticle()`, de `lib/session/person.ts`. Na API, `common/utils/clinic-text.ts`.
 - **Dados:** `useTeam()` busca a equipe. Cada ação passa pelo `useTeamAction()`, que troca a lista pela resposta da API e busca de novo quando ela mudou em outro lugar.
 - **Vagas:** o `SeatBlock` mostra a conta e o "Aumentar para N vagas" dentro das janelas. Sem vaga, quem não é titular vê "Peça ao titular".
 - **Convite:** a página lê o link uma vez e mostra a tela certa: conta nova, conta que já existe, vencido ou sem valor. As etapas da senha e do código usam as peças do login (`CodeStep` e `LoginFailureNotice`).

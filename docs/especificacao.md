@@ -414,6 +414,7 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
     - entre os envios ao mesmo endereço, 60 segundos, e no máximo 3 por hora. Reenviar troca o link, e o anterior deixa de valer;
     - "Recusar" cancela o convite: ele sai da lista, libera a vaga e fica na auditoria;
     - quem convidou é avisado no sino quando o convite é aceito; no sino e por e-mail quando é recusado ou quando a pessoa pede um convite novo. Quem reenvia passa a ser quem convidou. Se essa pessoa não é mais dona, o aviso vai para o titular;
+    - "Cancelar convite", em Usuários, pergunta antes: o link para de funcionar (decidido em 24/12/2026);
     - um convite vencido de profissional, sem vaga livre, mostra as vagas antes do envio;
     - uma conta da equipe da plataforma não entra em clínicas.
 - **RF-ACE-05 [E]** Criação com senha temporária.
