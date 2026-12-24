@@ -19,6 +19,8 @@ export interface PersonAction {
   label: string;
   tone?: 'primary' | 'danger';
   disabled?: boolean;
+  /** Fechada no acesso de suporte: mexe em senha ou em 2FA. */
+  touchesSecrets?: boolean;
   /** A tela dela ainda não existe. */
   soon?: boolean;
 }
@@ -97,10 +99,18 @@ export function actionsOf(
       disabled: disabled || isHolder || isMe,
     });
     if (member?.tempPassword && !disabled) {
-      actions.push({ id: 'temp-password', label: 'Definir outra senha' });
+      actions.push({
+        id: 'temp-password',
+        label: 'Definir outra senha',
+        touchesSecrets: true,
+      });
     }
     if (member?.canResetTwoFactor) {
-      actions.push({ id: 'two-factor', label: 'Desligar o 2FA' });
+      actions.push({
+        id: 'two-factor',
+        label: 'Desligar o 2FA',
+        touchesSecrets: true,
+      });
     }
   }
   return actions;

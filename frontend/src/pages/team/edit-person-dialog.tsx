@@ -22,6 +22,10 @@ import type { TeamViewer } from '@/lib/team/person-actions';
 import { teamApi } from '@/lib/team/team-api';
 import type { PersonChanges, TeamSeats } from '@/lib/team/team-api';
 import { useTeamAction } from '@/lib/team/use-team';
+import { Field } from '@/components/form/field';
+import { CONTROL } from '@/components/form/control-styles';
+import { CLOSED_TEXT } from '@/lib/support/support-texts';
+import { useIsSupport } from '@/lib/support/use-support';
 import { SeatBlock } from './seat-block';
 
 const schema = z.object({
@@ -53,6 +57,8 @@ export function EditPersonDialog({
   const run = useTeamAction();
   const notify = useNotify();
   const { member } = person;
+  // O e-mail é o login: o suporte não o troca. O do convite, sim.
+  const isEmailClosed = useIsSupport() && member !== null;
   const [pendingEmail, setPendingEmail] = useState(
     member?.pendingEmail ?? null,
   );
@@ -200,25 +206,41 @@ export function EditPersonDialog({
               autoComplete="off"
             />
           )}
-          <TextField
-            control={form.control}
-            name="email"
-            type="email"
-            label="E-mail de acesso"
-            autoComplete="off"
-          />
+          {isEmailClosed ? (
+            <Field label="E-mail de acesso" hint={CLOSED_TEXT}>
+              {(attributes) => (
+                <input
+                  {...attributes}
+                  type="email"
+                  disabled
+                  value={person.email}
+                  className={CONTROL}
+                />
+              )}
+            </Field>
+          ) : (
+            <TextField
+              control={form.control}
+              name="email"
+              type="email"
+              label="E-mail de acesso"
+              autoComplete="off"
+            />
+          )}
         </div>
         {pendingEmail && (
           <p className="text-xs leading-[1.4] font-medium wrap-anywhere text-tag-warning-text">
             E-mail novo aguardando confirmação: {pendingEmail}.{' '}
-            <button
-              type="button"
-              aria-disabled={busy || undefined}
-              onClick={() => !busy && void cancelChange()}
-              className="text-link underline hover:no-underline max-md:inline-block max-md:py-1.5"
-            >
-              Cancelar a troca
-            </button>
+            {!isEmailClosed && (
+              <button
+                type="button"
+                aria-disabled={busy || undefined}
+                onClick={() => !busy && void cancelChange()}
+                className="text-link underline hover:no-underline max-md:inline-block max-md:py-1.5"
+              >
+                Cancelar a troca
+              </button>
+            )}
           </p>
         )}
         {member && (

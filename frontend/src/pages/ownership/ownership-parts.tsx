@@ -1,3 +1,4 @@
+import { HIDDEN_PRICES_TEXT } from '@/lib/support/support-texts';
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/icon';
@@ -162,8 +163,10 @@ export function WhatChanges({
         </li>
         <li>Os dados de cobrança seguem os mesmos até o novo titular mudar.</li>
         <li>
-          O ciclo {CYCLE_NAMES[plan.cycle]} e o valor de{' '}
-          {formatMoney(plan.monthlyCents)} por mês.
+          O ciclo {CYCLE_NAMES[plan.cycle]} e o valor
+          {plan.monthlyCents === null
+            ? `. ${HIDDEN_PRICES_TEXT}`
+            : ` de ${formatMoney(plan.monthlyCents)} por mês.`}
         </li>
         <li>Pacientes, agenda, configurações, equipe e todo o histórico.</li>
       </List>

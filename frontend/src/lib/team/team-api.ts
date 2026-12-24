@@ -51,8 +51,8 @@ export interface TeamSeats {
   total: number;
   used: number;
   /** O valor do plano por mês, hoje e com uma vaga a mais. */
-  monthlyCents: number;
-  nextMonthlyCents: number;
+  monthlyCents: number | null;
+  nextMonthlyCents: number | null;
   isTrial: boolean;
 }
 

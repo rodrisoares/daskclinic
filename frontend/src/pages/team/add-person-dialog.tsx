@@ -20,6 +20,8 @@ import type { TeamViewer } from '@/lib/team/person-actions';
 import { teamApi } from '@/lib/team/team-api';
 import type { TeamSeats } from '@/lib/team/team-api';
 import { useTeamAction } from '@/lib/team/use-team';
+import { SECRETS_CLOSED_TEXT } from '@/lib/support/support-texts';
+import { useIsSupport } from '@/lib/support/use-support';
 import { RoleOptions } from './role-options';
 import { SeatBlock } from './seat-block';
 
@@ -64,6 +66,7 @@ export function AddPersonDialog({
   const id = useId();
   const run = useTeamAction();
   const notify = useNotify();
+  const isSupport = useIsSupport();
   const form = useZodForm<z.input<typeof schema>, z.output<typeof schema>>(
     schema,
     {
@@ -85,6 +88,10 @@ export function AddPersonDialog({
   const lacks = lacksSeat(needsSeat, seats);
 
   const changeMode = (next: 'invite' | 'password') => {
+    if (next === 'password' && isSupport) {
+      notify.info(SECRETS_CLOSED_TEXT);
+      return;
+    }
     form.setValue('mode', next, { shouldDirty: true });
     form.clearErrors();
   };

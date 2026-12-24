@@ -107,6 +107,7 @@ export function SentRequest({
         continua titular, com o plano e os donos nas suas mãos.
       </Notice>
       <WriteButton
+        closedInSupport
         variant="secondary"
         className="self-start text-error-text max-md:h-12 max-md:w-full"
         loading={canceling}

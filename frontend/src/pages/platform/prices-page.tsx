@@ -1,3 +1,4 @@
+import { LoadFailure } from '@/components/ui/load-failure';
 import { useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { DataTable } from '@/components/data-table/data-table';
@@ -29,7 +30,7 @@ import type { PlatformPrices, PriceTableView } from '@/lib/platform/prices-api';
 import { usePlatformPrices } from '@/lib/platform/use-platform';
 import { cn } from '@/lib/utils';
 import { PlaceholderPage } from '@/pages/placeholder-page';
-import { LoadFailure, PageIntro } from './platform-parts';
+import { PageIntro } from './platform-parts';
 import { CancelPricesDialog, ReviewPricesDialog } from './price-dialogs';
 import { useDialog } from './use-dialog';
 

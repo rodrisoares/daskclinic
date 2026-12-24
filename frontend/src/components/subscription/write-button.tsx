@@ -3,22 +3,37 @@ import { Icon } from '@/components/icon';
 import type { IconName } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { useNotify } from '@/hooks/use-notify';
+import { CLOSED_TEXT } from '@/lib/support/support-texts';
 import { useReadOnly } from '@/lib/subscription/read-only';
 import { cn } from '@/lib/utils';
 
-const LOCK_REASON = 'Bloqueado: a clínica está em somente leitura.';
+interface SupportLock {
+  /** Fechado no acesso de suporte, mesmo com as alterações liberadas. */
+  closedInSupport?: boolean;
+  /** O que o clique diz, então. */
+  closedText?: string;
+}
 
-/**
- * O botão que cria ou altera algo. Com a clínica em somente leitura, ganha um
- * cadeado, e o clique explica o motivo. Um botão já desligado continua assim.
- */
-export function WriteButton({
+/** Por que o botão está travado agora, se estiver. */
+function useLock({ closedInSupport, closedText = CLOSED_TEXT }: SupportLock) {
+  const notify = useNotify();
+  const { isReadOnly, isSupport, reason, explain } = useReadOnly();
+  if (closedInSupport && isSupport) {
+    return { reason: closedText, explain: () => notify.info(closedText) };
+  }
+  return isReadOnly ? { reason, explain } : null;
+}
+
+type LockableProps = ComponentProps<typeof Button> & { icon?: IconName };
+
+function LockableButton({
+  lock,
   icon,
   children,
   ...props
-}: ComponentProps<typeof Button> & { icon?: IconName }) {
-  const { isReadOnly, explain } = useReadOnly();
-  if (!isReadOnly || props.disabled) {
+}: LockableProps & { lock: ReturnType<typeof useLock> }) {
+  if (!lock || props.disabled) {
     return (
       <Button {...props}>
         {icon && <Icon name={icon} strokeWidth={2} />}
@@ -32,8 +47,8 @@ export function WriteButton({
       variant="locked"
       size={size}
       aria-disabled
-      title={LOCK_REASON}
-      onClick={explain}
+      title={lock.reason}
+      onClick={lock.explain}
       className={cn(
         className,
         'text-subtle',
@@ -46,22 +61,44 @@ export function WriteButton({
   );
 }
 
+/**
+ * O botão que cria ou altera algo. Com a clínica em somente leitura, ganha um
+ * cadeado, e o clique explica o motivo. Um botão já desligado continua assim.
+ */
+export function WriteButton({
+  closedInSupport,
+  closedText,
+  ...props
+}: LockableProps & SupportLock) {
+  const lock = useLock({ closedInSupport, closedText });
+  return <LockableButton lock={lock} {...props} />;
+}
+
+/**
+ * O que funciona até em somente leitura, mas fica sempre fechado no acesso de
+ * suporte.
+ */
+export function OpenButton(props: LockableProps) {
+  const lock = useLock({ closedInSupport: true });
+  const { isSupport } = useReadOnly();
+  return <LockableButton lock={isSupport ? lock : null} {...props} />;
+}
+
 /** A chave que altera algo, com a mesma trava. */
 export function WriteSwitch({
   onClick,
   className,
+  closedInSupport,
+  closedText,
   ...props
-}: ComponentProps<typeof Switch>) {
-  const { isReadOnly, explain } = useReadOnly();
+}: ComponentProps<typeof Switch> & SupportLock) {
+  const lock = useLock({ closedInSupport, closedText });
   return (
     <Switch
       {...props}
-      {...(isReadOnly && { 'aria-disabled': true, title: LOCK_REASON })}
-      onClick={isReadOnly ? explain : onClick}
-      className={cn(
-        className,
-        isReadOnly && 'opacity-(--button-disabled-opacity)',
-      )}
+      {...(lock && { 'aria-disabled': true, title: lock.reason })}
+      onClick={lock ? lock.explain : onClick}
+      className={cn(className, lock && 'opacity-(--button-disabled-opacity)')}
     />
   );
 }

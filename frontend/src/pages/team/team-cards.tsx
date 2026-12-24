@@ -22,6 +22,8 @@ import type {
 } from '@/lib/team/person-actions';
 import type { TwoFactorRequirement } from '@/lib/team/team-api';
 import { lacksRequired, requirementOf } from '@/lib/team/two-factor-rules';
+import { SECRETS_CLOSED_TEXT } from '@/lib/support/support-texts';
+import { useIsSupport } from '@/lib/support/use-support';
 import { MY_DATA_PATH } from './my-data-path';
 import {
   PersonAvatar,
@@ -106,8 +108,10 @@ function CardAction({
   TeamListProps,
   'running' | 'onAction'
 >) {
-  const { id, label, tone, disabled, soon } = action;
-  if (id === 'edit-me') {
+  const { id, label, tone, disabled, soon, touchesSecrets } = action;
+  const isSupport = useIsSupport();
+  // No acesso de suporte, o Meu perfil da pessoa vista fica fechado.
+  if (id === 'edit-me' && !isSupport) {
     return (
       <Link
         to={MY_DATA_PATH}
@@ -119,6 +123,8 @@ function CardAction({
   }
   return (
     <WriteButton
+      closedInSupport={touchesSecrets || id === 'edit-me'}
+      closedText={touchesSecrets ? SECRETS_CLOSED_TEXT : undefined}
       variant={tone === 'primary' ? 'primary' : 'secondary'}
       size="sm"
       className={tone === 'danger' ? 'text-error-text' : undefined}
@@ -194,6 +200,7 @@ function PersonCard({
       {isMe && situation === 'active' && (
         <div className="flex items-start gap-2.5 rounded-lg border border-info-soft-border bg-info-soft px-3 py-2.5">
           <WriteSwitch
+            closedInSupport
             on={person.alsoAttends}
             aria-label="Eu também atendo"
             onClick={onAttendance}

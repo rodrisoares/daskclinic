@@ -55,6 +55,12 @@
  * As variáveis do shadcn apontam para as cores da DaskClinic, então os
  * componentes dele seguem os dois temas sem um bloco `.dark` próprio.
  */
+/* A altura da faixa do acesso de suporte, que fica por cima da moldura. */
+html {
+  --shell-top: 0px;
+  scroll-padding-top: var(--shell-top);
+}
+
 :root {
   --radius: 0.625rem;
   --background: var(--surface-root);

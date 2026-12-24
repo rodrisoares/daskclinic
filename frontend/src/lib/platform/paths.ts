@@ -8,6 +8,10 @@ export const DOCUMENTS_PATH = `${PLATFORM_ROOT}/documentos`;
 export const clinicPath = (id: string): string =>
   `${CLINICS_PATH}/${encodeURIComponent(id)}`;
 
+/** A entrada do acesso de suporte numa clínica. */
+export const supportPath = (clinicId: string): string =>
+  `${clinicPath(clinicId)}/suporte`;
+
 /** O texto da busca do topo, no endereço da lista. */
 export const SEARCH_PARAM = 'busca';
 

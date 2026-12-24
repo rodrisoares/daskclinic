@@ -11,6 +11,7 @@ import {
   sinceText,
 } from '@/lib/notifications/notification-times';
 import type { NotificationView } from '@/lib/notifications/notifications-api';
+import { useIsSupport } from '@/lib/support/use-support';
 import { cn } from '@/lib/utils';
 import { CategoryIcon } from './category-icon';
 import { SnoozeMenu } from './snooze-menu';
@@ -70,6 +71,7 @@ export function NotificationRow({
   onCancelSnooze,
   onRemove,
 }: NotificationRowProps) {
+  const isSupport = useIsSupport();
   const { title, body, link, screen, isFixed, isRead, snoozedUntil } = item;
   const isNew = !isRead && !snoozedUntil;
   const since = sinceText(item.createdAt, now, timeZone);
@@ -107,7 +109,7 @@ export function NotificationRow({
         <Link
           to={link}
           onClick={() => {
-            if (isNew) onRead(true);
+            if (isNew && !isSupport) onRead(true);
           }}
           className={cn(
             'self-start text-sm leading-[1.4] text-foreground no-underline outline-none after:absolute after:inset-0 hover:underline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus-ring',

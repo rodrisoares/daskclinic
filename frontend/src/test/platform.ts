@@ -101,6 +101,7 @@ export const clinicMember = (
   alsoAttends: true,
   takesSeat: true,
   isActive: true,
+  canBeViewed: true,
   twoFactorEnabled: true,
   lastAccessAt: null,
   deactivatedAt: null,

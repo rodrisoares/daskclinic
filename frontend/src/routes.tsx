@@ -34,6 +34,7 @@ import { ClinicsPage } from '@/pages/platform/clinics-page';
 import { DocumentsPage } from '@/pages/platform/documents-page';
 import { NewClinicPage } from '@/pages/platform/new-clinic-page';
 import { PricesPage } from '@/pages/platform/prices-page';
+import { SupportEntryPage } from '@/pages/platform/support-entry-page';
 import { PlanPage } from '@/pages/plan/plan-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { SiteRoute } from '@/pages/site/site-route';
@@ -104,6 +105,7 @@ const routes: RouteObject[] = [
         { path: 'clinicas', element: <ClinicsPage /> },
         { path: 'clinicas/nova', element: <NewClinicPage /> },
         { path: 'clinicas/:clinicId', element: <ClinicPage /> },
+        { path: 'clinicas/:clinicId/suporte', element: <SupportEntryPage /> },
         { path: 'planos', element: <PricesPage /> },
         { path: 'documentos', element: <DocumentsPage /> },
         { path: 'meus-avisos', element: <NotificationsPage /> },

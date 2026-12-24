@@ -6,6 +6,7 @@ import { SoonLink } from '@/components/soon-link';
 import { Button } from '@/components/ui/button';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { Modal } from '@/components/ui/modal';
+import { useNotify } from '@/hooks/use-notify';
 import { useNow } from '@/hooks/use-now';
 import { PLAN_PATH } from '@/lib/navigation/profile-menus';
 import { activeClinicOf } from '@/lib/session/person';
@@ -16,7 +17,11 @@ import {
   isReadOnlySituation,
   ReadOnlyContext,
 } from '@/lib/subscription/read-only';
+import { BLOCKED_TEXT, READ_ONLY_TEXT } from '@/lib/support/support-texts';
+import { useSupport } from '@/lib/support/use-support';
 import { useSubscription } from '@/lib/subscription/use-subscription';
+
+const LOCK_REASON = 'Bloqueado: a clínica está em somente leitura.';
 
 const STILL_WORKS = [
   'Ver a agenda, os pacientes, as fichas e os relatórios',
@@ -97,10 +102,24 @@ export function ReadOnlyProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   // O pagamento caiu com a janela aberta: não há mais o que explicar.
   if (open && !isReadOnly) setOpen(false);
-  const value = useMemo(
-    () => ({ isReadOnly, explain: () => setOpen(true) }),
-    [isReadOnly],
-  );
+  const notify = useNotify();
+  const support = useSupport();
+  const isSupport = support !== null;
+  const isBlocked = clinic?.situation === 'BLOCKED';
+  const isLocked = isSupport && !support.isUnlocked;
+  const value = useMemo(() => {
+    if (isReadOnly || !isLocked) {
+      return {
+        ...{ isReadOnly, isSupport, reason: LOCK_REASON },
+        explain: () => setOpen(true),
+      };
+    }
+    const reason = isBlocked ? BLOCKED_TEXT : READ_ONLY_TEXT;
+    return {
+      ...{ isReadOnly: true, isSupport, reason },
+      explain: () => notify.info(reason),
+    };
+  }, [isReadOnly, isLocked, isBlocked, isSupport, notify]);
   return (
     <ReadOnlyContext value={value}>
       {children}

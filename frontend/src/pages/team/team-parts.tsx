@@ -1,3 +1,7 @@
+import {
+  HIDDEN_PRICES_TEXT,
+  SECRETS_CLOSED_TEXT,
+} from '@/lib/support/support-texts';
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -108,7 +112,11 @@ export function TeamSummary({
     {
       label: 'Vagas',
       value: seats && `${seats.used} de ${seats.total} em uso`,
-      detail: seats && `${formatMoney(seats.monthlyCents)} por mês`,
+      detail:
+        seats &&
+        (seats.monthlyCents === null
+          ? HIDDEN_PRICES_TEXT
+          : `${formatMoney(seats.monthlyCents)} por mês`),
       link: viewer.isHolder ? 'Mudar em Meu plano' : 'Ver em Meu plano',
     },
     {
@@ -276,6 +284,8 @@ export function RequireTwoFactor({
                   </StatusTag>
                 </div>
                 <WriteSwitch
+                  closedInSupport
+                  closedText={SECRETS_CLOSED_TEXT}
                   on={rule !== undefined}
                   aria-label={`Exigir o 2FA: ${label}`}
                   onClick={() => onChange(role)}
@@ -393,6 +403,7 @@ export function AttendancePanel({
     >
       <div className="flex items-start gap-4">
         <WriteSwitch
+          closedInSupport
           on={on}
           aria-label="Eu também atendo"
           onClick={onChange}

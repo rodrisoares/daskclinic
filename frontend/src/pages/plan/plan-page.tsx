@@ -1,7 +1,8 @@
+import { OpenButton } from '@/components/subscription/write-button';
+import { HIDDEN_PRICES_TEXT } from '@/lib/support/support-texts';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '@/components/icon';
-import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { ErrorState } from '@/components/ui/screen-state';
 import { LoadingLabel, Skeleton } from '@/components/ui/skeleton';
@@ -81,18 +82,18 @@ function Seats({
         label="Vagas contratadas"
         action={
           canChange && (
-            <Button
+            <OpenButton
               variant="secondary"
+              icon="patients"
               className="max-md:h-12 max-md:w-full"
               onClick={() =>
                 setDialog(({ round }) => ({ open: true, round: round + 1 }))
               }
             >
-              <Icon name="patients" strokeWidth={2} />
               {situation === 'READ_ONLY'
                 ? 'Diminuir vagas'
                 : 'Mudar quantidade'}
-            </Button>
+            </OpenButton>
           )
         }
       >
@@ -146,6 +147,9 @@ function Seats({
 
 function PriceLines({ view }: { view: SubscriptionView }) {
   const { baseCents, seatCents, seats, cycle } = view;
+  if (baseCents === null || seatCents === null) {
+    return <p className="text-sm text-subtle">{HIDDEN_PRICES_TEXT}</p>;
+  }
   const extra = seats - 1;
   const lines = [
     { label: 'Valor base, com 1 vaga', value: formatMoney(baseCents) },

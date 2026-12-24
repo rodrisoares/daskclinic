@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router';
 import {
   DESKTOP_QUERY,
@@ -11,6 +11,8 @@ import { useLiveNotifications } from '@/lib/notifications/use-live-notifications
 import { usePerson, useSession } from '@/lib/session/session';
 import { ReadOnlyBanner } from '@/components/subscription/read-only-banner';
 import { ReadOnlyProvider } from '@/components/subscription/read-only-provider';
+import { OngoingAccesses } from '@/components/support/ongoing-accesses';
+import { SupportFrame } from '@/components/support/support-frame';
 import { MobileHeader } from './mobile-header';
 import { MobileNav } from './mobile-nav';
 import { Sidebar } from './sidebar';
@@ -25,7 +27,11 @@ import { useSidebarCollapsed } from './use-sidebar-collapsed';
  */
 export function AppShell() {
   const person = usePerson();
-  const { clinic } = useSession();
+  const { clinic, session } = useSession();
+  // Aberta já com o tempo esgotado, a tela espera a renovação para buscar.
+  const isTimeUp = session?.pending === 'SUPPORT_TIME_UP';
+  const [startedTimeUp, setStartedTimeUp] = useState(isTimeUp);
+  if (startedTimeUp && !isTimeUp) setStartedTimeUp(false);
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const isWide = useMediaQuery(WIDE_QUERY);
 
@@ -41,41 +47,44 @@ export function AppShell() {
   }, [title]);
 
   return (
-    <div className="flex min-h-svh">
+    <SupportFrame>
       <a
         href="#conteudo"
         className="sr-only z-50 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Pular para o conteúdo
       </a>
-      {isDesktop && (
-        <Sidebar
-          menu={menu}
-          person={person}
-          current={current}
-          collapsed={collapsed}
-          onCollapsedChange={setCollapsed}
-        />
-      )}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {isDesktop ? (
-          <Topbar menu={menu} person={person} />
-        ) : (
-          <MobileHeader title={title} menu={menu} person={person} />
+      <div className="flex flex-1">
+        {isDesktop && (
+          <Sidebar
+            menu={menu}
+            person={person}
+            current={current}
+            collapsed={collapsed}
+            onCollapsedChange={setCollapsed}
+          />
         )}
-        <ReadOnlyBanner />
-        <main
-          id="conteudo"
-          tabIndex={-1}
-          className="flex flex-1 flex-col px-3.5 pt-3 pb-[84px] outline-none md:p-6"
-        >
-          {/* Cada clínica começa com a tela limpa. */}
-          <ReadOnlyProvider key={clinic?.id}>
-            <Outlet />
-          </ReadOnlyProvider>
-        </main>
-        {!isDesktop && <MobileNav menu={menu} current={current} />}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {isDesktop ? (
+            <Topbar menu={menu} person={person} />
+          ) : (
+            <MobileHeader title={title} menu={menu} person={person} />
+          )}
+          <OngoingAccesses />
+          <ReadOnlyBanner />
+          <main
+            id="conteudo"
+            tabIndex={-1}
+            className="flex flex-1 flex-col px-3.5 pt-3 pb-[84px] outline-none md:p-6"
+          >
+            {/* Cada clínica começa com a tela limpa. */}
+            <ReadOnlyProvider key={clinic?.id}>
+              {!startedTimeUp && <Outlet />}
+            </ReadOnlyProvider>
+          </main>
+          {!isDesktop && <MobileNav menu={menu} current={current} />}
+        </div>
       </div>
-    </div>
+    </SupportFrame>
   );
 }

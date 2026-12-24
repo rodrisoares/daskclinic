@@ -46,6 +46,8 @@ function session(
     blocked: null,
     activeClinicId: clinics[0]?.id ?? null,
     permissions: {},
+    support: null,
+    supportEnded: null,
     csrfToken: `csrf-${id}`,
     ...rest,
     clinics,

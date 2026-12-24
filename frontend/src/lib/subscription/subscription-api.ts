@@ -30,9 +30,12 @@ export interface SubscriptionView {
   purgeAt: string | null;
   isTrialNoticeDismissed: boolean;
   cycle: BillingCycle;
-  /** Por mês, no ciclo da clínica: com 1 vaga, e cada vaga a mais. */
-  baseCents: number;
-  seatCents: number;
+  /**
+   * Por mês, no ciclo da clínica: com 1 vaga, e cada vaga a mais. Vazios para o
+   * atendente, no acesso de suporte.
+   */
+  baseCents: number | null;
+  seatCents: number | null;
   seats: number;
   seatHolders: SeatHolder[];
 }

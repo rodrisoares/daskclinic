@@ -6,6 +6,7 @@ import { errorMessage } from '@/lib/api/api-error';
 import { sinceText } from '@/lib/notifications/notification-times';
 import { useBell } from '@/lib/notifications/use-bell';
 import type { NotificationActions } from '@/lib/notifications/use-notification-actions';
+import { useIsSupport } from '@/lib/support/use-support';
 import { cn } from '@/lib/utils';
 
 interface BellListProps {
@@ -18,6 +19,7 @@ interface BellListProps {
 export function BellList({ timeZone, actions, className }: BellListProps) {
   const { data, isError, error, isFetching, refetch } = useBell();
   const now = useNow();
+  const isSupport = useIsSupport();
 
   if (!data && isError) {
     return (
@@ -52,7 +54,8 @@ export function BellList({ timeZone, actions, className }: BellListProps) {
           <Link
             to={item.link}
             onClick={() => {
-              if (!item.isRead) void actions.setRead(item.id, true);
+              if (!item.isRead && !isSupport)
+                void actions.setRead(item.id, true);
             }}
             className={cn(
               'flex gap-2.5 px-4 py-2.5 text-[13px] leading-[1.45] text-foreground no-underline -outline-offset-2 hover:bg-row-hover',

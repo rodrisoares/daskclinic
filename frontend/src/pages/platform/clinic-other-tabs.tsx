@@ -19,6 +19,7 @@ import { PRICES_PATH } from '@/lib/platform/paths';
 import { platformDate } from '@/lib/platform/platform-days';
 import { seatsText } from '@/lib/plan/plan-prices';
 import { Detail, SeatsInfo, SinceInfo } from './clinic-summary-tab';
+import { AccessHistory } from './access-history';
 import { ClinicTags, DataRow } from './platform-parts';
 
 /** "Base R$ 79,90, com 1 vaga · + 3 vagas a mais × R$ 22,90" */
@@ -82,20 +83,27 @@ export function SubscriptionTab({ clinic }: { clinic: ClinicDetail }) {
   );
 }
 
-/** Os chamados e os acessos do suporte, ainda sem dados. */
-export function SupportTab({ isSuperAdmin }: { isSuperAdmin: boolean }) {
+/** Os chamados, ainda sem dados, e os acessos do suporte. */
+export function SupportTab({
+  clinic,
+  now,
+  isSuperAdmin,
+}: {
+  clinic: ClinicDetail;
+  now: number;
+  isSuperAdmin: boolean;
+}) {
   return (
     <>
       <SectionCard icon="message" title="Chamados" soon>
         <SoonText />
       </SectionCard>
       <SectionCard
-        icon="eye"
+        icon="shield"
         title="Acessos do suporte"
         subtitle="Todos ficam na auditoria da clínica e na da plataforma."
-        soon
       >
-        <SoonText />
+        <AccessHistory clinicId={clinic.id} now={now} />
       </SectionCard>
       {isSuperAdmin && (
         <SectionCard icon="pulse" title="Contatos de risco" soon>

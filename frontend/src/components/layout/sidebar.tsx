@@ -61,7 +61,7 @@ export function Sidebar({
     return (
       <nav
         aria-label="Menu principal"
-        className="sticky top-0 z-30 flex h-svh w-16 flex-none flex-col items-center gap-1 border-r border-surface-border bg-surface-nav py-3"
+        className="sticky top-(--shell-top) z-30 flex h-[calc(100svh-var(--shell-top))] w-16 flex-none flex-col items-center gap-1 border-r border-surface-border bg-surface-nav py-3"
       >
         <BrandMark className="mb-3 size-9 rounded-lg text-lg" />
         <ul
@@ -125,7 +125,7 @@ export function Sidebar({
   return (
     <nav
       aria-label="Menu principal"
-      className="sticky top-0 z-30 flex h-svh w-[232px] flex-none flex-col gap-0.5 border-r border-surface-border bg-surface-nav px-3 py-4"
+      className="sticky top-(--shell-top) z-30 flex h-[calc(100svh-var(--shell-top))] w-[232px] flex-none flex-col gap-0.5 border-r border-surface-border bg-surface-nav px-3 py-4"
     >
       <div className="flex items-center gap-2 px-2 pt-1 pb-[18px]">
         <BrandMark />

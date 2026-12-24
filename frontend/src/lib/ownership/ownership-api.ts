@@ -34,7 +34,10 @@ export interface OwnershipView {
   request: OwnershipRequest | null;
   /** Para quem passou a titularidade, até a próxima transferência. */
   passedTo: { name: string; at: string } | null;
-  plan: { monthlyCents: number; cycle: 'MONTHLY' | 'SEMIANNUAL' | 'ANNUAL' };
+  plan: {
+    monthlyCents: number | null;
+    cycle: 'MONTHLY' | 'SEMIANNUAL' | 'ANNUAL';
+  };
 }
 
 export const ownershipKey = (clinicId: string | null | undefined) => [

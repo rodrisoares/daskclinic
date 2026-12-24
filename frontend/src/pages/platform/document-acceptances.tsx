@@ -1,3 +1,4 @@
+import { LoadFailure } from '@/components/ui/load-failure';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { DataTable } from '@/components/data-table/data-table';
@@ -42,7 +43,7 @@ import type { ListView } from '@/lib/session/session-api';
 import { initialsOf, personColor } from '@/lib/session/person';
 import { cn } from '@/lib/utils';
 import { LIST_VIEWS } from '@/lib/platform/clinics-filters';
-import { ClinicSituationTag, LoadFailure } from './platform-parts';
+import { ClinicSituationTag } from './platform-parts';
 import { useDialog } from './use-dialog';
 
 const STEP = 20;

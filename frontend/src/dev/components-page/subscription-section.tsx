@@ -41,6 +41,8 @@ export function SubscriptionSection() {
   const locked = useMemo(
     () => ({
       isReadOnly: true,
+      reason: 'Bloqueado: a clínica está em somente leitura.',
+      isSupport: false,
       explain: () => notify.info('Aqui abre a janela que explica.'),
     }),
     [notify],

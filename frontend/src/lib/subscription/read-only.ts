@@ -7,12 +7,18 @@ export const isReadOnlySituation = (situation?: ClinicSituation): boolean =>
 
 interface ReadOnlyValue {
   isReadOnly: boolean;
+  /** Por que não dá, ao parar o cursor no botão. */
+  reason: string;
+  /** Um acesso de suporte: há ações que nem liberadas abrem. */
+  isSupport: boolean;
   /** Abre a janela que diz por que não dá e o que continua funcionando. */
   explain: () => void;
 }
 
 export const ReadOnlyContext = createContext<ReadOnlyValue>({
   isReadOnly: false,
+  reason: '',
+  isSupport: false,
   explain: () => undefined,
 });
 

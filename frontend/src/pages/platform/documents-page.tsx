@@ -1,3 +1,4 @@
+import { LoadFailure } from '@/components/ui/load-failure';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -33,7 +34,7 @@ import { cn } from '@/lib/utils';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { Acceptances } from './document-acceptances';
 import { DocumentTextDialog, VersionDialog } from './document-dialogs';
-import { LoadFailure, PageIntro } from './platform-parts';
+import { PageIntro } from './platform-parts';
 import { useDialog } from './use-dialog';
 
 function DocumentPicker({

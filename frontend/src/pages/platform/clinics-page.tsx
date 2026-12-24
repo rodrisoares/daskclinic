@@ -1,3 +1,4 @@
+import { LoadFailure } from '@/components/ui/load-failure';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import type { Sort } from '@/components/data-table/sort';
@@ -37,7 +38,7 @@ import { clinicHeader } from '@/lib/platform/clinic-texts';
 import { LIST_VIEWS } from '@/lib/platform/clinics-filters';
 import type { Location } from 'react-router';
 import { ClinicCards, ClinicTable } from './clinics-list';
-import { LoadFailure, PageIntro } from './platform-parts';
+import { PageIntro } from './platform-parts';
 
 const PILLS: { value: '' | ClinicSituation; label: string }[] = [
   { value: '', label: 'Todas' },

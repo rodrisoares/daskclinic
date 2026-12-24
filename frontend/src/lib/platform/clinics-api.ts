@@ -119,6 +119,8 @@ export interface ClinicMember {
   alsoAttends: boolean;
   takesSeat: boolean;
   isActive: boolean;
+  /** O acesso de suporte pode ver como ela. */
+  canBeViewed: boolean;
   twoFactorEnabled: boolean;
   lastAccessAt: string | null;
   deactivatedAt: string | null;

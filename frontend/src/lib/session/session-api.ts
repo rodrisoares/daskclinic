@@ -11,7 +11,40 @@ export type PendingStep =
   | 'SETUP_TWO_FACTOR'
   | 'CHOOSE_CLINIC'
   | 'CLINIC_BLOCKED'
-  | 'ACCEPT_LEGAL';
+  | 'ACCEPT_LEGAL'
+  /** O tempo do acesso de suporte acabou: renovar ou encerrar. */
+  | 'SUPPORT_TIME_UP'
+  /** O acesso de suporte terminou, e a tela ainda não disse que sabe. */
+  | 'SUPPORT_ENDED';
+
+/** O acesso de suporte em andamento. Os prazos vêm em segundos. */
+export interface SupportView {
+  accessId: string;
+  clinicId: string;
+  staffName: string;
+  staffRole: PlatformRole;
+  reason: string;
+  /** Desde que o acesso começou. */
+  usedSeconds: number;
+  /** Com 0, o tempo acabou. */
+  secondsLeft: number;
+  /** Até quando dá para renovar. */
+  renewSecondsLeft: number;
+  /** Com 0, é só leitura. */
+  unlockedSecondsLeft: number;
+  /** As alterações já foram liberadas neste acesso. */
+  wasUnlocked: boolean;
+  /** Bloqueada, cancelada ou em somente leitura, a clínica não se altera. */
+  canUnlock: boolean;
+}
+
+/** O acesso de suporte que terminou sem um clique em "Encerrar". */
+export interface SupportEnded {
+  clinicId: string;
+  clinicName: string;
+  viewedAsName: string;
+  because: 'MANUAL' | 'EXPIRED' | 'MEMBER_GONE' | 'REPLACED' | 'SESSION_ENDED';
+}
 
 /** A situação da assinatura da clínica, ou o bloqueio, que vale mais. */
 export type ClinicSituation =
@@ -61,6 +94,9 @@ export interface SessionView {
   clinics: SessionClinic[];
   activeClinicId: string | null;
   permissions: Record<string, string> | null;
+  /** O acesso de suporte: o resto da sessão é o da pessoa vista. */
+  support: SupportView | null;
+  supportEnded: SupportEnded | null;
   csrfToken: string;
 }
 

@@ -5,6 +5,7 @@ import { listenToSession, setCsrfToken } from '@/lib/api/session-link';
 import { isLegalPath } from '@/lib/legal/legal-documents';
 import { ENTRY, PENDING_PATHS } from '@/lib/navigation/entry-paths';
 import { PROFILE_MENUS } from '@/lib/navigation/profile-menus';
+import { clinicPath } from '@/lib/platform/paths';
 import { readStorage, writeStorage } from '@/lib/storage';
 import { toPerson } from './person';
 import { SessionContext } from './session';
@@ -34,6 +35,7 @@ interface State {
     path: string | null;
   } | null;
   switchedElsewhere: SwitchedElsewhere | null;
+  receivedAt: number;
 }
 
 const OUT: State = {
@@ -41,11 +43,33 @@ const OUT: State = {
   session: null,
   ended: null,
   switchedElsewhere: null,
+  receivedAt: 0,
 };
+
+/**
+ * No acesso de suporte, o tema, o menu e o modo da lista não vão para conta
+ * nenhuma: a escolha vale enquanto a página estiver aberta.
+ */
+function withLocalChoices(
+  session: SessionView,
+  before: SessionView | null,
+): SessionView {
+  const isSame =
+    session.support !== null &&
+    before?.support?.accessId === session.support.accessId &&
+    before.user.id === session.user.id;
+  if (!isSame) return session;
+  const { theme, sidebarCollapsed, teamView } = before.user;
+  return {
+    ...session,
+    user: { ...session.user, theme, sidebarCollapsed, teamView },
+  };
+}
 
 const entered = (session: SessionView, previous: State): State => ({
   status: 'in',
-  session,
+  session: withLocalChoices(session, previous.session),
+  receivedAt: Date.now(),
   // Outra pessoa não herda a tela de quem estava antes.
   ended: previous.ended?.userId === session.user.id ? previous.ended : null,
   switchedElsewhere: null,
@@ -73,7 +97,13 @@ function synced(session: SessionView, previous: State): State {
 
 function destinationOf({ session, ended }: State): string {
   if (!session) return ENTRY.login;
-  if (session.pending) return PENDING_PATHS[session.pending];
+  const { pending, supportEnded } = session;
+  if (pending === 'SUPPORT_ENDED' && supportEnded) {
+    return clinicPath(supportEnded.clinicId);
+  }
+  if (pending && pending !== 'SUPPORT_TIME_UP' && pending !== 'SUPPORT_ENDED') {
+    return PENDING_PATHS[pending];
+  }
   if (
     ended?.path &&
     ended.userId === session.user.id &&
@@ -204,9 +234,17 @@ export function SessionProvider({
   }, [reload]);
 
   const actions = useMemo(() => {
-    const signedIn = (next: SessionView) => {
+    const signedIn = (next: SessionView, path?: string) => {
       isOpening.current = false;
-      change((previous) => entered(next, previous));
+      change((previous) => {
+        const state = entered(next, previous);
+        if (!path) return state;
+        const { user, activeClinicId } = next;
+        return {
+          ...state,
+          ended: { userId: user.id, clinicId: activeClinicId, path },
+        };
+      });
       checkedAt.current = Date.now();
       signalOtherTabs();
     };
@@ -275,6 +313,7 @@ export function SessionProvider({
       clinic:
         person?.clinics.find(({ id }) => id === session?.activeClinicId) ??
         null,
+      receivedAt: state.receivedAt,
       endedWhileOpen: state.ended !== null,
       destination: destinationOf(state),
       switchedElsewhere: state.switchedElsewhere,

@@ -110,8 +110,8 @@ function BarSheet({ label, icon, title, active, children }: BarSheetProps) {
         <span className="max-w-full truncate">{label}</span>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-x-0 top-14 bottom-16 z-40 bg-overlay" />
-        <Dialog.Popup className="fixed inset-x-0 bottom-16 z-40 flex max-h-[calc(100svh-136px)] flex-col overflow-y-auto overscroll-contain rounded-t-3xl bg-surface-overlay px-2 pt-2.5 pb-2 text-foreground outline-none">
+        <Dialog.Backdrop className="fixed inset-x-0 top-[calc(3.5rem+var(--shell-top))] bottom-16 z-40 bg-overlay" />
+        <Dialog.Popup className="fixed inset-x-0 bottom-16 z-40 flex max-h-[calc(100svh-136px-var(--shell-top))] flex-col overflow-y-auto overscroll-contain rounded-t-3xl bg-surface-overlay px-2 pt-2.5 pb-2 text-foreground outline-none">
           <span
             aria-hidden="true"
             className="mb-1.5 h-1 w-10 flex-none self-center rounded-xs bg-sheet-handle"

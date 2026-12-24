@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/icon';
-import { ErrorState } from '@/components/ui/screen-state';
 import { StatusTag } from '@/components/ui/status-tag';
 import type { TagTone } from '@/components/ui/status-tag';
 import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
-import { errorMessage } from '@/lib/api/api-error';
 import type { ClinicAlert } from '@/lib/platform/clinic-texts';
 import { SITUATION_NAMES } from '@/lib/platform/clinic-texts';
 import type { ClinicSummary, HolderInvite } from '@/lib/platform/clinics-api';
@@ -122,23 +120,6 @@ export function PageIntro({
         </p>
       </div>
       {action}
-    </div>
-  );
-}
-
-/** A falha ao abrir a tela, com o botão de tentar de novo. */
-export function LoadFailure({
-  query,
-}: {
-  query: { error: unknown; isFetching: boolean; refetch: () => unknown };
-}) {
-  return (
-    <div className="rounded-[14px] border border-surface-border bg-surface">
-      <ErrorState
-        description={errorMessage(query.error)}
-        retrying={query.isFetching}
-        onRetry={() => void query.refetch()}
-      />
     </div>
   );
 }

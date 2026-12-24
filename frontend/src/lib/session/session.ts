@@ -51,6 +51,8 @@ export interface SessionContextValue {
   session: SessionView | null;
   person: Person | null;
   clinic: Clinic | null;
+  /** Quando a sessão chegou: os prazos dela contam daqui. */
+  receivedAt: number;
   /**
    * Lê a sessão de novo na API. Com `required`, uma falha abre a tela de erro,
    * porque a anterior já não vale.
@@ -61,8 +63,11 @@ export interface SessionContextValue {
    * chegasse depois de entrar apagaria a sessão nova.
    */
   opened: () => Promise<void>;
-  /** Quem acabou de provar quem é. */
-  signedIn: (session: SessionView) => void;
+  /**
+   * Quem acabou de provar quem é, ou a sessão que passou a ser de outra pessoa.
+   * Com `path`, a primeira tela é essa, e não o Início.
+   */
+  signedIn: (session: SessionView, path?: string) => void;
   /** A própria pessoa mudou a conta, e a API devolveu a sessão já mudada. */
   refreshed: (session: SessionView) => void;
   /** Tudo aceito: lê a sessão de novo, aqui e nas outras abas. */

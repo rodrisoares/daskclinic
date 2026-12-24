@@ -30,7 +30,7 @@ export function ChooseOwner({ owners }: { owners: OwnershipCandidate[] }) {
   const id = useId();
   const run = useOwnershipAction();
   const notify = useNotify();
-  const { isReadOnly } = useReadOnly();
+  const { isReadOnly, isSupport } = useReadOnly();
   const form = useZodForm(schema, {
     memberId: owners.length === 1 ? owners[0].id : '',
     password: '',
@@ -82,7 +82,7 @@ export function ChooseOwner({ owners }: { owners: OwnershipCandidate[] }) {
         >
           <fieldset
             role="radiogroup"
-            disabled={isReadOnly}
+            disabled={isReadOnly || isSupport}
             aria-invalid={fieldState.error ? true : undefined}
             aria-describedby={fieldState.error ? `${id}-error` : undefined}
             className="flex min-w-0 flex-col gap-2"
@@ -135,7 +135,10 @@ export function ChooseOwner({ owners }: { owners: OwnershipCandidate[] }) {
               donos, vale ligar o 2FA em Meu perfil antes de aceitar.
             </Notice>
           )}
-          <fieldset disabled={isReadOnly} className="flex min-w-0 flex-col">
+          <fieldset
+            disabled={isReadOnly || isSupport}
+            className="flex min-w-0 flex-col"
+          >
             <legend className="mb-2 text-sm font-medium">
               2. Confirme que é você
             </legend>
@@ -148,6 +151,7 @@ export function ChooseOwner({ owners }: { owners: OwnershipCandidate[] }) {
             />
           </fieldset>
           <WriteButton
+            closedInSupport
             type="submit"
             icon="mail"
             loading={form.formState.isSubmitting}

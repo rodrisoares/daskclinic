@@ -55,11 +55,11 @@ export function checkSeats(
   return { seats, problem: '', leadsToTeam: false, mustRelease: excess };
 }
 
-/** O valor por mês com essas vagas. */
+/** O valor por mês com essas vagas. Só faz sentido para quem vê os valores. */
 export const monthlyWith = (
   { baseCents, seatCents }: SubscriptionView,
   seats: number,
-): number => baseCents + seatCents * (seats - 1);
+): number => (baseCents ?? 0) + (seatCents ?? 0) * (seats - 1);
 
 /** "1 convite pendente · nenhuma vaga livre" */
 export function seatsSummary({

@@ -1,3 +1,4 @@
+import { HIDDEN_PRICES_TEXT } from '@/lib/support/support-texts';
 import { formatDate, formatMoney } from '@/lib/format/format';
 import { clockTime, dayOf } from '@/lib/notifications/notification-times';
 import { deviceText } from '@/lib/session/device-text';
@@ -151,6 +152,9 @@ export function seatPreview({
   nextMonthlyCents,
   isTrial,
 }: TeamSeats): string {
+  if (monthlyCents === null || nextMonthlyCents === null) {
+    return HIDDEN_PRICES_TEXT;
+  }
   const change = `plano passa de ${formatMoney(monthlyCents)} para ${formatMoney(nextMonthlyCents)} por mês.`;
   return isTrial
     ? `Durante o teste, você não paga nada. Depois dele, o ${change}`

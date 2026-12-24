@@ -19,6 +19,8 @@ import { actionsOf, lockOf } from '@/lib/team/person-actions';
 import type { TwoFactorRequirement } from '@/lib/team/team-api';
 import { lacksRequired } from '@/lib/team/two-factor-rules';
 import { cn } from '@/lib/utils';
+import { SECRETS_CLOSED_TEXT } from '@/lib/support/support-texts';
+import { useIsSupport } from '@/lib/support/use-support';
 import { MY_DATA_PATH } from './my-data-path';
 import {
   PersonAvatar,
@@ -78,6 +80,7 @@ export function TeamTable({
   requirements,
   onAction,
 }: TeamListProps) {
+  const isSupport = useIsSupport();
   const [filter, setFilter] = useState<Filter>('all');
   const rows = people.filter(FILTERS[filter].has);
   const link = buttonStyles({ variant: 'link', size: 'sm' });
@@ -176,14 +179,18 @@ export function TeamTable({
           <>
             {actionsOf(person, viewer)
               .filter(({ disabled, soon }) => !disabled || soon)
-              .map(({ id, label, tone, disabled, soon }) =>
-                id === 'edit-me' ? (
+              .map(({ id, label, tone, disabled, soon, touchesSecrets }) =>
+                id === 'edit-me' && !isSupport ? (
                   <Link key={id} to={MY_DATA_PATH} className={link}>
                     {label}
                   </Link>
                 ) : (
                   <WriteButton
                     key={id}
+                    closedInSupport={touchesSecrets || id === 'edit-me'}
+                    closedText={
+                      touchesSecrets ? SECRETS_CLOSED_TEXT : undefined
+                    }
                     variant="link"
                     size="sm"
                     className={

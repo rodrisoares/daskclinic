@@ -1,6 +1,8 @@
-import { useParams, useSearchParams } from 'react-router';
+import { LoadFailure } from '@/components/ui/load-failure';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { Icon } from '@/components/icon';
-import { Button } from '@/components/ui/button';
+import { buttonStyles } from '@/components/ui/button-styles';
+import { supportPath } from '@/lib/platform/paths';
 import { Notice } from '@/components/ui/notice';
 import { LoadingLabel, Skeleton } from '@/components/ui/skeleton';
 import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -34,7 +36,7 @@ import type { MemberAction } from './clinic-team-tab';
 import { ExtendTrialDialog } from './extend-trial-dialog';
 import { HolderInviteCard } from './holder-invite';
 import { ChangeEmailDialog, MemberTwoFactorDialog } from './member-dialogs';
-import { AlertLine, ClinicTags, LoadFailure } from './platform-parts';
+import { AlertLine, ClinicTags } from './platform-parts';
 import { TabList } from './tab-list';
 import { tabPanel } from './tab-panel';
 import { useDialog } from './use-dialog';
@@ -86,7 +88,7 @@ function BlockedBanner({
 }
 
 function ClinicHeader({ clinic, now }: { clinic: ClinicDetail; now: number }) {
-  const { name, type, createdAt, lastActivityAt } = clinic;
+  const { id, name, type, createdAt, lastActivityAt } = clinic;
   // No celular, o título da página é o do topo.
   const Title = useMediaQuery(DESKTOP_QUERY) ? 'h1' : 'h2';
   return (
@@ -107,11 +109,16 @@ function ClinicHeader({ clinic, now }: { clinic: ClinicDetail; now: number }) {
       </div>
       <div className="flex flex-wrap items-center gap-2.5 max-md:w-full">
         <ClinicTags clinic={clinic} />
-        <Button disabled size="md" className="max-md:h-12 max-md:w-full">
+        <Link
+          to={supportPath(id)}
+          className={buttonStyles({
+            size: 'md',
+            className: 'max-md:h-12 max-md:w-full',
+          })}
+        >
           <Icon name="headset" strokeWidth={2} />
           Entrar pelo acesso de suporte
-          <span className="text-xs font-normal">(em breve)</span>
-        </Button>
+        </Link>
       </div>
     </div>
   );
@@ -176,7 +183,9 @@ function ClinicView({ clinic }: { clinic: ClinicDetail }) {
               />
             )}
             {tab === 'assinatura' && <SubscriptionTab clinic={clinic} />}
-            {tab === 'suporte' && <SupportTab isSuperAdmin={isSuperAdmin} />}
+            {tab === 'suporte' && (
+              <SupportTab {...{ clinic, now, isSuperAdmin }} />
+            )}
             {tab === 'historico' && <HistoryTab {...{ clinic, now }} />}
           </div>
         </div>

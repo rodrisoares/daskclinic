@@ -70,7 +70,7 @@ export function Topbar({ menu, person }: TopbarProps) {
   const saveTheme = useAccountTheme();
   const switchClinic = useClinicSwitch(menu.home);
   return (
-    <header className="sticky top-0 z-20 flex min-h-16 flex-none items-center gap-4 border-b border-surface-border bg-surface px-6 py-3">
+    <header className="sticky top-(--shell-top) z-20 flex min-h-16 flex-none items-center gap-4 border-b border-surface-border bg-surface px-6 py-3">
       {clinic ? (
         <ClinicSwitcher
           clinics={person.clinics}

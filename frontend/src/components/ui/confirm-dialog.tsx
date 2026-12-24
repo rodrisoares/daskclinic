@@ -1,6 +1,8 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
+import { Icon } from '@/components/icon';
+import type { IconName } from '@/components/icon';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
 import { CloseButton, SheetHandle, SurfaceFooter } from './surface-parts';
@@ -22,6 +24,12 @@ interface ConfirmDialogProps extends ConfirmOptions {
   open: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Um desenho num círculo, ao lado do título. */
+  icon?: IconName;
+  /** A pessoa precisa escolher: sem X e sem Esc. */
+  mustChoose?: boolean;
+  /** O botão que está trabalhando. O outro espera. */
+  busy?: 'confirm' | 'cancel' | null;
 }
 
 /**
@@ -37,10 +45,18 @@ export function ConfirmDialog({
   danger = false,
   onConfirm,
   onCancel,
+  icon,
+  mustChoose = false,
+  busy = null,
 }: ConfirmDialogProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   return (
-    <AlertDialog.Root open={open} onOpenChange={(next) => !next && onCancel()}>
+    <AlertDialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && !mustChoose && !busy) onCancel();
+      }}
+    >
       <AlertDialog.Portal>
         <AlertDialog.Backdrop forceRender className={BACKDROP} />
         <AlertDialog.Viewport className={viewportStyles('center')}>
@@ -50,13 +66,25 @@ export function ConfirmDialog({
           >
             <SheetHandle />
             <div className="flex min-h-0 flex-col gap-3.5 overflow-y-auto px-4 pt-4 md:px-6 md:pt-[22px]">
-              <div className="flex items-start gap-3">
+              <div
+                className={cn(
+                  'flex gap-3',
+                  icon ? 'items-center' : 'items-start',
+                )}
+              >
+                {icon && (
+                  <span className="flex size-10 flex-none items-center justify-center rounded-full bg-tag-neutral-bg text-tag-neutral-text">
+                    <Icon name={icon} size={20} strokeWidth={2} />
+                  </span>
+                )}
                 <AlertDialog.Title className="min-w-0 flex-1 font-heading text-lg leading-[1.3] font-semibold wrap-anywhere md:text-[19px]">
                   {title}
                 </AlertDialog.Title>
-                <AlertDialog.Close
-                  render={<CloseButton placement="center" />}
-                />
+                {!mustChoose && (
+                  <AlertDialog.Close
+                    render={<CloseButton placement="center" />}
+                  />
+                )}
               </div>
               {description && (
                 <AlertDialog.Description
@@ -68,11 +96,19 @@ export function ConfirmDialog({
               )}
             </div>
             <SurfaceFooter>
-              <Button ref={cancelRef} variant="secondary" onClick={onCancel}>
+              <Button
+                ref={cancelRef}
+                variant="secondary"
+                loading={busy === 'cancel'}
+                disabled={busy === 'confirm'}
+                onClick={onCancel}
+              >
                 {cancelLabel}
               </Button>
               <Button
                 variant={danger ? 'danger' : 'primary'}
+                loading={busy === 'confirm'}
+                disabled={busy === 'cancel'}
                 onClick={onConfirm}
               >
                 {confirmLabel}

@@ -1,8 +1,8 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
+import { OpenButton } from './write-button';
 import { Icon } from '@/components/icon';
 import { SoonLink } from '@/components/soon-link';
-import { Button } from '@/components/ui/button';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { StatusTag } from '@/components/ui/status-tag';
 import type { TagTone } from '@/components/ui/status-tag';
@@ -174,14 +174,15 @@ export function PlanNoticeCard({
       >
         <Icon name={icon} className="text-subtle" />
         <span className="min-w-0 flex-1">{dismiss.short}</span>
-        <button
-          type="button"
-          aria-disabled={saving || undefined}
+        <OpenButton
+          variant="link"
+          size="sm"
+          className="h-8 underline hover:no-underline"
+          loading={saving}
           onClick={() => void change(false)}
-          className="min-h-8 text-[13px] font-medium text-link underline hover:no-underline"
         >
           Mostrar o aviso
-        </button>
+        </OpenButton>
       </div>
     );
   }
@@ -234,16 +235,16 @@ export function PlanNoticeCard({
             Pode dispensar até {dismiss.until}. Sem pagamento, o aviso volta e
             fica fixo.
           </span>
-          <Button
+          <OpenButton
             variant="secondary"
+            icon="close"
             size="sm"
             className="max-md:h-11 max-md:w-full"
             loading={saving}
             onClick={() => void change(true)}
           >
-            <Icon name="close" size={16} strokeWidth={2} />
             Dispensar até {dismiss.until}
-          </Button>
+          </OpenButton>
         </div>
       )}
       {pinned && (

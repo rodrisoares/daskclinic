@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '@/components/icon';
-import { Button } from '@/components/ui/button';
+import { WriteButton } from '@/components/subscription/write-button';
 import { Notice } from '@/components/ui/notice';
 import { errorMessage } from '@/lib/api/api-error';
 import { seatsText } from '@/lib/plan/plan-prices';
@@ -98,15 +98,16 @@ export function SeatBlock({ seats, viewer, who }: SeatBlockProps) {
       </p>
       <p className="pl-[26px]">{seatPreview(seats)}</p>
       <div className="flex flex-col items-start gap-2 pt-0.5 pl-[26px]">
-        <Button
+        <WriteButton
+          closedInSupport
+          icon="plus"
           size="md"
           loading={working}
           loadingText="Aumentando..."
           onClick={() => void increase()}
         >
-          <Icon name="plus" size={16} strokeWidth={2} />
           Aumentar para {seatsText(total + 1)}
-        </Button>
+        </WriteButton>
         {failure && (
           <p role="alert" className="text-error-text">
             {failure}

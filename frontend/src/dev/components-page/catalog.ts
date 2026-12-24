@@ -9,6 +9,7 @@ import { NoticesSection } from './notices-section';
 import { NotificationsSection } from './notifications-section';
 import { StatesSection } from './states-section';
 import { SubscriptionSection } from './subscription-section';
+import { SupportSection } from './support-section';
 import { TableSection } from './table-section';
 import { TagsSection } from './tags-section';
 import { WindowsSection } from './windows-section';
@@ -85,6 +86,13 @@ export const CATALOG: CatalogEntry[] = [
     light: ['vf-r7b-avisos-assinatura'],
     dark: [],
     Component: SubscriptionSection,
+  },
+  {
+    id: 'acesso-de-suporte',
+    title: 'Acesso de suporte',
+    light: ['vf-r9b-suporte-entrar', 'vf-r9b-suporte-vendo'],
+    dark: [],
+    Component: SupportSection,
   },
   {
     id: 'tabela',

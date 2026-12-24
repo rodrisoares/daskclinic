@@ -89,6 +89,9 @@ const STALE_CODES: ReadonlySet<string> = new Set([
   'LEGAL_ACCEPTANCE_REQUIRED',
   'CLINIC_BLOCKED',
   'CLINIC_READ_ONLY',
+  'SUPPORT_READ_ONLY',
+  'SUPPORT_TIME_UP',
+  'SUPPORT_ENDED',
 ]);
 
 /** Repete o pedido uma vez, quando só o acesso de 15 minutos venceu. */

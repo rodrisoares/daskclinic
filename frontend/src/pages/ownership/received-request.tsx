@@ -29,7 +29,7 @@ export function ReceivedRequest({
 }) {
   const run = useOwnershipAction();
   const notify = useNotify();
-  const { isReadOnly } = useReadOnly();
+  const { isReadOnly, isSupport } = useReadOnly();
   const { confirm, confirmation } = useConfirm();
   const [declining, setDeclining] = useState(false);
   const form = useZodForm(schema, { password: '' });
@@ -78,7 +78,7 @@ export function ReceivedRequest({
           }
         }}
       >
-        <fieldset disabled={isReadOnly} className="min-w-0">
+        <fieldset disabled={isReadOnly || isSupport} className="min-w-0">
           <PasswordField
             control={form.control}
             name="password"
@@ -89,6 +89,7 @@ export function ReceivedRequest({
         </fieldset>
         <div className="flex flex-wrap gap-2.5 max-md:[&>button]:h-12 max-md:[&>button]:flex-1">
           <WriteButton
+            closedInSupport
             type="submit"
             loading={isSubmitting}
             disabled={declining}
@@ -96,6 +97,7 @@ export function ReceivedRequest({
             Aceitar a titularidade
           </WriteButton>
           <WriteButton
+            closedInSupport
             variant="secondary"
             className="text-error-text"
             loading={declining}

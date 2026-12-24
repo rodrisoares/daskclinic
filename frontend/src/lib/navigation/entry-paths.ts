@@ -27,8 +27,14 @@ export const SEATS_PARAM = 'vagas';
 export const signupPath = (seats?: number): string =>
   seats ? `${ENTRY.signup}?${SEATS_PARAM}=${seats}` : ENTRY.signup;
 
+/** Os do acesso de suporte não têm tela de entrada: ficam na de dentro. */
+export type EntryStep = Exclude<
+  PendingStep,
+  'SUPPORT_TIME_UP' | 'SUPPORT_ENDED'
+>;
+
 /** A tela de cada passo que falta. */
-export const PENDING_PATHS: Record<PendingStep, string> = {
+export const PENDING_PATHS: Record<EntryStep, string> = {
   CHANGE_PASSWORD: ENTRY.changePassword,
   SETUP_TWO_FACTOR: ENTRY.setupTwoFactor,
   CHOOSE_CLINIC: ENTRY.chooseClinic,

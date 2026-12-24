@@ -1,3 +1,4 @@
+import { useStepFocus } from '@/hooks/use-step-focus';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { z } from 'zod';
@@ -309,6 +310,7 @@ function NewClinic({ onAgain }: { onAgain: () => void }) {
   const now = useNow();
   const prices = usePlatformPrices();
   const [step, setStep] = useState(0);
+  const sectionRef = useStepFocus(step);
   const [created, setCreated] = useState<ClinicWithLink | null>(null);
   const form = useZodForm<Values, Output>(SCHEMAS[step], EMPTY);
   const { isDirty, isSubmitting } = form.formState;
@@ -391,6 +393,7 @@ function NewClinic({ onAgain }: { onAgain: () => void }) {
         />
       ) : (
         <section
+          ref={sectionRef}
           aria-label="Dados da nova clínica"
           className="flex min-w-0 flex-col gap-5 rounded-[14px] border border-surface-border bg-surface px-4 py-4 md:px-6 md:py-5"
         >

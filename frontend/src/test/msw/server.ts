@@ -29,6 +29,8 @@ export const server = setupServer(
     () => new HttpResponse(null, { status: 204 }),
   ),
   http.get(apiUrl('/notifications/bell'), () => HttpResponse.json(EMPTY_BELL)),
+  // "Agora na plataforma", no topo do painel.
+  http.get(apiUrl('/platform/support-access'), () => HttpResponse.json([])),
   http.get(apiUrl('/prices'), () => HttpResponse.json(PRICES)),
   // Só a Ana tem mais de uma clínica.
   http.post(apiUrl('/auth/clinic'), async ({ request }) => {

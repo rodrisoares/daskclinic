@@ -14,6 +14,7 @@ import { inClinic, ofClinic, roleOf } from '@/lib/session/person';
 import { useSession } from '@/lib/session/session';
 import type { Person } from '@/lib/session/session';
 import type { SessionView } from '@/lib/session/session-api';
+import { useIsSupport } from '@/lib/support/use-support';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { PasswordSection } from './password-section';
 import { PersonalDataSection } from './personal-data-section';
@@ -47,7 +48,27 @@ function placeOf(
   ].join(' · ');
 }
 
+/** A conta é da pessoa vista: o suporte não a abre. */
+const CLOSED_IN_SUPPORT = new Set<ProfileSectionId>([
+  'dados-pessoais',
+  'senha',
+  'verificacao',
+  'sessoes',
+]);
+
 function Section({ section }: { section: ProfileSection }) {
+  const isSupport = useIsSupport();
+  if (isSupport && CLOSED_IN_SUPPORT.has(section.id)) {
+    return (
+      <SectionCard title={section.label}>
+        <p className="flex items-start gap-2 text-sm leading-normal text-subtle">
+          <Icon name="lock" size={16} strokeWidth={2} className="mt-0.5" />
+          Fechado no suporte. A conta é da pessoa que você está vendo, e isto
+          não abre nem com as alterações liberadas.
+        </p>
+      </SectionCard>
+    );
+  }
   const Ready = READY[section.id];
   if (Ready) return <Ready />;
   return (

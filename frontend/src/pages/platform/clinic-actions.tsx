@@ -1,4 +1,7 @@
 import { useId } from 'react';
+import { Link } from 'react-router';
+import { buttonStyles } from '@/components/ui/button-styles';
+import { supportPath } from '@/lib/platform/paths';
 import { Button } from '@/components/ui/button';
 import type { ClinicDetail } from '@/lib/platform/clinics-api';
 import { seatsText } from '@/lib/plan/plan-prices';
@@ -10,8 +13,9 @@ interface ActionItem {
   text: string;
   button: string;
   variant?: 'primary' | 'secondary' | 'danger';
-  /** Sem ela, a ação ainda não existe. */
+  /** Sem ela e sem o endereço, a ação ainda não existe. */
   action?: ClinicActionId;
+  to?: (clinicId: string) => string;
   disabled?: boolean;
 }
 
@@ -19,6 +23,7 @@ const SUPPORT: ActionItem = {
   title: 'Entrar pelo acesso de suporte',
   text: 'Você escolhe como quem ver. Começa só para leitura, por 15 min. Os donos e a pessoa vista são avisados.',
   button: 'Entrar como um usuário',
+  to: supportPath,
 };
 
 /** Por que o teste não pode ser estendido agora. */
@@ -118,7 +123,7 @@ export function ClinicActions({
       </p>
       <ul className="flex flex-col">
         {items.map((item) => {
-          const { title, text, button, variant, action, disabled } = item;
+          const { title, text, button, variant, action, to, disabled } = item;
           return (
             <li
               key={title}
@@ -128,18 +133,31 @@ export function ClinicActions({
                 <strong className="text-sm font-semibold">{title}</strong>
                 <span className="text-[13px] leading-[1.45] text-subtle">
                   {text}
-                  {!action && ' Em breve.'}
+                  {!action && !to && ' Em breve.'}
                 </span>
               </span>
-              <Button
-                variant={action ? (variant ?? 'secondary') : 'secondary'}
-                size="sm"
-                className="max-md:h-11 max-md:w-full"
-                disabled={!action || disabled}
-                onClick={() => action && onAction(action)}
-              >
-                {button}
-              </Button>
+              {to ? (
+                <Link
+                  to={to(clinic.id)}
+                  className={buttonStyles({
+                    variant: 'secondary',
+                    size: 'sm',
+                    className: 'max-md:h-11 max-md:w-full',
+                  })}
+                >
+                  {button}
+                </Link>
+              ) : (
+                <Button
+                  variant={action ? (variant ?? 'secondary') : 'secondary'}
+                  size="sm"
+                  className="max-md:h-11 max-md:w-full"
+                  disabled={!action || disabled}
+                  onClick={() => action && onAction(action)}
+                >
+                  {button}
+                </Button>
+              )}
             </li>
           );
         })}

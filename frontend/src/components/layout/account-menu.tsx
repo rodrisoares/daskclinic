@@ -10,6 +10,7 @@ import { useSignOut } from '@/hooks/use-sign-out';
 import type { ProfileMenu } from '@/lib/navigation/menu';
 import { useBell } from '@/lib/notifications/use-bell';
 import { useSession } from '@/lib/session/session';
+import { useSupportControls } from '@/lib/support/support-controls';
 import type { Person } from '@/lib/session/session';
 import { cn } from '@/lib/utils';
 import { FloatingPanel } from './floating-panel';
@@ -76,6 +77,7 @@ interface AccountMenuProps {
 export function AccountMenu({ menu, person, mobile }: AccountMenuProps) {
   const { clinic } = useSession();
   const { signOut } = useSignOut();
+  const support = useSupportControls();
   const switchClinic = useClinicSwitch(menu.home);
   const [open, setOpen] = usePanelOpen();
   const unread = useBell().data?.unreadByClinic ?? {};
@@ -177,7 +179,14 @@ export function AccountMenu({ menu, person, mobile }: AccountMenuProps) {
           <li>
             <button
               type="button"
-              onClick={signOut}
+              onClick={() => {
+                if (!support) signOut();
+                else {
+                  // Quem está aqui é o suporte: sair é terminar o acesso.
+                  setOpen(false);
+                  support.askToEnd();
+                }
+              }}
               className={cn(item, 'text-error-text')}
             >
               Sair

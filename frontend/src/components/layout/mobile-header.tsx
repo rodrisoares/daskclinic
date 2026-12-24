@@ -16,7 +16,7 @@ interface MobileHeaderProps {
 export function MobileHeader({ title, menu, person }: MobileHeaderProps) {
   const saveTheme = useAccountTheme();
   return (
-    <header className="sticky top-0 z-20 flex h-14 flex-none items-center gap-2.5 border-b border-surface-border bg-surface px-3.5">
+    <header className="sticky top-(--shell-top) z-20 flex h-14 flex-none items-center gap-2.5 border-b border-surface-border bg-surface px-3.5">
       <BrandMark />
       <h1 className="min-w-0 truncate font-heading text-[19px] font-semibold">
         {title}

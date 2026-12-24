@@ -48,6 +48,8 @@ interface ConfirmIdentityDialogProps {
   /** O nome do campo da senha, e o erro dele vazio. */
   passwordLabel?: string;
   passwordRequired?: string;
+  /** A largura no computador, em pixels. */
+  width?: number;
   /** Pede também o código do aplicativo, ou um de recuperação. */
   withCode?: boolean;
   /** A ação. A recusa da senha ou do código volta para o campo. */
@@ -65,6 +67,7 @@ export function ConfirmIdentityDialog({
   danger = false,
   passwordLabel = 'Senha atual',
   passwordRequired = 'Digite a senha atual para confirmar que é você.',
+  width = 520,
   withCode = false,
   onConfirm,
 }: ConfirmIdentityDialogProps) {
@@ -82,7 +85,7 @@ export function ConfirmIdentityDialog({
       open={open}
       onClose={onClose}
       title={title}
-      width={520}
+      width={width}
       dirty={isDirty}
       busy={isSubmitting}
       footer={
