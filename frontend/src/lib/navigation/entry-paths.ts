@@ -13,6 +13,7 @@ export const ENTRY = {
   invite: '/convite',
   signup: '/cadastro',
   confirmEmail: '/confirmar-email',
+  confirmNewEmail: '/confirmar-novo-email',
   changePassword: '/trocar-senha',
   setupTwoFactor: '/configurar-verificacao',
   chooseClinic: '/escolher-clinica',

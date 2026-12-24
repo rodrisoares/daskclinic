@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { Icon } from '@/components/icon';
+import { Count, FilterPills } from '@/components/ui/filter-pills';
 import { categoryOf } from '@/lib/notifications/notification-categories';
 import type { CategoryKey } from '@/lib/notifications/notification-categories';
 import type { NotificationTab } from '@/lib/notifications/notifications-api';
@@ -20,28 +21,6 @@ const TABS: { key: NotificationTab; label: string }[] = [
   { key: 'read', label: 'Lidos' },
   { key: 'snoozed', label: 'Adiados' },
 ];
-
-interface CountProps {
-  on: boolean;
-  className?: string;
-  children: number;
-}
-
-function Count({ on, className, children }: CountProps) {
-  return (
-    <span
-      className={cn(
-        'inline-flex h-5 min-w-[22px] items-center justify-center rounded-full px-1.5 text-xs font-semibold',
-        on
-          ? 'bg-brand text-brand-foreground'
-          : 'bg-tag-neutral-bg text-tag-neutral-text',
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
-}
 
 interface TabsProps {
   tab: NotificationTab;
@@ -120,9 +99,9 @@ export function NotificationFilters({
   const total =
     counts && Object.values(counts).reduce((sum, count) => sum + count, 0);
   const pills = [
-    { key: '', label: 'Todos os tipos', count: total },
+    { value: '', label: 'Todos os tipos', count: total },
     ...categories.map((key) => ({
-      key,
+      value: key,
       label: categoryOf(key).label,
       count: counts && (counts[key] ?? 0),
     })),
@@ -189,37 +168,13 @@ export function NotificationFilters({
         >
           Tipo
         </span>
-        <div
-          role="group"
-          aria-labelledby={`${id}-type`}
-          className="flex min-w-0 flex-1 flex-wrap gap-2"
-        >
-          {pills.map(({ key, label, count }) => {
-            const on = key === value.category;
-            return (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={on}
-                onClick={() => change({ category: key })}
-                className={cn(
-                  'inline-flex h-[34px] items-center gap-2 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap',
-                  count !== undefined && 'pr-1.5',
-                  on
-                    ? 'border-brand bg-surface-active text-info-text'
-                    : 'border-button-secondary-border bg-button-secondary text-foreground hover:bg-[image:linear-gradient(var(--nav-hover),var(--nav-hover))]',
-                )}
-              >
-                {label}
-                {count !== undefined && (
-                  <Count on={on} className="h-[22px] min-w-6 px-[7px]">
-                    {count}
-                  </Count>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <FilterPills
+          labelledBy={`${id}-type`}
+          options={pills}
+          value={value.category}
+          onChange={(category) => change({ category })}
+          className="flex-1"
+        />
       </div>
     </>
   );

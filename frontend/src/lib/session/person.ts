@@ -138,3 +138,16 @@ export function toPerson(session: SessionView): Person {
         : name,
   };
 }
+
+/**
+ * Quem fez algo, no meio de uma frase: "Ana Lima" ou "a equipe da DaskClinic",
+ * que a API manda com a maiúscula do começo.
+ */
+export const inSentence = (name: string): string =>
+  name.replace(/^A (?=equipe da DaskClinic$)/, 'a ');
+
+/** O mesmo depois de "a": "a Ana Lima" ou "à equipe da DaskClinic". */
+export const toWhom = (name: string): string =>
+  inSentence(name) === name
+    ? `a ${name}`
+    : inSentence(name).replace('a ', 'à ');

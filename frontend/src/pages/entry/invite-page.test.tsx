@@ -42,6 +42,7 @@ beforeEach(() => {
     hasRequestedNew: false,
     isClinicLocked: false,
     hasAccount: false,
+    becomesHolder: false,
     legalVersionIds: ['v1', 'v2'],
   };
   server.use(
@@ -304,5 +305,61 @@ describe('a clínica em somente leitura', () => {
     await click(user, 'checkbox', /Li e aceito/);
     await click(user, 'button', /Criar conta e entrar/);
     expect(await heading(LOCKED)).toBeVisible();
+  });
+});
+
+describe('o convite de quem vai ser titular', () => {
+  beforeEach(() => {
+    invite = {
+      ...invite,
+      inviterName: 'A equipe da DaskClinic',
+      role: 'OWNER',
+      becomesHolder: true,
+      legalVersionIds: ['v1', 'v2', 'v3'],
+    };
+  });
+
+  it('pede também o Contrato e fala do teste', async () => {
+    answer('accept', signedIn);
+    const { user } = renderApp(LINK);
+    await heading('Crie a sua conta');
+    expect(screen.getByText(/O teste grátis de 7 dias/)).toBeVisible();
+    expect(
+      screen.getByRole('link', { name: /^Contrato de tratamento/ }),
+    ).toBeVisible();
+    await click(user, 'button', /Criar conta e entrar/);
+    expect(
+      await screen.findByText(
+        /^Para criar a conta, aceite .* e o Contrato de tratamento de dados\.$/,
+      ),
+    ).toBeVisible();
+    await user.type(screen.getByLabelText('Crie uma senha'), PASSWORD);
+    await click(user, 'checkbox', /Li e aceito/);
+    await click(user, 'button', /Criar conta e entrar/);
+    await waitFor(() =>
+      expect(calls[0]?.body).toMatchObject({
+        acceptedVersionIds: ['v1', 'v2', 'v3'],
+      }),
+    );
+  });
+
+  it('fala com quem já tem conta', async () => {
+    invite = { ...invite, hasAccount: true };
+    renderApp(LINK);
+    await heading('Entre para aceitar o convite');
+    expect(screen.getByText(/O teste grátis de 7 dias/)).toBeVisible();
+  });
+
+  it('pede outro convite à equipe', async () => {
+    invite = { ...invite, isExpired: true };
+    renderApp(LINK);
+    expect(
+      await screen.findByRole('button', {
+        name: 'Pedir um convite novo à equipe da DaskClinic',
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/^Ao pedir, avisamos a equipe da DaskClinic\. O/),
+    ).toBeVisible();
   });
 });

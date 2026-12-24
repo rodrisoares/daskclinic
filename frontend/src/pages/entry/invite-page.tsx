@@ -33,7 +33,7 @@ import { ENTRY } from '@/lib/navigation/entry-paths';
 import { PLATFORM_TIME_ZONE } from '@/lib/notifications/notification-times';
 import { loginDetails, loginFailure } from '@/lib/session/login-refusal';
 import type { LoginFailure } from '@/lib/session/login-refusal';
-import { initialsOf } from '@/lib/session/person';
+import { initialsOf, inSentence, toWhom } from '@/lib/session/person';
 import { useSession } from '@/lib/session/session';
 import { inviteApi } from '@/lib/session/session-api';
 import type {
@@ -72,25 +72,33 @@ const ROLE_INTRO: Record<ClinicRole, string> = {
 const LOGIN_IS_PERSONAL =
   'Os termos proíbem compartilhar o login: cada pessoa da equipe entra com a própria conta.';
 
-/** Os Termos e a Política, aceitos juntos ao entrar. */
-const accepted = (action: string) =>
+/** Os documentos, aceitos juntos ao entrar. O Contrato é só de quem é titular. */
+const accepted = (action: string, becomesHolder: boolean) =>
   z.boolean().refine(Boolean, {
-    message: `Para ${action}, aceite os Termos de uso e a Política de privacidade.`,
+    message: `Para ${action}, aceite os Termos de uso${becomesHolder ? ', a Política de privacidade e o Contrato de tratamento de dados' : ' e a Política de privacidade'}.`,
   });
 
-const createSchema = z.object({
-  name: requiredText('Digite o seu nome.', 120),
-  password: z.string().superRefine((value, context) => {
-    const message = value ? passwordProblem(value) : 'Crie uma senha.';
-    if (message) context.addIssue({ code: 'custom', message });
-  }),
-  accepted: accepted('criar a conta'),
-});
+const CONTRACT_HINT =
+  'O contrato diz como a DaskClinic cuida, em nome da sua clínica, dos dados das pacientes, como pede a LGPD. Você aceita como titular.';
 
-const accountSchema = z.object({
-  password: z.string().min(1, 'Digite a senha da sua conta.'),
-  accepted: accepted('aceitar o convite'),
-});
+const TRIAL_STARTS =
+  'O teste grátis de 7 dias, com todos os recursos, começa quando você aceitar.';
+
+const createSchema = (becomesHolder: boolean) =>
+  z.object({
+    name: requiredText('Digite o seu nome.', 120),
+    password: z.string().superRefine((value, context) => {
+      const message = value ? passwordProblem(value) : 'Crie uma senha.';
+      if (message) context.addIssue({ code: 'custom', message });
+    }),
+    accepted: accepted('criar a conta', becomesHolder),
+  });
+
+const accountSchema = (becomesHolder: boolean) =>
+  z.object({
+    password: z.string().min(1, 'Digite a senha da sua conta.'),
+    accepted: accepted('aceitar o convite', becomesHolder),
+  });
 
 function DeadInvite() {
   return (
@@ -151,12 +159,19 @@ function Heading({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const TERMS_LABEL = (
-  <>
-    Li e aceito os <LegalLink kind="TERMS_OF_USE" /> e a{' '}
-    <LegalLink kind="PRIVACY_POLICY" />.
-  </>
-);
+const termsLabel = (becomesHolder: boolean) =>
+  becomesHolder ? (
+    <>
+      Li e aceito os <LegalLink kind="TERMS_OF_USE" />, a{' '}
+      <LegalLink kind="PRIVACY_POLICY" /> e o{' '}
+      <LegalLink kind="DATA_PROCESSING_AGREEMENT" />.
+    </>
+  ) : (
+    <>
+      Li e aceito os <LegalLink kind="TERMS_OF_USE" /> e a{' '}
+      <LegalLink kind="PRIVACY_POLICY" />.
+    </>
+  );
 
 interface StepProps {
   token: string;
@@ -184,7 +199,14 @@ function LockedInvite() {
 
 function ExpiredInvite({
   token,
-  invite: { clinicName, inviterName, email, expiresAt, hasRequestedNew },
+  invite: {
+    clinicName,
+    inviterName,
+    email,
+    expiresAt,
+    hasRequestedNew,
+    becomesHolder,
+  },
   onStale,
   onDead,
 }: Pick<StepProps, 'token' | 'invite' | 'onStale' | 'onDead'>) {
@@ -224,12 +246,13 @@ function ExpiredInvite({
       ) : (
         <>
           <EntryNote>
-            Ao pedir, avisamos {inviterName} no sino e por e-mail. O reenvio é
-            feito com um clique.
+            Ao pedir, avisamos {inSentence(inviterName)}
+            {becomesHolder ? '.' : ' no sino e por e-mail.'} O reenvio é feito
+            com um clique.
           </EntryNote>
           {failure && <Notice tone="error">{failure}</Notice>}
           <Button size="xl" loading={working} onClick={() => void ask()}>
-            Pedir um convite novo a {inviterName}
+            Pedir um convite novo {toWhom(inviterName)}
           </Button>
         </>
       )}
@@ -239,21 +262,24 @@ function ExpiredInvite({
 
 function CreateAccount({
   token,
-  invite: { name, email, role, legalVersionIds },
+  invite: { name, email, role, legalVersionIds, becomesHolder },
   onStale,
   onDead,
   onAccepted,
   decline,
 }: StepProps) {
   const { opened } = useSession();
-  const form = useZodForm(createSchema, {
+  const form = useZodForm(createSchema(becomesHolder), {
     name,
     password: '',
     accepted: false,
   });
   return (
     <>
-      <Heading title="Crie a sua conta">{ROLE_INTRO[role]}</Heading>
+      <Heading title="Crie a sua conta">
+        {ROLE_INTRO[role]}
+        {becomesHolder && ` ${TRIAL_STARTS}`}
+      </Heading>
       <Form
         form={form}
         className="gap-4"
@@ -316,8 +342,8 @@ function CreateAccount({
         <CheckboxField
           control={form.control}
           name="accepted"
-          label={TERMS_LABEL}
-          hint={`${LOGIN_IS_PERSONAL} O contrato de tratamento de dados é aceito por quem é titular, em nome da clínica.`}
+          label={termsLabel(becomesHolder)}
+          hint={`${LOGIN_IS_PERSONAL} ${becomesHolder ? CONTRACT_HINT : 'O contrato de tratamento de dados é aceito por quem é titular, em nome da clínica.'}`}
         />
         <Button
           type="submit"
@@ -337,7 +363,7 @@ function CreateAccount({
 
 function UseAccount({
   token,
-  invite: { clinicName, email, legalVersionIds },
+  invite: { clinicName, email, legalVersionIds, becomesHolder },
   onStale,
   onDead,
   onAccepted,
@@ -345,7 +371,10 @@ function UseAccount({
   decline,
 }: StepProps & { onTicket: (ticket: string) => void }) {
   const { opened } = useSession();
-  const form = useZodForm(accountSchema, { password: '', accepted: false });
+  const form = useZodForm(accountSchema(becomesHolder), {
+    password: '',
+    accepted: false,
+  });
   const [failure, setFailure] = useState<LoginFailure | null>(null);
   const [lock, setLock] = useState<Lock | null>(null);
   const [captcha, setCaptcha] = useState({
@@ -414,6 +443,7 @@ function UseAccount({
         Você já tem uma conta DaskClinic com{' '}
         <strong className="font-semibold text-foreground">{email}</strong>. Ao
         entrar, a {clinicName} passa a fazer parte dela.
+        {becomesHolder && ` ${TRIAL_STARTS}`}
       </Heading>
       {failure && <LoginFailureNotice failure={failure} email={email} />}
       <Form
@@ -468,8 +498,8 @@ function UseAccount({
         <CheckboxField
           control={form.control}
           name="accepted"
-          label={TERMS_LABEL}
-          hint={`O aceite fica registrado para a ${clinicName}. ${LOGIN_IS_PERSONAL}`}
+          label={termsLabel(becomesHolder)}
+          hint={`O aceite fica registrado para a ${clinicName}. ${LOGIN_IS_PERSONAL}${becomesHolder ? ` ${CONTRACT_HINT}` : ''}`}
         />
         {showCaptcha && (
           <Turnstile

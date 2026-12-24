@@ -162,4 +162,24 @@ describe('não fui eu', () => {
     await user.click(await button());
     await screen.findByRole('heading', { name: 'Crie uma senha nova' });
   });
+
+  it('não promete aviso quando quem pediu foi o suporte', async () => {
+    server.use(
+      http.post(apiUrl('/auth/password/not-me/preview'), () =>
+        HttpResponse.json({
+          ...{ kind: 'email-request', browser: null, os: null, ip: null },
+          createdAt: '2026-12-22T17:05:00.000Z',
+          oldEmail: 'carla@exemplo.com',
+          newEmail: 'outra@exemplo.com',
+          requestedBy: { name: 'A equipe da DaskClinic', clinicName: null },
+        }),
+      ),
+    );
+    renderApp(LINK);
+    expect(
+      await screen.findByText(/^Ao confirmar, a troca é cancelada\. A sua/),
+    ).toBeVisible();
+    expect(screen.getByText('A equipe da DaskClinic')).toBeVisible();
+    expect(screen.queryByText('Clínica')).toBeNull();
+  });
 });

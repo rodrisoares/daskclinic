@@ -46,6 +46,8 @@ export interface SessionView {
     /** `null` até a pessoa escolher: vale a largura da janela. */
     sidebarCollapsed: boolean | null;
     teamView: ListView;
+    /** Só a equipe da plataforma usa. */
+    clinicsView: ListView;
     passwordChangedAt: string | null;
   };
   twoFactorEnabled: boolean;
@@ -75,7 +77,7 @@ export interface LoginInput {
 
 /**
  * O que o link "não fui eu" desfaz: um acesso novo, a troca do e-mail ou o
- * pedido dela, feito por um dono da clínica e ainda sem valer.
+ * pedido dela, feito por um dono da clínica ou pelo suporte e ainda sem valer.
  */
 export interface AccessPreview {
   kind: 'device' | 'email' | 'email-request';
@@ -86,7 +88,11 @@ export interface AccessPreview {
   oldEmail: string | null;
   newEmail: string | null;
   /** Quem pediu a troca, no `email-request`. */
-  requestedBy: { name: string; clinicName: string } | null;
+  requestedBy: {
+    name: string;
+    /** Vazio quando foi a equipe da DaskClinic, no suporte. */
+    clinicName: string | null;
+  } | null;
 }
 
 /** A chave nova do aplicativo, ainda sem valer. */
@@ -164,7 +170,9 @@ export interface InvitePreview {
   isClinicLocked: boolean;
   /** Já há uma conta com este e-mail. */
   hasAccount: boolean;
-  /** As versões em vigor dos Termos e da Política. */
+  /** A equipe da DaskClinic criou a clínica, e quem aceita é titular dela. */
+  becomesHolder: boolean;
+  /** As versões em vigor dos Termos e da Política, e do Contrato para titulares. */
   legalVersionIds: string[];
 }
 
@@ -220,6 +228,11 @@ export const authApi = {
    */
   confirmNotMe: (token: string) =>
     api.post<{ resetToken: string | null }>('/auth/password/not-me', { token }),
+  /** O e-mail novo que o suporte pôs na conta, antes de confirmar. */
+  previewEmailConfirm: (token: string) =>
+    api.post<{ newEmail: string }>('/auth/email-confirm/preview', { token }),
+  confirmNewEmail: (token: string) =>
+    api.post('/auth/email-confirm', { token }),
   changePassword: (
     currentPassword: string,
     newPassword: string,

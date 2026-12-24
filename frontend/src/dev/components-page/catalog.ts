@@ -42,7 +42,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     id: 'escolhas',
     title: 'Escolhas e chave',
-    light: ['vf-r8b-adm-usuarios'],
+    light: ['vf-r8b-adm-usuarios', 'vf-r9b-clinicas'],
     dark: ['vf-r11b-usuarios'],
     Component: ChoicesSection,
   },

@@ -4,12 +4,14 @@ import { useCurrentPage } from '@/lib/navigation/use-current-page';
 
 /**
  * O lugar de cada tela que ainda não existe. Um endereço fora do menu da pessoa
- * mostra "Página não encontrada".
+ * mostra "Página não encontrada", e também o de dentro de uma tela que existe,
+ * com o `missing`.
  */
-export function PlaceholderPage() {
+export function PlaceholderPage({ missing = false }: { missing?: boolean }) {
   // No celular, o título já está no topo.
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
-  const { menu, current } = useCurrentPage();
+  const { menu, current: page } = useCurrentPage();
+  const current = missing ? undefined : page;
 
   return (
     <>

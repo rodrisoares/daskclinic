@@ -43,6 +43,7 @@ interface ConfirmIdentityDialogProps {
   title: string;
   description: ReactNode;
   confirmLabel: string;
+  cancelLabel?: string;
   danger?: boolean;
   /** O nome do campo da senha, e o erro dele vazio. */
   passwordLabel?: string;
@@ -60,6 +61,7 @@ export function ConfirmIdentityDialog({
   title,
   description,
   confirmLabel,
+  cancelLabel,
   danger = false,
   passwordLabel = 'Senha atual',
   passwordRequired = 'Digite a senha atual para confirmar que é você.',
@@ -85,7 +87,7 @@ export function ConfirmIdentityDialog({
       busy={isSubmitting}
       footer={
         <>
-          <ModalCancel busy={isSubmitting} />
+          <ModalCancel busy={isSubmitting}>{cancelLabel}</ModalCancel>
           <Button
             type="submit"
             form={id}

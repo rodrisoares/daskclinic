@@ -23,6 +23,9 @@ export function SectionCard({
   icon,
   iconTone = 'brand',
   title,
+  subtitle,
+  action,
+  actionBelow,
   soon,
   className,
   children,
@@ -30,6 +33,12 @@ export function SectionCard({
   icon?: IconName;
   iconTone?: keyof typeof ICON_TONES;
   title: string;
+  /** Uma linha menor embaixo do título. */
+  subtitle?: ReactNode;
+  /** Um botão ou um link na linha do título. */
+  action?: ReactNode;
+  /** No celular, a ação larga desce para baixo do título. */
+  actionBelow?: boolean;
   /** A parte ainda não existe. */
   soon?: boolean;
   className?: string;
@@ -44,7 +53,12 @@ export function SectionCard({
         className,
       )}
     >
-      <div className="flex items-center gap-3">
+      <div
+        className={cn(
+          'flex items-center gap-3',
+          actionBelow && 'max-md:flex-wrap',
+        )}
+      >
         {icon && (
           <span
             className={cn(
@@ -55,15 +69,25 @@ export function SectionCard({
             <Icon name={icon} strokeWidth={2} />
           </span>
         )}
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
-          <h2
-            id={id}
-            className="font-heading text-[17px] leading-[1.3] font-semibold"
-          >
-            {title}
-          </h2>
-          {soon && <SoonTag />}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <h2
+              id={id}
+              className="font-heading text-[17px] leading-[1.3] font-semibold"
+            >
+              {title}
+            </h2>
+            {soon && <SoonTag />}
+          </div>
+          {subtitle && (
+            <p className="text-[13px] leading-[1.45] text-subtle">{subtitle}</p>
+          )}
         </div>
+        {actionBelow && action ? (
+          <div className="max-md:w-full">{action}</div>
+        ) : (
+          action
+        )}
       </div>
       {children}
     </section>

@@ -35,6 +35,7 @@ function session(
       theme: 'LIGHT',
       sidebarCollapsed: null,
       teamView: 'CARDS',
+      clinicsView: 'CARDS',
       passwordChangedAt: null,
       ...user,
     },

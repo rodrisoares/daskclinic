@@ -15,6 +15,7 @@ import { ChooseClinicPage } from '@/pages/entry/choose-clinic-page';
 import { CodePage } from '@/pages/entry/code-page';
 import { ClinicBlockedPage } from '@/pages/entry/clinic-blocked-page';
 import { ConfirmEmailPage } from '@/pages/entry/confirm-email-page';
+import { ConfirmNewEmailPage } from '@/pages/entry/confirm-new-email-page';
 import { ForgotPasswordPage } from '@/pages/entry/forgot-password-page';
 import { HomeRedirect } from '@/pages/entry/home-redirect';
 import { InvitePage } from '@/pages/entry/invite-page';
@@ -28,6 +29,11 @@ import { LegalDocumentPage } from '@/pages/legal/legal-document-page';
 import { NotificationsPage } from '@/pages/notifications/notifications-page';
 import { ProfilePage } from '@/pages/profile/profile-page';
 import { OwnershipPage } from '@/pages/ownership/ownership-page';
+import { ClinicPage } from '@/pages/platform/clinic-page';
+import { ClinicsPage } from '@/pages/platform/clinics-page';
+import { DocumentsPage } from '@/pages/platform/documents-page';
+import { NewClinicPage } from '@/pages/platform/new-clinic-page';
+import { PricesPage } from '@/pages/platform/prices-page';
 import { PlanPage } from '@/pages/plan/plan-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { SiteRoute } from '@/pages/site/site-route';
@@ -71,6 +77,7 @@ const routes: RouteObject[] = [
   // Quem esqueceu a senha não espera a API dizer se há alguém no sistema.
   { path: ENTRY.forgotPassword, element: <ForgotPasswordPage /> },
   { path: ENTRY.resetPassword, element: <ResetPasswordPage /> },
+  { path: ENTRY.confirmNewEmail, element: <ConfirmNewEmailPage /> },
   { path: ENTRY.notMe, element: <NotMePage /> },
   { path: ENTRY.invite, element: <InvitePage /> },
   {
@@ -94,6 +101,11 @@ const routes: RouteObject[] = [
         { path: 'administracao/titularidade', element: <OwnershipPage /> },
       ]),
       internalRoutes(PLATFORM_ROOT, true, [
+        { path: 'clinicas', element: <ClinicsPage /> },
+        { path: 'clinicas/nova', element: <NewClinicPage /> },
+        { path: 'clinicas/:clinicId', element: <ClinicPage /> },
+        { path: 'planos', element: <PricesPage /> },
+        { path: 'documentos', element: <DocumentsPage /> },
         { path: 'meus-avisos', element: <NotificationsPage /> },
         { path: PROFILE_ROUTE, element: <ProfilePage /> },
       ]),

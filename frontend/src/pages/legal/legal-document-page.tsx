@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { EntryPage } from '@/components/entry/entry-page';
+import { LegalText } from '@/components/legal/legal-text';
 import { Notice } from '@/components/ui/notice';
 import { ErrorState } from '@/components/ui/screen-state';
 import { TextSkeleton } from '@/components/ui/skeleton';
@@ -40,23 +41,7 @@ export function LegalDocumentPage({ kind }: { kind: LegalKind }) {
               Texto provisório, até a revisão jurídica.
             </Notice>
           )}
-          {parseSections(data.body).map(({ title, paragraphs }, index) => (
-            <section key={index} className="flex flex-col gap-2">
-              {title && (
-                <h2 className="text-[17px] leading-[1.35] font-semibold">
-                  {title}
-                </h2>
-              )}
-              {paragraphs.map((text, line) => (
-                <p
-                  key={line}
-                  className="text-[15px] leading-[1.65] wrap-anywhere text-label"
-                >
-                  {text}
-                </p>
-              ))}
-            </section>
-          ))}
+          <LegalText sections={parseSections(data.body)} />
         </>
       ) : error ? (
         <ErrorState

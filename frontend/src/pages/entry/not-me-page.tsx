@@ -78,7 +78,10 @@ const TEXTS: Record<
   'email-request': {
     title: 'Não reconhece esta troca de e-mail?',
     text: ({ requestedBy }) =>
-      `Ao confirmar, a troca é cancelada, e ${requestedBy?.name ?? 'quem pediu'} recebe um aviso. A sua senha e as suas sessões continuam como estão.`,
+      requestedBy && !requestedBy.clinicName
+        ? // Pedido do suporte da DaskClinic, e não de uma clínica.
+          'Ao confirmar, a troca é cancelada. A sua senha e as suas sessões continuam como estão.'
+        : `Ao confirmar, a troca é cancelada, e ${requestedBy?.name ?? 'quem pediu'} recebe um aviso. A sua senha e as suas sessões continuam como estão.`,
     confirm: 'Não fui eu, cancelar a troca',
   },
 };
