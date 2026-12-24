@@ -23,6 +23,7 @@ import { AddPersonDialog } from './add-person-dialog';
 import { EditPersonDialog } from './edit-person-dialog';
 import {
   AttendanceDialog,
+  CancelInviteDialog,
   DeactivateDialog,
   DisableTwoFactorDialog,
   NewInviteDialog,
@@ -126,7 +127,7 @@ function Team({ team, viewer }: { team: TeamView; viewer: TeamViewer }) {
   };
 
   const act = (id: PersonActionId, person: TeamPerson) => {
-    const { name, email, takesSeat } = person;
+    const { name, email } = person;
     if (id === 'resend') {
       void runNow(
         id,
@@ -134,14 +135,6 @@ function Team({ team, viewer }: { team: TeamView; viewer: TeamViewer }) {
         () => teamApi.resendInvite(person.id),
         () =>
           `Convite reenviado para ${email}. O link novo vale 7 dias; o anterior para de funcionar.`,
-      );
-    } else if (id === 'cancel-invite') {
-      void runNow(
-        id,
-        person,
-        () => teamApi.cancelInvite(person.id),
-        () =>
-          `Convite de ${name} cancelado. O link para de funcionar.${takesSeat ? ' A vaga fica livre; a fatura não muda.' : ''}`,
       );
     } else if (id === 'discard-invite') {
       void runNow(
@@ -280,6 +273,7 @@ function Team({ team, viewer }: { team: TeamView; viewer: TeamViewer }) {
           }
           kind={dialog.kind}
           timeZone={timeZone}
+          onCanceled={() => listRef.current?.focus({ preventScroll: true })}
           {...shared}
         />
       )}
@@ -291,16 +285,21 @@ function PersonDialog({
   kind,
   timeZone,
   required,
+  onCanceled,
   ...props
 }: Parameters<typeof RoleDialog>[0] & {
   kind: DialogKind;
   timeZone: string;
   required: boolean;
+  onCanceled: () => void;
 }) {
   if (kind === 'edit')
     return <EditPersonDialog {...props} timeZone={timeZone} />;
   if (kind === 'role') return <RoleDialog {...props} />;
   if (kind === 'deactivate') return <DeactivateDialog {...props} />;
+  if (kind === 'cancel-invite') {
+    return <CancelInviteDialog {...props} onCanceled={onCanceled} />;
+  }
   if (kind === 'reactivate') return <ReactivateDialog {...props} />;
   if (kind === 'two-factor') {
     return <DisableTwoFactorDialog {...props} required={required} />;

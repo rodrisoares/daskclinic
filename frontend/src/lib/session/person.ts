@@ -86,6 +86,10 @@ export const ofClinic = (name: string): string =>
 export const byClinic = (name: string): string =>
   /^cl[ií]nica\b/i.test(name) ? `pela ${name}` : `por ${name}`;
 
+/** O artigo antes do nome: "a Clínica Modelo", mas "Instituto Aurora". */
+export const clinicArticle = (name: string): string =>
+  /^cl[ií]nica\b/i.test(name) ? 'a ' : '';
+
 /** Começo de frase: "A Clínica Modelo", mas "Instituto Aurora". */
 export const theClinic = (name: string): string =>
   /^cl[ií]nica\b/i.test(name) ? `A ${name}` : name;

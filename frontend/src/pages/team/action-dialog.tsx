@@ -16,6 +16,8 @@ interface ActionDialogProps {
   /** Embaixo da lista, como o bloco das vagas. */
   after?: ReactNode;
   confirmLabel: string;
+  /** Quando "Cancelar" confundiria com a própria ação. */
+  cancelLabel?: string;
   danger?: boolean;
   disabled?: boolean;
   /** A janela fecha quando ela termina. A recusa aparece dentro. */
@@ -31,6 +33,7 @@ export function ActionDialog({
   effects,
   after,
   confirmLabel,
+  cancelLabel,
   danger,
   disabled,
   onConfirm,
@@ -61,7 +64,7 @@ export function ActionDialog({
       busy={working}
       footer={
         <>
-          <ModalCancel busy={working} />
+          <ModalCancel busy={working}>{cancelLabel}</ModalCancel>
           <Button
             variant={danger ? 'danger' : 'primary'}
             disabled={disabled}

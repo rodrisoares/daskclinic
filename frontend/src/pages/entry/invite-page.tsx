@@ -33,7 +33,13 @@ import { ENTRY } from '@/lib/navigation/entry-paths';
 import { PLATFORM_TIME_ZONE } from '@/lib/notifications/notification-times';
 import { loginDetails, loginFailure } from '@/lib/session/login-refusal';
 import type { LoginFailure } from '@/lib/session/login-refusal';
-import { initialsOf, inSentence, toWhom } from '@/lib/session/person';
+import {
+  clinicArticle,
+  initialsOf,
+  inSentence,
+  ofClinic,
+  toWhom,
+} from '@/lib/session/person';
 import { useSession } from '@/lib/session/session';
 import { inviteApi } from '@/lib/session/session-api';
 import type {
@@ -131,7 +137,8 @@ function InviteBox({ invite }: { invite: InvitePreview }) {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-[15px] leading-[1.4] wrap-anywhere">
           <strong className="font-semibold">{inviterName}</strong> convidou você
-          para a <strong className="font-semibold">{clinicName}</strong>
+          para {clinicArticle(clinicName)}
+          <strong className="font-semibold">{clinicName}</strong>
         </p>
         <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-subtle">
           <StatusTag tone="info">{ROLE_NAMES[role]}</StatusTag>
@@ -230,7 +237,7 @@ function ExpiredInvite({
   return (
     <>
       <EntryHeading icon="clock" tone="warning" title="Este convite venceu">
-        O convite da {clinicName} valia até{' '}
+        O convite {ofClinic(clinicName)} valia até{' '}
         {dateText(expiresAt, PLATFORM_TIME_ZONE)}. Os convites valem 7 dias, por
         segurança.
       </EntryHeading>
@@ -442,7 +449,8 @@ function UseAccount({
       <Heading title="Entre para aceitar o convite">
         Você já tem uma conta DaskClinic com{' '}
         <strong className="font-semibold text-foreground">{email}</strong>. Ao
-        entrar, a {clinicName} passa a fazer parte dela.
+        entrar, {clinicArticle(clinicName)}
+        {clinicName} passa a fazer parte dela.
         {becomesHolder && ` ${TRIAL_STARTS}`}
       </Heading>
       {failure && <LoginFailureNotice failure={failure} email={email} />}
@@ -499,7 +507,7 @@ function UseAccount({
           control={form.control}
           name="accepted"
           label={termsLabel(becomesHolder)}
-          hint={`O aceite fica registrado para a ${clinicName}. ${LOGIN_IS_PERSONAL}${becomesHolder ? ` ${CONTRACT_HINT}` : ''}`}
+          hint={`O aceite fica registrado para ${clinicArticle(clinicName)}${clinicName}. ${LOGIN_IS_PERSONAL}${becomesHolder ? ` ${CONTRACT_HINT}` : ''}`}
         />
         {showCaptcha && (
           <Turnstile

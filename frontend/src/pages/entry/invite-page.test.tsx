@@ -58,6 +58,15 @@ const click = (
 ) => screen.findByRole(role, { name }).then((item) => user.click(item));
 
 describe('quem ainda não tem conta', () => {
+  it('não supõe o gênero do nome da clínica', async () => {
+    invite = { ...invite, clinicName: 'Espaço Vitta' };
+    renderApp(LINK);
+    await heading('Crie a sua conta');
+    expect(screen.getByText(/convidou você/)).toHaveTextContent(
+      'Ana Lima convidou você para Espaço Vitta',
+    );
+  });
+
   it('cria a conta com os dados do convite e entra', async () => {
     answer('accept', signedIn);
     const { user, path } = renderApp(LINK);

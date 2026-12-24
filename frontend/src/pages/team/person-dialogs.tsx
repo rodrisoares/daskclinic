@@ -187,6 +187,46 @@ export function ReactivateDialog({
   );
 }
 
+export function CancelInviteDialog({
+  open,
+  onClose,
+  person,
+  onCanceled,
+}: PersonDialogProps & {
+  /** O cartão do convite sumiu: o foco precisa de outro lugar. */
+  onCanceled: () => void;
+}) {
+  const run = useTeamAction();
+  const notify = useNotify();
+  const freed = person.takesSeat
+    ? ' A vaga fica livre; a fatura não muda.'
+    : '';
+  return (
+    <ActionDialog
+      open={open}
+      onClose={onClose}
+      title={`Cancelar o convite de ${person.name}?`}
+      effects={[
+        'O link enviado para de funcionar.',
+        ...(person.takesSeat
+          ? ['A vaga fica livre na hora. A fatura não muda.']
+          : []),
+      ]}
+      confirmLabel="Cancelar o convite"
+      cancelLabel="Manter o convite"
+      danger
+      onConfirm={async () => {
+        await run(() => teamApi.cancelInvite(person.id));
+        onClose();
+        onCanceled();
+        notify.success(
+          `Convite de ${person.name} cancelado. O link para de funcionar.${freed}`,
+        );
+      }}
+    />
+  );
+}
+
 /** Um convite vencido já soltou a vaga: sem outra livre, a janela explica. */
 export function NewInviteDialog({
   open,

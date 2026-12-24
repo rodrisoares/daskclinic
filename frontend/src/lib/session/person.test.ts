@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SESSIONS } from '@/test/sessions';
-import { inClinic, initialsOf, toPerson } from './person';
+import { clinicArticle, inClinic, initialsOf, toPerson } from './person';
 
 describe('toPerson', () => {
   it('conta o papel sem supor o gênero', () => {
@@ -52,4 +52,6 @@ it('emoji e símbolos ficam fora das iniciais', () => {
 it('o artigo só entra em nome que começa com "Clínica"', () => {
   expect(inClinic('Clínica Modelo')).toBe('na Clínica Modelo');
   expect(inClinic('Instituto Aurora')).toBe('em Instituto Aurora');
+  expect(clinicArticle('Clínica Modelo')).toBe('a ');
+  expect(clinicArticle('Instituto Aurora')).toBe('');
 });

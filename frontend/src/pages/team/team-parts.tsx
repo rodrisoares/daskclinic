@@ -122,7 +122,9 @@ export function TeamSummary({
     {
       label: 'Na equipe',
       value: people && String(active),
-      detail: people && 'contas ativas, com login individual',
+      detail:
+        people &&
+        `${active === 1 ? 'conta ativa' : 'contas ativas'}, com login individual`,
     },
     {
       label: 'Convites',

@@ -173,8 +173,26 @@ describe('a lista', () => {
   });
 });
 
+describe('os números de cima', () => {
+  it('dizem "conta ativa" quando só há uma pessoa', async () => {
+    server.use(
+      http.get(apiUrl('/team'), () =>
+        HttpResponse.json({
+          ...full(),
+          members: full().members.filter(({ isMe }) => isMe),
+          invites: [],
+        }),
+      ),
+    );
+    open();
+    expect(
+      await screen.findByText('conta ativa, com login individual'),
+    ).toBeInTheDocument();
+  });
+});
+
 describe('os convites', () => {
-  it('reenvia, cancela e descarta com um clique', async () => {
+  it('reenvia com um clique e pergunta antes de cancelar', async () => {
     answer('post', '/team/invites/castro/resend', () => team);
     answer('delete', '/team/invites/castro', () => ({
       ...team,
@@ -188,6 +206,18 @@ describe('os convites', () => {
       }),
     ).toBeInTheDocument();
     await press(user, 'Marina Castro', 'Cancelar convite');
+    const asked = () =>
+      screen.findByRole('dialog', {
+        name: 'Cancelar o convite de Marina Castro?',
+      });
+    expect(await asked()).toHaveTextContent('A vaga fica livre na hora.');
+    await user.click(screen.getByRole('button', { name: 'Manter o convite' }));
+    expect(await card('Marina Castro')).toBeInTheDocument();
+    expect(calls.map(({ method }) => method)).toEqual(['post']);
+    await press(user, 'Marina Castro', 'Cancelar convite');
+    await user.click(
+      within(await asked()).getByRole('button', { name: 'Cancelar o convite' }),
+    );
     await waitFor(() =>
       expect(
         screen.queryByRole('article', { name: 'Marina Castro' }),
