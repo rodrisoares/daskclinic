@@ -543,8 +543,13 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
 ### 4.3 Configurações da clínica (CFG)
 
 - **RF-CFG-01 [E]** Dados da clínica: nome, nome no link (`daskclinic.com.br/nome-da-clinica`), logo, cor, CNPJ ou CPF, endereço, telefone/WhatsApp e fuso horário. A cor da clínica vale para o link público, a página pública do orçamento e os PDFs (recibo, orçamento, declaração de comparecimento, orientações e vale-presente). Dentro do sistema, as cores continuam as da DaskClinic.
-- **RF-CFG-02 [E]** Horário de funcionamento por dia da semana.
+  - **Preenchimento** (decidido em 25/12/2026): só o nome, o fuso e o nome no link são obrigatórios. O resto pode ficar vazio, mas o que for preenchido precisa ser válido.
+  - **CEP** (decidido em 25/12/2026): a rua, o bairro e a cidade vêm do ViaCEP, consultado pela nossa API. Sem resposta, a pessoa preenche à mão.
+  - **Logo** (decidido em 25/12/2026): PNG ou JPG de até 2 MB, inteiro e sem corte. Vale na hora, sem passar pela barra de salvar. Os dados escondidos no arquivo, como o aparelho e o local, são apagados.
+  - **"Para revisar agora"** (decidido em 25/12/2026): uma linha para o logo, o documento, o contato e o endereço vazios, com um botão que leva ao campo. O cartão some quando tudo está preenchido. As outras áreas acrescentam os seus itens quando existirem.
+- **RF-CFG-02 [E]** Horário de funcionamento por dia da semana, com um ou dois períodos. A clínica nova abre de segunda a sexta, das 08:00 às 18:00 (decidido em 25/12/2026). Dois períodos podem ser colados, mas não se cruzar.
 - **RF-CFG-03 [E]** Feriados: os nacionais já vêm cadastrados e a clínica decide se fecha. Também é possível bloquear um período para a clínica toda, como um recesso. Os feriados estaduais e municipais a clínica cadastra à mão.
+  - Os nacionais não incluem o Carnaval nem o Corpus Christi, e todos começam em "Fecha" (decidido em 25/12/2026).
 - **RF-CFG-04 [E]** Formas de pagamento aceitas: dinheiro, PIX, débito, crédito à vista, crédito parcelado e outras. Cada uma pode ser ativada ou desativada.
 - **RF-CFG-05 [E]** Limite de desconto da recepção, em %.
 - **RF-CFG-06 [E]** Regras da avaliação: se é cobrada e, se for, se o valor é descontado do procedimento.
@@ -568,9 +573,17 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
 
 **Regras**
 - **RN-CFG-01:** o nome no link é único na plataforma. Se mudar, o endereço antigo deixa de funcionar, e o sistema avisa antes de salvar. Os links de agendamento e de orçamento já enviados não dependem do nome no link e continuam funcionando.
+  - O nome antigo fica reservado por 90 dias, e só a própria clínica pode voltar a ele (decidido em 25/12/2026).
+  - São até 3 trocas em 90 dias, contando a volta a um nome antigo. Depois, a tela diz a data em que a próxima fica livre (decidido em 25/12/2026).
 - **RN-CFG-02:** só o dono altera o horário de funcionamento e os feriados. As exceções do dia a dia são feitas com bloqueios na agenda (RF-AGE-06), que a recepção também pode criar.
 - **RN-CFG-03:** antes de salvar uma mudança no horário de funcionamento, um feriado ou um recesso, o sistema mostra o que fica de fora. Os agendamentos já marcados continuam marcados e ficam destacados para remarcar. As partes das grades dos profissionais que ficarem fora do novo horário deixam de valer.
-- **RN-CFG-04:** toda mudança de configuração vai para a auditoria, com o antes e o depois. A mudança não altera o que já foi calculado: uma regra de comissão nova vale para os atendimentos finalizados a partir dela, e as fichas já preenchidas mantêm a versão do modelo em que foram feitas.
+- **RN-CFG-05** (decidido em 25/12/2026): feriados e recessos.
+  - Só entram datas de hoje em diante. O que já terminou sai da lista e fica guardado.
+  - Um dia só tem um feriado, contando os nacionais, e dois recessos não se cruzam. O repetido é recusado com aviso. Um recesso pode passar por um feriado.
+  - Remover um recesso em andamento o termina ontem: a clínica volta a abrir hoje, e os dias que passaram continuam registrados.
+  - Com um feriado ou um recesso preenchido e não adicionado, a tela avisa e não abre a janela de salvar.
+- **RN-CFG-04:** toda mudança de configuração vai para a auditoria, com o antes e o depois. A mudança não altera o que já foi calculado: uma regra de comissão nova vale para os atendimentos finalizados a partir dela, e as fichas já preenchidas mantêm a versão do modelo em que foram feitas. O CPF é gravado na auditoria pela metade, como `***.982.247-**` (decidido em 25/12/2026); o CNPJ, inteiro.
+- **RN-CFG-06** (decidido em 25/12/2026): a foto da conta, no Meu perfil, é cortada em quadrado e não conta no espaço de nenhuma clínica. A do perfil profissional conta no espaço da clínica.
 
 ### 4.4 Profissionais (PRO)
 

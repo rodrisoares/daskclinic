@@ -4,7 +4,7 @@
 
 ## 1. Visão geral
 
-O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, os componentes comuns (tabela, campos, janelas, avisos e estados), as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. A raiz (`/`) é o site de vendas. As telas de entrada estão prontas e falam com a API: login, código do 2FA, senha esquecida, redefinida e temporária, 2FA obrigatório da equipe e escolha da clínica. Por dentro, estão prontos o Início, os avisos, o Meu perfil, Usuários, Meu plano, a titularidade e, na plataforma, clínicas, preços, documentos e o acesso de suporte. As outras telas mostram "Esta tela está em construção.".
+O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, os componentes comuns (tabela, campos, janelas, avisos e estados), as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. A raiz (`/`) é o site de vendas. As telas de entrada estão prontas e falam com a API: login, código do 2FA, senha esquecida, redefinida e temporária, 2FA obrigatório da equipe e escolha da clínica. Por dentro, estão prontos o Início, os avisos, o Meu perfil, Usuários, Meu plano, a titularidade, as Configurações (Dados da clínica, Horários e feriados, Parâmetros e avisos) e, na plataforma, clínicas, preços, documentos e o acesso de suporte. As outras telas mostram "Esta tela está em construção.".
 
 ## 2. Tecnologias
 
@@ -51,17 +51,20 @@ frontend/
 │   │   ├── form/            # o formulário e os campos
 │   │   ├── entry/           # a moldura e as peças das telas de entrada, com o captcha
 │   │   ├── notifications/   # as peças do sino e da central de avisos
+│   │   ├── settings/        # a base das telas de Configurações e a barra de salvar
 │   │   ├── subscription/    # o quadro da assinatura, a faixa e os botões com cadeado
 │   │   ├── two-factor/      # as etapas e os códigos de recuperação do 2FA
 │   │   └── data-table/      # a tabela, os cartões e a ordenação
-│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil), team/ (Usuários), ownership/ (a titularidade), plan/ (Meu plano), home/ (o Início), platform/ (clínicas, preços e documentos) e a tela em construção
+│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil), team/ (Usuários), ownership/ (a titularidade), plan/ (Meu plano), home/ (o Início), settings/ (as Configurações), platform/ (clínicas, preços e documentos) e a tela em construção
 │   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
 │   │   ├── account/         # a conta: pedidos, tema, menu recolhido e textos dos aparelhos
 │   │   ├── api/             # o cliente da API, os erros dela e o cache
+│   │   ├── clinic-settings/ # as Configurações: pedidos, cor, nome no link, horários e o que muda
 │   │   ├── errors/          # o envio dos erros do front à API
 │   │   ├── format/          # dinheiro, data, máscaras, CPF e CNPJ
 │   │   ├── forms/           # as regras dos campos, o useZodForm() e o setFormApiError()
+│   │   ├── images/          # confere e reduz as imagens antes do envio, e o endereço das fotos
 │   │   ├── legal/           # os documentos: nomes, endereços, datas e pedidos
 │   │   ├── navigation/      # o menu de cada perfil e as seções do Meu perfil
 │   │   ├── notifications/   # os avisos: pedidos, datas, tipos, ações e tempo real
@@ -177,6 +180,11 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 | cartão com título, como os do Início e os de Meu plano | `SectionCard`. Com `soon`, ganha "Em breve"; o texto é o `SoonText` |
 | escolha entre poucas opções lado a lado | `Segmented` |
 | liga e desliga fora de um formulário | `Switch`. No formulário, `SwitchField` |
+| campo com um texto colado, como "dias" ou "R$" | `AffixField`, ou `AffixBox` fora de um formulário |
+| lista de escolha fora de um formulário | `SelectBox` |
+| escolher uma imagem do aparelho | `ImagePicker`, com `prepareLogo()` ou `preparePhoto()` |
+| foto de uma pessoa | `UserAvatar`, com `photo={photoUrl(...)}`. Sem foto, ou se ela não abrir, ficam as iniciais |
+| salvar uma tela de Configurações | `SaveChanges` |
 | situação | `StatusTag`, ou `AppointmentTag` na agenda |
 | carregando, vazio e erro | `Skeleton`, `FormSkeleton`, `TextSkeleton`, `EmptyState` e `ErrorState` |
 
@@ -197,6 +205,7 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 
 - **Endereço:** `/app/meu-perfil/<seção>` e `/plataforma/meu-perfil/<seção>`. Sem seção, o computador vai a Dados pessoais, e o celular mostra a lista. Uma seção que não existe, ou que não é do papel, mostra "Página não encontrada" (`useCurrentPage()`).
 - **Seções de cada papel:** `lib/navigation/profile-sections.ts`. As que têm `soon` mostram "Em breve". Para abrir uma: tirar o `soon` e pôr o componente no `READY` de `pages/profile/profile-page.tsx`.
+- **Foto da conta:** o `AccountPhoto` corta em quadrado pelo centro, reduz para até 512 px em JPG e envia. Ela vale na hora, e a sessão nova troca a foto em todas as telas.
 - **Pedidos da conta:** `lib/account/account-api.ts`.
 - **Preferência nova:** `useSavePreference(nome, aoTerminar)`. Os cliques seguidos vão em ordem, um de cada vez, e a sessão só muda quando a API confirma.
 - **Troca do e-mail:** o `useEmailChange()` guarda a troca que aguarda. A janela abre no passo 2 quando já há uma.
@@ -230,6 +239,20 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 - **"Sua agenda hoje":** só para o dono que também atende (`alsoAttends`).
 - **Saudação, data e mês das metas:** `lib/home/greeting.ts`, no fuso da clínica. Mudam sozinhos com a tela aberta, pelo `useNow()`.
 - **Quadro da assinatura:** só é buscado quando a clínica não está em dia. Os cartões esperam por ele, para a tela não pular.
+
+### Configurações
+
+- **Endereços:** `/app/configuracoes/clinica`, `/horarios` e `/parametros` (`SETTINGS_PATHS`), só para donos. Tela nova: `OwnersOnly` e `SettingsPage`, que trazem o caminho, o título, o carregando e o erro.
+- **Dados:** `useClinicProfile()`, `useClinicHours()` e `useClinicParameters()`. Cada um devolve a busca e o `save()`, que põe na tela a resposta da API.
+- **Salvar:** o `SaveChanges` cuida da barra, da janela com o antes e o depois e da pergunta de quem sai sem salvar. A tela passa as linhas (`changes`), os efeitos, o que bloqueia e a frase que precisa ser marcada, se houver.
+- **O que muda:** `profileDraft()` e `hoursChanges()` comparam a tela com o salvo e devolvem as linhas e o envio, só com o que mudou. Campo novo entra ali.
+- **Horários:** o rascunho guarda só as mudanças, e não uma cópia da tela. Assim, o que outra aba salva aparece no que a pessoa não mexeu.
+- **Feriado e recesso:** o `holidayProblem()` e o `recessProblem()` recusam a data repetida, como a API. O que foi preenchido sem "Adicionar" segura a janela de salvar, pelo `hasLeftover()` de cada cartão.
+- **Logo:** vale na hora, fora da barra. O `brandColorInfo()` escolhe o texto branco ou escuro sobre a cor e um tom mais escuro para o fundo branco.
+- **Nome no link:** o `useSlugCheck()` confere ao parar de digitar. Se a conferência falhar, quem decide é a gravação.
+- **CEP:** o `useAddressLookup()` preenche o endereço sem trocar o que a pessoa mudou durante a busca.
+- **Imagem que pede login:** o `useImage()`. Se ela falhar com a sessão vencida, ele renova a sessão e tenta de novo.
+- **Em breve:** os parâmetros das áreas que ainda não existem aparecem desligados, com o valor padrão.
 
 ### Assinatura e somente leitura
 
@@ -296,7 +319,7 @@ Em `/dev/componentes`, pelo endereço: todas as peças comuns, em todos os estad
   - O 429 diz quanto esperar ("Tente de novo em 42 segundos.").
   - Uma resposta que não veio da API (um proxy) tem código `UNKNOWN` e texto próprio.
   - Um pedido cancelado não vira `ApiError`.
-- **Envio acima de 1 MB:** recusado antes de sair, com a mensagem do 413. A API fecharia a conexão no meio, e o Chrome mostraria só a queda. O `FormData` fica de fora: cada rota de arquivo tem o seu limite.
+- **Envio acima de 1 MB:** recusado antes de sair, com a mensagem do 413. A API fecharia a conexão no meio, e o Chrome mostraria só a queda. Uma imagem vai com `api.sendImage()`, só com os bytes, até 2 MB e com 60 s de espera.
 - **Buscar numa tela:**
 
 ```tsx

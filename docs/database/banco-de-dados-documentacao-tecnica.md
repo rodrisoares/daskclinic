@@ -246,11 +246,11 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 
 | Tabela | Tipo | O que guarda |
 |---|---|---|
-| `User` | própria | a conta: nome, e-mail (único, em minúsculas), hash da senha, papel na plataforma, senha temporária, o link de redefinição (só o hash), o celular, o tema, o menu recolhido e o jeito de ver a equipe e a lista de clínicas (`teamView` e `clinicsView`) |
+| `User` | própria | a conta: nome, e-mail (único, em minúsculas), hash da senha, papel na plataforma, senha temporária, o link de redefinição (só o hash), o celular, o tema, o menu recolhido e o jeito de ver a equipe e a lista de clínicas (`teamView` e `clinicsView`) e a foto (versão, tipo e tamanho) |
 | `EmailChangeRequest` | U | uma troca do e-mail de acesso: o antigo, o novo, o hash do código ou do link, as tentativas, de onde foi confirmada e o link "não fui eu" |
 | `UserTwoFactor` | U | o segredo do 2FA cifrado, o último código usado e os hashes dos códigos de recuperação |
 | `Session` | U | um aparelho conectado: o hash do token de renovação, a validade, a clínica ativa e como terminou |
-| `Clinic` | CP | a clínica, com o tipo, quem a criou pelo painel e o bloqueio (quando, o tipo, por quê e quem). A coluna do dono é o próprio `id` |
+| `Clinic` | CP | a clínica, com os dados das configurações, o logo, o espaço usado, o tipo, quem a criou pelo painel e o bloqueio (quando, o tipo, por quê e quem). A coluna do dono é o próprio `id` |
 | `ClinicMember` | CP | o vínculo de uma pessoa com uma clínica: papel, titular, "Eu também atendo" e se está ativo |
 | `EmailLog` | PO | cada e-mail enviado, sem o conteúdo: para quem, modelo, situação e as datas de entrega |
 | `EmailSuppression` | PO | os endereços que não recebem mais e-mail, com o motivo |
@@ -262,6 +262,25 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **Código ou link** (`EmailChangeRequest_one_proof`): a troca feita pelo suporte tem o `confirmTokenHash`; as outras, o `codeHash`.
 - **`sidebarCollapsed` vazio:** a pessoa ainda não escolheu, e vale a largura da janela.
 - **Regras no banco:** e-mail em minúsculas; um titular por clínica (índice parcial `ClinicMember_holder_key`); o titular é um dono ativo; o "Eu também atendo" é só de dono; uma pessoa tem um vínculo por clínica.
+
+### Configurações da clínica
+
+| Tabela | Tipo | O que guarda |
+|---|---|---|
+| `ClinicSettings` | C | os parâmetros, uma linha por clínica. Hoje, só os minutos do aviso de paciente chegando |
+| `BusinessHours` | C | um período de funcionamento: o dia da semana (1 é segunda, 7 é domingo), quando abre e quando fecha |
+| `NationalHoliday` | P | os feriados nacionais, um por data. A migration traz os de 2026 a 2036, sem Carnaval nem Corpus Christi |
+| `ClinicClosure` | C | um feriado local, um recesso, ou a decisão da clínica de abrir num feriado nacional |
+| `ClinicSlugChange` | CP | cada troca do nome no link: de qual, para qual, quem trocou e até quando o antigo fica reservado |
+| `StoredFile` | C | um arquivo enviado: o tipo, o caminho no disco, o formato, o tamanho e se conta na cota |
+
+- **Horas em texto,** `HH:MM`, no relógio da clínica. Um `CHECK` confere o formato e se o fim vem depois do começo.
+- **`ClinicClosure` por tipo** (`ClinicClosure_kind_fields`): o feriado local tem o `scope` (municipal ou estadual), o nacional aponta para o `NationalHoliday`, e o recesso não tem nenhum dos dois.
+- **`ClinicSlugChange` é do tipo CP** porque o sistema precisa ver os nomes reservados pelas outras clínicas.
+- **Logo:** a `Clinic` aponta para o `StoredFile` com o próprio `id` junto, então o arquivo de outra clínica não serve. A versão no endereço da imagem é o `id` do arquivo.
+- **`storageUsedBytes`** muda na mesma transação do envio.
+- **Documento inteiro ou nenhum** (`Clinic_document_whole`): o tipo e o número andam juntos. A foto da `User` segue a mesma regra (`User_photo_whole`).
+- **Documento repetido** entre clínicas é aceito.
 
 ### Documentos e aceites
 
@@ -379,6 +398,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261228120000_subscription_situation` | o bloqueio na `Clinic`, as datas da situação na `Subscription`, a `SubscriptionNotice` (tipo C) e a `CronExecution` (tipo PO) (seção 7) |
 | `20261229120000_platform_clinics` | o tipo, a origem e o tipo do bloqueio na `Clinic`, o convite de titular, o link da troca de e-mail, a próxima tabela de preços, a `PriceChange` (tipo CP) e a edição do documento agendado. A `ClinicInvite` passa do tipo C para o CP (seção 7) |
 | `20261230120000_support_access` | o tipo `SupportEndReason`, a `SupportAccess` e a `SupportAccessView` (tipo CP), a coluna `supportAccessId` na `Session`, a regra do registro do suporte na `AuditLog` e o texto maior na `Notification` (seção 7) |
+| `20261231120000_clinic_settings` | os dados da clínica e o espaço usado na `Clinic`, a foto na `User`, a `ClinicSettings`, a `BusinessHours`, a `ClinicClosure` e a `StoredFile` (tipo C), a `NationalHoliday` (tipo P), com os feriados até 2036, e a `ClinicSlugChange` (tipo CP). As clínicas que já existem ganham os parâmetros e o horário padrão (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;

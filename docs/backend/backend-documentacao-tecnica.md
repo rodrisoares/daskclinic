@@ -65,6 +65,7 @@ backend/
 │   │   ├── errors/
 │   │   │   ├── error-codes.ts            # ErrorCode e as mensagens padrão de cada status
 │   │   │   ├── domain.exception.ts       # DomainException: a recusa da regra de negócio
+│   │   │   ├── field-error.ts            # fieldError(): a recusa de um campo, no formato dos DTOs
 │   │   │   ├── describe-exception.ts     # traduz qualquer erro em status, código e mensagem
 │   │   │   └── api-exception.filter.ts   # o filtro global: formato comum, log e registro
 │   │   ├── logging/
@@ -74,6 +75,7 @@ backend/
 │   │   │   └── error-for-log.ts          # a mensagem e o stack de um erro, sem dados pessoais
 │   │   ├── access/             # as marcas de quem entra em cada rota
 │   │   ├── crypto/             # a cifra do segredo do 2FA e os hashes
+│   │   ├── images/             # o envio de imagens: leitura, tipo, metadados e resposta (seção 9)
 │   │   ├── utils/              # o aparelho pelo user-agent, as horas no fuso da clínica e as tarefas em segundo plano
 │   │   ├── security/
 │   │   │   └── security-headers.ts       # o helmet e o CORS
@@ -102,6 +104,8 @@ backend/
 │   │   ├── notifications/      # os avisos do sino e o tempo real (seção 10)
 │   │   ├── permissions/        # a matriz de permissões
 │   │   ├── team/               # a equipe, os convites e as vagas (seção 10)
+│   │   ├── clinic-settings/    # os dados, o logo, os horários e os parâmetros da clínica (seção 10)
+│   │   ├── storage/            # os arquivos em disco e a cota (seção 10)
 │   │   ├── subscription/       # a situação da assinatura e o Meu plano (seção 10)
 │   │   ├── tasks/              # as tarefas agendadas (seção 10)
 │   │   ├── platform/           # o painel: clínicas, preços e documentos (seção 10)
@@ -123,6 +127,7 @@ backend/
 │   ├── seed/
 │   │   ├── seed-parts.ts       # SEED_PARTS: as partes dos dados de exemplo, em ordem
 │   │   ├── parts/accounts.ts   # as clínicas e as contas de exemplo
+│   │   ├── parts/clinic-settings.ts # os dados e os horários das clínicas de exemplo
 │   │   ├── parts/notifications.ts # os avisos de exemplo de cada conta
 │   │   ├── seed-part.ts        # o formato de uma parte
 │   │   ├── seed-id.ts          # seedId(): o id fixo de um dado de exemplo
@@ -159,6 +164,7 @@ backend/
 | `TRUST_PROXY` | `false`, ou os IPs e faixas (CIDR) do proxy. `true`, número de saltos e `/0` são recusados. Vazia, vale `false`; em `production`, é obrigatória |
 | `RATE_LIMIT_PER_MINUTE` | opcional, inteiro maior que zero; sem ela, 300 |
 | `APP_VERSION` | opcional, até 40 caracteres; sem ela, a versão do `package.json` |
+| `UPLOADS_DIR` | opcional; a pasta dos arquivos enviados. Sem ela, `uploads/` onde a API roda (`backend/uploads`, fora do git). Um caminho relativo conta dali, e um arquivo com esse nome recusa a subida |
 | `TZ` | vazia, `UTC` ou `Etc/UTC`. Outro fuso recusa a subida |
 
 3. **Fuso:** o `applyAppTimeZone()` fixa `TZ=UTC` no processo. A API grava e devolve as datas em UTC, e cada clínica as vê no próprio fuso, no front. O banco também fica em UTC (doc do banco, seção 2).
@@ -166,7 +172,7 @@ backend/
    - o prefixo `/api` em todas as rotas;
    - o `X-Request-Id` em toda resposta (seção 7);
    - o gancho que abre o contexto do RLS em toda requisição;
-   - os cabeçalhos de segurança, o CORS, o limite geral de tentativas e o leitor dos avisos de CSP (seção 9);
+   - os cabeçalhos de segurança, o CORS, o limite geral de tentativas, o leitor dos avisos de CSP e o das imagens (seção 9);
    - o `ValidationPipe` global (seção 6);
    - o filtro global de erros (seção 6).
    O `createFastifyAdapter()` também dá até 120 s para um pedido chegar inteiro (`requestTimeout`), o que corta quem segura a conexão mandando os dados devagar.
@@ -185,7 +191,7 @@ backend/
 8. **Desligamento:** o `enableShutdownHooks()` faz o `PrismaService` fechar o pool quando a API para.
 
 Outros comportamentos:
-- O corpo das requisições segue o limite padrão do Fastify: 1 MB, com resposta 413. O Fastify responde e fecha a conexão de propósito (`connection: close`), sem ler o resto. Um cliente como o curl lê o 413; o Chrome, que ainda está enviando, vê só a queda ("Failed to fetch"). Por isso, o cliente da API do front confere o tamanho antes de mandar.
+- O corpo das requisições segue o limite padrão do Fastify: 1 MB, com resposta 413. As imagens têm um leitor próprio (seção 9). O Fastify responde e fecha a conexão de propósito (`connection: close`), sem ler o resto. Um cliente como o curl lê o 413; o Chrome, que ainda está enviando, vê só a queda ("Failed to fetch"). Por isso, o cliente da API do front confere o tamanho antes de mandar.
 - Os horários do log saem em UTC, como as datas da API.
 
 ## 5. Contexto da requisição e RLS
@@ -393,6 +399,14 @@ O `@fastify/helmet` põe os cabeçalhos em toda resposta, também nos erros e no
 - **IP:** o IPv6 conta pela rede `/64` (`clientAddress()`), porque uma casa recebe a rede toda. Na sessão e na auditoria fica o endereço inteiro (`fullAddress()`). O `X-Forwarded-For` só vale quando quem conecta está no `TRUST_PROXY`.
 - **Registro (`RateLimitHit`):** as recusas somam na memória e vão para o banco a cada 30 s e no desligamento. Uma linha por hora, regra, método, rota e IP ou pessoa. A rota é a declarada, e não o caminho pedido. Sem banco, as recusas esperam a próxima gravação, até 5 mil linhas.
 
+### Envio de imagens (`common/images/`)
+
+- **Como chega:** o corpo do pedido é a própria imagem, com `Content-Type` `image/png` ou `image/jpeg`, e só num `PUT`. Nas outras rotas, a resposta é 415. O controller a recebe com o `@UploadedImage()`.
+- **Limite:** o leitor guarda até 2 MB e lê o resto sem guardar, para o navegador receber o `FILE_TOO_LARGE` (413), e não uma queda da conexão. Cada rota tem o próprio limite: 2 MB no logo e 1 MB na foto da conta.
+- **Tipo:** vem dos primeiros bytes, no `acceptImage()`, e não do cabeçalho. O que não é um PNG ou um JPEG inteiro dá `FILE_TYPE_INVALID`.
+- **Metadados:** o `stripJpegMetadata()` tira o EXIF, o XMP, o IPTC e os comentários do JPEG, sem recomprimir. Só a orientação volta. Do PNG, o `stripPngMetadata()` tira os textos, o EXIF, a data e o que vem depois do fim da imagem.
+- **Resposta:** o `imageResponse()` manda `nosniff`, `Cross-Origin-Resource-Policy: same-site` e cache `private`. Com a versão certa no `?v=`, o navegador guarda por 1 dia; sem ela, confere a cada vez.
+
 ### Avisos de CSP (`modules/csp-report/`)
 
 - **`POST /api/csp-report`:** pública. Recebe o `application/csp-report` que o navegador manda sozinho pelo `report-uri`. Responde 204 mesmo a um aviso que não serve. Limites: 16 KB e 60 por minuto de cada IP.
@@ -447,6 +461,14 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `POST /auth/password/not-me/preview` e `/not-me` | o link "não fui eu": mostra o acesso (`kind: 'device'`) ou a troca de e-mail (`kind: 'email'`); encerra tudo, bloqueia a senha e devolve o token para criar outra. Na troca pedida pela clínica ou pelo suporte (`kind: 'email-request'`), só cancela, e o token vem vazio |
 | `PATCH /account/profile` | o nome e o celular, cada um por si: o que não vem fica como está, e o celular vazio é apagado. Devolve a sessão |
 | `PATCH /account/preferences` | o tema, o menu recolhido e o jeito de ver a equipe e a lista de clínicas (`teamView` e `clinicsView`), cada um por si |
+| `PUT` e `DELETE /account/photo` | a foto da conta, em PNG ou JPEG, até 1 MB. Devolvem a sessão |
+| `GET /people/:userId/photo` | a foto de alguém que quem pede enxerga. Para os outros, 404 |
+| `GET` e `PATCH /clinic-settings/profile` | os dados da clínica. Grava só o que veio e devolve tudo |
+| `GET /clinic-settings/slug-check` | se um nome no link é o de hoje, se está livre ou se é de outra clínica |
+| `GET /clinic-settings/postal-code/:cep` | o endereço de um CEP: `FOUND`, `NOT_FOUND` ou `UNAVAILABLE` |
+| `GET`, `PUT` e `DELETE /clinic-settings/logo` | o logo, em PNG ou JPEG, até 2 MB |
+| `GET` e `PATCH /clinic-settings/hours` | os horários da semana, os feriados e os recessos, gravados juntos |
+| `GET` e `PATCH /clinic-settings/parameters` | os minutos do aviso de paciente chegando, de 5 a 60 |
 | `GET`, `POST` e `DELETE /account/email-change`, `POST .../resend` e `.../confirm` | a troca do e-mail de acesso |
 | `POST /auth/email-confirm/preview` e `/auth/email-confirm` | o link da troca feita pelo suporte: para qual e-mail, e a confirmação, sem login |
 | `GET /notifications` e `/notifications/bell` | a central, em páginas de 20, e o sino, com os 20 mais recentes |
@@ -542,6 +564,30 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 - **Senha antes do QR code:** a sessão traz `setupNeedsPassword` quando a página foi reaberta. Vale também para a equipe da plataforma. Sem a senha, a resposta é `INVALID_PASSWORD` e não conta como erro.
 - **Desligar o próprio 2FA** é recusado com `TWO_FACTOR_MANDATORY` enquanto alguma clínica da pessoa exigir.
 
+### Configurações da clínica (`modules/clinic-settings/`)
+
+- **Quem entra:** só donos (`clinic.settings`). Em somente leitura, a tela abre e nada se grava. O suporte vê, e grava com as alterações liberadas.
+- **Uma mudança por vez:** cada gravação prende a linha da clínica, para o antes da auditoria ser o certo.
+- **Clínica nova:** o `createInitialSettings()`, chamado pelo cadastro e pelo painel, cria os parâmetros no padrão e o horário de segunda a sexta, das 08:00 às 18:00.
+- **Documento:** o tipo e o número vêm juntos. Os dígitos são conferidos só quando ele muda, e o CNPJ aceita letras.
+- **Nome no link** (`slug-rules.ts`):
+  - são 3 trocas em 90 dias, contando a volta a um nome antigo. Na quarta, `SLUG_CHANGE_LIMIT`, com o `nextAt`;
+  - o nome largado fica reservado por 90 dias para a própria clínica. O cadastro de uma clínica nova também o respeita;
+  - uma trava no banco faz duas clínicas atrás do mesmo nome passarem uma por vez. O nome de outra, o reservado e o do sistema dão a mesma resposta, `SLUG_TAKEN`;
+  - um nome de hoje maior que 40 letras continua valendo enquanto não muda.
+- **CEP:** a API pergunta ao ViaCEP e manda só o número. Com o serviço fora do ar, ou depois de 4 segundos, a resposta é `UNAVAILABLE`, e a pessoa preenche à mão.
+- **Horários:** até 2 períodos por dia, sem se cruzar. O "hoje" é o do fuso da clínica. Uma data que já passou dá `PAST_DATE`.
+- **Feriados nacionais:** todos começam fechados. Só há uma linha da clínica quando ela abre no feriado.
+- **Feriado local e recesso:** o que já terminou sai da lista e fica no banco. O mesmo pedido mandado duas vezes não cria dois, e o que outra aba já tirou é ignorado. Dois recessos que se cruzam, ou dois feriados no mesmo dia (contando os nacionais), dão `DATE_TAKEN` (409). O recesso pode passar por um feriado.
+- **Recesso em andamento:** tirar termina ele ontem, e os dias que já passaram ficam no banco.
+
+### Arquivos enviados (`modules/storage/`)
+
+- **Onde ficam:** em `UPLOADS_DIR`, como `clinics/<clínica>/<arquivo>` e `users/<conta>/<versão>`. Nada do que a pessoa mandou entra no caminho. A pasta precisa entrar no backup junto com o banco.
+- **Trocar** (`FileStorage.replace()`): grava o arquivo novo com outro nome, depois o banco, e só então apaga o antigo. Se o banco recusa, o novo sai do disco.
+- **Cota** (`quota.ts`): 2 GB, mais 1 GB por vaga a mais. Cheia, o envio dá `STORAGE_FULL`. A foto da conta não conta na cota de ninguém.
+- **Foto da conta:** fica na `User`, e não na `StoredFile`, porque o RLS da `User` já diz quem enxerga a pessoa. Nas listas de pessoas, `photo` traz o id da conta e a versão.
+
 ### Situação da assinatura (`modules/subscription/`)
 
 - **`situationOf()`** diz a situação: `TRIAL`, `ACTIVE`, `PAST_DUE`, `READ_ONLY`, `CANCELED` ou `BLOCKED`. O bloqueio vale mais que o resto. O fim do teste e o da tolerância valem na hora exata, a cada pedido, sem esperar a tarefa agendada gravar.
@@ -619,12 +665,13 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `access.sessions_ended` | a pessoa encerrou outros aparelhos | em todas |
 | `access.not_recognized` | o "não fui eu": todas as sessões encerradas e a senha bloqueada | em todas |
 | `access.confirmation_failed` e `access.token_reused` | o sistema encerrou por 5 confirmações erradas ou por um token copiado | em todas |
-| `account.*` | senha trocada ou redefinida; 2FA ligado ou desligado; códigos de recuperação renovados ou usados; nome ou celular mudado (`details.fields`, sem os valores); e-mail trocado (`email_changed`) ou devolvido pelo "não fui eu" (`email_restored`) | em todas |
+| `account.*` | senha trocada ou redefinida; 2FA ligado ou desligado; códigos de recuperação renovados ou usados; nome ou celular mudado (`details.fields`, sem os valores); foto trocada ou tirada (`photo_updated` e `photo_removed`); e-mail trocado (`email_changed`) ou devolvido pelo "não fui eu" (`email_restored`) | em todas |
 
 - **`legal.accepted`:** o aceite de um documento, com o tipo e a versão nos detalhes. Vai só para a clínica aberta.
 - **`team.*`:** convites, contas criadas, dados, papel, desativação, "Eu também atendo", 2FA desligado e a exigência do 2FA de um papel, só na clínica aberta.
 - **`ownership.*`:** o pedido, o cancelamento, a recusa e o aceite da titularidade. O `clinic.seats_changed` traz as vagas de antes e de depois.
 - **`clinic.created`:** a clínica criada pelo cadastro, com as vagas e o fim do teste. Vai para a clínica e para a plataforma.
+- **`clinic.*` das configurações:** `profile_changed`, `logo_changed`, `logo_removed`, `hours_changed` e `parameters_changed`, só na clínica, com o antes e o depois na coluna `changes`. O CPF sai pela metade. Salvar sem mudar nada não registra.
 - **`clinic.*` do painel:** bloqueio, desbloqueio, teste estendido, começo do teste, convite de titular e preço mudado. **`prices.*`** e **`legal.version_*`** ficam só na plataforma, e a edição da versão agendada guarda o antes e o depois.
 - **Não são registrados:** o "Sair", o pedido do link de senha e menos de 5 senhas erradas sem entrada.
 - **O bloqueio é gravado depois da resposta:** a demora diria a quem tenta que a conta existe. Uma falha nele vai para o log, e o bloqueio continua valendo.
@@ -674,6 +721,8 @@ O `npm ci` roda o `prisma generate` no fim (`postinstall`). Para subir em outra 
 
 O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas, descritas no guia de instalação, as assinaturas, com a tabela de preços, os documentos com os aceites, os avisos do sino e a equipe da Clínica Modelo, com dois convites, e uma clínica criada pelo painel, à espera do titular. Cada funcionalidade nova acrescenta a sua parte.
 
+As configurações das clínicas de exemplo também voltam ao original: os dados, o logo, os horários, os feriados nacionais e as trocas do nome no link. Os feriados locais e os recessos cadastrados por quem testa ficam.
+
 - **Travas:** só grava num banco da própria máquina (também olha o `?host=` da URL), recusa `NODE_ENV=production` e recusa um banco com migration faltando.
 - **Tudo ou nada:** as partes rodam em ordem, numa transação só. Se uma falha, nada fica gravado, e a mensagem diz qual foi. Dois seeds ao mesmo tempo esperam um pelo outro.
 - **Rodar de novo** volta os exemplos ao original, com as datas contadas a partir de hoje, e não toca no que a pessoa cadastrou.
@@ -688,7 +737,9 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 1033 testes em 83 arquivos.
+- **Hoje:** 1280 testes em 100 arquivos.
+  - `modules/clinic-settings/*.spec.ts`: cada regra das configurações pela API, com quem pode, a somente leitura e a auditoria.
+  - `common/images/image.spec.ts` e `modules/storage/storage.spec.ts`: o tipo e os metadados das imagens, e a troca de um arquivo que falha no meio. As imagens de teste vêm do `src/test/images.ts`.
   - `modules/team/*.spec.ts`: cada ação da equipe e do convite pela API, com quem pode, as vagas, os limites, os avisos e a auditoria. A titularidade e a exigência do 2FA estão no `ownership.spec.ts`.
   - `modules/auth/*.spec.ts` e `modules/auth/two-factor/*.spec.ts`: o login inteiro pela API, com um banco falso em memória (`src/test/auth/`).
   - `modules/auth/account/*.spec.ts`: os dados pessoais, o tema e a troca de e-mail, com o que muda em outra aba no meio do pedido.
@@ -745,7 +796,8 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 212 testes em 24 arquivos.
+- **Hoje:** 226 testes em 27 arquivos.
+  - `modules/clinic-settings/clinic-settings.int-spec.ts`: o isolamento, duas clínicas atrás do mesmo nome, envios de logo ao mesmo tempo, quem vê a foto e o suporte.
   - `modules/platform/platform.int-spec.ts`: o painel no banco: o que cada papel lê, as ações, os preços e os documentos.
   - `modules/team/team.int-spec.ts`: o isolamento, as regras das tabelas, duas pessoas disputando a última vaga e a titularidade aceita e cancelada ao mesmo tempo.
   - `modules/auth/auth.int-spec.ts`: o login no banco, com o papel da API: a sessão inteira, renovações e códigos do 2FA ao mesmo tempo, o link de senha, o isolamento das contas e as regras das tabelas.
@@ -793,6 +845,7 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 A API de verdade, num processo à parte, para testar pelo navegador sem tocar no banco de desenvolvimento. O código está em `src/test/api/`.
 
 - **Banco:** sempre o `daskclinic_test`, com o papel `daskclinic_test_app` e as travas da doc do banco. O comando prepara o banco e roda o seed antes, com a porta já conferida. Os testes de integração não usam o seed: cada um monta os próprios dados.
+- **Arquivos:** os testes e a API de teste gravam em `node_modules/.cache/test-uploads/`, e nunca na pasta de desenvolvimento.
 - **Porta:** 3012, ou a da `TEST_API_PORT`. A `PORT` do `.env` não vale aqui. Com a porta ocupada, ela não sobe.
 - **CORS:** aceita só `http://localhost:5183`, ou o endereço da `TEST_CORS_ORIGIN`. O front de teste sobe com `VITE_API_URL=http://localhost:3012` e `npm run dev -- --port 5183`.
 - **Compilação:** vai para `node_modules/.cache/test-api/`, e não para a `dist/`. Uma mudança no código pede para subir de novo.

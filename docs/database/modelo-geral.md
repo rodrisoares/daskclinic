@@ -125,6 +125,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
   - `passwordChangedAt`;
   - o bloqueio por 5 falhas (30 min) não fica nesta tabela: ele é por conta e IP, na memória da API (decidido em 22/12/2026);
   - `passwordResetTokenHash` e `passwordResetExpiresAt` (1 h, uso único).
+- `photoVersion`, `photoMimeType` e `photoSizeBytes`: a foto da conta. Fica aqui, e não no `StoredFile`, porque o RLS da `User` já diz quem a vê, e ela não conta na cota
 - `isActive` (usado na equipe da plataforma; na clínica, quem é desativado é o vínculo), `lastLoginAt`, `lastSeenAt`
 
 **`UserTwoFactor`** · tipo U. Igual ao do DaskFinances: `secretEncrypted`, `enabledAt`, `lastUsedStep`, `recoveryCodeHashes` (10, de uso único), `recoveryCodesGeneratedAt`, e `resetById` e `resetReason`, para quando um dono desliga o 2FA de alguém da equipe (RF-ACE-07).
@@ -153,13 +154,15 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 **`Clinic`** · tipo CP. A clínica; os dados vêm do cadastro e de Configurações › Dados da clínica (RF-CFG-01).
 - `name`, `slug` (o nome no link, único), `type` (`ClinicType`, vazio no cadastro pelo site: estética facial e corporal, harmonização facial, estética corporal, micropigmentação e sobrancelhas, depilação a laser, dermatologia estética, outro)
 - `createdById`: o super admin que criou a clínica. Vazio, ela veio do cadastro pelo site
-- `documentType` (`CPF` | `CNPJ`), `document`, `phone`, `whatsapp`, endereço (`zipCode`, `street`, `number`, `complement`, `district`, `city`, `state`), `timezone` (padrão `America/Sao_Paulo`)
+- `documentType` (`CPF` | `CNPJ`), `document` (o CNPJ pode ter letras), `phone` (um só, que é também o WhatsApp), endereço (`postalCode`, `street`, `number`, `complement`, `district`, `city`, `state`), `timezone` (padrão `America/Sao_Paulo`)
 - `brandColor`, `logoFileId` (vai para `StoredFile`)
 - `referralCode` (único, RF-PLT-20), `onboardingCompletedAt` (passo a passo inicial, RF-PLT-03)
 - `isDemo` (RF-ADM-10 e RN-ADM-01)
 - `blockedAt`, `blockedKind` (`FRAUD` | `ABUSE` | `COURT_ORDER`), `blockedReason`, `blockedById`. O bloqueio fica aqui, fora da assinatura, porque ao desbloquear a clínica volta à situação em que estava (RN-ADM-02).
 - `storageUsedBytes` (somado a cada envio), `storageExtraBytes` (espaço dado pelo super admin, sem cobrança, RN-PLT-15). A cota é a das vagas, mais os blocos contratados (`Subscription.storageBlocks`), mais o `storageExtraBytes`.
 - `lastActivityAt`, `purgedAt` (dados eliminados; a linha fica, por causa das faturas, RN-PLT-09)
+
+**`ClinicSlugChange`** · tipo CP. Cada troca do nome no link: `fromSlug`, `toSlug`, `changedById`, `createdAt` e `reservedUntil`. O nome antigo fica 90 dias reservado para a própria clínica, e cabem 3 trocas em 90 dias (decidido em 25/12/2026).
 
 **`ClinicMember`** · tipo CP. O vínculo de uma pessoa com uma clínica, com o papel (RN-ACE-01). Único por (`clinicId`, `userId`).
 - `role` (`OWNER` | `RECEPTION` | `PROFESSIONAL`)
@@ -245,9 +248,10 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 **`LegalAcceptance`** · tipo CP. O aceite de uma pessoa (RF-PLT-19): `versionId`, `userId`, `clinicId` (a clínica em nome de quem aceitou; no contrato de tratamento de dados, é a do titular), `acceptedAt`, `ip`, `userAgent`. O aceite da política do link pela paciente fica no Grupo 2, junto com o paciente.
 
 **`StoredFile`** · tipo C, e CC nos arquivos de conteúdo clínico (fotos de paciente, termos assinados). Todo arquivo enviado fica guardado em disco e só é entregue pela API. No "ver como", o banco não devolve os arquivos clínicos.
-- `kind` (logo, capa, foto de perfil, foto de paciente, termo assinado, anexo…), `storageKey`, `originalName`, `mimeType`, `sizeBytes`
+- `kind` (logo, capa, foto de paciente, termo assinado, anexo…), `storageKey`, `originalName`, `mimeType`, `sizeBytes`
 - `countsTowardQuota`: os anexos de chamado e os ZIPs de exportação não contam (RN-PLT-15)
 - `uploadedById`, `createdAt`, `deactivatedAt`
+- Criadas até agora: `kind` (só o logo), `storageKey`, `mimeType`, `sizeBytes`, `countsTowardQuota`, `uploadedById` e `createdAt`. A foto da conta fica na `User`.
 
 ### Ficam em outros grupos, mas o núcleo depende deles
 
@@ -308,7 +312,7 @@ erDiagram
 
 ### Configurações
 
-**`ClinicSettings`** · tipo C, uma por clínica. Os parâmetros simples de Configurações, cada um com o padrão da especificação. Toda mudança vai para a auditoria, com o antes e o depois (RN-CFG-04).
+**`ClinicSettings`** · tipo C, uma por clínica. Os parâmetros simples de Configurações, cada um com o padrão da especificação. Toda mudança vai para a auditoria, com o antes e o depois (RN-CFG-04). Criada até agora só com o `arrivalAlertMinutes`; cada parâmetro entra com a sua funcionalidade.
 - **Atendimento:**
   - `evaluationCharged` e `evaluationDeductible` (RF-CFG-06);
   - `arrivalAlertMinutes` (15, de 5 a 60, RF-CFG-14).
@@ -339,13 +343,14 @@ erDiagram
   - `cancellationPolicyText` e `afterBookingInstructions`;
   - `aboutText`, `coverFileId`, `instagramUrl`, `googleReviewUrl`.
 
-**`BusinessHours`** · tipo C. O horário de funcionamento (RF-CFG-02), com uma linha por intervalo: `weekday`, `opensAt`, `closesAt` (horas locais). Mais de uma linha no mesmo dia permite fechar no almoço.
+**`BusinessHours`** · tipo C. O horário de funcionamento (RF-CFG-02), com uma linha por intervalo: `weekday`, `opensAt`, `closesAt` (horas locais, em texto `HH:MM`; o dia 1 é segunda). Até 2 linhas no mesmo dia permitem fechar no almoço. Uma clínica nova abre de segunda a sexta, das 08:00 às 18:00.
 
-**`NationalHoliday`** · tipo P. A lista dos feriados nacionais (`date`, `name`), mantida pela plataforma e já cadastrada para os próximos anos.
+**`NationalHoliday`** · tipo P. A lista dos feriados nacionais (`date`, `name`), mantida pela plataforma e já cadastrada de 2026 a 2036.
 
 **`ClinicClosure`** · tipo C. Os dias em que a clínica fecha (RF-CFG-03):
 - `kind` (`NATIONAL_HOLIDAY` | `LOCAL_HOLIDAY` | `RECESS`), `name`, `startDate`, `endDate` (`@db.Date`), `isClosed`;
-- `nationalHolidayId`, quando é a decisão da clínica sobre um feriado nacional;
+- `scope` (`MUNICIPAL` | `STATE`), só no feriado local;
+- `nationalHolidayId`, quando é a decisão da clínica sobre um feriado nacional. Sem linha, a clínica fecha nele;
 - antes de salvar, o sistema mostra os agendamentos que ficam de fora (RN-CFG-03).
 
 **`MessageTemplate`** · tipo C. Os modelos de mensagem editáveis (RF-WPP-02), com as variáveis `{paciente}`, `{data}`, `{hora}`, `{profissional}` e `{link}`.
