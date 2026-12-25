@@ -1,3 +1,4 @@
+import { photoUrl } from '@/lib/images/person-photo';
 import type { AvatarColor, Clinic, ClinicColor, Person } from './session';
 import type { PlatformRole, SessionClinic, SessionView } from './session-api';
 
@@ -40,7 +41,7 @@ export const firstNameOf = (name: string): string =>
   name.trim().split(/\s+/)[0];
 
 /** "Clínica Modelo Jardins" vira "MJ": a palavra "Clínica" só conta se sobrar um nome só. */
-function clinicInitials(name: string): string {
+export function clinicInitials(name: string): string {
   const words = wordsOf(name);
   const own = words.filter((word) => !/^cl[ií]nica$/i.test(word));
   return (own.length > 1 ? own : words).slice(0, 2).map(initialOf).join('');
@@ -108,11 +109,14 @@ export const activeClinicOf = (
 
 /** A pessoa das telas, a partir do que a API contou. */
 export function toPerson(session: SessionView): Person {
-  const { id, name, platformRole } = session.user;
+  const { id, name, platformRole, photoVersion } = session.user;
   const base = {
     id,
     name,
     initials: initialsOf(name),
+    photo: photoUrl(
+      photoVersion ? { userId: id, version: photoVersion } : null,
+    ),
     clinics: session.clinics.map(toClinic),
   };
   if (platformRole) {

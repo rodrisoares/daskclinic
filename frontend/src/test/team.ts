@@ -8,6 +8,7 @@ export const teamMember = (
 ): TeamMember => ({
   email: `${changes.id}@exemplo.com`,
   phone: '11987654321',
+  photo: null,
   isHolder: false,
   alsoAttends: false,
   takesSeat: changes.role === 'PROFESSIONAL',

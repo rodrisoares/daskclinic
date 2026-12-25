@@ -1,3 +1,4 @@
+import { useImage } from '@/lib/images/use-image';
 import type { AvatarColor } from '@/lib/session/session';
 import { cn } from '@/lib/utils';
 
@@ -14,22 +15,39 @@ const COLORS: Record<AvatarColor, string> = {
 interface UserAvatarProps {
   initials: string;
   color: AvatarColor;
+  /** O endereço da foto. Sem ela, ou se não abrir, ficam as iniciais. */
+  photo?: string | null;
   /** O tamanho do círculo e da letra. */
   className?: string;
 }
 
-/** As iniciais num círculo. É decorativo: o nome fica no texto ou no botão. */
-export function UserAvatar({ initials, color, className }: UserAvatarProps) {
+/** A foto ou as iniciais num círculo. É decorativo: o nome fica no texto ou no botão. */
+export function UserAvatar({
+  initials,
+  color,
+  photo,
+  className,
+}: UserAvatarProps) {
+  const { src, onError } = useImage(photo);
   return (
     <span
       aria-hidden="true"
       className={cn(
-        'flex size-8 flex-none items-center justify-center rounded-full text-xs font-bold',
+        'relative flex size-8 flex-none items-center justify-center rounded-full text-xs font-bold',
         COLORS[color],
         className,
       )}
     >
       {initials}
+      {src && (
+        <img
+          src={src}
+          alt=""
+          draggable={false}
+          onError={onError}
+          className="absolute inset-0 size-full rounded-full object-cover"
+        />
+      )}
     </span>
   );
 }

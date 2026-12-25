@@ -97,6 +97,7 @@ export const clinicMember = (
   name: 'Ana Lima',
   email: 'ana@exemplo.com',
   role: 'OWNER',
+  photo: null,
   isHolder: true,
   alsoAttends: true,
   takesSeat: true,

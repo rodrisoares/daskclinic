@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { useController } from 'react-hook-form';
@@ -25,6 +26,24 @@ interface OptionsFieldProps<
   options: FieldOption[];
 }
 
+/** A caixa de uma lista de escolha, com a seta das telas. */
+export const SelectBox = (props: ComponentProps<'select'>) => (
+  <div className="relative">
+    <select
+      {...props}
+      className={cn(
+        CONTROL,
+        'cursor-pointer appearance-none truncate pr-9 [&>option]:bg-surface-overlay',
+      )}
+    />
+    <Icon
+      name="chevronDown"
+      size={16}
+      className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-subtle"
+    />
+  </div>
+);
+
 /** Lista suspensa. É a do aparelho, que no celular abre a roda de opções. */
 export function SelectField<
   Values extends FieldValues,
@@ -48,32 +67,18 @@ export function SelectField<
       error={fieldState.error?.message}
     >
       {(attributes) => (
-        <div className="relative">
-          <select
-            {...attributes}
-            {...field}
-            className={cn(
-              CONTROL,
-              'cursor-pointer appearance-none truncate pr-9 [&>option]:bg-surface-overlay',
-            )}
-          >
-            <option value="">{placeholder}</option>
-            {options.map((option) => (
-              <option
-                key={option.value}
-                value={option.value}
-                disabled={option.disabled}
-              >
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <Icon
-            name="chevronDown"
-            size={16}
-            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-subtle"
-          />
-        </div>
+        <SelectBox {...attributes} {...field}>
+          <option value="">{placeholder}</option>
+          {options.map((option) => (
+            <option
+              key={option.value}
+              value={option.value}
+              disabled={option.disabled}
+            >
+              {option.label}
+            </option>
+          ))}
+        </SelectBox>
       )}
     </Field>
   );

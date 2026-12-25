@@ -1,10 +1,12 @@
 import { api } from '@/lib/api/client';
+import type { PersonPhoto } from '@/lib/images/person-photo';
 
 /** Um dono da clínica que pode receber a titularidade. */
 export interface OwnershipCandidate {
   /** O id do vínculo com a clínica, e não o da conta. */
   id: string;
   name: string;
+  photo: PersonPhoto | null;
   email: string;
   alsoAttends: boolean;
   twoFactorEnabled: boolean;
@@ -23,6 +25,7 @@ export interface OwnershipRequest {
 export interface OwnershipView {
   holder: {
     name: string;
+    photo: PersonPhoto | null;
     isMe: boolean;
     alsoAttends: boolean;
     /** `null`: desde a criação da clínica. */

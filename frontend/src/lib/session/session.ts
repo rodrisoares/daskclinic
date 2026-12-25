@@ -26,6 +26,8 @@ export interface Person {
   name: string;
   initials: string;
   color: AvatarColor;
+  /** O endereço da foto, ou `null`. */
+  photo: string | null;
   profile: ProfileKey;
   /** O papel, no pé do menu. */
   role: string;

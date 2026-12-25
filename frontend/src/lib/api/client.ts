@@ -1,5 +1,9 @@
 import axios, { isAxiosError, isCancel } from 'axios';
-import type { AxiosRequestConfig, AxiosResponse } from 'axios';
+import type {
+  AxiosRequestConfig,
+  AxiosRequestHeaders,
+  AxiosResponse,
+} from 'axios';
 import { isIdle } from './activity';
 import { ApiError, NETWORK_ERROR, TIMEOUT, isSessionOver } from './api-error';
 import { apiUrl } from './api-url';
@@ -10,23 +14,27 @@ import {
 } from './session-link';
 
 export const REQUEST_TIMEOUT_MS = 15_000;
+/** Uma imagem numa conexão de celular demora mais. */
+const IMAGE_TIMEOUT_MS = 60_000;
 
 /** O maior corpo que a API lê (o limite padrão do Fastify). */
 export const MAX_BODY_BYTES = 1024 * 1024;
+/** As rotas de imagem leem até 2 MB. */
+export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 /**
  * Recusa um envio grande antes de mandar. A API responderia 413 e fecharia a
- * conexão no meio do envio, e o navegador veria só a queda. O `FormData` fica
- * de fora: os arquivos têm o limite da rota deles.
+ * conexão no meio do envio, e o navegador veria só a queda.
  */
-function refuseLargeBody(data: unknown): unknown {
+function refuseLargeBody(data: unknown, headers: AxiosRequestHeaders): unknown {
   let size = 0;
   if (typeof data === 'string') size = new Blob([data]).size;
   else if (data instanceof Blob) size = data.size;
   else if (data instanceof ArrayBuffer || ArrayBuffer.isView(data)) {
     size = data.byteLength;
   }
-  if (size > MAX_BODY_BYTES) {
+  const isImage = String(headers['Content-Type']).startsWith('image/');
+  if (size > (isImage ? MAX_IMAGE_BYTES : MAX_BODY_BYTES)) {
     throw new ApiError({
       code: 'PAYLOAD_TOO_LARGE',
       message: 'O envio passou do tamanho máximo permitido.',
@@ -196,6 +204,15 @@ export const api = {
     request<T>({ ...options, method: 'POST', url, data }),
   put: <T = void>(url: string, data?: unknown, options?: Options) =>
     request<T>({ ...options, method: 'PUT', url, data }),
+  /** Manda só os bytes da imagem, com o tipo dela. */
+  sendImage: <T = void>(url: string, image: Blob) =>
+    request<T>({
+      method: 'PUT',
+      url,
+      data: image,
+      headers: { 'Content-Type': image.type },
+      timeout: IMAGE_TIMEOUT_MS,
+    }),
   patch: <T = void>(url: string, data?: unknown, options?: Options) =>
     request<T>({ ...options, method: 'PATCH', url, data }),
   delete: <T = void>(url: string, options?: Options) =>

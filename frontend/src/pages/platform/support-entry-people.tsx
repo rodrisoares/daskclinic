@@ -10,6 +10,7 @@ import { StatusTag } from '@/components/ui/status-tag';
 import { UserAvatar } from '@/components/user-avatar';
 import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { personRole } from '@/lib/platform/clinic-people';
+import { photoUrl } from '@/lib/images/person-photo';
 import { initialsOf, personColor } from '@/lib/session/person';
 import type { EntryPerson } from '@/lib/support/entry-people';
 
@@ -26,7 +27,7 @@ interface PickerProps {
 }
 
 const Avatar = ({
-  person: { id, name },
+  person: { id, name, member },
   className,
 }: {
   person: EntryPerson;
@@ -35,6 +36,7 @@ const Avatar = ({
   <UserAvatar
     initials={initialsOf(name)}
     color={personColor(id)}
+    photo={photoUrl(member?.photo)}
     className={className}
   />
 );

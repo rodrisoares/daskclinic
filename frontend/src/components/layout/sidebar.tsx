@@ -101,6 +101,7 @@ export function Sidebar({
               <UserAvatar
                 initials={person.initials}
                 color={person.color}
+                photo={person.photo}
                 className="size-[30px] text-[11px]"
               />
             </Link>
@@ -163,7 +164,11 @@ export function Sidebar({
           aria-current={inProfile ? 'page' : undefined}
           className={cn(navRow(inProfile), 'py-2 font-normal text-foreground')}
         >
-          <UserAvatar initials={person.initials} color={person.color} />
+          <UserAvatar
+            initials={person.initials}
+            color={person.color}
+            photo={person.photo}
+          />
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate text-[13px] font-medium">
               {person.name}

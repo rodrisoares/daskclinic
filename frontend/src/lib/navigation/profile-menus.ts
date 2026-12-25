@@ -14,6 +14,13 @@ export const PLATFORM_ROOT = '/plataforma';
 /** Administração › Meu plano. */
 export const PLAN_PATH = '/app/administracao/plano';
 
+/** Configurações, para os links entre as telas. */
+export const SETTINGS_PATHS = {
+  clinic: '/app/configuracoes/clinica',
+  hours: '/app/configuracoes/horarios',
+  parameters: '/app/configuracoes/parametros',
+} as const;
+
 const HELP: HelpLink[] = [
   { label: 'Central de ajuda', to: '/app/ajuda', icon: 'book' },
   { label: 'Meus chamados', to: '/app/ajuda/chamados', icon: 'message' },
@@ -73,8 +80,8 @@ export const PROFILE_MENUS: Record<ProfileKey, ProfileMenu> = {
         label: 'Configurações',
         icon: 'sliders',
         children: [
-          { label: 'Dados da clínica', to: '/app/configuracoes/clinica' },
-          { label: 'Horários e feriados', to: '/app/configuracoes/horarios' },
+          { label: 'Dados da clínica', to: SETTINGS_PATHS.clinic },
+          { label: 'Horários e feriados', to: SETTINGS_PATHS.hours },
           { label: 'Serviços', to: '/app/configuracoes/servicos' },
           { label: 'Salas e equipamentos', to: '/app/configuracoes/salas' },
           { label: 'Profissionais', to: '/app/configuracoes/profissionais' },
@@ -91,7 +98,7 @@ export const PROFILE_MENUS: Record<ProfileKey, ProfileMenu> = {
           },
           { label: 'Faltas', to: '/app/configuracoes/faltas' },
           { label: 'Metas', to: '/app/configuracoes/metas' },
-          { label: 'Parâmetros e avisos', to: '/app/configuracoes/parametros' },
+          { label: 'Parâmetros e avisos', to: SETTINGS_PATHS.parameters },
         ],
       },
       {

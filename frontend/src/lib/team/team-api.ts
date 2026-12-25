@@ -1,10 +1,12 @@
 import { api } from '@/lib/api/client';
+import type { PersonPhoto } from '@/lib/images/person-photo';
 import type { ClinicRole } from '@/lib/session/session-api';
 
 export interface TeamMember {
   /** O id do vínculo com a clínica, e não o da conta. */
   id: string;
   name: string;
+  photo: PersonPhoto | null;
   email: string;
   /** Só os 11 números, com o DDD. */
   phone: string | null;

@@ -41,9 +41,10 @@ function LockableButton({
       </Button>
     );
   }
-  const { size, variant, className } = props;
+  const { id, size, variant, className } = props;
   return (
     <Button
+      id={id}
       variant="locked"
       size={size}
       aria-disabled

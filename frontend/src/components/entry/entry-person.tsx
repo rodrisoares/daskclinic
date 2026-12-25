@@ -18,6 +18,7 @@ export function EntryPerson({
       <UserAvatar
         initials={person.initials}
         color={person.color}
+        photo={person.photo}
         className="size-7 text-[11px]"
       />
       <span className="min-w-0">{line}</span>

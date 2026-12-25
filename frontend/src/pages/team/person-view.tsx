@@ -1,6 +1,7 @@
 import { UserAvatar } from '@/components/user-avatar';
 import { StatusTag } from '@/components/ui/status-tag';
 import type { TagTone } from '@/components/ui/status-tag';
+import { photoUrl } from '@/lib/images/person-photo';
 import { initialsOf } from '@/lib/session/person';
 import type { AvatarColor } from '@/lib/session/session';
 import type { ClinicRole } from '@/lib/session/session-api';
@@ -29,7 +30,7 @@ const SITUATION_TONES: Record<Situation, TagTone> = {
 };
 
 export function PersonAvatar({
-  person: { name, role, situation },
+  person: { name, role, situation, member },
   className,
 }: {
   person: TeamPerson;
@@ -39,6 +40,7 @@ export function PersonAvatar({
     <UserAvatar
       initials={initialsOf(name)}
       color={ROLE_COLORS[role]}
+      photo={photoUrl(member?.photo)}
       className={cn(
         'border border-current',
         ROLE_TAGS[role],

@@ -66,6 +66,9 @@ export const accountApi = {
   /** Só o que mudou, para não desfazer o que outro aparelho salvou. */
   saveProfile: (profile: { name?: string; phone?: string | null }) =>
     api.patch<SessionView>('/account/profile', profile),
+  sendPhoto: (photo: Blob) =>
+    api.sendImage<SessionView>('/account/photo', photo),
+  removePhoto: () => api.delete<SessionView>('/account/photo'),
   savePreferences: (preferences: Partial<AccountPreferences>) =>
     api.patch('/account/preferences', preferences),
 

@@ -103,6 +103,7 @@ export function AccountMenu({ menu, person, mobile }: AccountMenuProps) {
         <UserAvatar
           initials={person.initials}
           color={person.color}
+          photo={person.photo}
           className={mobile ? undefined : 'size-9 text-[13px]'}
         />
       </Popover.Trigger>

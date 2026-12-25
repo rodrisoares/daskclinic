@@ -4,11 +4,18 @@ import type { OwnershipView } from '@/lib/ownership/ownership-api';
 export const ownershipView = (
   changes: Partial<OwnershipView> = {},
 ): OwnershipView => ({
-  holder: { name: 'Ana Lima', isMe: true, alsoAttends: true, since: null },
+  holder: {
+    name: 'Ana Lima',
+    photo: null,
+    isMe: true,
+    alsoAttends: true,
+    since: null,
+  },
   owners: [
     {
       id: 'paulo',
       name: 'Paulo Andrade',
+      photo: null,
       email: 'paulo@exemplo.com',
       alsoAttends: false,
       twoFactorEnabled: false,
@@ -16,6 +23,7 @@ export const ownershipView = (
     {
       id: 'rita',
       name: 'Rita Nunes',
+      photo: null,
       email: 'rita@exemplo.com',
       alsoAttends: true,
       twoFactorEnabled: true,
@@ -41,7 +49,13 @@ export const sentRequest = (): OwnershipView =>
 /** O mesmo pedido, visto por quem o recebeu. */
 export const receivedRequest = (): OwnershipView => ({
   ...ownershipView(),
-  holder: { name: 'Ana Lima', isMe: false, alsoAttends: true, since: null },
+  holder: {
+    name: 'Ana Lima',
+    photo: null,
+    isMe: false,
+    alsoAttends: true,
+    since: null,
+  },
   owners: [],
   request: {
     id: 'pedido',

@@ -226,6 +226,7 @@ describe('quem vê a tela', () => {
       ...receivedRequest(),
       holder: {
         name: 'Paulo Andrade',
+        photo: null,
         isMe: false,
         alsoAttends: false,
         since: new Date().toISOString(),

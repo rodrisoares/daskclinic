@@ -12,6 +12,7 @@ import {
 } from '@/lib/notifications/notification-times';
 import type { ClinicDetail } from '@/lib/platform/clinics-api';
 import { usePerson } from '@/lib/session/session';
+import { photoUrl } from '@/lib/images/person-photo';
 import { initialsOf, personColor } from '@/lib/session/person';
 import { activeOwners } from '@/lib/support/entry-people';
 import type { EntryPerson } from '@/lib/support/entry-people';
@@ -125,7 +126,13 @@ function NoticePreview({
         (owner.id === person?.id ? ' e pessoa vista' : ''),
     })),
     ...(person && person.role !== 'OWNER'
-      ? [{ id: person.id, name: person.name, why: 'Pessoa vista' }]
+      ? [
+          {
+            ...{ id: person.id, name: person.name },
+            photo: person.member?.photo ?? null,
+            why: 'Pessoa vista',
+          },
+        ]
       : []),
   ];
   return (
@@ -152,11 +159,12 @@ function NoticePreview({
       </div>
       <h3 className="text-[13px] font-semibold text-label">Quem recebe</h3>
       <ul className="flex flex-col gap-1.5">
-        {people.map(({ id, name: who, why }) => (
+        {people.map(({ id, name: who, photo, why }) => (
           <li key={id} className="flex items-center gap-2 text-[13px]">
             <UserAvatar
               initials={initialsOf(who)}
               color={personColor(id)}
+              photo={photoUrl(photo)}
               className="size-[26px] text-[11px]"
             />
             <span className="flex min-w-0 flex-1 flex-col wrap-anywhere">

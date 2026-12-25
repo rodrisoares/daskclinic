@@ -82,6 +82,8 @@ export interface SessionView {
     /** Só a equipe da plataforma usa. */
     clinicsView: ListView;
     passwordChangedAt: string | null;
+    /** Muda a cada troca da foto. `null`: sem foto. */
+    photoVersion: string | null;
   };
   twoFactorEnabled: boolean;
   /** O passo que falta antes de usar o sistema. */

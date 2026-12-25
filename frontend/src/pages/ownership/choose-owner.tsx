@@ -1,3 +1,4 @@
+import { photoUrl } from '@/lib/images/person-photo';
 import { useId } from 'react';
 import { Link } from 'react-router';
 import { useController } from 'react-hook-form';
@@ -96,6 +97,7 @@ export function ChooseOwner({ owners }: { owners: OwnershipCandidate[] }) {
                 <UserAvatar
                   initials={initialsOf(owner.name)}
                   color="cinza"
+                  photo={photoUrl(owner.photo)}
                   className="size-9 text-[13px]"
                 />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">

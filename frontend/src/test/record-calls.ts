@@ -7,11 +7,11 @@ export function recordCalls() {
   const calls: { path: string; body: unknown }[] = [];
   return {
     calls,
-    answer(
-      method: 'post' | 'patch',
+    answer: (
+      method: 'post' | 'patch' | 'put' | 'delete',
       path: string,
       reply: () => object | Response,
-    ) {
+    ) => {
       server.use(
         http[method](apiUrl(path), async ({ request }) => {
           const text = await request.text();

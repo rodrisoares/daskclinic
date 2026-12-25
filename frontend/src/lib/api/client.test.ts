@@ -4,7 +4,7 @@ import { apiErrorResponse } from '@/test/msw/api-error-response';
 import { server } from '@/test/msw/server';
 import { ApiError, errorMessage, NETWORK_ERROR, TIMEOUT } from './api-error';
 import { apiUrl } from './api-url';
-import { api, MAX_BODY_BYTES, toApiError } from './client';
+import { api, MAX_BODY_BYTES, MAX_IMAGE_BYTES, toApiError } from './client';
 
 const URL = apiUrl('/teste');
 
@@ -188,6 +188,23 @@ describe('envio acima de 1 MB', () => {
     accept();
     await api.post('/teste', 'x'.repeat(MAX_BODY_BYTES));
     expect(received).toHaveBeenCalledTimes(1);
+  });
+
+  it('a imagem vai em bytes, com o tipo dela, até 2 MB', async () => {
+    let type: string | null = null;
+    server.use(
+      http.put(URL, ({ request }) => {
+        type = request.headers.get('Content-Type');
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+    const image = (size: number) =>
+      new Blob([new Uint8Array(size)], { type: 'image/png' });
+    await api.sendImage('/teste', image(MAX_IMAGE_BYTES));
+    expect(type).toBe('image/png');
+    expect(
+      await failure(api.sendImage('/teste', image(MAX_IMAGE_BYTES + 1))),
+    ).toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
   });
 });
 

@@ -7,6 +7,7 @@ import { FieldsSection } from './fields-section';
 import { HomeSection } from './home-section';
 import { NoticesSection } from './notices-section';
 import { NotificationsSection } from './notifications-section';
+import { SettingsSection } from './settings-section';
 import { StatesSection } from './states-section';
 import { SubscriptionSection } from './subscription-section';
 import { SupportSection } from './support-section';
@@ -121,6 +122,13 @@ export const CATALOG: CatalogEntry[] = [
     light: [],
     dark: [],
     Component: ApiSection,
+  },
+  {
+    id: 'configuracoes',
+    title: 'Configurações',
+    light: ['vf-r8a-config-clinica', 'vf-r8b-config-parametros'],
+    dark: [],
+    Component: SettingsSection,
   },
   {
     id: 'inicio',

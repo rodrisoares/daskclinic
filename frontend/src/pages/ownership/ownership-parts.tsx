@@ -1,3 +1,4 @@
+import { photoUrl } from '@/lib/images/person-photo';
 import { HIDDEN_PRICES_TEXT } from '@/lib/support/support-texts';
 import { useId } from 'react';
 import type { ReactNode } from 'react';
@@ -62,7 +63,7 @@ export function HolderCard({
   clinicName: string;
   timeZone: string;
 }) {
-  const { name, isMe, alsoAttends, since } = holder;
+  const { name, photo, isMe, alsoAttends, since } = holder;
   const today = dateText(new Date(useNow()).toISOString(), timeZone);
   const day = since && dateText(since, timeZone);
   return (
@@ -70,6 +71,7 @@ export function HolderCard({
       <UserAvatar
         initials={initialsOf(name)}
         color="rosa"
+        photo={photoUrl(photo)}
         className="size-11 text-[15px]"
       />
       <p className="flex min-w-0 flex-1 basis-44 flex-col gap-0.5">

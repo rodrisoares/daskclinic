@@ -7,16 +7,16 @@ import { MaskedField, TextField } from '@/components/form/text-fields';
 import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { UnsavedGuard } from '@/components/ui/unsaved-guard';
-import { UserAvatar } from '@/components/user-avatar';
 import { useNotify } from '@/hooks/use-notify';
 import { accountApi } from '@/lib/account/account-api';
 import { applyMask } from '@/lib/format/masks';
 import { cellPhone, requiredText } from '@/lib/forms/schemas';
 import { setFormApiError } from '@/lib/forms/set-form-api-error';
 import { useZodForm } from '@/lib/forms/use-zod-form';
-import { usePerson, useSession } from '@/lib/session/session';
+import { useSession } from '@/lib/session/session';
 import type { SessionView } from '@/lib/session/session-api';
 import { cn } from '@/lib/utils';
+import { AccountPhoto } from './account-photo';
 import { ClinicsTable } from './clinics-table';
 import { EmailChangeDialog } from './email-change-dialog';
 import { SectionCard } from './section-card';
@@ -138,7 +138,6 @@ function AccessEmail({
 
 function PersonalData({ session }: { session: SessionView }) {
   const { refreshed } = useSession();
-  const { initials, color } = usePerson();
   const notify = useNotify();
   const { name: savedName, phone: savedPhone } = session.user;
   const form = useZodForm(schema, toValues(session.user));
@@ -160,11 +159,7 @@ function PersonalData({ session }: { session: SessionView }) {
       title="Dados pessoais"
       description="Como você aparece para a equipe e como a DaskClinic fala com você."
     >
-      <UserAvatar
-        initials={initials}
-        color={color}
-        className="size-[72px] font-heading text-2xl"
-      />
+      <AccountPhoto />
       <Form
         form={form}
         className="gap-[18px]"

@@ -1,4 +1,5 @@
 import { api } from '@/lib/api/client';
+import type { PersonPhoto } from '@/lib/images/person-photo';
 import type { BillingCycle } from '@/lib/plan/plan-prices';
 import type { ClinicRole, ClinicSituation } from '@/lib/session/session-api';
 import type { DocumentKind } from './documents-api';
@@ -113,6 +114,7 @@ export interface ClinicsQuery {
 export interface ClinicMember {
   id: string;
   name: string;
+  photo: PersonPhoto | null;
   email: string;
   role: ClinicRole;
   isHolder: boolean;

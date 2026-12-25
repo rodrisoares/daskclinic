@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 const ICON_TONES = {
   brand: 'bg-brand-soft text-brand-soft-text',
   success: 'bg-tag-success-bg text-tag-success-text',
+  warning: 'bg-tag-warning-bg text-tag-warning-text',
   rosa: 'bg-pro-rosa-block text-pro-rosa-text',
 };
 
@@ -20,6 +21,7 @@ export const SoonText = () => (
 
 /** Um cartão com título, como os do Início e os de Meu plano. */
 export function SectionCard({
+  anchor,
   icon,
   iconTone = 'brand',
   title,
@@ -30,6 +32,8 @@ export function SectionCard({
   className,
   children,
 }: {
+  /** O `id` do cartão, para um botão de outro lugar levar até ele. */
+  anchor?: string;
   icon?: IconName;
   iconTone?: keyof typeof ICON_TONES;
   title: string;
@@ -47,9 +51,10 @@ export function SectionCard({
   const id = useId();
   return (
     <section
+      id={anchor}
       aria-labelledby={id}
       className={cn(
-        'flex min-w-0 flex-col gap-3.5 rounded-[14px] border border-surface-border bg-surface px-4 py-4 md:px-5 md:py-[18px]',
+        'flex min-w-0 scroll-my-20 flex-col gap-3.5 rounded-[14px] border border-surface-border bg-surface px-4 py-4 md:px-5 md:py-[18px]',
         className,
       )}
     >

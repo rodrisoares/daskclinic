@@ -37,6 +37,7 @@ function session(
       teamView: 'CARDS',
       clinicsView: 'CARDS',
       passwordChangedAt: null,
+      photoVersion: null,
       ...user,
     },
     twoFactorEnabled: platformRole !== null,

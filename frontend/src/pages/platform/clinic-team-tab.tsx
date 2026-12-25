@@ -22,6 +22,7 @@ import type {
 import { DOCUMENTS_PATH } from '@/lib/platform/paths';
 import { platformDate } from '@/lib/platform/platform-days';
 import { seatsText } from '@/lib/plan/plan-prices';
+import { photoUrl } from '@/lib/images/person-photo';
 import { initialsOf, joinNames, personColor } from '@/lib/session/person';
 
 export type MemberAction = 'email' | 'two-factor';
@@ -64,6 +65,7 @@ function PeopleTable({
           <UserAvatar
             initials={initialsOf(person.name)}
             color={personColor(person.id)}
+            photo={photoUrl(person.member?.photo)}
           />
           <span className="flex min-w-0 flex-col gap-px">
             <span className="font-semibold wrap-anywhere">{person.name}</span>
