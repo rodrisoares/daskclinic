@@ -17,6 +17,8 @@ import {
   withTestAppRole,
 } from '../integration/test-database';
 
+const BACKEND_ROOT = resolve(__dirname, '..', '..', '..');
+
 /**
  * O login da API de teste. As chaves são fixas e só valem aqui. O Resend e o
  * captcha ficam desligados, mesmo com as chaves no `.env`: um teste não manda
@@ -30,6 +32,8 @@ export const TEST_AUTH_ENV = {
   RESEND_API_KEY: '',
   RESEND_WEBHOOK_SECRET: '',
   TURNSTILE_SECRET_KEY: '',
+  /** Os testes nunca gravam na pasta de arquivos do desenvolvimento. */
+  UPLOADS_DIR: join(BACKEND_ROOT, 'node_modules', '.cache', 'test-uploads'),
 };
 
 type Env = Record<string, string | undefined>;
@@ -38,7 +42,6 @@ export const DEFAULT_TEST_API_PORT = 3012;
 /** O front de teste, que a API de teste aceita no CORS. */
 export const DEFAULT_TEST_CORS_ORIGIN = 'http://localhost:5183';
 
-const BACKEND_ROOT = resolve(__dirname, '..', '..', '..');
 export const TEST_API_BUILD_DIR = join(
   BACKEND_ROOT,
   'node_modules',

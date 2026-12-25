@@ -174,7 +174,7 @@ export function createFakePrisma() {
   const twoFactorRequirement = table();
   // A clínica vem com a assinatura e com as pessoas dela.
   const clinic: ReturnType<typeof table> = table((row) => ({
-    blockedAt: null,
+    ...{ blockedAt: null, logoFileId: null, storageUsedBytes: 0n },
     ...row,
     subscription: plan(row.id) ?? null,
     members: clinicMember.rows
@@ -459,6 +459,18 @@ export function createFakePrisma() {
     subscription,
     clinicInvite,
     seatChange,
+    clinicSettings: table(undefined, (row) => {
+      row.arrivalAlertMinutes ??= 15;
+    }),
+    businessHours: unique('clinicId', 'weekday', 'opensAt'),
+    nationalHoliday: table(),
+    clinicClosure: table(undefined, (row) => {
+      row.isClosed ??= true;
+      row.nationalHolidayId ??= null;
+      row.scope ??= null;
+    }),
+    clinicSlugChange: table(),
+    storedFile: table(),
     priceChange,
     subscriptionNotice: unique('clinicId', 'kind', 'reference'),
     cronExecution: unique('name', 'scheduledFor'),

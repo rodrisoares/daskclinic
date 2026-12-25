@@ -101,9 +101,13 @@ const giveTwoFactor = (userId: string) => {
 describe('titularidade', () => {
   it('mostra quem é titular, os outros donos e o plano', async () => {
     expect(await view()).toEqual({
-      holder: { name: 'Ana Lima', isMe: true, alsoAttends: false, since: null },
+      holder: {
+        ...{ name: 'Ana Lima', isMe: true, alsoAttends: false, since: null },
+        photo: null,
+      },
       owners: [
         {
+          photo: null,
           ...{ id: pauloMember.id, name: 'Paulo Andrade' },
           ...{ email: paulo.email, alsoAttends: false },
           twoFactorEnabled: false,

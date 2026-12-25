@@ -276,6 +276,7 @@ export const EXAMPLE_PEOPLE: readonly ExamplePerson[] = [
 ];
 
 export const clinicId = (key: ClinicKey) => seedId(`clinic:${key}`);
+export const EXAMPLE_CLINICS = Object.keys(CLINICS) as ClinicKey[];
 export const userId = (key: string) => seedId(`user:${key}`);
 
 export const clinics: SeedPart = {
@@ -290,7 +291,7 @@ export const clinics: SeedPart = {
       await tx.clinic.upsert({
         where: { id },
         create: { id, ...data },
-        update: { ...data, timezone: 'America/Sao_Paulo' },
+        update: { ...data, type: null, timezone: 'America/Sao_Paulo' },
       });
     }
     return entries.length;
@@ -368,6 +369,7 @@ async function savePerson(
       ? new Date(now.getTime() + TEMP_PASSWORD_MS)
       : null,
     tempPasswordSetById: tempPasswordFrom ? userId(tempPasswordFrom) : null,
+    ...{ photoVersion: null, photoMimeType: null, photoSizeBytes: null },
   };
   await tx.user.upsert({
     where: { id },

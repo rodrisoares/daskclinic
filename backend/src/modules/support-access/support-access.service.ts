@@ -5,6 +5,7 @@ import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { PrismaService } from '../../prisma/prisma.service';
 import { assertNotReadOnly } from '../auth/access.guard';
+import { type PersonPhoto, personPhoto } from '../auth/account/person-photo';
 import {
   accountPerson,
   type AuthSession,
@@ -35,6 +36,7 @@ export interface SupportPersonView {
   /** O vínculo com a clínica. */
   id: string;
   name: string;
+  photo: PersonPhoto | null;
   role: ClinicRole;
   isHolder: boolean;
   lastAccessAt: Date | null;
@@ -152,11 +154,14 @@ export class SupportAccessService {
           user: { isActive: true, platformRole: null },
         },
         orderBy: { joinedAt: 'asc' },
-        include: { user: { select: { id: true, name: true } } },
+        include: {
+          user: { select: { id: true, name: true, photoVersion: true } },
+        },
       }),
     );
     return members.map(({ id, role, isHolder, lastAccessAt, user }) => ({
       ...{ id, role, isHolder, lastAccessAt, name: user.name },
+      photo: personPhoto(user),
       isViewed: user.id === auth.user.id,
     }));
   }

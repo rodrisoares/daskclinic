@@ -64,6 +64,8 @@ export interface SessionView {
     teamView: ListView;
     clinicsView: ListView;
     passwordChangedAt: Date | null;
+    /** A foto fica em `/people/<id>/photo?v=<versão>`. */
+    photoVersion: string | null;
   };
   twoFactorEnabled: boolean;
   /** O passo que falta, com a tela dele, antes de usar o sistema. */
@@ -129,6 +131,7 @@ export function sessionView(auth: AuthSession, csrfToken: string): SessionView {
       teamView: user.teamView,
       clinicsView: user.clinicsView,
       passwordChangedAt: user.passwordChangedAt,
+      photoVersion: user.photoVersion,
     },
     twoFactorEnabled: auth.twoFactorEnabled,
     pending: auth.pending,

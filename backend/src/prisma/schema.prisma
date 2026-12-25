@@ -200,6 +200,11 @@ model User {
   passwordResetExpiresAt DateTime?
   /// Bloqueada pelo "não fui eu": só entra depois de criar outra.
   passwordLockedAt       DateTime?
+  /// A foto da conta. O arquivo fica em disco, com a versão no nome. As três
+  /// colunas andam juntas. O banco confere.
+  photoVersion           String?                @db.VarChar(36)
+  photoMimeType          String?                @db.VarChar(20)
+  photoSizeBytes         Int?
   lastLoginAt            DateTime?
   lastSeenAt             DateTime?
   createdAt              DateTime               @default(now())
@@ -230,6 +235,8 @@ model User {
   supportViews           SupportAccessView[]
   blockedClinics         Clinic[]               @relation("ClinicBlockedBy")
   createdClinics         Clinic[]               @relation("ClinicCreatedBy")
+  storedFiles            StoredFile[]
+  slugChanges            ClinicSlugChange[]
 }
 
 /// A troca do e-mail de acesso, confirmada pelo código mandado ao novo. Tipo U.
@@ -356,6 +363,11 @@ enum ClinicBlockKind {
   COURT_ORDER
 }
 
+enum ClinicDocumentType {
+  CPF
+  CNPJ
+}
+
 /// A clínica. Tipo CP, com o `id` no lugar do `clinicId`.
 model Clinic {
   id                    String                 @id @default(uuid())
@@ -365,6 +377,24 @@ model Clinic {
   /// Vazio no cadastro pelo site, que não pergunta.
   type                  ClinicType?
   timezone              String                 @default("America/Sao_Paulo") @db.VarChar(60)
+  /// O tipo e o número andam juntos. O banco confere.
+  documentType          ClinicDocumentType?
+  /// Sem máscara. O CNPJ pode ter letras.
+  document              String?                @db.VarChar(14)
+  /// `#RRGGBB`, em maiúsculas. O banco confere.
+  brandColor            String                 @default("#1976D2") @db.VarChar(7)
+  /// Só os números, com o DDD.
+  phone                 String?                @db.VarChar(11)
+  postalCode            String?                @db.VarChar(8)
+  street                String?                @db.VarChar(160)
+  number                String?                @db.VarChar(20)
+  complement            String?                @db.VarChar(80)
+  district              String?                @db.VarChar(100)
+  city                  String?                @db.VarChar(100)
+  state                 String?                @db.VarChar(2)
+  logoFileId            String?
+  /// A soma dos arquivos que contam na cota.
+  storageUsedBytes      BigInt                 @default(0)
   /// O bloqueio fica fora da assinatura: ao desbloquear, a situação de antes
   /// volta. O motivo e quem bloqueou são obrigatórios. O banco confere.
   blockedAt             DateTime?
@@ -392,9 +422,16 @@ model Clinic {
   priceChanges          PriceChange[]
   supportAccesses       SupportAccess[]
   supportViews          SupportAccessView[]
+  logo                  StoredFile?            @relation("ClinicLogo", fields: [id, logoFileId], references: [clinicId, id], onDelete: Restrict)
+  files                 StoredFile[]           @relation("ClinicFiles")
+  slugChanges           ClinicSlugChange[]
+  settings              ClinicSettings?
+  businessHours         BusinessHours[]
+  closures              ClinicClosure[]
 
   @@index([blockedById])
   @@index([createdById])
+  @@index([id, logoFileId])
 }
 
 /// O vínculo de uma pessoa com uma clínica, com o papel. Tipo CP. No banco, um
@@ -959,4 +996,118 @@ model SupportAccessView {
 
   @@index([clinicId, supportAccessId])
   @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Configurações da clínica
+// ---------------------------------------------------------------------------
+
+enum StoredFileKind {
+  LOGO
+}
+
+/// Um arquivo da clínica. Tipo C. O conteúdo fica em disco, e só a API o
+/// entrega.
+model StoredFile {
+  id                String         @id @default(uuid())
+  clinicId          String
+  kind              StoredFileKind
+  /// O caminho dentro da pasta dos arquivos, montado pela API.
+  storageKey        String         @unique @db.VarChar(200)
+  mimeType          String         @db.VarChar(100)
+  sizeBytes         Int
+  countsTowardQuota Boolean        @default(true)
+  uploadedById      String
+  createdAt         DateTime       @default(now())
+  clinic            Clinic         @relation("ClinicFiles", fields: [clinicId], references: [id], onDelete: Restrict)
+  uploadedBy        User           @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  logoOf            Clinic[]       @relation("ClinicLogo")
+
+  @@unique([clinicId, id])
+  @@index([uploadedById])
+}
+
+/// Uma troca do nome no link. Tipo CP. O nome antigo fica reservado para a
+/// própria clínica até o `reservedUntil`.
+model ClinicSlugChange {
+  id            String   @id @default(uuid())
+  clinicId      String
+  fromSlug      String   @db.VarChar(80)
+  toSlug        String   @db.VarChar(80)
+  reservedUntil DateTime
+  changedById   String
+  createdAt     DateTime @default(now())
+  clinic        Clinic   @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  changedBy     User     @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([clinicId, createdAt(sort: Desc)])
+  @@index([fromSlug])
+  @@index([changedById])
+}
+
+/// Os parâmetros da clínica, uma linha por clínica. Tipo C.
+model ClinicSettings {
+  clinicId            String   @id
+  /// O aviso de paciente chegando, de 5 a 60 minutos antes. O banco confere.
+  arrivalAlertMinutes Int      @default(15)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  clinic              Clinic   @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+}
+
+/// Um intervalo em que a clínica abre. Tipo C. Um dia sem linhas está fechado.
+model BusinessHours {
+  id       String @id @default(uuid())
+  clinicId String
+  /// 1 é segunda, e 7 é domingo.
+  weekday  Int
+  /// `HH:MM`, no relógio da clínica. O banco confere.
+  opensAt  String @db.VarChar(5)
+  closesAt String @db.VarChar(5)
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+
+  @@unique([clinicId, weekday, opensAt])
+}
+
+/// Os feriados nacionais. Tipo P. A migration já traz os de 2026 a 2036.
+model NationalHoliday {
+  id       String          @id @default(uuid())
+  date     DateTime        @unique @db.Date
+  name     String          @db.VarChar(80)
+  closures ClinicClosure[]
+}
+
+enum ClinicClosureKind {
+  NATIONAL_HOLIDAY
+  LOCAL_HOLIDAY
+  RECESS
+}
+
+enum LocalHolidayScope {
+  MUNICIPAL
+  STATE
+}
+
+/// Um dia ou período em que a clínica fecha. Tipo C. Num feriado nacional, é a
+/// decisão da clínica: sem a linha, ela fecha.
+model ClinicClosure {
+  id                String             @id @default(uuid())
+  clinicId          String
+  kind              ClinicClosureKind
+  /// Só no feriado local.
+  scope             LocalHolidayScope?
+  name              String             @db.VarChar(80)
+  startDate         DateTime           @db.Date
+  endDate           DateTime           @db.Date
+  /// Só um feriado nacional pode ficar aberto. O banco confere.
+  isClosed          Boolean            @default(true)
+  nationalHolidayId String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  clinic            Clinic             @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  nationalHoliday   NationalHoliday?   @relation(fields: [nationalHolidayId], references: [id], onDelete: Restrict)
+
+  @@unique([clinicId, nationalHolidayId])
+  @@index([clinicId, endDate])
+  @@index([nationalHolidayId])
 }

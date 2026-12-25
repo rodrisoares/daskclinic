@@ -22,6 +22,8 @@ export interface AuditEntry {
   entity?: { type: string; id: string };
   /** O que ajuda a entender, sem dados pessoais. */
   details?: Prisma.InputJsonObject;
+  /** O antes e o depois, só na auditoria da clínica e sem dados pessoais. */
+  changes?: Prisma.InputJsonObject;
   client: { ip: string; userAgent: string };
   /**
    * Só na auditoria da plataforma: a clínica não vê o motivo nem o antes e
@@ -97,6 +99,7 @@ export class AuditService {
           ...common,
           ...actorOf(entry, support, clinicId),
           clinicId,
+          changes: entry.changes,
           entityType: entity?.type,
           entityId: entity?.id,
         },

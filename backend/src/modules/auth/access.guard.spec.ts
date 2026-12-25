@@ -121,6 +121,7 @@ function signedIn(changes: Partial<AuthSession> = {}, role = 'PROFESSIONAL') {
       passwordChangedAt: null,
       tempPasswordExpiresAt: null,
       tempPasswordSetBy: null,
+      photoVersion: null,
     },
     twoFactorEnabled: false,
     memberships: [active],
@@ -147,6 +148,7 @@ const staff = (role: 'SUPER_ADMIN' | 'ATTENDANT') => ({
     passwordChangedAt: null,
     tempPasswordExpiresAt: null,
     tempPasswordSetBy: null,
+    photoVersion: null,
   },
   memberships: [],
   active: null,
@@ -247,6 +249,11 @@ it('no acesso de suporte, só estas gravações abrem com as alterações libera
     'TeamController.changeRole',
     'TeamController.deactivate',
     'TeamController.reactivate',
+    'ClinicSettingsController.updateProfile',
+    'ClinicSettingsController.setLogo',
+    'ClinicSettingsController.removeLogo',
+    'ClinicSettingsController.updateHours',
+    'ClinicSettingsController.updateParameters',
   ]);
 });
 

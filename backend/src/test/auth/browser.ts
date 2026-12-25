@@ -15,6 +15,8 @@ export interface Answer {
     error?: { code: string; message: string; details: Record<string, unknown> };
     session?: SessionView;
   };
+  /** O conteúdo cru, para as imagens. */
+  bytes: Buffer;
   headers: Record<string, unknown>;
   cookies: Record<string, unknown>[];
 }
@@ -29,7 +31,7 @@ export class Browser {
   ) {}
 
   async send(
-    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     path: string,
     payload?: object,
     headers: Record<string, string | undefined> = {},
@@ -54,12 +56,14 @@ export class Browser {
       if (value) this.jar.set(name, value);
       else this.jar.delete(name);
     }
-    const body: Answer['body'] = res.body ? res.json<Answer['body']>() : {};
+    const isJson = String(res.headers['content-type']).includes('json');
+    const body: Answer['body'] = isJson ? res.json<Answer['body']>() : {};
     const csrf = body.session?.csrfToken ?? body.csrfToken;
     if (typeof csrf === 'string') this.csrf = csrf;
     return {
       status: res.statusCode,
       body,
+      bytes: res.rawPayload,
       headers: res.headers,
       cookies: res.cookies as unknown as Answer['cookies'],
     };
@@ -68,6 +72,9 @@ export class Browser {
   get = (path: string) => this.send('GET', path);
   post = (path: string, payload?: object) => this.send('POST', path, payload);
   patch = (path: string, payload: object) => this.send('PATCH', path, payload);
+  /** Envia uma imagem. */
+  upload = (path: string, bytes: Buffer, type = 'image/png') =>
+    this.send('PUT', path, bytes, { 'content-type': type });
   del = (path: string) => this.send('DELETE', path);
   login = (email: string, password: string, extra: object = {}) =>
     this.post('/auth/login', { email, password, ...extra });

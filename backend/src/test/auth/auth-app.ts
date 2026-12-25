@@ -76,12 +76,16 @@ export async function createAuthApp(
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
 
-  const clinic = (name: string) =>
-    prisma.clinic.put({
+  const clinic = (name: string) => {
+    const made = prisma.clinic.put({
       name,
       slug: name.toLowerCase().replaceAll(' ', '-'),
       timezone: 'America/Sao_Paulo',
+      brandColor: '#1976D2',
     }) as { id: string; name: string };
+    prisma.clinicSettings.put({ clinicId: made.id });
+    return made;
+  };
   const person = (options: PersonOptions = {}) =>
     prisma.user.put({
       name: 'Ana Lima',
@@ -91,6 +95,7 @@ export async function createAuthApp(
       sidebarCollapsed: null,
       teamView: 'CARDS',
       clinicsView: 'CARDS',
+      photoVersion: null,
       passwordChangedAt: null,
       passwordHash: PASSWORD_HASH,
       platformRole: null,

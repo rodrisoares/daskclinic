@@ -109,6 +109,20 @@ export const ErrorCode = {
   SUPPORT_ENDED: 'SUPPORT_ENDED',
   /** Já há um acesso aberto. `details`: `clinicName` e `viewedAsName`. */
   SUPPORT_ALREADY_OPEN: 'SUPPORT_ALREADY_OPEN',
+  /** O arquivo passa do tamanho aceito. `details.maxBytes`. */
+  FILE_TOO_LARGE: 'FILE_TOO_LARGE',
+  /** O conteúdo não é de um dos formatos aceitos. */
+  FILE_TYPE_INVALID: 'FILE_TYPE_INVALID',
+  /** O espaço da clínica para arquivos acabou. */
+  STORAGE_FULL: 'STORAGE_FULL',
+  /** O nome no link é de outra clínica, está reservado ou é do sistema. */
+  SLUG_TAKEN: 'SLUG_TAKEN',
+  /** As trocas do nome no link acabaram. `details.nextAt`: quando cabe outra. */
+  SLUG_CHANGE_LIMIT: 'SLUG_CHANGE_LIMIT',
+  /** Um feriado ou recesso numa data que já passou. */
+  PAST_DATE: 'PAST_DATE',
+  /** Já há um feriado, ou um recesso, no dia. */
+  DATE_TAKEN: 'DATE_TAKEN',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -169,6 +183,13 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   SUPPORT_TIME_UP: HttpStatus.FORBIDDEN,
   SUPPORT_ENDED: HttpStatus.FORBIDDEN,
   SUPPORT_ALREADY_OPEN: HttpStatus.CONFLICT,
+  FILE_TOO_LARGE: HttpStatus.PAYLOAD_TOO_LARGE,
+  FILE_TYPE_INVALID: HttpStatus.BAD_REQUEST,
+  STORAGE_FULL: HttpStatus.CONFLICT,
+  SLUG_TAKEN: HttpStatus.CONFLICT,
+  SLUG_CHANGE_LIMIT: HttpStatus.CONFLICT,
+  PAST_DATE: HttpStatus.BAD_REQUEST,
+  DATE_TAKEN: HttpStatus.CONFLICT,
 };
 
 /** O código de um status quando a exceção não traz um próprio. */

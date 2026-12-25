@@ -12,6 +12,7 @@ import { DEFAULT_TIME_ZONE } from '../../../common/utils/zoned-time';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { AuditService } from '../../audit/audit.service';
 import { LegalService } from '../../legal/legal.service';
+import { createInitialSettings } from '../../clinic-settings/initial-settings';
 import { PricesService, type PricesView } from '../../prices/prices.service';
 import { FixedWindowCounter } from '../../rate-limit/fixed-window';
 import type { SessionTokens } from '../auth-cookies';
@@ -310,6 +311,7 @@ export class SignupService {
         },
         select: { id: true },
       });
+      await createInitialSettings(tx, ids.clinic);
       // Outros cadastros à espera com este e-mail não valem mais.
       await tx.pendingSignup.deleteMany({ where: { email: row.email } });
       // Antes da auditoria, que devolve o papel de quem pede na transação.
@@ -374,13 +376,25 @@ export class SignupService {
   /** Um endereço livre. Outra clínica ainda pode pegá-lo antes de gravar. */
   async pickSlug(clinicName: string): Promise<string> {
     const base = slugOf(clinicName);
-    const rows = await runAsSystem(() =>
-      this.prisma.clinic.findMany({
+    const taken = await runAsSystem(async () => {
+      const used = await this.prisma.clinic.findMany({
         where: { slug: { startsWith: base } },
         select: { slug: true },
-      }),
-    );
-    return freeSlug(base, new Set(rows.map(({ slug }) => slug)));
+      });
+      // O nome que uma clínica acabou de largar ainda é dela.
+      const reserved = await this.prisma.clinicSlugChange.findMany({
+        where: {
+          fromSlug: { startsWith: base },
+          reservedUntil: { gt: new Date() },
+        },
+        select: { fromSlug: true },
+      });
+      return [
+        ...used.map(({ slug }) => slug),
+        ...reserved.map(({ fromSlug }) => fromSlug),
+      ];
+    });
+    return freeSlug(base, new Set(taken));
   }
 
   /** Um cadastro que ainda pode ser confirmado. */

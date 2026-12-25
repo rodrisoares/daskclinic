@@ -3,6 +3,7 @@ import type { ClinicRole, SubscriptionStatus } from '@prisma/client';
 import { runAsClinic, runAsSystem } from '../../common/context/request-context';
 import { PrismaService } from '../../prisma/prisma.service';
 import { OPEN_BY_CODE } from '../auth/account/email-change.service';
+import { type PersonPhoto, personPhoto } from '../auth/account/person-photo';
 import { type AuthSession, hidesValues } from '../auth/auth-types';
 import { countUsedSeats, monthlyCents, takesSeat } from './seats';
 import { activeMembership } from './team-access';
@@ -23,6 +24,7 @@ export interface MemberView {
   id: string;
   name: string;
   email: string;
+  photo: PersonPhoto | null;
   phone: string | null;
   role: ClinicRole;
   isHolder: boolean;
@@ -169,6 +171,7 @@ export class TeamViewService {
               name: true,
               email: true,
               phone: true,
+              photoVersion: true,
               mustChangePassword: true,
               tempPasswordExpiresAt: true,
               twoFactor: { select: { enabledAt: true } },
@@ -222,6 +225,7 @@ export class TeamViewService {
         id: row.id,
         name: user.name,
         email: user.email,
+        photo: personPhoto(user),
         phone: user.phone,
         role: row.role,
         isHolder: row.isHolder,

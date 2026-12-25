@@ -22,6 +22,7 @@ import {
   registerCors,
   registerSecurityHeaders,
 } from './common/security/security-headers';
+import { registerImageParser } from './common/images/image-upload';
 import { createValidationPipe } from './common/validation/validation-pipe';
 import { trustedProxies } from './config/trust-proxy';
 import { registerCspReportParser } from './modules/csp-report/csp-report.parser';
@@ -81,6 +82,7 @@ export function configureApp(app: NestFastifyApplication): void {
   const rateLimit = optionalService(app, RateLimitService);
   if (rateLimit) registerGeneralRateLimit(app, rateLimit);
   registerCspReportParser(app);
+  registerImageParser(app);
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(
     new ApiExceptionFilter(optionalService(app, ErrorLogService)),

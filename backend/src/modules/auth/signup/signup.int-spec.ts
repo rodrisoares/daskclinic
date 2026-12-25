@@ -129,6 +129,19 @@ describe('cadastro no banco', () => {
     ]);
     expect(await rows(`SELECT id FROM "LegalAcceptance"`)).toHaveLength(3);
     expect(await rows(`SELECT id FROM "PendingSignup"`)).toEqual([]);
+    // Nasce com os parâmetros no padrão e aberta de segunda a sexta.
+    expect(await rows(`SELECT * FROM "ClinicSettings"`)).toMatchObject([
+      { clinicId, arrivalAlertMinutes: 15 },
+    ]);
+    expect(
+      await rows(
+        `SELECT weekday, "opensAt", "closesAt" FROM "BusinessHours" ORDER BY weekday`,
+      ),
+    ).toEqual(
+      [1, 2, 3, 4, 5].map((weekday) => ({
+        ...{ weekday, opensAt: '08:00', closesAt: '18:00' },
+      })),
+    );
     expect(
       await rows(
         `SELECT action, "clinicId" FROM "PlatformAuditLog" WHERE "clinicId" IS NOT NULL`,
@@ -169,6 +182,29 @@ describe('cadastro no banco', () => {
       { slug: 'clinica-nova' },
       { slug: 'clinica-nova-2' },
       { slug: 'clinica-nova-3' },
+    ]);
+  });
+
+  it('o nome que uma clínica largou há menos de 90 dias não é dado a outra', async () => {
+    const clinicId = randomUUID();
+    await admin.query(
+      `INSERT INTO "Clinic" (id, name, slug, "updatedAt") VALUES ($1, 'Mudou', 'mudou', now())`,
+      [clinicId],
+    );
+    await admin.query(
+      `INSERT INTO "User" (id, name, email, "passwordHash", "updatedAt") VALUES ($1, 'Rui', 'rui@exemplo.com', 'x', now())`,
+      [clinicId],
+    );
+    const reserve = (from: string, until: string) =>
+      admin.query(
+        `INSERT INTO "ClinicSlugChange" (id, "clinicId", "fromSlug", "toSlug", "reservedUntil", "changedById") VALUES ($1, $2, $3, 'mudou', now() + $4::interval, $5)`,
+        [randomUUID(), clinicId, from, until, clinicId],
+      );
+    await reserve('clinica-nova', '1 day');
+    await reserve('clinica-nova-2', '-1 day');
+    const signup = await start('lia@exemplo.com');
+    expect((await confirm(signup)).body.session?.clinics).toMatchObject([
+      { slug: 'clinica-nova-2' },
     ]);
   });
 

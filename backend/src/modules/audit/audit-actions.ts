@@ -20,6 +20,8 @@ export const AUDIT_ACTIONS = {
   'access.not_recognized': 'access',
   /** Nome ou celular. `details.fields` diz qual, sem os valores. */
   'account.profile_updated': 'access',
+  'account.photo_updated': 'access',
+  'account.photo_removed': 'access',
   'account.email_changed': 'access',
   /** O "não fui eu" da troca de e-mail: voltou o antigo. */
   'account.email_restored': 'access',
@@ -89,6 +91,12 @@ export const AUDIT_ACTIONS = {
   'clinic.trial_extended': 'clinic',
   /** `details`: as tabelas e os valores por mês, de antes e de agora. */
   'clinic.price_changed': 'clinic',
+  /** As configurações. O antes e o depois ficam em `changes`. */
+  'clinic.profile_changed': 'clinic',
+  'clinic.logo_changed': 'clinic',
+  'clinic.logo_removed': 'clinic',
+  'clinic.hours_changed': 'clinic',
+  'clinic.parameters_changed': 'clinic',
   /** O acesso de suporte. O motivo fica no próprio acesso e na plataforma. */
   'support.started': 'support',
   /** Passou a ver como outra pessoa. */

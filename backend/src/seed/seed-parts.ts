@@ -1,4 +1,5 @@
 import { accounts, clinics } from './parts/accounts';
+import { clinicSettings } from './parts/clinic-settings';
 import { legal } from './parts/legal';
 import { newClinic } from './parts/new-clinic';
 import { notifications } from './parts/notifications';
@@ -18,6 +19,7 @@ export const SEED_PARTS: readonly SeedPart[] = [
   subscriptions,
   team,
   newClinic,
+  clinicSettings,
   legal,
   notifications,
   supportAccess,

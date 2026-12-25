@@ -3,6 +3,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { loggerParams } from './common/logging/logger-options';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ClinicSettingsModule } from './modules/clinic-settings/clinic-settings.module';
 import { CspReportModule } from './modules/csp-report/csp-report.module';
 import { ErrorLogModule } from './modules/error-log/error-log.module';
 import { HealthModule } from './modules/health/health.module';
@@ -29,6 +30,7 @@ import { PrismaModule } from './prisma/prisma.module';
     CspReportModule,
     TeamModule,
     SubscriptionModule,
+    ClinicSettingsModule,
     PlatformModule,
     SupportAccessModule,
     TasksModule,

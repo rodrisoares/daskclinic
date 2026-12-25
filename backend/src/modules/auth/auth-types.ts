@@ -76,6 +76,7 @@ export interface AuthSession {
     passwordChangedAt: Date | null;
     tempPasswordExpiresAt: Date | null;
     tempPasswordSetBy: { name: string } | null;
+    photoVersion: string | null;
   };
   signIn: Omit<SignIn, 'method'> & { method: string | null };
   twoFactorEnabled: boolean;

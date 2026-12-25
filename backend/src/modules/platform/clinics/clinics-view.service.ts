@@ -3,6 +3,7 @@ import type { ClinicRole, LegalDocumentKind, Prisma } from '@prisma/client';
 import { DomainException } from '../../../common/errors/domain.exception';
 import { ErrorCode } from '../../../common/errors/error-codes';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { type PersonPhoto, personPhoto } from '../../auth/account/person-photo';
 import type { AuthSession } from '../../auth/auth-types';
 import { ACCEPTED_KINDS } from '../../legal/legal-documents';
 import type { Situation } from '../../subscription/situation';
@@ -41,6 +42,7 @@ export interface ClinicMemberView {
   id: string;
   name: string;
   email: string;
+  photo: PersonPhoto | null;
   role: ClinicRole;
   isHolder: boolean;
   alsoAttends: boolean;
@@ -122,6 +124,7 @@ const DETAIL = {
             id: true,
             name: true,
             email: true,
+            photoVersion: true,
             isActive: true,
             platformRole: true,
             twoFactor: { select: { enabledAt: true } },
@@ -248,6 +251,7 @@ export class ClinicsViewService {
           : null,
       members: members.map(({ user, ...item }) => ({
         ...{ id: item.id, name: user.name, email: user.email },
+        photo: personPhoto(user),
         role: item.role,
         isHolder: item.isHolder,
         alsoAttends: item.alsoAttends,

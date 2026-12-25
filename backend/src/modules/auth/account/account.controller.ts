@@ -6,8 +6,13 @@ import {
   HttpCode,
   Patch,
   Post,
+  Put,
 } from '@nestjs/common';
 import { LoggedIn } from '../../../common/access/access.decorators';
+import {
+  type ImageUpload,
+  UploadedImage,
+} from '../../../common/images/image-upload';
 import { RateLimit } from '../../rate-limit/rate-limit.guard';
 import { CodeDto } from '../auth.dto';
 import type { AuthSession, ClientInfo } from '../auth-types';
@@ -24,6 +29,7 @@ import {
   EmailChangeService,
   type PendingEmailChange,
 } from './email-change.service';
+import { PhotoService } from './photo.service';
 import { ProfileService } from './profile.service';
 
 /** A própria conta: os dados, as preferências e o e-mail de acesso. */
@@ -33,6 +39,7 @@ import { ProfileService } from './profile.service';
 export class AccountController {
   constructor(
     private readonly profiles: ProfileService,
+    private readonly photos: PhotoService,
     private readonly emails: EmailChangeService,
     private readonly sessions: SessionService,
     private readonly tokens: TokenService,
@@ -55,6 +62,25 @@ export class AccountController {
     @CurrentAuth() auth: AuthSession,
   ): Promise<void> {
     await this.profiles.savePreferences(auth, body);
+  }
+
+  @Put('photo')
+  async setPhoto(
+    @UploadedImage() image: ImageUpload | null,
+    @CurrentAuth() auth: AuthSession,
+    @Client() client: ClientInfo,
+  ): Promise<SessionView> {
+    await this.photos.set(auth, image, client);
+    return this.view(auth);
+  }
+
+  @Delete('photo')
+  async removePhoto(
+    @CurrentAuth() auth: AuthSession,
+    @Client() client: ClientInfo,
+  ): Promise<SessionView> {
+    await this.photos.remove(auth, client);
+    return this.view(auth);
   }
 
   @Get('email-change')

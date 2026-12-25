@@ -54,6 +54,12 @@ export const RLS_CATALOG = {
   CronExecution: 'PO',
   SupportAccess: 'CP',
   SupportAccessView: 'CP',
+  StoredFile: 'C',
+  ClinicSlugChange: 'CP',
+  ClinicSettings: 'C',
+  BusinessHours: 'C',
+  NationalHoliday: 'P',
+  ClinicClosure: 'C',
 } as const satisfies Record<Prisma.ModelName, RlsTableType>;
 
 /**

@@ -11,6 +11,7 @@ import type { AuthSession, ClientInfo } from '../../auth/auth-types';
 import { ConfirmationService } from '../../auth/confirmation.service';
 import { SecurityNotifier } from '../../auth/security-notifier';
 import { SignupService } from '../../auth/signup/signup.service';
+import { createInitialSettings } from '../../clinic-settings/initial-settings';
 import { PricesService } from '../../prices/prices.service';
 import { newInviteLink } from '../../team/invites.service';
 import { inviteInvalid } from '../../team/team-access';
@@ -72,6 +73,7 @@ export class NewClinicsService {
         },
         select: { id: true },
       });
+      await createInitialSettings(tx, clinicId);
       await this.audit.record(
         tx,
         { clinicIds: [clinicId], platform: true },

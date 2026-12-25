@@ -7,6 +7,7 @@ import { inBackground } from '../../common/utils/in-background';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuditAction } from '../audit/audit-actions';
 import { AuditService } from '../audit/audit.service';
+import { type PersonPhoto, personPhoto } from '../auth/account/person-photo';
 import {
   type AuthSession,
   type ClientInfo,
@@ -33,6 +34,7 @@ export const MAX_REQUESTS_PER_HOUR = 3;
 export interface OwnershipView {
   holder: {
     name: string;
+    photo: PersonPhoto | null;
     isMe: boolean;
     alsoAttends: boolean;
     /** `null`: desde a criação da clínica. */
@@ -43,6 +45,7 @@ export interface OwnershipView {
     id: string;
     name: string;
     email: string;
+    photo: PersonPhoto | null;
     alsoAttends: boolean;
     twoFactorEnabled: boolean;
   }[];
@@ -113,6 +116,7 @@ export class OwnershipService {
     return {
       holder: {
         name: holder.name,
+        photo: holder.photo,
         isMe: isHolder,
         alsoAttends: holder.alsoAttends,
         since: last?.respondedAt ?? null,
@@ -120,8 +124,9 @@ export class OwnershipService {
       owners: isHolder
         ? owners
             .filter((owner) => owner !== holder)
-            .map(({ id, name, email, alsoAttends, twoFactorEnabled }) => ({
-              ...{ id, name, email, alsoAttends, twoFactorEnabled },
+            .map(({ id, name, email, photo, alsoAttends, ...owner }) => ({
+              ...{ id, name, email, photo, alsoAttends },
+              twoFactorEnabled: owner.twoFactorEnabled,
             }))
         : [],
       request:
@@ -347,8 +352,10 @@ export class OwnershipService {
           alsoAttends: true,
           user: {
             select: {
+              id: true,
               name: true,
               email: true,
+              photoVersion: true,
               twoFactor: { select: { enabledAt: true } },
             },
           },
@@ -359,6 +366,7 @@ export class OwnershipService {
       ...member,
       name: user.name,
       email: user.email,
+      photo: personPhoto(user),
       twoFactorEnabled: Boolean(user.twoFactor?.enabledAt),
     }));
   }
