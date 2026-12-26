@@ -19,5 +19,6 @@ import { ClinicProfileService } from './profile.service';
     ParametersService,
     PostalCodeService,
   ],
+  exports: [ClinicProfileService, HoursService],
 })
 export class ClinicSettingsModule {}

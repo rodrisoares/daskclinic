@@ -25,7 +25,7 @@ const FIELDS = {
   ...{ name: true, type: true, documentType: true, document: true },
   ...{ brandColor: true, phone: true, postalCode: true, street: true },
   ...{ number: true, complement: true, district: true, city: true },
-  ...{ state: true, timezone: true, slug: true },
+  ...{ state: true, timezone: true, slug: true, instagram: true },
 } as const;
 type Field = keyof typeof FIELDS;
 const FIELD_NAMES = Object.keys(FIELDS) as Field[];
@@ -47,6 +47,8 @@ export interface ClinicProfileView {
   district: string | null;
   city: string | null;
   state: string | null;
+  /** Sem o `@`. */
+  instagram: string | null;
   timezone: string;
   slug: string;
   slugChange: SlugChanges;

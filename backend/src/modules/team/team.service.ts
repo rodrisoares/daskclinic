@@ -375,7 +375,7 @@ export class TeamService {
     alsoAttends: boolean,
     client: ClientInfo,
   ): Promise<void> {
-    const { id, role, clinic } = activeMembership(auth);
+    const { role, clinic } = activeMembership(auth);
     if (role !== 'OWNER') {
       throw new DomainException({
         code: ErrorCode.FORBIDDEN,
@@ -383,21 +383,34 @@ export class TeamService {
       });
     }
     await runAsClinic(clinic.id, () =>
-      this.prisma.$transaction(async (tx) => {
-        const seats = await lockSeats(tx, clinic.id);
-        const where = { id, clinicId: clinic.id, isActive: true, role };
-        const isChange = await tx.clinicMember.count({
-          where: { ...where, alsoAttends: !alsoAttends },
-        });
-        if (isChange === 0) return;
-        if (alsoAttends) await assertFreeSeat(tx, clinic.id, seats);
-        await tx.clinicMember.updateMany({ where, data: { alsoAttends } });
-        await syncAgendaProfile(tx, clinic.id, { id });
-        await this.record(tx, auth, client, 'team.attendance_changed', id, {
-          alsoAttends,
-        });
-      }),
+      this.prisma.$transaction((tx) =>
+        this.setAttendanceWithin(tx, auth, alsoAttends, client),
+      ),
     );
+  }
+
+  /** Dentro de uma gravação que já começou. Diz se mudou. */
+  async setAttendanceWithin(
+    tx: Prisma.TransactionClient,
+    auth: AuthSession,
+    alsoAttends: boolean,
+    client: ClientInfo,
+  ): Promise<boolean> {
+    const { id, clinic } = activeMembership(auth);
+    const clinicId = clinic.id;
+    const seats = await lockSeats(tx, clinicId);
+    const where = { id, clinicId, isActive: true, role: 'OWNER' as const };
+    const isChange = await tx.clinicMember.count({
+      where: { ...where, alsoAttends: !alsoAttends },
+    });
+    if (isChange === 0) return false;
+    if (alsoAttends) await assertFreeSeat(tx, clinicId, seats);
+    await tx.clinicMember.updateMany({ where, data: { alsoAttends } });
+    await syncAgendaProfile(tx, clinicId, { id });
+    await this.record(tx, auth, client, 'team.attendance_changed', id, {
+      alsoAttends,
+    });
+    return true;
   }
 
   /** Para quem perdeu o celular e os códigos de recuperação. */

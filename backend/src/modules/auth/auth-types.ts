@@ -38,6 +38,9 @@ export interface Membership {
     timezone: string;
     /** A situação da assinatura, ou o bloqueio, neste momento. */
     situation: Situation;
+    /** O passo a passo inicial: onde está, e quando terminou. */
+    onboardingStep: number;
+    onboardingCompletedAt: Date | null;
     /** Os papéis que precisam do 2FA aqui, e desde quando. */
     twoFactorRequirements: { role: ClinicRole; createdAt: Date }[];
   };

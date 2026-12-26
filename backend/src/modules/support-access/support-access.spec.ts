@@ -334,6 +334,17 @@ describe('dentro do acesso', () => {
     expect((await read(bruno)).slice(0, 2)).toEqual([7990, 2290]);
   });
 
+  it('o passo a passo inicial: o suporte lê sem os valores, e nunca grava', async () => {
+    await start();
+    expect((await julia.get('/onboarding')).body).toMatchObject({
+      seats: { total: 3, monthlyCents: null, seatMonthlyCents: null },
+    });
+    await unlock();
+    expect(
+      outcome(await julia.send('PUT', '/onboarding/type', { type: 'BODY' })),
+    ).toMatch(/^403/);
+  });
+
   it('troca a pessoa vista: volta para só leitura e avisa cada um', async () => {
     await unlock();
     const people = (await julia.get('/support-access/people'))

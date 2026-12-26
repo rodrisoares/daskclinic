@@ -92,53 +92,62 @@ export class ProfessionalsService {
   async update(
     auth: AuthSession,
     target: ProfileTarget,
-    { week = [], ...body }: UpdateProfessionalDto,
+    body: UpdateProfessionalDto,
     client: ClientInfo,
   ): Promise<void> {
-    await saveInClinic(this.prisma, auth, client, async (saving) => {
-      const { tx, clinicId } = saving;
-      const { schedules, ...current } = await findProfile(saving, target);
-      const professionalId = current.id;
-      if (week.length > 0) {
-        assertSchedule(week, await clinicWeek(tx, clinicId));
-      }
-      const changed = FIELD_NAMES.filter(
-        (name) => body[name] !== undefined && body[name] !== current[name],
-      );
-      if (changed.length > 0) {
-        await tx.professionalProfile.updateMany({
-          where: { id: professionalId, clinicId },
-          data: Object.fromEntries(changed.map((name) => [name, body[name]])),
-        });
-      }
-      const changes = {
-        ...Object.fromEntries(
-          changed.map((name) => [
-            name,
-            { from: current[name], to: body[name] ?? null },
-          ]),
-        ),
-        ...(await saveServices(saving, professionalId, body)),
-      };
-      const about = {
-        id: professionalId,
-        displayName: body.displayName ?? current.displayName,
-      };
-      if (Object.keys(changes).length > 0) {
-        await this.record(saving, 'professional.changed', about, changes);
-      }
-      const days = await saveDays(
-        tx,
-        { clinicId, professionalId },
-        weekOf(schedules),
-        week,
-      );
-      if (Object.keys(days).length > 0) {
-        await this.record(saving, 'professional.schedule_changed', about, {
-          week: days,
-        });
-      }
-    });
+    await saveInClinic(this.prisma, auth, client, (saving) =>
+      this.updateWithin(saving, target, body),
+    );
+  }
+
+  /** Dentro de uma gravação que já começou. */
+  async updateWithin(
+    saving: Saving,
+    target: ProfileTarget,
+    { week = [], ...body }: UpdateProfessionalDto,
+  ): Promise<void> {
+    const { tx, clinicId } = saving;
+    const { schedules, ...current } = await findProfile(saving, target);
+    const professionalId = current.id;
+    if (week.length > 0) {
+      assertSchedule(week, await clinicWeek(tx, clinicId));
+    }
+    const changed = FIELD_NAMES.filter(
+      (name) => body[name] !== undefined && body[name] !== current[name],
+    );
+    if (changed.length > 0) {
+      await tx.professionalProfile.updateMany({
+        where: { id: professionalId, clinicId },
+        data: Object.fromEntries(changed.map((name) => [name, body[name]])),
+      });
+    }
+    const changes = {
+      ...Object.fromEntries(
+        changed.map((name) => [
+          name,
+          { from: current[name], to: body[name] ?? null },
+        ]),
+      ),
+      ...(await saveServices(saving, professionalId, body)),
+    };
+    const about = {
+      id: professionalId,
+      displayName: body.displayName ?? current.displayName,
+    };
+    if (Object.keys(changes).length > 0) {
+      await this.record(saving, 'professional.changed', about, changes);
+    }
+    const days = await saveDays(
+      tx,
+      { clinicId, professionalId },
+      weekOf(schedules),
+      week,
+    );
+    if (Object.keys(days).length > 0) {
+      await this.record(saving, 'professional.schedule_changed', about, {
+        week: days,
+      });
+    }
   }
 
   record(

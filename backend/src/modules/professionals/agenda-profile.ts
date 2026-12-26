@@ -45,7 +45,7 @@ export async function syncAgendaProfile(
 }
 
 /** A primeira cor livre entre quem tem agenda. Sem nenhuma, a menos usada. */
-async function freeColor(
+export async function freeColor(
   tx: Prisma.TransactionClient,
   clinicId: string,
 ): Promise<string> {

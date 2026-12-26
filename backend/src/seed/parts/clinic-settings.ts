@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { DEFAULT_TIME_ZONE, localDate } from '../../common/utils/zoned-time';
 import { INITIAL_HOURS } from '../../modules/clinic-settings/initial-settings';
 import { toDate } from '../../modules/clinic-settings/hours-rules';
+import { removeAgendaProfiles } from '../remove-agenda-profiles';
 import { seedId } from '../seed-id';
 import type { SeedPart } from '../seed-part';
 import { type ClinicKey, clinicId, EXAMPLE_CLINICS } from './accounts';
@@ -12,7 +13,7 @@ const EMPTY = {
   ...{ documentType: null, document: null, brandColor: '#1976D2' },
   ...{ phone: null, postalCode: null, street: null, number: null },
   ...{ complement: null, district: null, city: null, state: null },
-  ...{ logoFileId: null, storageUsedBytes: 0 },
+  ...{ logoFileId: null, storageUsedBytes: 0, instagram: null },
 } satisfies Prisma.ClinicUpdateInput & { logoFileId: null };
 
 /** O CNPJ é o das telas: fictício, com os dígitos de propósito errados. */
@@ -20,11 +21,14 @@ const MODELO = {
   type: 'FACIAL_AND_BODY',
   documentType: 'CNPJ',
   document: '00000000000100',
-  phone: '11912345678',
+  ...{ phone: '11912345678', instagram: 'clinicamodelo' },
   ...{ postalCode: '01015000', street: 'Rua das Palmeiras', number: '450' },
   ...{ complement: 'sala 12', district: 'Centro' },
   ...{ city: 'São Paulo', state: 'SP' },
 } as const;
+
+/** As clínicas novas, com o passo a passo inicial por fazer. */
+const TO_START: readonly string[] = [clinicId('aurora'), NEW_CLINIC_ID];
 
 const MODELO_HOURS = [1, 2, 3, 4, 5, 6].map((weekday) => ({
   ...{ weekday, opensAt: '08:00' },
@@ -43,6 +47,15 @@ const LOCAL_HOLIDAYS = [
     name: 'Revolução Constitucionalista',
   },
 ] as const;
+
+/** O passo a passo recomeça do zero, sem o que ele criou da outra vez. */
+async function restart(tx: Prisma.TransactionClient, clinicId: string) {
+  await removeAgendaProfiles(tx, { clinicId });
+  await tx.service.deleteMany({ where: { clinicId } });
+  await tx.clinicInvite.deleteMany({
+    where: { clinicId, status: 'PENDING', becomesHolder: false },
+  });
+}
 
 /** A próxima vez que o dia acontece, contando hoje. */
 export function nextOccurrence(monthDay: string, now: Date): Date {
@@ -63,10 +76,17 @@ export const clinicSettings: SeedPart = {
     const ids = [...EXAMPLE_CLINICS.map(clinicId), NEW_CLINIC_ID];
     for (const id of ids) {
       const isModelo = id === modelo;
+      const isToStart = TO_START.includes(id);
+      if (isToStart) await restart(tx, id);
       const where = { clinicId: id };
       await tx.clinic.update({
         where: { id },
-        data: { ...EMPTY, ...(isModelo && MODELO) },
+        data: {
+          ...{ ...EMPTY, ...(isModelo && MODELO) },
+          ...(isToStart
+            ? { onboardingStep: 1, onboardingCompletedAt: null }
+            : { onboardingStep: 7, onboardingCompletedAt: now }),
+        },
       });
       await tx.professionalProfile.updateMany({
         where,

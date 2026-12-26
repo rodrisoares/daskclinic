@@ -5,6 +5,7 @@ import { runAsClinic } from '../../common/context/request-context';
 import { sha256 } from '../../common/crypto/sha256';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
+import { fieldErrors } from '../../common/errors/field-error';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuditAction } from '../audit/audit-actions';
 import { AuditService } from '../audit/audit.service';
@@ -42,28 +43,68 @@ export class InvitesService {
 
   async create(
     auth: AuthSession,
-    { name, email, role, alsoAttends = false }: InvitePersonDto,
+    person: InvitePersonDto,
     client: ClientInfo,
   ): Promise<void> {
     const clinicId = activeMembership(auth).clinic.id;
-    assertCanManage(auth, role);
-    await this.team.assertNotInTeam(clinicId, email);
-    this.checkSendLimit(email);
-    const { token, data } = newInviteLink(clinicId);
-    const person = { role, alsoAttends: role === 'OWNER' && alsoAttends };
-    const invite = await this.inClinic(clinicId, async (tx) => {
+    assertCanManage(auth, person.role);
+    await this.team.assertNotInTeam(clinicId, person.email);
+    this.checkSendLimit(person.email);
+    await this.invite(auth, [person], client);
+  }
+
+  /** Vários de uma vez: ou todos saem, ou nenhum, com o erro em cada linha. */
+  async createMany(
+    auth: AuthSession,
+    people: InvitePersonDto[],
+    client: ClientInfo,
+  ): Promise<void> {
+    const clinicId = activeMembership(auth).clinic.id;
+    assertCanManage(auth, ...people.map(({ role }) => role));
+    const problems: Record<string, string> = {};
+    for (const [i, { email }] of people.entries()) {
+      try {
+        if (people.findIndex((other) => other.email === email) < i) {
+          problems[`people.${i}.email`] = 'Este e-mail já está na lista.';
+          continue;
+        }
+        await this.team.assertNotInTeam(clinicId, email);
+        this.checkSendLimit(email);
+      } catch (err: unknown) {
+        if (!(err instanceof DomainException)) throw err;
+        problems[`people.${i}.email`] = err.message;
+      }
+    }
+    if (Object.keys(problems).length > 0) throw fieldErrors(problems);
+    await this.invite(auth, people, client);
+  }
+
+  private async invite(
+    auth: AuthSession,
+    people: InvitePersonDto[],
+    client: ClientInfo,
+  ): Promise<void> {
+    if (people.length === 0) return;
+    const clinicId = activeMembership(auth).clinic.id;
+    const sent = await this.inClinic(clinicId, async (tx) => {
       const seats = await lockSeats(tx, clinicId);
-      if (takesSeat(person)) await assertFreeSeat(tx, clinicId, seats);
-      const created = await tx.clinicInvite.create({
-        data: {
-          ...{ clinicId, name, email, ...person, ...data },
-          invitedById: auth.user.id,
-        },
-      });
-      await this.record(tx, auth, client, 'team.invited', created.id, person);
+      const created: { invite: ClinicInvite; token: string }[] = [];
+      for (const { name, email, role, alsoAttends = false } of people) {
+        const person = { role, alsoAttends: role === 'OWNER' && alsoAttends };
+        if (takesSeat(person)) await assertFreeSeat(tx, clinicId, seats);
+        const { token, data } = newInviteLink(clinicId);
+        const invite = await tx.clinicInvite.create({
+          data: {
+            ...{ clinicId, name, email, ...person, ...data },
+            invitedById: auth.user.id,
+          },
+        });
+        await this.record(tx, auth, client, 'team.invited', invite.id, person);
+        created.push({ invite, token });
+      }
       return created;
     });
-    this.deliver(auth, invite, token);
+    for (const { invite, token } of sent) this.deliver(auth, invite, token);
   }
 
   /** Outro link, por mais 7 dias. O anterior para de funcionar. */

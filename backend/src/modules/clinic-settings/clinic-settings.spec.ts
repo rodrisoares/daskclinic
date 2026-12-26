@@ -126,6 +126,7 @@ describe('dados da clínica', () => {
     expect((await ana.get(path('profile'))).body).toEqual({
       ...{ name: 'Clínica Modelo', type: null, documentType: null },
       ...{ document: null, brandColor: '#1976D2', phone: null },
+      ...{ instagram: null },
       ...{ postalCode: null, street: null, number: null, complement: null },
       ...{ district: null, city: null, state: null },
       ...{ timezone: 'America/Sao_Paulo', slug: 'clinica-modelo' },

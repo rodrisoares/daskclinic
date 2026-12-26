@@ -25,6 +25,8 @@ interface ClinicView {
   lastAccessAt: Date | null;
   /** Desde quando a clínica exige o 2FA do papel da pessoa. */
   twoFactorRequiredSince: Date | null;
+  /** Onde o passo a passo parou, só para quem o faz. `null`: terminado. */
+  onboardingStep: number | null;
 }
 
 /** Os prazos vão em segundos: o relógio do aparelho pode estar errado. */
@@ -91,11 +93,18 @@ export interface SessionView {
 
 const clinicView = (membership: Membership): ClinicView => {
   const { id: _id, clinic, ...member } = membership;
-  const { twoFactorRequirements: _requirements, ...shown } = clinic;
+  const {
+    twoFactorRequirements: _requirements,
+    onboardingStep,
+    onboardingCompletedAt,
+    ...shown
+  } = clinic;
   return {
     ...shown,
     ...member,
     twoFactorRequiredSince: twoFactorRequiredSince(membership),
+    onboardingStep:
+      member.isHolder && !onboardingCompletedAt ? onboardingStep : null,
   };
 };
 

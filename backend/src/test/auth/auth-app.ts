@@ -84,6 +84,7 @@ export async function createAuthApp(
       slug: name.toLowerCase().replaceAll(' ', '-'),
       timezone: 'America/Sao_Paulo',
       brandColor: '#1976D2',
+      ...{ onboardingStep: 1, onboardingCompletedAt: null },
     }) as { id: string; name: string };
     prisma.clinicSettings.put({ clinicId: made.id });
     for (const tag of INITIAL_TAGS) {

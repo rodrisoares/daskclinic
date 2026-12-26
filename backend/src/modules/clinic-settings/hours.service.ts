@@ -21,7 +21,7 @@ import {
   type Week,
   weekOf,
 } from './hours-rules';
-import { lockClinic } from './lock-clinic';
+import { type Saving, saveInClinic } from './clinic-saving';
 
 const RECESS_NAME = 'Recesso';
 
@@ -125,31 +125,35 @@ export class HoursService {
     body: UpdateClinicHoursDto,
     client: ClientInfo,
   ): Promise<ClinicHoursView> {
-    const { id: clinicId, timezone } = activeMembership(auth).clinic;
-    const today = localDate(new Date(), timezone);
-    assertHours(body, today);
-    await runAsClinic(clinicId, () =>
-      this.prisma.$transaction(async (tx) => {
-        await lockClinic(tx, clinicId);
-        const changes = {
-          ...(await saveWeek(tx, clinicId, body)),
-          ...(await saveDecisions(tx, clinicId, body, today)),
-          ...(await removeClosures(tx, clinicId, body, today)),
-          ...(await addClosures(tx, clinicId, body, today)),
-        };
-        if (Object.keys(changes).length === 0) return;
-        await this.audit.record(
-          tx,
-          { clinicIds: [clinicId], platform: false },
-          {
-            ...{ action: 'clinic.hours_changed', actorId: auth.user.id },
-            entity: { type: 'Clinic', id: clinicId },
-            ...{ changes, client },
-          },
-        );
-      }),
+    await saveInClinic(this.prisma, auth, client, (saving) =>
+      this.updateWithin(saving, body),
     );
     return this.view(auth);
+  }
+
+  /** Dentro de uma gravação que já começou. */
+  async updateWithin(
+    { tx, clinicId, auth, client }: Saving,
+    body: UpdateClinicHoursDto,
+  ): Promise<void> {
+    const today = localDate(new Date(), activeMembership(auth).clinic.timezone);
+    assertHours(body, today);
+    const changes = {
+      ...(await saveWeek(tx, clinicId, body)),
+      ...(await saveDecisions(tx, clinicId, body, today)),
+      ...(await removeClosures(tx, clinicId, body, today)),
+      ...(await addClosures(tx, clinicId, body, today)),
+    };
+    if (Object.keys(changes).length === 0) return;
+    await this.audit.record(
+      tx,
+      { clinicIds: [clinicId], platform: false },
+      {
+        ...{ action: 'clinic.hours_changed', actorId: auth.user.id },
+        entity: { type: 'Clinic', id: clinicId },
+        ...{ changes, client },
+      },
+    );
   }
 }
 

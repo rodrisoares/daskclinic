@@ -99,6 +99,7 @@ const membership = (role: 'OWNER' | 'RECEPTION' | 'PROFESSIONAL') => ({
     ...{ id: CLINIC, name: 'A', slug: 'a', timezone: 'America/Sao_Paulo' },
     situation: 'ACTIVE' as Situation,
     twoFactorRequirements: [],
+    ...{ onboardingStep: 1, onboardingCompletedAt: null },
   },
 });
 function signedIn(changes: Partial<AuthSession> = {}, role = 'PROFESSIONAL') {

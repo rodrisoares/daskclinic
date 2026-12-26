@@ -408,6 +408,12 @@ model Clinic {
   city                  String?                @db.VarChar(100)
   state                 String?                @db.VarChar(2)
   logoFileId            String?
+  /// O nome de usuário, sem o `@`. O banco confere as letras.
+  instagram             String?                @db.VarChar(30)
+  /// O passo a passo inicial: onde a pessoa titular está, de 1 a 7.
+  onboardingStep        Int                    @default(1)
+  /// Vazio: ainda não terminou.
+  onboardingCompletedAt DateTime?
   /// A soma dos arquivos que contam na cota.
   storageUsedBytes      BigInt                 @default(0)
   /// O bloqueio fica fora da assinatura: ao desbloquear, a situação de antes

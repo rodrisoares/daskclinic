@@ -7,6 +7,7 @@ import { ClinicSettingsModule } from './modules/clinic-settings/clinic-settings.
 import { CspReportModule } from './modules/csp-report/csp-report.module';
 import { ErrorLogModule } from './modules/error-log/error-log.module';
 import { HealthModule } from './modules/health/health.module';
+import { OnboardingModule } from './modules/onboarding/onboarding.module';
 import { PatientsModule } from './modules/patients/patients.module';
 import { PlatformModule } from './modules/platform/platform.module';
 import { ProfessionalsModule } from './modules/professionals/professionals.module';
@@ -37,6 +38,7 @@ import { PrismaModule } from './prisma/prisma.module';
     ServicesModule,
     ProfessionalsModule,
     PatientsModule,
+    OnboardingModule,
     PlatformModule,
     SupportAccessModule,
     TasksModule,

@@ -1,6 +1,7 @@
 import type { SeedContext } from '../seed-part';
 import { clinicId } from './accounts';
 import { clinicSettings, nextOccurrence } from './clinic-settings';
+import { NEW_CLINIC_ID } from './new-clinic';
 
 type Args = { where?: object; data?: unknown; create?: object };
 
@@ -36,6 +37,18 @@ it('só a Clínica Modelo vem preenchida, com os feriados no futuro', async () =
   expect(filled).toMatchObject([
     { where: { id: clinicId('modelo') }, data: { city: 'São Paulo' } },
   ]);
+  // As clínicas novas recomeçam o passo a passo, sem o que ele criou antes.
+  const toStart = [clinicId('aurora'), NEW_CLINIC_ID];
+  expect(
+    clinics
+      .filter(
+        ({ data }) => (data as { onboardingStep: number }).onboardingStep === 1,
+      )
+      .map(({ where }) => where),
+  ).toEqual(toStart.map((id) => ({ id })));
+  expect(of('service.deleteMany').map(({ where }) => where)).toEqual(
+    toStart.map((id) => ({ clinicId: id })),
+  );
   expect(
     of('businessHours.createMany').map(({ data }) => (data as object[]).length),
   ).toEqual([6, 5, 5, 5, 5, 5, 5, 5]);

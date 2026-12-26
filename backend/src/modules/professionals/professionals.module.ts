@@ -23,5 +23,6 @@ import { ProfessionalsService } from './professionals.service';
     ProfessionalPhotoService,
     MyProfessionalService,
   ],
+  exports: [ProfessionalsService],
 })
 export class ProfessionalsModule {}

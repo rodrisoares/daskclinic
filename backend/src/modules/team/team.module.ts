@@ -22,5 +22,6 @@ import { TwoFactorRequirementService } from './two-factor-requirement.service';
     OwnershipService,
     TwoFactorRequirementService,
   ],
+  exports: [TeamService, InvitesService],
 })
 export class TeamModule {}

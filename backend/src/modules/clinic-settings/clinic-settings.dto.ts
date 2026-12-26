@@ -68,6 +68,16 @@ const FreeText = (max: number) =>
     MaxLength(max),
   );
 
+const INSTAGRAM_MESSAGE =
+  'Digite o nome de usuário do Instagram, como @clinicamodelo.';
+const instagramUser = (text: string) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '')
+    .replace(/[/?#].*$/, '')
+    .replace(/^@/, '') || null;
+
 /** Pode não vir, mas não pode ser apagado. */
 const Kept = () => ValidateIf((_, value) => value !== undefined);
 
@@ -136,6 +146,14 @@ export class UpdateClinicProfileDto {
   @IsOptional()
   @IsIn(STATES, { message: 'Escolha o estado.' })
   state?: string | null;
+
+  /** Com ou sem o `@`, ou o endereço inteiro do perfil. */
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? instagramUser(value) : value,
+  )
+  @IsOptional()
+  @Matches(/^[a-z0-9._]{1,30}$/, { message: INSTAGRAM_MESSAGE })
+  instagram?: string | null;
 
   @Kept()
   @IsIn(CLINIC_TIME_ZONES)

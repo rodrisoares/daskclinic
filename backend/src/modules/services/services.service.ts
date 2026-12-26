@@ -114,109 +114,126 @@ export class ServicesService {
 
   async create(
     auth: AuthSession,
-    { protocolSteps, professionals, ...body }: CreateServiceDto,
+    body: CreateServiceDto,
     client: ClientInfo,
   ): Promise<ServiceView> {
+    const id = await this.save(auth, client, (saving) =>
+      this.createWithin(saving, body),
+    );
+    return this.view(auth, id);
+  }
+
+  /** Dentro de uma gravação que já começou. Devolve o id. */
+  async createWithin(
+    saving: Saving,
+    { protocolSteps, professionals, ...body }: CreateServiceDto,
+  ): Promise<string> {
+    const { tx, clinicId, auth } = saving;
     const next = nextFields(body);
     const steps = mergeSteps([], protocolSteps ?? []);
     if (steps.length > 0 && next.kind !== 'PROCEDURE') {
       throw fieldError('protocolSteps', ONLY_PROCEDURES);
     }
-    const id = await this.save(auth, client, async (saving) => {
-      const { tx, clinicId } = saving;
-      const category = await categoryName(saving, next.categoryId);
-      await assertNameFree(saving, next.name);
-      const created = await tx.service.create({
-        data: {
-          ...{ ...next, clinicId },
-          deactivatedAt: next.isActive ? null : new Date(),
-          ...(steps.length > 0 && protocolColumns(steps, authorOf(auth))),
-        },
-        select: { id: true },
-      });
-      const people = await savePerformers(
-        saving,
-        { ...next, id: created.id, isWaitNew: false },
-        professionals ?? [],
-      );
-      await this.record(saving, 'service.created', created.id, next.name, {
-        ...changesOf(filledFields(next), {}, { ...next, categoryId: category }),
-        ...(steps.length > 0 && {
-          protocolSteps: { from: null, to: stepTexts(steps) },
-        }),
-        ...(people.length > 0 && { professionals: people }),
-      });
-      return created.id;
+    const category = await categoryName(saving, next.categoryId);
+    await assertNameFree(saving, next.name);
+    const created = await tx.service.create({
+      data: {
+        ...{ ...next, clinicId },
+        deactivatedAt: next.isActive ? null : new Date(),
+        ...(steps.length > 0 && protocolColumns(steps, authorOf(auth))),
+      },
+      select: { id: true },
     });
-    return this.view(auth, id);
+    const people = await savePerformers(
+      saving,
+      { ...next, id: created.id, isWaitNew: false },
+      professionals ?? [],
+    );
+    await this.record(saving, 'service.created', created.id, next.name, {
+      ...changesOf(filledFields(next), {}, { ...next, categoryId: category }),
+      ...(steps.length > 0 && {
+        protocolSteps: { from: null, to: stepTexts(steps) },
+      }),
+      ...(people.length > 0 && { professionals: people }),
+    });
+    return created.id;
   }
 
   async update(
     auth: AuthSession,
     id: string,
-    { professionals, ...body }: UpdateServiceDto,
+    body: UpdateServiceDto,
     client: ClientInfo,
   ): Promise<ServiceView> {
-    await this.save(auth, client, async (saving) => {
-      const { tx, clinicId } = saving;
-      const current = await tx.service.findFirst({
-        where: { id, clinicId },
-        select: SERVICE_FIELDS,
-      });
-      if (!current) throw notFound();
-      const next = nextFields(body, current);
-      const changed = changedFields(current, next);
-      const [from, to] = [{ ...current }, { ...next }];
-      if (changed.includes('categoryId')) {
-        to.categoryId = await categoryName(saving, next.categoryId);
-        from.categoryId = await categoryName(saving, current.categoryId);
-      }
-      if (changed.includes('name')) {
-        await assertNameFree(saving, next.name, id);
-      }
-      const turned = changed.includes('isActive');
-      if (changed.length > 0) {
-        await tx.service.updateMany({
-          where: { id, clinicId },
-          data: {
-            ...only(next, changed),
-            ...(turned && { deactivatedAt: next.isActive ? null : new Date() }),
-          },
-        });
-      }
-      const people = await savePerformers(
-        saving,
-        {
-          ...{ ...next, id },
-          isWaitNew:
-            changed.includes('waitStartMinutes') ||
-            changed.includes('waitDurationMinutes'),
-        },
-        professionals ?? [],
-      );
-      // Inativar tira do link: as duas mudanças ficam no mesmo registro.
-      const status = changed.filter(
-        (field) =>
-          turned &&
-          (field === 'isActive' || (field === 'showOnline' && !next.isActive)),
-      );
-      const rest = changed.filter((field) => !status.includes(field));
-      if (status.length > 0) {
-        await this.record(
-          saving,
-          next.isActive ? 'service.reactivated' : 'service.deactivated',
-          ...([id, next.name, changesOf(status, from, to)] as const),
-        );
-      }
-      if (rest.length > 0 || people.length > 0) {
-        const changes = {
-          ...changesOf(rest, from, to),
-          ...(people.length > 0 && { professionals: people }),
-        };
-        await this.record(saving, 'service.changed', id, next.name, changes);
-      }
-    });
+    await this.save(auth, client, (saving) =>
+      this.updateWithin(saving, id, body),
+    );
     return this.view(auth, id);
+  }
+
+  /** Dentro de uma gravação que já começou. */
+  async updateWithin(
+    saving: Saving,
+    id: string,
+    { professionals, ...body }: UpdateServiceDto,
+  ): Promise<void> {
+    const { tx, clinicId } = saving;
+    const current = await tx.service.findFirst({
+      where: { id, clinicId },
+      select: SERVICE_FIELDS,
+    });
+    if (!current) throw notFound();
+    const next = nextFields(body, current);
+    const changed = changedFields(current, next);
+    const [from, to] = [{ ...current }, { ...next }];
+    if (changed.includes('categoryId')) {
+      to.categoryId = await categoryName(saving, next.categoryId);
+      from.categoryId = await categoryName(saving, current.categoryId);
+    }
+    if (changed.includes('name')) {
+      await assertNameFree(saving, next.name, id);
+    }
+    const turned = changed.includes('isActive');
+    if (changed.length > 0) {
+      await tx.service.updateMany({
+        where: { id, clinicId },
+        data: {
+          ...only(next, changed),
+          ...(turned && { deactivatedAt: next.isActive ? null : new Date() }),
+        },
+      });
+    }
+    const people = await savePerformers(
+      saving,
+      {
+        ...{ ...next, id },
+        isWaitNew:
+          changed.includes('waitStartMinutes') ||
+          changed.includes('waitDurationMinutes'),
+      },
+      professionals ?? [],
+    );
+    // Inativar tira do link: as duas mudanças ficam no mesmo registro.
+    const status = changed.filter(
+      (field) =>
+        turned &&
+        (field === 'isActive' || (field === 'showOnline' && !next.isActive)),
+    );
+    const rest = changed.filter((field) => !status.includes(field));
+    if (status.length > 0) {
+      await this.record(
+        saving,
+        next.isActive ? 'service.reactivated' : 'service.deactivated',
+        ...([id, next.name, changesOf(status, from, to)] as const),
+      );
+    }
+    if (rest.length > 0 || people.length > 0) {
+      const changes = {
+        ...changesOf(rest, from, to),
+        ...(people.length > 0 && { professionals: people }),
+      };
+      await this.record(saving, 'service.changed', id, next.name, changes);
+    }
   }
 
   async updateProtocol(

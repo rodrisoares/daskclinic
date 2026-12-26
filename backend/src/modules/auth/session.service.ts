@@ -89,6 +89,7 @@ const PERSON_SELECT = {
           id: true,
           name: true,
           slug: true,
+          ...{ onboardingStep: true, onboardingCompletedAt: true },
           ...SITUATION_SELECT,
           twoFactorRequirements: {
             select: { role: true, createdAt: true },
