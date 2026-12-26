@@ -60,6 +60,8 @@ export const RLS_CATALOG = {
   BusinessHours: 'C',
   NationalHoliday: 'P',
   ClinicClosure: 'C',
+  ServiceCategory: 'C',
+  Service: 'C',
 } as const satisfies Record<Prisma.ModelName, RlsTableType>;
 
 /**

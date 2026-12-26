@@ -55,6 +55,10 @@ export class UpdatePreferencesDto {
   @IsOptional()
   @IsEnum(ListView)
   clinicsView?: ListView;
+
+  @IsOptional()
+  @IsEnum(ListView)
+  servicesView?: ListView;
 }
 
 export class StartEmailChangeDto {

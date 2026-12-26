@@ -3,6 +3,7 @@
  * testes unitários das regras; o RLS e o SQL de verdade ficam nos testes de
  * integração.
  */
+import { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 
 type Row = Record<string, unknown>;
@@ -57,6 +58,13 @@ function matches(row: Row, where: Where): boolean {
     return plain(value) === plain(wanted);
   });
 }
+
+/** O `normalize_for_search()` do banco, no que os testes usam dele. */
+const plainText = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 /** As linhas na ordem pedida, da primeira coluna para a última. */
 function sorted(rows: Row[], orderBy: Row | Row[] = []): Row[] {
@@ -281,10 +289,7 @@ export function createFakePrisma() {
   // O que os gatilhos da tabela gravam.
   const notification = table(undefined, (row) => {
     row.bellAt = row.snoozedUntil ?? row.createdAt;
-    row.searchText = `${String(row.title)} ${String(row.body)}`
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
+    row.searchText = plainText(`${String(row.title)} ${String(row.body)}`);
   });
 
   const priceTable = table();
@@ -469,6 +474,19 @@ export function createFakePrisma() {
       row.nationalHolidayId ??= null;
       row.scope ??= null;
     }),
+    serviceCategory: unique('clinicId', 'sortOrder'),
+    service: table(
+      (row) => ({
+        ...row,
+        protocolUpdatedBy: personOf(row.protocolUpdatedById),
+      }),
+      (row) => {
+        row.isActive ??= true;
+        row.deactivatedAt ??= null;
+        row.protocolUpdatedAt ??= null;
+        if (row.protocolSteps === Prisma.DbNull) row.protocolSteps = null;
+      },
+    ),
     clinicSlugChange: table(),
     storedFile: table(),
     priceChange,
@@ -493,8 +511,16 @@ export function createFakePrisma() {
     session,
     emailChangeRequest,
     notification,
-    /** A troca de clínica da auditoria: aqui não há RLS. */
-    $queryRaw: () => Promise.resolve([]),
+    /**
+     * A troca de clínica da auditoria: aqui não há RLS. O único SQL com
+     * resposta é o que normaliza os nomes.
+     */
+    $queryRaw: (sql?: readonly string[], names?: unknown): Promise<unknown[]> =>
+      Promise.resolve(
+        sql?.join().includes('normalize_for_search')
+          ? (names as string[]).map((name) => ({ key: plainText(name) }))
+          : [],
+      ),
     /** O único SQL cru do login: gastar um código de recuperação. */
     $executeRaw: (_sql: unknown, hash: string, userId: string) => {
       const row = userTwoFactor.rows.find((item) => item.userId === userId);

@@ -26,6 +26,7 @@ import {
   ValidatorConstraint,
   type ValidatorConstraintInterface,
 } from 'class-validator';
+import { cleanText } from '../../common/validation/clean-text';
 import { OneLine } from '../auth/auth.dto';
 import { SLUG_MESSAGE, SLUG_PATTERN } from './slug-rules';
 
@@ -59,7 +60,7 @@ const FreeText = (max: number) =>
   applyDecorators(
     Transform(({ value }: { value: unknown }) =>
       typeof value === 'string'
-        ? value.trim().replace(/\s+/g, ' ') || null
+        ? cleanText(value).replace(/\s+/g, ' ') || null
         : value,
     ),
     IsOptional(),

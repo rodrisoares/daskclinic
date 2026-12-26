@@ -15,6 +15,7 @@ import { testAppRoleUrl } from '../../../test/integration/test-database';
 import { connectTestClient } from '../../../test/integration/test-pg';
 import type { OutgoingEmail } from '../../email/email-provider';
 import { EMAIL_PROVIDER } from '../../email/email.service';
+import { INITIAL_CATEGORIES } from '../../services/initial-categories';
 
 const PASSWORD = 'Senha-forte1';
 const id = (n: number) => `0000000${n}-dddd-4000-8000-000000000000`;
@@ -129,7 +130,8 @@ describe('cadastro no banco', () => {
     ]);
     expect(await rows(`SELECT id FROM "LegalAcceptance"`)).toHaveLength(3);
     expect(await rows(`SELECT id FROM "PendingSignup"`)).toEqual([]);
-    // Nasce com os parâmetros no padrão e aberta de segunda a sexta.
+    // Nasce com os parâmetros no padrão, aberta de segunda a sexta e com as
+    // categorias de serviços.
     expect(await rows(`SELECT * FROM "ClinicSettings"`)).toMatchObject([
       { clinicId, arrivalAlertMinutes: 15 },
     ]);
@@ -141,6 +143,13 @@ describe('cadastro no banco', () => {
       [1, 2, 3, 4, 5].map((weekday) => ({
         ...{ weekday, opensAt: '08:00', closesAt: '18:00' },
       })),
+    );
+    expect(
+      await rows(
+        `SELECT "clinicId", "sortOrder", name FROM "ServiceCategory" ORDER BY "sortOrder"`,
+      ),
+    ).toEqual(
+      INITIAL_CATEGORIES.map((category) => ({ clinicId, ...category })),
     );
     expect(
       await rows(

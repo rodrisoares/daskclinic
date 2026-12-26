@@ -9,6 +9,7 @@ import {
   IsUUID,
   MaxLength,
 } from 'class-validator';
+import { cleanText } from '../../common/validation/clean-text';
 import { IsStrongPassword } from './strong-password';
 
 export const Email = () =>
@@ -18,7 +19,7 @@ export const Email = () =>
 /** Um nome numa linha só, sem espaços sobrando. */
 export const OneLine = () =>
   Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : value,
+    typeof value === 'string' ? cleanText(value).replace(/\s+/g, ' ') : value,
   );
 /** Teto de uma senha digitada, para não mandar um texto enorme ao hash. */
 export const MAX_TYPED = 200;

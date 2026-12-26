@@ -17,6 +17,7 @@ import { connectTestClient } from '../../test/integration/test-pg';
 import { totpCodeAt } from '../auth/two-factor/totp';
 import type { OutgoingEmail } from '../email/email-provider';
 import { EMAIL_PROVIDER } from '../email/email.service';
+import { INITIAL_CATEGORIES } from '../services/initial-categories';
 import { PriceChangesService } from '../prices/price-changes.service';
 import type {
   ClinicDetail,
@@ -277,6 +278,12 @@ describe('painel da plataforma no banco', () => {
       can: { block: true, extendTrial: false, changeSeats: true },
       history: [{ action: 'clinic.created', actorName: 'Bruno' }],
     });
+    expect(
+      await rows(
+        `SELECT "sortOrder", name FROM "ServiceCategory" WHERE "clinicId" = $1 ORDER BY 1`,
+        [clinic.id],
+      ),
+    ).toEqual(INITIAL_CATEGORIES);
     const [mail] = await mailsTo(SIMONE);
     expect(mail.subject).toBe('Sua clínica na DaskClinic: Espaço Vitta');
     expect(inviteLink).toContain(`/convite#token=${tokenIn(mail)}`);

@@ -97,6 +97,14 @@ export const AUDIT_ACTIONS = {
   'clinic.logo_removed': 'clinic',
   'clinic.hours_changed': 'clinic',
   'clinic.parameters_changed': 'clinic',
+  /** O catálogo. `details.name`: o serviço. O resto fica em `changes`. */
+  'service.created': 'clinic',
+  'service.changed': 'clinic',
+  'service.deactivated': 'clinic',
+  'service.reactivated': 'clinic',
+  /** O protocolo da clínica: os textos dos passos, em ordem. */
+  'service.protocol_changed': 'clinic',
+  'service.categories_renamed': 'clinic',
   /** O acesso de suporte. O motivo fica no próprio acesso e na plataforma. */
   'support.started': 'support',
   /** Passou a ver como outra pessoa. */

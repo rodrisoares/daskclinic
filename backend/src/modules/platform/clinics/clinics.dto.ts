@@ -15,6 +15,7 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
+import { cleanText } from '../../../common/validation/clean-text';
 import { Email, OneLine } from '../../auth/auth.dto';
 import { MAX_SIGNUP_SEATS } from '../../auth/signup/signup.dto';
 import type { Situation } from '../../subscription/situation';
@@ -41,7 +42,7 @@ export type IdentityCheck = (typeof IDENTITY_CHECKS)[number];
 
 const Trimmed = () =>
   Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
+    typeof value === 'string' ? cleanText(value) : value,
   );
 const IsReason = () =>
   applyDecorators(Trimmed(), IsString(), IsNotEmpty(), MaxLength(500));

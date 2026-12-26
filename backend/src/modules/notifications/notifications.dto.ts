@@ -15,6 +15,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import { cleanText } from '../../common/validation/clean-text';
 import {
   NOTIFICATION_CATEGORIES,
   NOTIFICATION_TABS,
@@ -38,7 +39,7 @@ export class ListNotificationsDto {
 
   @IsOptional()
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
+    typeof value === 'string' ? cleanText(value) : value,
   )
   @IsString()
   @MaxLength(100)

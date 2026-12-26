@@ -63,6 +63,7 @@ export interface SessionView {
     /** Como a lista de usuários abre. */
     teamView: ListView;
     clinicsView: ListView;
+    servicesView: ListView;
     passwordChangedAt: Date | null;
     /** A foto fica em `/people/<id>/photo?v=<versão>`. */
     photoVersion: string | null;
@@ -130,6 +131,7 @@ export function sessionView(auth: AuthSession, csrfToken: string): SessionView {
       sidebarCollapsed: user.sidebarCollapsed,
       teamView: user.teamView,
       clinicsView: user.clinicsView,
+      servicesView: user.servicesView,
       passwordChangedAt: user.passwordChangedAt,
       photoVersion: user.photoVersion,
     },

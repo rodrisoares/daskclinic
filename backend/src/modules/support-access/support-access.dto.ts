@@ -11,6 +11,7 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
+import { cleanText } from '../../common/validation/clean-text';
 import { MAX_TYPED } from '../auth/auth.dto';
 
 export class SwitchSupportAccessDto {
@@ -21,7 +22,7 @@ export class SwitchSupportAccessDto {
 
 export class StartSupportAccessDto extends SwitchSupportAccessDto {
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
+    typeof value === 'string' ? cleanText(value) : value,
   )
   @IsString()
   @IsNotEmpty()

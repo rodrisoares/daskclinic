@@ -11,11 +11,14 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
+import { cleanText } from '../../../common/validation/clean-text';
 import { IsDay } from '../clinics/clinics.dto';
 
 const Trimmed = () =>
   Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.replace(/\r\n?/g, '\n').trim() : value,
+    typeof value === 'string'
+      ? cleanText(value.replace(/\r\n?/g, '\n'))
+      : value,
   );
 
 export class ChangeItemDto {

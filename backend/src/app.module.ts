@@ -9,6 +9,7 @@ import { ErrorLogModule } from './modules/error-log/error-log.module';
 import { HealthModule } from './modules/health/health.module';
 import { PlatformModule } from './modules/platform/platform.module';
 import { RateLimitModule } from './modules/rate-limit/rate-limit.module';
+import { ServicesModule } from './modules/services/services.module';
 import { SubscriptionModule } from './modules/subscription/subscription.module';
 import { SupportAccessModule } from './modules/support-access/support-access.module';
 import { TasksModule } from './modules/tasks/tasks.module';
@@ -31,6 +32,7 @@ import { PrismaModule } from './prisma/prisma.module';
     TeamModule,
     SubscriptionModule,
     ClinicSettingsModule,
+    ServicesModule,
     PlatformModule,
     SupportAccessModule,
     TasksModule,

@@ -49,12 +49,14 @@ export class ProfileService {
   /** O tema e o menu recolhido, iguais em todos os aparelhos. */
   async savePreferences(
     { user }: AuthSession,
-    { theme, sidebarCollapsed, teamView, clinicsView }: UpdatePreferencesDto,
+    preferences: UpdatePreferencesDto,
   ): Promise<void> {
+    const { theme, sidebarCollapsed, teamView, clinicsView, servicesView } =
+      preferences;
     await runAsUser(user.id, () =>
       this.prisma.user.updateMany({
         where: { id: user.id },
-        data: { theme, sidebarCollapsed, teamView, clinicsView },
+        data: { theme, sidebarCollapsed, teamView, clinicsView, servicesView },
       }),
     );
   }

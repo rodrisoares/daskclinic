@@ -8,6 +8,7 @@ import { AppModule } from '../../app.module';
 import type { OutgoingEmail } from '../../modules/email/email-provider';
 import { EMAIL_PROVIDER } from '../../modules/email/email.service';
 import { ErrorLogService } from '../../modules/error-log/error-log.service';
+import { INITIAL_CATEGORIES } from '../../modules/services/initial-categories';
 import { PrismaService } from '../../prisma/prisma.service';
 import { TEST_AUTH_ENV } from '../api/test-api';
 import { createFakePrisma, type FakePrisma } from './fake-prisma';
@@ -84,6 +85,9 @@ export async function createAuthApp(
       brandColor: '#1976D2',
     }) as { id: string; name: string };
     prisma.clinicSettings.put({ clinicId: made.id });
+    for (const category of INITIAL_CATEGORIES) {
+      prisma.serviceCategory.put({ clinicId: made.id, ...category });
+    }
     return made;
   };
   const person = (options: PersonOptions = {}) =>
@@ -95,6 +99,7 @@ export async function createAuthApp(
       sidebarCollapsed: null,
       teamView: 'CARDS',
       clinicsView: 'CARDS',
+      servicesView: 'CARDS',
       photoVersion: null,
       passwordChangedAt: null,
       passwordHash: PASSWORD_HASH,

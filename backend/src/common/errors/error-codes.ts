@@ -123,6 +123,8 @@ export const ErrorCode = {
   PAST_DATE: 'PAST_DATE',
   /** Já há um feriado, ou um recesso, no dia. */
   DATE_TAKEN: 'DATE_TAKEN',
+  /** Já há um serviço, ou uma categoria, com o mesmo nome na clínica. */
+  NAME_TAKEN: 'NAME_TAKEN',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -190,6 +192,7 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   SLUG_CHANGE_LIMIT: HttpStatus.CONFLICT,
   PAST_DATE: HttpStatus.BAD_REQUEST,
   DATE_TAKEN: HttpStatus.CONFLICT,
+  NAME_TAKEN: HttpStatus.CONFLICT,
 };
 
 /** O código de um status quando a exceção não traz um próprio. */

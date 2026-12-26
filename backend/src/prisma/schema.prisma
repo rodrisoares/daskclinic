@@ -188,6 +188,8 @@ model User {
   teamView               ListView               @default(CARDS)
   /// Como as listas de clínicas da plataforma abrem.
   clinicsView            ListView               @default(CARDS)
+  /// Como o catálogo de serviços abre.
+  servicesView           ListView               @default(CARDS)
   isActive               Boolean                @default(true)
   emailVerifiedAt        DateTime?
   passwordChangedAt      DateTime?
@@ -237,6 +239,7 @@ model User {
   createdClinics         Clinic[]               @relation("ClinicCreatedBy")
   storedFiles            StoredFile[]
   slugChanges            ClinicSlugChange[]
+  protocolsUpdated       Service[]
 }
 
 /// A troca do e-mail de acesso, confirmada pelo código mandado ao novo. Tipo U.
@@ -428,6 +431,8 @@ model Clinic {
   settings              ClinicSettings?
   businessHours         BusinessHours[]
   closures              ClinicClosure[]
+  serviceCategories     ServiceCategory[]
+  services              Service[]
 
   @@index([blockedById])
   @@index([createdById])
@@ -1110,4 +1115,79 @@ model ClinicClosure {
   @@unique([clinicId, nationalHolidayId])
   @@index([clinicId, endDate])
   @@index([nationalHolidayId])
+}
+
+/// Uma categoria de serviços. Tipo C. Toda clínica tem sempre as mesmas 5, e
+/// só o nome muda. O banco não aceita dois nomes iguais, sem contar acentos
+/// nem maiúsculas, e confere no fim da transação, para dois trocarem entre si.
+model ServiceCategory {
+  id        String    @id @default(uuid())
+  clinicId  String
+  /// De 1 a 5: a ordem fixa das telas.
+  sortOrder Int
+  name      String    @db.VarChar(40)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  clinic    Clinic    @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  services  Service[]
+
+  @@unique([clinicId, id])
+  @@unique([clinicId, sortOrder])
+}
+
+enum ServiceKind {
+  PROCEDURE
+  CONSULTATION
+}
+
+enum ConsultationKind {
+  EVALUATION
+  RETURN
+  OTHER
+}
+
+/// Um serviço do catálogo. Tipo C. Nunca é excluído, só inativado. O nome é
+/// único na clínica, contando os inativos e sem contar acentos nem maiúsculas.
+/// O banco confere isso, os limites e o que anda junto.
+model Service {
+  id                  String            @id @default(uuid())
+  clinicId            String
+  categoryId          String
+  name                String            @db.VarChar(120)
+  kind                ServiceKind
+  /// Só na consulta, e sempre nela.
+  consultationKind    ConsultationKind?
+  durationMinutes     Int
+  priceCents          Int
+  /// `#RRGGBB`, em maiúsculas.
+  color               String            @db.VarChar(7)
+  /// Segura a agenda depois do atendimento.
+  prepMinutes         Int               @default(0)
+  /// O intervalo em que a profissional fica livre: os dois campos ou nenhum,
+  /// dentro da duração.
+  waitStartMinutes    Int?
+  waitDurationMinutes Int?
+  /// No link público. Um inativo nunca aparece.
+  showOnline          Boolean           @default(false)
+  showPriceOnline     Boolean           @default(false)
+  returnAfterDays     Int?
+  suggestedSessions   Int?
+  preInstructions     String?           @db.VarChar(2000)
+  postInstructions    String?           @db.VarChar(2000)
+  /// `[{ id, text }]`, em ordem. O id de um passo não muda com o texto. Fica
+  /// guardado quando o procedimento vira consulta.
+  protocolSteps       Json?
+  protocolUpdatedAt   DateTime?
+  protocolUpdatedById String?
+  isActive            Boolean           @default(true)
+  deactivatedAt       DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  clinic              Clinic            @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  category            ServiceCategory   @relation(fields: [clinicId, categoryId], references: [clinicId, id], onDelete: Restrict)
+  protocolUpdatedBy   User?             @relation(fields: [protocolUpdatedById], references: [id], onDelete: SetNull)
+
+  @@unique([clinicId, id])
+  @@index([clinicId, categoryId])
+  @@index([protocolUpdatedById])
 }
