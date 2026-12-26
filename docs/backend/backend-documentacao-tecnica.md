@@ -470,6 +470,9 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `PUT` e `DELETE /account/photo` | a foto da conta, em PNG ou JPEG, até 1 MB. Devolvem a sessão |
 | `GET /people/:userId/photo` | a foto de alguém que quem pede enxerga. Para os outros, 404 |
 | `GET` e `PATCH /clinic-settings/profile` | os dados da clínica. Grava só o que veio e devolve tudo |
+| `GET /onboarding` | o passo a passo inicial: até onde foi, o que já foi preenchido, as sugestões e as vagas |
+| `PUT /onboarding/type`, `/clinic`, `/hours`, `/attending` e `/services` | grava um passo |
+| `POST /onboarding/invites`, `/skip-invites` e `/complete` | convida até 50 pessoas de uma vez, pula os convites e conclui |
 | `GET /clinic-settings/slug-check` | se um nome no link é o de hoje, se está livre ou se é de outra clínica |
 | `GET /clinic-settings/postal-code/:cep` | o endereço de um CEP: `FOUND`, `NOT_FOUND` ou `UNAVAILABLE` |
 | `GET`, `PUT` e `DELETE /clinic-settings/logo` | o logo, em PNG ou JPEG, até 2 MB |
@@ -604,6 +607,16 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 - **Feriados nacionais:** todos começam fechados. Só há uma linha da clínica quando ela abre no feriado.
 - **Feriado local e recesso:** o que já terminou sai da lista e fica no banco. O mesmo pedido mandado duas vezes não cria dois, e o que outra aba já tirou é ignorado. Dois recessos que se cruzam, ou dois feriados no mesmo dia (contando os nacionais), dão `DATE_TAKEN` (409). O recesso pode passar por um feriado.
 - **Recesso em andamento:** tirar termina ele ontem, e os dias que já passaram ficam no banco.
+
+### Passo a passo inicial (`modules/onboarding/`)
+
+- **Quem entra:** só quem é titular (`clinic.seats`). O suporte lê, sem os valores para o atendente, e nunca grava. Em somente leitura, nada se grava.
+- **Mesmas regras das telas:** cada passo grava pelo serviço da tela dele (`updateWithin()`, `createWithin()` e parecidos), numa transação só, com a auditoria de sempre.
+- **Onde parou:** o `advance()` só leva o `onboardingStep` para a frente. A sessão o traz em `onboardingStep` da clínica, só para quem é titular, e `null` depois da conclusão. Concluído, toda gravação dá `CONFLICT`.
+- **Resposta:** toda gravação devolve o passo a passo inteiro (`OnboardingView`).
+- **Sugestões:** em `suggestions.ts`, por tipo de clínica. A tela recebe o nome, a duração e o preço; a categoria, o tipo e a cor saem do `detailsOf()` pela `key`.
+- **Quem também atende:** ganha a grade igual ao horário da clínica. Enquanto as duas forem iguais, mudar o horário no passo 3 muda a grade junto.
+- **Erros da lista:** voltam com o número da linha, como `services.2.name` e `people.0.email`. Com um erro, nada é gravado e nenhum convite sai (`createMany()`).
 
 ### Serviços (`modules/services/`)
 
@@ -808,6 +821,8 @@ O código está em `src/seed/`. A lista `SEED_PARTS` tem as clínicas, as contas
 
 As configurações das clínicas de exemplo também voltam ao original: os dados, o logo, os horários, os feriados nacionais e as trocas do nome no link. Os feriados locais e os recessos cadastrados por quem testa ficam.
 
+O Instituto Aurora e o Espaço Vitta Estética voltam ao passo 1 do passo a passo inicial. Neles, os serviços e os perfis de quem atende são apagados, e os convites pendentes, cancelados, menos o da titular. As outras clínicas contam como prontas.
+
 A Clínica Modelo tem 17 serviços, e as outras clínicas de exemplo, só as categorias. Os serviços e os nomes das categorias também voltam ao original, e os serviços cadastrados por quem testa ficam como estão. Se um deles usa o nome de um exemplo, é o exemplo que muda, para "Retorno (exemplo)", até o nome ficar livre.
 
 Na Clínica Modelo, três pessoas atendem, como nas telas, e a Carla e a Beatriz têm uma versão própria de um protocolo que a clínica mudou depois. Nas outras clínicas, os perfis são como nascem. Rodar de novo restaura os perfis das contas de exemplo; os de quem a pessoa cadastrou ficam, com a grade cortada pelo horário restaurado.
@@ -828,7 +843,8 @@ A Clínica Modelo tem 16 pacientes, os das telas e uma inativa, e a segunda clí
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 1415 testes em 108 arquivos.
+- **Hoje:** 1449 testes em 109 arquivos.
+  - `modules/onboarding/onboarding.spec.ts`: quem faz, cada passo, os erros por linha, os convites, a conclusão e as sugestões.
   - `modules/clinic-settings/*.spec.ts`: cada regra das configurações pela API, com quem pode, a somente leitura e a auditoria.
   - `modules/services/services.spec.ts`: cada regra do catálogo pela API: quem pode, cada limite dos dois lados, a espera no pedido parcial, o nome repetido, o protocolo e a auditoria.
   - `modules/professionals/professionals.spec.ts`: quem pode, os limites, a grade e o corte, os valores guardados, a versão própria, o aviso, a foto, as cores e a reativação.
@@ -890,7 +906,8 @@ A Clínica Modelo tem 16 pacientes, os das telas e uma inativa, e a segunda clí
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 266 testes em 33 arquivos.
+- **Hoje:** 270 testes em 34 arquivos.
+  - `modules/onboarding/onboarding.int-spec.ts`: o passo a passo inteiro, uma lista recusada que não deixa nada gravado e cada `CHECK`.
   - `modules/clinic-settings/clinic-settings.int-spec.ts`: o isolamento, duas clínicas atrás do mesmo nome, envios de logo ao mesmo tempo, quem vê a foto e o suporte.
   - `modules/services/services.int-spec.ts`: o isolamento, o mesmo nome pedido ao mesmo tempo, a troca de nomes entre categorias, o suporte e cada `CHECK` da tabela. O `seed/parts/services.int-spec.ts` roda o seed de novo, com os nomes trocados e ocupados.
   - `modules/professionals/professionals.int-spec.ts`: o isolamento, os perfis criados pela migration, o corte da grade, a reativação, o aviso, a foto e cada `CHECK`. O `seed/parts/professionals.int-spec.ts` roda o seed de novo.

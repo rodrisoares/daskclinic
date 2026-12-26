@@ -199,7 +199,7 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - Aceite obrigatório dos Termos de uso, da Política de privacidade e do Contrato de tratamento de dados (RF-PLT-19).
   - Se o e-mail já tiver conta, a tela segue igual para "confirmar e-mail", e o e-mail enviado diz que a conta já existe, com os links para entrar e para redefinir a senha. O cadastro nunca revela quais e-mails têm conta.
   - Decidido em 22/12/2026:
-    - depois de confirmar, aparece "E-mail confirmado", com o fim do teste e "Ir para o Início". O passo a passo (RF-PLT-03) entra ali quando existir;
+    - depois de confirmar, aparece "E-mail confirmado", com o fim do teste e "Começar o passo a passo", que leva ao RF-PLT-03 (ajustado em 26/12/2026);
     - com dois cadastros do mesmo e-mail, cada um tem o próprio código e link. O primeiro confirmado vale, e os outros acabam. O limite de envios soma todos;
     - "Corrija aqui" volta com tudo preenchido, menos a senha e o aceite. O F5 na confirmação continua na tela, só naquela aba;
     - o cadastro não confirmado é apagado depois de 24 horas;
@@ -212,13 +212,23 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
     - o painel azul diz "quem atende registra, e quem é titular acompanha os números do dia", no lugar do texto do mockup, para não supor o gênero de ninguém. No celular e no tablet em pé, fica só o alto dele.
 - **RF-PLT-02 [E]** Criação pelo super admin: o super admin cria a clínica e convida o dono por e-mail. Os 7 dias de teste começam quando o dono aceita o convite, com conta nova ou com a que já tem.
 - **RF-PLT-03 [E]** Passo a passo inicial, feito no primeiro acesso:
-  1. Tipo de clínica: harmonização facial, estética facial e corporal, micropigmentação e sobrancelhas, depilação a laser, dermatologia estética ou outro.
+  1. Tipo de clínica: harmonização facial, estética facial e corporal, estética corporal, micropigmentação e sobrancelhas, depilação a laser, dermatologia estética ou outro.
   2. Dados da clínica.
   3. Horário de funcionamento.
   4. "Você também atende?", já marcado como sim. Quem atende ocupa uma das vagas (RN-PLT-02).
   5. Serviços, pré-carregados conforme o tipo escolhido.
   6. Convite para a equipe (opcional), com as vagas livres e o "Aumentar para N vagas" (RF-PLT-18).
   7. Link público pronto.
+  - Decidido em 26/12/2026:
+    - abre uma vez, depois de criar a clínica ou de aceitar o convite de titular. "Continuar depois" vai ao Início, que mostra o quadro "Continue de onde parou" até a conclusão;
+    - só quem é titular o faz, e só na clínica nova. As que já existiam contam como prontas;
+    - cada passo é salvo ao continuar, e só o nome da clínica é obrigatório no passo 2. Os dados são os de Configurações (RF-CFG-01), com o Instagram;
+    - quem também atende começa com a grade igual ao horário da clínica, aparece no link e realiza todos os serviços do passo 5;
+    - os serviços entram ativos, no link e com o preço. O "Retorno" fica fora do link, e o que a pessoa adiciona entra como procedimento, em "Outros". Um serviço já salvo e desmarcado depois fica inativo. Trocar o tipo mantém os criados e traz as sugestões novas desmarcadas;
+    - nenhum convite sai enquanto um da lista tiver erro, que aparece na linha da pessoa. Os enviados aparecem como "Convite enviado";
+    - o último passo mostra o endereço do link. Copiar, enviar pelo WhatsApp e ver a página ficam "Em breve" até a página de agendamento existir;
+    - no celular e no tablet em pé, a prévia do link abre pelo botão "Ver a prévia do link";
+    - o acesso de suporte não faz o passo a passo.
 - **RF-PLT-04 [E]** Teste grátis de 7 dias com tudo liberado, sem pedir cartão, com a quantidade de vagas escolhida no cadastro. O teste vai até as 23:59 do 7º dia depois do cadastro, no fuso da clínica (decidido em 22/12/2026). Durante o teste, o titular aumenta ou diminui as vagas à vontade, sem custo, e a 1ª fatura sai com a quantidade do fim do teste.
 - **RF-PLT-11 [E]** Tour de boas-vindas, numa janela com passos, como no DaskFinances:
   - um passo por funcionalidade, com título, texto curto e uma dica;
@@ -542,7 +552,7 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
 
 ### 4.3 Configurações da clínica (CFG)
 
-- **RF-CFG-01 [E]** Dados da clínica: nome, nome no link (`daskclinic.com.br/nome-da-clinica`), logo, cor, CNPJ ou CPF, endereço, telefone/WhatsApp e fuso horário. A cor da clínica vale para o link público, a página pública do orçamento e os PDFs (recibo, orçamento, declaração de comparecimento, orientações e vale-presente). Dentro do sistema, as cores continuam as da DaskClinic.
+- **RF-CFG-01 [E]** Dados da clínica: nome, nome no link (`daskclinic.com.br/nome-da-clinica`), logo, cor, CNPJ ou CPF, endereço, telefone/WhatsApp, Instagram e fuso horário. A cor da clínica vale para o link público, a página pública do orçamento e os PDFs (recibo, orçamento, declaração de comparecimento, orientações e vale-presente). Dentro do sistema, as cores continuam as da DaskClinic.
   - **Preenchimento** (decidido em 25/12/2026): só o nome, o fuso e o nome no link são obrigatórios. O resto pode ficar vazio, mas o que for preenchido precisa ser válido.
   - **CEP** (decidido em 25/12/2026): a rua, o bairro e a cidade vêm do ViaCEP, consultado pela nossa API. Sem resposta, a pessoa preenche à mão.
   - **Logo** (decidido em 25/12/2026): PNG ou JPG de até 2 MB, inteiro e sem corte. Vale na hora, sem passar pela barra de salvar. Os dados escondidos no arquivo, como o aparelho e o local, são apagados.

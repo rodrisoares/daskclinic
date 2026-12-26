@@ -279,6 +279,8 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **`ClinicClosure` por tipo** (`ClinicClosure_kind_fields`): o feriado local tem o `scope` (municipal ou estadual), o nacional aponta para o `NationalHoliday`, e o recesso não tem nenhum dos dois.
 - **`ClinicSlugChange` é do tipo CP** porque o sistema precisa ver os nomes reservados pelas outras clínicas.
 - **Logo:** a `Clinic` aponta para o `StoredFile` com o próprio `id` junto, então o arquivo de outra clínica não serve. A versão no endereço da imagem é o `id` do arquivo.
+- **Instagram** (`Clinic_instagram`): só o nome de usuário, sem o `@` e em minúsculas.
+- **Passo a passo inicial:** a `Clinic` guarda em `onboardingStep` o primeiro passo que falta, de 1 a 7 (`Clinic_onboarding_step`), e em `onboardingCompletedAt` quando ele terminou.
 - **`storageUsedBytes`** muda na mesma transação do envio.
 - **Documento inteiro ou nenhum** (`Clinic_document_whole`): o tipo e o número andam juntos. A foto da `User` segue a mesma regra (`User_photo_whole`).
 - **Documento repetido** entre clínicas é aceito.
@@ -455,6 +457,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20270102120000_professionals` | a `ProfessionalProfile`, a `WorkSchedule` e a `ProfessionalService` (tipo C) e o tipo de arquivo `PROFESSIONAL_PHOTO`. Quem já atende ganha o perfil, com a grade vazia e fora do link (seção 7) |
 | `20270103120000_patients` | a `Patient`, a `PatientGuardian`, a `PatientTag` e a `PatientTagAssignment` (tipo C) e a coluna `patientsView` na `User`. As clínicas que já existem ganham as 5 etiquetas (seção 7) |
 | `20270104120000_patient_page` | na `Patient`, como foi o pedido de não receber promoções e quem editou as observações e quando |
+| `20270105120000_onboarding` | na `Clinic`, o Instagram e até onde foi o passo a passo inicial. As clínicas que já existem contam como prontas |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;

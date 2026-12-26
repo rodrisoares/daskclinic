@@ -125,7 +125,7 @@ A senha de todas é `Modelo#2026`.
 | `lucas.pereira@exemplo.com` | recepção da Clínica Modelo | precisa trocar a senha temporária, que vale 24 horas, e aceitar os Termos de uso e a Política de privacidade |
 | `paulo.andrade@exemplo.com` | dono da Clínica Modelo, sem ser titular | vai direto ao Início |
 | `beatriz.melo@exemplo.com` | profissional da Clínica Modelo | vai direto ao Início |
-| `marina.castro@exemplo.com` | titular do Instituto Aurora, sem dados | aceita o Contrato de tratamento de dados novo |
+| `marina.castro@exemplo.com` | titular do Instituto Aurora, uma clínica nova | aceita o Contrato de tratamento de dados novo. O Início mostra "Continue de onde parou", que abre o passo a passo inicial |
 | `marina.torres@exemplo.com` | profissional desativada da Clínica Modelo | não entra em nenhuma clínica, até ser reativada em Usuários |
 | `renata.dias@exemplo.com` | titular do Espaço Bella Pele, com o pagamento atrasado há 3 dias | vê no Início o aviso do atraso, e tudo funciona |
 | `sofia.martins@exemplo.com` | titular da Clínica Serena, em somente leitura | vê tudo, mas só muda as vagas, em Meu plano |

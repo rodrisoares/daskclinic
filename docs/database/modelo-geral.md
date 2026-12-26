@@ -155,9 +155,10 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 **`Clinic`** · tipo CP. A clínica; os dados vêm do cadastro e de Configurações › Dados da clínica (RF-CFG-01).
 - `name`, `slug` (o nome no link, único), `type` (`ClinicType`, vazio no cadastro pelo site: estética facial e corporal, harmonização facial, estética corporal, micropigmentação e sobrancelhas, depilação a laser, dermatologia estética, outro)
 - `createdById`: o super admin que criou a clínica. Vazio, ela veio do cadastro pelo site
-- `documentType` (`CPF` | `CNPJ`), `document` (o CNPJ pode ter letras), `phone` (um só, que é também o WhatsApp), endereço (`postalCode`, `street`, `number`, `complement`, `district`, `city`, `state`), `timezone` (padrão `America/Sao_Paulo`)
+- `documentType` (`CPF` | `CNPJ`), `document` (o CNPJ pode ter letras), `phone` (um só, que é também o WhatsApp), `instagram` (só o nome de usuário, sem o `@`), endereço (`postalCode`, `street`, `number`, `complement`, `district`, `city`, `state`), `timezone` (padrão `America/Sao_Paulo`)
 - `brandColor`, `logoFileId` (vai para `StoredFile`)
-- `referralCode` (único, RF-PLT-20), `onboardingCompletedAt` (passo a passo inicial, RF-PLT-03)
+- `referralCode` (único, RF-PLT-20)
+- `onboardingStep` (o primeiro passo que falta, de 1 a 7) e `onboardingCompletedAt`: o passo a passo inicial (RF-PLT-03)
 - `isDemo` (RF-ADM-10 e RN-ADM-01)
 - `blockedAt`, `blockedKind` (`FRAUD` | `ABUSE` | `COURT_ORDER`), `blockedReason`, `blockedById`. O bloqueio fica aqui, fora da assinatura, porque ao desbloquear a clínica volta à situação em que estava (RN-ADM-02).
 - `storageUsedBytes` (somado a cada envio), `storageExtraBytes` (espaço dado pelo super admin, sem cobrança, RN-PLT-15). A cota é a das vagas, mais os blocos contratados (`Subscription.storageBlocks`), mais o `storageExtraBytes`.
@@ -342,7 +343,7 @@ erDiagram
   - `cancelDeadlineHours` (24).
 - **Textos e apresentação do link** (RF-LNK-07 e 08):
   - `cancellationPolicyText` e `afterBookingInstructions`;
-  - `aboutText`, `coverFileId`, `instagramUrl`, `googleReviewUrl`.
+  - `aboutText`, `coverFileId`, `googleReviewUrl`. O Instagram fica na `Clinic`.
 
 **`BusinessHours`** · tipo C. O horário de funcionamento (RF-CFG-02), com uma linha por intervalo: `weekday`, `opensAt`, `closesAt` (horas locais, em texto `HH:MM`; o dia 1 é segunda). Até 2 linhas no mesmo dia permitem fechar no almoço. Uma clínica nova abre de segunda a sexta, das 08:00 às 18:00.
 

@@ -56,7 +56,7 @@ frontend/
 │   │   ├── subscription/    # o quadro da assinatura, a faixa e os botões com cadeado
 │   │   ├── two-factor/      # as etapas e os códigos de recuperação do 2FA
 │   │   └── data-table/      # a tabela, os cartões e a ordenação
-│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil), team/ (Usuários), ownership/ (a titularidade), plan/ (Meu plano), home/ (o Início), settings/ (as Configurações), services/ (os serviços), platform/ (clínicas, preços e documentos) e a tela em construção
+│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil), team/ (Usuários), ownership/ (a titularidade), onboarding/ (o passo a passo inicial), plan/ (Meu plano), home/ (o Início), settings/ (as Configurações), services/ (os serviços), platform/ (clínicas, preços e documentos) e a tela em construção
 │   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
 │   │   ├── account/         # a conta: pedidos, tema, menu recolhido e textos dos aparelhos
@@ -71,6 +71,7 @@ frontend/
 │   │   ├── legal/           # os documentos: nomes, endereços, datas e pedidos
 │   │   ├── navigation/      # o menu de cada perfil e as seções do Meu perfil
 │   │   ├── notifications/   # os avisos: pedidos, datas, tipos, ações e tempo real
+│   │   ├── onboarding/      # o passo a passo inicial: pedidos, rascunhos, erros por linha e vagas
 │   │   ├── patients/        # os pacientes: pedidos, textos, filtros, regras do cadastro e o que muda
 │   │   ├── platform/        # o painel: pedidos, textos, filtros e dias no horário de Brasília
 │   │   ├── plan/            # os preços por quantidade de vagas e ciclo, e as vagas de uma equipe
@@ -148,6 +149,7 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 | `/trocar-senha` | a senha temporária, e o aviso de que ela venceu |
 | `/configurar-verificacao` | o 2FA obrigatório: da equipe da plataforma, ou exigido pela clínica. Quem reabriu a página digita a senha antes do QR code |
 | `/escolher-clinica` | para quem tem mais de uma |
+| `/passo-a-passo` | os 7 passos da clínica nova, só para quem é titular. O passo fica no endereço (`?passo=3`). Pronta, em somente leitura ou no suporte, vai ao Início |
 | `/aceitar-termos` | "Os termos mudaram" e o primeiro aceite, um documento por vez |
 | `/termos-de-uso`, `/politica-de-privacidade` e `/contrato-de-tratamento-de-dados` | os textos em vigor, abertos a todos, sem esperar a sessão |
 
@@ -194,6 +196,7 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 | foto de uma pessoa | `UserAvatar`, com `photo={photoUrl(...)}`. Sem foto, ou se ela não abrir, ficam as iniciais |
 | salvar uma tela de Configurações | `SaveChanges` |
 | abas dentro de uma tela | `TabList` com o `tabPanel()`. Com `scrolls`, ficam numa linha que rola para o lado |
+| as cores da agenda, em bolinhas | `ColorDots` |
 | situação | `StatusTag`, ou `AppointmentTag` na agenda |
 | foto ou nome de quem atende, na cor da agenda | `ProfessionalAvatar` e `ProfessionalPill`, com `small` nas listas |
 | um dia com horários, numa lista | `DayRow` |
@@ -245,8 +248,21 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 - **Ações:** `useOwnershipAction()` põe na tela a resposta da API e busca de novo quando o pedido mudou do outro lado. A tela também se atualiza ao voltar para a aba.
 - **Depois do aceite,** a tela percebe que a titularidade mudou e recarrega a sessão, de onde vêm o menu e as permissões.
 
+### Passo a passo inicial
+
+Fica em `src/pages/onboarding/`, fora da moldura das telas, com o tema da conta.
+
+- **Rascunhos:** o que foi preenchido e não foi salvo fica no `Wizard`, e não em cada passo. Assim, ir e voltar não perde nada. Ao salvar, a tela passa a mostrar a resposta da API.
+- **Continuar:** um passo já salvo e sem mudança só avança, sem gravar.
+- **Contas e textos:** em `lib/onboarding/onboarding-drafts.ts`: os dias que mudaram, a lista de serviços, os erros por linha e as vagas.
+- **Vagas:** o `seatsWith()` conta como a API, e o `SeatsShort` aumenta ali mesmo.
+- **Prévia do link:** o `LinkPreview` mostra o que está na tela, salvo ou não, sempre claro. A partir de 1024 px fica ao lado; abaixo, abre pelo botão.
+- **Sair:** o `UnsavedGuard` com `allowsSamePath` pergunta ao sair da tela, e não ao trocar de passo.
+- **Quando existir a página de agendamento:** ligar os três botões do `LinkStep`.
+
 ### Início
 
+- **Passo a passo pela metade:** o quadro "Continue de onde parou" aparece em cima, enquanto a sessão trouxer o `onboardingStep`.
 - **Uma versão por papel:** `pages/home/home-page.tsx` escolhe entre dono, recepção e profissional. O super admin tem a visão geral da plataforma, à parte.
 - **Ordem dos cartões:** em `home-cards.tsx`, uma para o computador e outra para o celular. Cada cartão ainda sem dados é um `SoonCard`: quando a função dele chega, o de verdade entra no mesmo lugar.
 - **Números:** grade no computador e faixa que desliza no celular (`Numbers`). Na recepção, o celular tem dois a mais, no lugar do cartão "Filas".
@@ -449,7 +465,8 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 1279 testes em 80 arquivos.
+- **Hoje:** 1333 testes em 85 arquivos.
+  - `pages/onboarding/onboarding-page.test.tsx` e `lib/onboarding/onboarding-drafts.test.ts`: cada passo, os erros por linha, as vagas, a prévia, o Voltar e quem pode fazer.
   - `pages/patients/patients-pages.test.tsx`, `components/patients/patient-dialogs.test.tsx` e `lib/patients/*.test.ts`: a lista e a prévia de cada papel, os incompletos, as duas janelas, as etiquetas, a busca do topo e as regras do cadastro.
   - `pages/professionals/professionals-pages.test.tsx` e `lib/professionals/professionals.test.ts`: a lista, a tela de uma pessoa, a grade e quem perde horários.
   - `pages/profile/attending-sections.test.tsx`: o perfil profissional, a grade e a versão própria do protocolo, também com a clínica mudando no meio.
