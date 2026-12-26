@@ -4,7 +4,7 @@
 
 ## 1. Visão geral
 
-O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, os componentes comuns (tabela, campos, janelas, avisos e estados), as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. A raiz (`/`) é o site de vendas. As telas de entrada estão prontas e falam com a API: login, código do 2FA, senha esquecida, redefinida e temporária, 2FA obrigatório da equipe e escolha da clínica. Por dentro, estão prontos o Início, os avisos, o Meu perfil, Usuários, Meu plano, a titularidade, as Configurações (Dados da clínica, Horários e feriados, Parâmetros e avisos) e, na plataforma, clínicas, preços, documentos e o acesso de suporte. As outras telas mostram "Esta tela está em construção.".
+O front da DaskClinic é uma aplicação React, servida pelo Vite. Hoje ele tem a moldura das telas (menu lateral, barra do topo e a versão de celular) para os 5 perfis, os temas claro e escuro, os componentes comuns (tabela, campos, janelas, avisos e estados), as rotas, a CSP e os outros cabeçalhos de segurança, e a checagem e os testes prontos. A raiz (`/`) é o site de vendas. As telas de entrada estão prontas e falam com a API: login, código do 2FA, senha esquecida, redefinida e temporária, 2FA obrigatório da equipe e escolha da clínica. Por dentro, estão prontos o Início, os avisos, o Meu perfil, Usuários, Meu plano, a titularidade, as Configurações (Dados da clínica, Horários e feriados, Serviços, Parâmetros e avisos) e, na plataforma, clínicas, preços, documentos e o acesso de suporte. As outras telas mostram "Esta tela está em construção.".
 
 ## 2. Tecnologias
 
@@ -55,12 +55,13 @@ frontend/
 │   │   ├── subscription/    # o quadro da assinatura, a faixa e os botões com cadeado
 │   │   ├── two-factor/      # as etapas e os códigos de recuperação do 2FA
 │   │   └── data-table/      # a tabela, os cartões e a ordenação
-│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil), team/ (Usuários), ownership/ (a titularidade), plan/ (Meu plano), home/ (o Início), settings/ (as Configurações), platform/ (clínicas, preços e documentos) e a tela em construção
+│   ├── pages/               # site/ (o site de vendas), entry/ (as telas de entrada), legal/ (os textos públicos), notifications/ (a central), profile/ (o Meu perfil), team/ (Usuários), ownership/ (a titularidade), plan/ (Meu plano), home/ (o Início), settings/ (as Configurações), services/ (os serviços), platform/ (clínicas, preços e documentos) e a tela em construção
 │   ├── hooks/               # largura da tela, painel aberto, confirmação e aviso curto
 │   ├── lib/
 │   │   ├── account/         # a conta: pedidos, tema, menu recolhido e textos dos aparelhos
 │   │   ├── api/             # o cliente da API, os erros dela e o cache
 │   │   ├── clinic-settings/ # as Configurações: pedidos, cor, nome no link, horários e o que muda
+│   │   ├── services/        # os serviços: pedidos, textos, protocolo e o que muda
 │   │   ├── errors/          # o envio dos erros do front à API
 │   │   ├── format/          # dinheiro, data, máscaras, CPF e CNPJ
 │   │   ├── forms/           # as regras dos campos, o useZodForm() e o setFormApiError()
@@ -178,8 +179,9 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 | barra presa embaixo da tela | `useToastLift()`, para os avisos curtos aparecerem acima dela |
 | faixa dentro de um cartão | `Notice` |
 | cartão com título, como os do Início e os de Meu plano | `SectionCard`. Com `soon`, ganha "Em breve"; o texto é o `SoonText` |
-| escolha entre poucas opções lado a lado | `Segmented` |
-| liga e desliga fora de um formulário | `Switch`. No formulário, `SwitchField` |
+| escolha entre poucas opções lado a lado | `Segmented`. Com muitas, `wrap`, que passa para a linha de baixo |
+| liga e desliga fora de um formulário | `Switch`. No formulário, `SwitchField`; com `switchFirst`, a chave fica à esquerda |
+| janela aberta por um item, que começa do zero a cada vez | `useDialog()`, com a `key` da abertura |
 | campo com um texto colado, como "dias" ou "R$" | `AffixField`, ou `AffixBox` fora de um formulário |
 | lista de escolha fora de um formulário | `SelectBox` |
 | escolher uma imagem do aparelho | `ImagePicker`, com `prepareLogo()` ou `preparePhoto()` |
@@ -253,6 +255,18 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 - **CEP:** o `useAddressLookup()` preenche o endereço sem trocar o que a pessoa mudou durante a busca.
 - **Imagem que pede login:** o `useImage()`. Se ela falhar com a sessão vencida, ele renova a sessão e tenta de novo.
 - **Em breve:** os parâmetros das áreas que ainda não existem aparecem desligados, com o valor padrão.
+
+### Serviços
+
+- **Endereços:** `/app/configuracoes/servicos` (a lista), `/novo` e `/:id`, só para donos. As duas de dentro usam o `parent` do `SettingsPage`, que traz o "Voltar para Serviços".
+- **Dados:** `useServices()` (categorias e serviços), `useService(id)` e `useServiceActions()`. As gravações põem a resposta na lista e na tela do serviço, sem esperar outra busca.
+- **Lista:** Cartões e Tabela mostram os mesmos textos, de `lib/services/service-texts.ts`. Uma etiqueta nova entra no `extrasOf()`. A escolha entre os dois fica na conta (`servicesView`).
+- **Categorias:** só mudam de nome, no próprio cartão. Quem recusa o nome repetido é a tela, antes, e a API, depois.
+- **Um serviço:** o formulário é o mesmo para criar e editar. O `serviceDraft()` compara com o salvo, e o `newServiceDraft()`, com a tela vazia. O `serviceSchema` tem os limites, iguais aos da API, e o `missingText()` diz na barra o básico que falta.
+- **Serviço novo:** a barra aparece desde o começo, pelo `creating` do `SaveChanges`, mas sair só pergunta se algo foi preenchido (`dirty`).
+- **Link público:** num serviço novo, a avaliação liga a chave e os outros tipos a desligam, até a pessoa mexer nela. Inativo, ela fica desligada.
+- **Protocolo:** é salvo na hora, pela janela, fora da barra. Num serviço novo, os passos vão junto com a criação. Com a janela aberta, o `SaveChanges` fica `paused`, porque só cabe uma pergunta de saída por vez.
+- **Em breve:** quem realiza, termo, contraindicações, pós-atendimento e insumos aparecem no lugar, desligados (`SoonCards`).
 
 ### Assinatura e somente leitura
 
@@ -390,7 +404,7 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 787 testes em 46 arquivos.
+- **Hoje:** 1158 testes em 72 arquivos.
   - `pages/team/team-page.test.tsx` e `lib/team/people.test.ts`: a equipe em cartões e em tabela, cada ação, as vagas e quem pode o quê.
   - `pages/entry/invite-page.test.tsx`: o convite com conta nova, com a que já existe, com o 2FA, vencido e recusado.
   - `pages/ownership/ownership-page.test.tsx` e `lib/team/two-factor-rules.test.ts`: a titularidade para cada pessoa, e os textos de quem precisa do 2FA.

@@ -602,10 +602,12 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
 ### 4.5 Serviços (SRV)
 
 - **RF-SRV-01 [E]** Catálogo único em que cada serviço tem um tipo: **Consulta** (avaliação, retorno ou outra) ou **Procedimento**.
-- **RF-SRV-02 [E]** Campos: nome, categoria (facial, corporal, injetáveis, capilar, outros, editável), duração, preço padrão, cor, profissionais que realizam, ativo ou inativo.
+- **RF-SRV-02 [E]** Campos: nome, categoria (facial, corporal, injetáveis, capilar, outros, editável), duração, preço padrão, cor, profissionais que realizam, ativo ou inativo. Os limites e o nome repetido estão na RN-SRV-06 e na RN-SRV-07 (decidido em 25/12/2026).
+  - As categorias são sempre as 5, e a clínica só muda o nome delas. Não pode haver duas com o mesmo nome, e ele tem até 40 letras. "Renomear categorias" tem o "Cancelar" (decidido em 25/12/2026).
 - **RF-SRV-03 [E]** Tempo de preparo (bloqueia a agenda depois do atendimento) e tempo de espera (início e duração do intervalo em que o profissional fica livre). Os dois são opcionais.
 - **RF-SRV-04 [E]** Orientações de antes e depois do procedimento, em texto, que podem ser enviadas pelo WhatsApp.
 - **RF-SRV-05 [E]** No link público: se o serviço aparece online e se o preço é mostrado.
+  - Num serviço novo, escolher Consulta e Avaliação liga "Aparece no link público", e os outros tipos a desligam, até a pessoa mexer na chave (decidido em 25/12/2026).
 - **RF-SRV-06 [I]** Prazo de retorno (por exemplo, retoque em 15 dias ou manutenção em 4 meses), que alimenta a lista de retornos a contatar.
 - **RF-SRV-07 [I]** Número de sessões sugerido.
 - **RF-SRV-08 [I]** Termo de consentimento vinculado ao serviço. O termo pode ser marcado como obrigatório (RF-ATD-14), e o dono escolhe quanto tempo a assinatura vale: uma vez, até o texto do termo mudar (padrão), ou a cada sessão.
@@ -639,6 +641,15 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
     - quando a dona edita a versão de uma profissional, a profissional não recebe aviso. A mudança fica na auditoria;
     - a dona que atende também tem as suas versões no Meu perfil, e de lá tem o atalho para o protocolo da clínica, na tela do serviço;
     - no atendimento, o protocolo abre sempre em "Meu protocolo" e é só para consulta, sem marcar passos. No computador, o cartão do protocolo entra no topo da coluna da paciente, sem cobrir nada, e os cartões dela descem. No celular, a folha mostra um passo por vez, com "Anterior", "Próximo" e "Ver todos".
+- **RN-SRV-06** (decidido em 25/12/2026): o nome do serviço é único na clínica, contando os inativos e sem diferenciar maiúsculas nem acentos. Se o igual estiver inativo, o aviso sugere reativá-lo.
+- **RN-SRV-07** (decidido em 25/12/2026): os limites de um serviço.
+  - Nome até 120 letras; duração de 5 a 720 minutos; preparo de 0 a 240 minutos.
+  - A espera pede o começo e a duração e precisa caber no atendimento.
+  - Preço de R$ 0,00 a R$ 99.999,99. É obrigatório, menos no retorno, em que o preço em branco vale zero.
+  - Prazo de retorno de 1 a 730 dias; sessões sugeridas de 1 a 100.
+  - Orientações de até 2.000 letras cada; protocolo de até 50 passos, com até 1.000 letras cada.
+- **RN-SRV-08** (decidido em 25/12/2026): inativar tira o serviço do link público, e reativar não o põe de volta: a clínica liga a chave de novo.
+- **RN-SRV-09** (decidido em 25/12/2026): quando um procedimento vira consulta, os passos do protocolo ficam guardados e escondidos. Eles voltam se o tipo voltar a ser procedimento, e a janela "veja o que muda" avisa antes de salvar.
 
 ### 4.6 Pacientes (PAC)
 
@@ -1464,6 +1475,7 @@ A base é o painel admin do DaskFinances (impersonação, faturas, cupons, manut
   - Também vê a lista de clínicas em risco, sem valores, e registra os contatos (RF-ADM-15). Documentos e Indicações ficam só com o super admin.
   - Ele pode liberar alterações no acesso de suporte com a senha, como o super admin.
   - No Meu plano da clínica, vê a situação, as datas e as vagas. No lugar dos preços: "Os valores ficam com o super admin."
+  - A regra dos valores é a da assinatura: no acesso de suporte, ele vê os preços dos serviços da clínica (decidido em 25/12/2026).
   - No Suporte, ele atende a fila, cria e edita modelos de resposta e lê os artigos da central. Escrever artigos e mudar o horário de atendimento e os prazos é só do super admin.
   - Não bloqueia clínicas, não estende testes e não mexe em vagas, preços, cupons, descontos, faturas nem demonstração. O grupo Plataforma do menu (avisos, manutenção, saúde do sistema, auditoria, equipe e documentos) não aparece para ele.
   - No sino, recebe só os avisos de chamados.

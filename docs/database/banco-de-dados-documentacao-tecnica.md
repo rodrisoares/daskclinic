@@ -246,7 +246,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 
 | Tabela | Tipo | O que guarda |
 |---|---|---|
-| `User` | própria | a conta: nome, e-mail (único, em minúsculas), hash da senha, papel na plataforma, senha temporária, o link de redefinição (só o hash), o celular, o tema, o menu recolhido e o jeito de ver a equipe e a lista de clínicas (`teamView` e `clinicsView`) e a foto (versão, tipo e tamanho) |
+| `User` | própria | a conta: nome, e-mail (único, em minúsculas), hash da senha, papel na plataforma, senha temporária, o link de redefinição (só o hash), o celular, o tema, o menu recolhido e o jeito de ver a equipe, a lista de clínicas e os serviços (`teamView`, `clinicsView` e `servicesView`) e a foto (versão, tipo e tamanho) |
 | `EmailChangeRequest` | U | uma troca do e-mail de acesso: o antigo, o novo, o hash do código ou do link, as tentativas, de onde foi confirmada e o link "não fui eu" |
 | `UserTwoFactor` | U | o segredo do 2FA cifrado, o último código usado e os hashes dos códigos de recuperação |
 | `Session` | U | um aparelho conectado: o hash do token de renovação, a validade, a clínica ativa e como terminou |
@@ -281,6 +281,21 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **`storageUsedBytes`** muda na mesma transação do envio.
 - **Documento inteiro ou nenhum** (`Clinic_document_whole`): o tipo e o número andam juntos. A foto da `User` segue a mesma regra (`User_photo_whole`).
 - **Documento repetido** entre clínicas é aceito.
+
+### Serviços
+
+| Tabela | Tipo | O que guarda |
+|---|---|---|
+| `ServiceCategory` | C | uma categoria: o nome e a ordem, de 1 a 5. Toda clínica tem sempre as 5 |
+| `Service` | C | um serviço do catálogo: o tipo, o tempo, o preço em centavos, a cor, o que aparece no link, o retorno, as sessões, as orientações, o protocolo e se está ativo |
+
+- **Nome do serviço único na clínica** (`Service_name_unique`): um índice sobre o `normalize_for_search("name")`, que conta os inativos e não diferencia acentos nem maiúsculas.
+- **Nome da categoria único** (`ServiceCategory_name_unique`): uma restrição `EXCLUDE` adiada, conferida no fim da transação, para duas trocarem de nome entre si. Um índice único recusaria no meio da troca. O erro é o `23P01`.
+- **O Prisma não representa nenhum dos dois:** ficam só na migration, e o `prisma migrate diff` não aponta diferença.
+- **Limites** (`Service_limits`): duração de 5 a 720 minutos, preparo até 240, preço até R$ 99.999,99, retorno de 1 a 730 dias e de 1 a 100 sessões.
+- **O que anda junto:** o tipo da consulta só na consulta (`Service_kind_fields`); a espera inteira ou nenhuma, dentro da duração (`Service_wait`); o inativo com a data e fora do link (`Service_active`).
+- **Protocolo** (`Service_protocol`): `protocolSteps` é uma lista JSON de 1 a 50 passos, `{ id, text }`, com a data da última mudança. Sem passos, a coluna é vazia. Ele fica guardado quando o procedimento vira consulta.
+- **A categoria é da mesma clínica:** a chave leva o `clinicId`.
 
 ### Documentos e aceites
 
@@ -399,6 +414,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261229120000_platform_clinics` | o tipo, a origem e o tipo do bloqueio na `Clinic`, o convite de titular, o link da troca de e-mail, a próxima tabela de preços, a `PriceChange` (tipo CP) e a edição do documento agendado. A `ClinicInvite` passa do tipo C para o CP (seção 7) |
 | `20261230120000_support_access` | o tipo `SupportEndReason`, a `SupportAccess` e a `SupportAccessView` (tipo CP), a coluna `supportAccessId` na `Session`, a regra do registro do suporte na `AuditLog` e o texto maior na `Notification` (seção 7) |
 | `20261231120000_clinic_settings` | os dados da clínica e o espaço usado na `Clinic`, a foto na `User`, a `ClinicSettings`, a `BusinessHours`, a `ClinicClosure` e a `StoredFile` (tipo C), a `NationalHoliday` (tipo P), com os feriados até 2036, e a `ClinicSlugChange` (tipo CP). As clínicas que já existem ganham os parâmetros e o horário padrão (seção 7) |
+| `20270101120000_services` | a `ServiceCategory` e a `Service` (tipo C) e a coluna `servicesView` na `User`. As clínicas que já existem ganham as 5 categorias (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;

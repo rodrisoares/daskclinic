@@ -118,7 +118,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 - `name`, `email` (único, em minúsculas), `phone` (celular; é da conta e vale em todas as clínicas, RN-ACE-16), `passwordHash`
 - `platformRole` (`SUPER_ADMIN` | `ATTENDANT` | vazio). A equipe da plataforma não tem vínculo com clínicas (RN-ACE-09).
 - `theme` (`LIGHT` padrão | `DARK`, RF-ACE-12) e `sidebarCollapsed` (o menu lembra a escolha; vazio enquanto a pessoa não escolhe)
-- `teamView` e `clinicsView` (`CARDS` padrão | `TABLE`): como a pessoa vê a equipe em Usuários e, na plataforma, a lista de clínicas
+- `teamView`, `servicesView` e `clinicsView` (`CARDS` padrão | `TABLE`): como a pessoa vê a equipe em Usuários, o catálogo de serviços e, na plataforma, a lista de clínicas
 - Segurança, como no DaskFinances:
   - `emailVerifiedAt`;
   - `mustChangePassword` e `tempPasswordExpiresAt` (senha temporária de 24 h, RF-ACE-05);
@@ -373,17 +373,17 @@ erDiagram
 
 ### Serviços
 
-**`ServiceCategory`** · tipo C. As categorias editáveis (facial, corporal, injetáveis, capilar, outros): `name`, `sortOrder`, `isActive`.
+**`ServiceCategory`** · tipo C. As categorias (Facial, Corporal, Injetáveis, Capilar e Outros): `name` e `sortOrder`. Toda clínica tem sempre as 5, e só o nome muda (decidido em 25/12/2026). O nome é único na clínica.
 
 **`Service`** · tipo C. O catálogo (RF-SRV-01 a 12). O serviço nunca é excluído, só inativado (RN-SRV-02).
 - `kind` (`CONSULTATION` | `PROCEDURE`) e `consultationKind` (`EVALUATION` | `RETURN` | `OTHER`)
-- `name`, `categoryId`, `durationMinutes`, `priceCents`, `color`
+- `name` (único na clínica, contando os inativos e sem contar acentos nem maiúsculas), `categoryId`, `durationMinutes`, `priceCents`, `color`
 - `prepMinutes`, `waitStartMinutes` e `waitDurationMinutes` (RF-SRV-03)
 - `preInstructions` e `postInstructions` (RF-SRV-04)
-- `protocolSteps` (JSON: a lista de passos em ordem, cada um com o seu texto) e `protocolUpdatedAt` (RF-SRV-10, decidido em 17/12/2026)
+- `protocolSteps` (JSON: a lista de passos em ordem, cada um com o seu texto e um id que não muda), `protocolUpdatedAt` e `protocolUpdatedById` (RF-SRV-10, decidido em 17/12/2026). O protocolo fica guardado quando o procedimento vira consulta
 - `showOnline` e `showPriceOnline` (RF-SRV-05). Por padrão, só as avaliações aparecem no link (RN-LNK-01).
-- `returnAfterDays` (RF-SRV-06), `suggestedSessions` (RF-SRV-07), `postCareAfterDays` (RF-SRV-12; vazio quando está desligado)
-- `isActive`
+- `returnAfterDays` (RF-SRV-06), `suggestedSessions` (RF-SRV-07), `postCareAfterDays` (RF-SRV-12; vazio quando está desligado; ainda não existe no banco)
+- `isActive` e `deactivatedAt`. O inativo sai do link, e reativar não o devolve
 
 ### Pacientes
 
