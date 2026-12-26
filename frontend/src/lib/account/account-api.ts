@@ -11,6 +11,8 @@ export interface AccountPreferences {
   sidebarCollapsed: boolean;
   /** Como a lista de usuários abre. */
   teamView: ListView;
+  /** Como a lista de serviços abre. */
+  servicesView: ListView;
   /** Como a lista de clínicas da plataforma abre. */
   clinicsView: ListView;
 }

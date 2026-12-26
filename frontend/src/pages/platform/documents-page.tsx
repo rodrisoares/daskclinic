@@ -35,7 +35,7 @@ import { PlaceholderPage } from '@/pages/placeholder-page';
 import { Acceptances } from './document-acceptances';
 import { DocumentTextDialog, VersionDialog } from './document-dialogs';
 import { PageIntro } from './platform-parts';
-import { useDialog } from './use-dialog';
+import { useDialog } from '@/hooks/use-dialog';
 
 function DocumentPicker({
   documents,

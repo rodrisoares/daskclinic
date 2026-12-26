@@ -44,7 +44,7 @@ import { initialsOf, personColor } from '@/lib/session/person';
 import { cn } from '@/lib/utils';
 import { LIST_VIEWS } from '@/lib/platform/clinics-filters';
 import { ClinicSituationTag } from './platform-parts';
-import { useDialog } from './use-dialog';
+import { useDialog } from '@/hooks/use-dialog';
 
 const STEP = 20;
 const CARD =

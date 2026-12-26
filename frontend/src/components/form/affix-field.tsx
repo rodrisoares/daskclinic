@@ -58,7 +58,12 @@ export function AffixField<
 }: BaseFieldProps<Values, Name, Output> &
   Pick<
     ComponentProps<typeof AffixBox>,
-    'prefix' | 'suffix' | 'inputMode' | 'maxLength' | 'autoCapitalize'
+    | 'prefix'
+    | 'suffix'
+    | 'inputMode'
+    | 'maxLength'
+    | 'autoCapitalize'
+    | 'placeholder'
   > & {
     details?: ReactNode;
     /** Tira do que foi digitado o que não faz parte do valor. */

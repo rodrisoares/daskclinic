@@ -11,18 +11,21 @@ export function SearchFilter({
   placeholder,
   value,
   onChange,
+  labelClassName,
   className,
 }: {
   label: string;
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
+  /** Para o rótulo ficar igual aos dos filtros ao lado. */
+  labelClassName?: string;
   className?: string;
 }) {
   const id = useId();
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-      <label htmlFor={id} className={LABEL}>
+      <label htmlFor={id} className={cn(LABEL, labelClassName)}>
         {label}
       </label>
       <input

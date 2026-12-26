@@ -1,0 +1,127 @@
+import { Link } from 'react-router';
+import type { Column } from '@/components/data-table/columns';
+import { DataTable } from '@/components/data-table/data-table';
+import { StatusTag } from '@/components/ui/status-tag';
+import { servicePath } from '@/lib/services/paths';
+import {
+  extrasOf,
+  kindText,
+  linkText,
+  priceText,
+  situationText,
+} from '@/lib/services/service-texts';
+import type { ServiceListItem } from '@/lib/services/services-api';
+import { ServiceButtons } from './service-actions';
+import type { ServiceListProps } from './service-actions';
+
+/** Os serviços de uma categoria, em tabela. Cada uma tem a sua ordem. */
+export function ServiceTable({
+  category,
+  services,
+  timeZone,
+  ...actions
+}: ServiceListProps & { category: string }) {
+  const columns: Column<ServiceListItem>[] = [
+    {
+      id: 'service',
+      header: 'Serviço',
+      width: '26%',
+      sortValue: ({ name }) => name,
+      cell: (service) => {
+        const extras = extrasOf(service);
+        return (
+          <span className="flex items-start gap-2">
+            <span
+              aria-hidden="true"
+              style={{ background: service.color }}
+              className="mt-px h-[18px] w-1 flex-none rounded-xs"
+            />
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="flex flex-wrap items-center gap-1.5">
+                <Link
+                  to={servicePath(service.id)}
+                  className="font-medium wrap-anywhere hover:underline"
+                >
+                  {service.name}
+                </Link>
+                {!service.isActive && (
+                  <StatusTag className="px-2">
+                    {situationText(service, timeZone)}
+                  </StatusTag>
+                )}
+              </span>
+              {extras.length > 0 && (
+                <span className="text-xs font-normal text-subtle">
+                  {extras.join(' · ')}
+                </span>
+              )}
+            </span>
+          </span>
+        );
+      },
+    },
+    {
+      id: 'kind',
+      header: 'Tipo',
+      width: '15%',
+      sortValue: kindText,
+      cell: (service) => (
+        <span className="text-[13px] text-label">{kindText(service)}</span>
+      ),
+    },
+    {
+      id: 'duration',
+      header: 'Duração',
+      width: '9%',
+      align: 'right',
+      sortValue: ({ durationMinutes }) => durationMinutes,
+      cell: ({ durationMinutes }) => `${durationMinutes} min`,
+    },
+    {
+      id: 'price',
+      header: 'Preço padrão',
+      width: '12%',
+      align: 'right',
+      sortValue: ({ priceCents }) => priceCents,
+      cell: ({ priceCents }) => (
+        <span className="font-medium">{priceText(priceCents)}</span>
+      ),
+    },
+    {
+      id: 'people',
+      header: 'Quem faz',
+      width: '10%',
+      sortValue: () => '',
+      cell: () => <span className="text-[13px] text-subtle">Em breve</span>,
+    },
+    {
+      id: 'link',
+      header: 'No link',
+      width: '11%',
+      sortValue: linkText,
+      cell: (service) => (
+        <span className="text-[13px] text-label">{linkText(service)}</span>
+      ),
+    },
+    {
+      id: 'actions',
+      kind: 'actions',
+      width: '17%',
+      cell: (service) => (
+        <ServiceButtons service={service} compact {...actions} />
+      ),
+    },
+  ];
+  return (
+    <div className="overflow-hidden rounded-xl border border-surface-border bg-surface">
+      <DataTable
+        caption={`Serviços de ${category}`}
+        columns={columns}
+        rows={services}
+        rowKey={({ id }) => id}
+        minWidth={940}
+        empty={null}
+      />
+    </div>
+  );
+}

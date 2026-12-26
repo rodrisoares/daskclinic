@@ -32,7 +32,7 @@ import { cn } from '@/lib/utils';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { PageIntro } from './platform-parts';
 import { CancelPricesDialog, ReviewPricesDialog } from './price-dialogs';
-import { useDialog } from './use-dialog';
+import { useDialog } from '@/hooks/use-dialog';
 
 function CurrentTable({
   table,

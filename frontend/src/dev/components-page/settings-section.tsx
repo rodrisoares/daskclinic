@@ -1,9 +1,17 @@
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { AffixBox } from '@/components/form/affix-field';
 import { Field } from '@/components/form/field';
 import { SaveChanges } from '@/components/settings/save-changes';
 import { ImagePicker } from '@/components/ui/image-picker';
 import { useNotify } from '@/hooks/use-notify';
+import { newValues } from '@/lib/services/service-draft';
+import type { ServiceValues } from '@/lib/services/service-draft';
+import { StepsList } from '@/pages/services/protocol-dialog';
+import {
+  AgendaTimeBar,
+  ServiceColorPicker,
+} from '@/pages/services/service-parts';
 import { Card, Example } from './section';
 
 const SAVED = '15';
@@ -92,6 +100,37 @@ export function SettingsSection() {
           />
         </Example>
       </Card>
+      <ServiceExamples />
     </>
+  );
+}
+
+/** As peças do cadastro de um serviço. */
+function ServiceExamples() {
+  const { control } = useForm<ServiceValues>({
+    defaultValues: newValues(''),
+  });
+  return (
+    <Card>
+      <Example title="Cor do serviço" className="flex-col items-stretch">
+        <ServiceColorPicker control={control} />
+      </Example>
+      <Example title="Tempo na agenda" className="flex-col items-stretch">
+        <AgendaTimeBar
+          durationMinutes="60"
+          prepMinutes="15"
+          waitStartMinutes="25"
+          waitDurationMinutes="20"
+        />
+      </Example>
+      <Example title="Passos do protocolo" className="flex-col items-stretch">
+        <StepsList
+          steps={[
+            { text: 'Conferir a anamnese e os alertas de saúde.' },
+            { text: 'Higienizar a pele.' },
+          ]}
+        />
+      </Example>
+    </Card>
   );
 }

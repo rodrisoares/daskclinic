@@ -39,6 +39,8 @@ import { PlanPage } from '@/pages/plan/plan-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { ClinicProfilePage } from '@/pages/settings/clinic-profile-page';
 import { HoursPage } from '@/pages/settings/hours-page';
+import { NewServicePage, ServicePage } from '@/pages/services/service-page';
+import { ServicesPage } from '@/pages/services/services-page';
 import { ParametersPage } from '@/pages/settings/parameters-page';
 import { SiteRoute } from '@/pages/site/site-route';
 import { TeamPage } from '@/pages/team/team-page';
@@ -102,6 +104,12 @@ const routes: RouteObject[] = [
         { path: PROFILE_ROUTE, element: <ProfilePage /> },
         { path: 'configuracoes/clinica', element: <ClinicProfilePage /> },
         { path: 'configuracoes/horarios', element: <HoursPage /> },
+        { path: 'configuracoes/servicos', element: <ServicesPage /> },
+        { path: 'configuracoes/servicos/novo', element: <NewServicePage /> },
+        {
+          path: 'configuracoes/servicos/:serviceId',
+          element: <ServicePage />,
+        },
         { path: 'configuracoes/parametros', element: <ParametersPage /> },
         { path: 'administracao/usuarios', element: <TeamPage /> },
         { path: 'administracao/plano', element: <PlanPage /> },

@@ -1,4 +1,7 @@
-import type { ReactNode } from 'react';
+import { isValidElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import { Link } from 'react-router';
+import { Icon } from '@/components/icon';
 import { LoadFailure } from '@/components/ui/load-failure';
 import { LoadingLabel, Skeleton } from '@/components/ui/skeleton';
 import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -41,30 +44,58 @@ interface SettingsQuery<View> {
 /** Uma tela de Configurações: o caminho, o título, a frase e os cartões. */
 export function SettingsPage<View>({
   title,
+  parent,
   description,
   query,
   skeleton,
   children,
 }: {
   title: string;
+  /** A tela de cima, quando esta é de dentro dela. */
+  parent?: { label: string; to: string };
   description: string;
   query: SettingsQuery<View>;
   /** A altura de cada cartão enquanto os dados não chegam. */
-  skeleton: { mobile: number[]; desktop: number[] };
+  skeleton: { mobile: number[]; desktop: number[] } | ReactElement;
   children: (view: View) => ReactNode;
 }) {
-  // No celular, o título fica no topo.
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  // No celular, o título da tela fica no topo. O de uma tela de dentro, não.
+  const Title = isDesktop ? 'h1' : 'h2';
   return (
     <div className="flex min-w-0 flex-col gap-4">
+      {parent && (
+        <Link
+          to={parent.to}
+          className="-mb-1 flex items-center gap-1.5 self-start text-sm font-medium text-link hover:underline max-md:min-h-11"
+        >
+          <Icon name="arrowLeft" size={16} strokeWidth={2} />
+          Voltar para {parent.label}
+        </Link>
+      )}
       <div className="flex flex-col gap-1">
-        <nav aria-label="Você está em" className="text-[13px] text-subtle">
-          <span>Configurações</span> › <span aria-current="page">{title}</span>
+        <nav
+          aria-label="Você está em"
+          className="text-[13px] wrap-anywhere text-subtle"
+        >
+          <span>Configurações</span> ›{' '}
+          {parent && (
+            <>
+              <Link
+                to={parent.to}
+                className="font-medium text-link hover:underline"
+              >
+                {parent.label}
+              </Link>{' '}
+              ›{' '}
+            </>
+          )}
+          <span aria-current="page">{title}</span>
         </nav>
-        {isDesktop && (
-          <h1 className="font-heading text-2xl leading-tight font-semibold">
+        {(isDesktop || parent) && (
+          <Title className="font-heading text-2xl leading-tight font-semibold wrap-anywhere">
             {title}
-          </h1>
+          </Title>
         )}
         <p className="max-w-[820px] text-sm leading-[1.45] text-nav-text">
           {description}
@@ -74,6 +105,8 @@ export function SettingsPage<View>({
         children(query.data)
       ) : query.isError ? (
         <LoadFailure query={query} />
+      ) : isValidElement(skeleton) ? (
+        skeleton
       ) : (
         <CardsSkeleton
           heights={isDesktop ? skeleton.desktop : skeleton.mobile}

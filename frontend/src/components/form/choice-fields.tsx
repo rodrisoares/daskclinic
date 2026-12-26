@@ -205,7 +205,7 @@ export function CheckboxField<
   );
 }
 
-/** A chave de liga e desliga, com o texto à esquerda. */
+/** A chave de liga e desliga, com o texto à esquerda ou, com `switchFirst`, à direita. */
 export function SwitchField<
   Values extends FieldValues,
   Name extends FieldPath<Values>,
@@ -218,7 +218,13 @@ export function SwitchField<
   optional,
   hint,
   className,
-}: BaseFieldProps<Values, Name, Output>) {
+  switchFirst = false,
+  onToggle,
+}: BaseFieldProps<Values, Name, Output> & {
+  switchFirst?: boolean;
+  /** Depois de a pessoa mexer na chave, para o que depende dela. */
+  onToggle?: (on: boolean) => void;
+}) {
   const id = useId();
   const {
     field: { ref: fieldRef, ...field },
@@ -228,7 +234,12 @@ export function SwitchField<
   const error = fieldState.error?.message;
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-      <div className="flex min-h-11 items-center gap-3 md:min-h-9">
+      <div
+        className={cn(
+          'flex min-h-11 gap-3 md:min-h-9',
+          switchFirst ? 'items-start py-1' : 'items-center',
+        )}
+      >
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <label htmlFor={id} className="cursor-pointer text-sm font-medium">
             {label}
@@ -246,7 +257,11 @@ export function SwitchField<
               .join(' ') || undefined
           }
           disabled={field.disabled}
-          onClick={() => field.onChange(!on)}
+          className={switchFirst ? 'order-first' : undefined}
+          onClick={() => {
+            field.onChange(!on);
+            onToggle?.(!on);
+          }}
           onBlur={field.onBlur}
         />
       </div>

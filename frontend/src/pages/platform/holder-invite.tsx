@@ -17,7 +17,7 @@ import { platformDate } from '@/lib/platform/platform-days';
 import { useClinicAction } from '@/lib/platform/use-platform';
 import type { ClinicDialogProps } from './block-dialogs';
 import { resendLabel, useResendInvite } from './use-resend-invite';
-import { useDialog } from './use-dialog';
+import { useDialog } from '@/hooks/use-dialog';
 
 const schema = z.object({
   name: requiredText('Escreva o nome de quem vai ser titular.', 120),

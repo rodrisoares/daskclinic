@@ -39,7 +39,7 @@ import { ChangeEmailDialog, MemberTwoFactorDialog } from './member-dialogs';
 import { AlertLine, ClinicTags } from './platform-parts';
 import { TabList } from './tab-list';
 import { tabPanel } from './tab-panel';
-import { useDialog } from './use-dialog';
+import { useDialog } from '@/hooks/use-dialog';
 
 type TabId = 'resumo' | 'equipe' | 'assinatura' | 'suporte' | 'historico';
 

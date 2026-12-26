@@ -79,6 +79,7 @@ export interface SessionView {
     /** `null` até a pessoa escolher: vale a largura da janela. */
     sidebarCollapsed: boolean | null;
     teamView: ListView;
+    servicesView: ListView;
     /** Só a equipe da plataforma usa. */
     clinicsView: ListView;
     passwordChangedAt: string | null;

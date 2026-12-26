@@ -31,12 +31,12 @@ function useFocusAfterBar() {
 }
 
 function UnsavedBar({
-  count,
+  status,
   blocked,
   onDiscard,
   onReview,
 }: {
-  count: number;
+  status: string;
   blocked: string;
   onDiscard: () => void;
   onReview: () => void;
@@ -48,15 +48,13 @@ function UnsavedBar({
       ref={ref}
       role="region"
       aria-label="Alterações não salvas"
-      className="sticky bottom-[76px] z-10 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-2xl bg-surface-inverse px-4 py-3 text-toast-foreground shadow-toast md:bottom-3"
+      className="sticky bottom-[76px] z-10 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-2xl bg-surface-inverse px-4 py-3 text-toast-foreground max-[359px]:px-3 shadow-toast md:bottom-3"
     >
       <Icon name="alert" strokeWidth={2} className="text-[#fdb022]" />
       <p className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5 text-sm">
         <span>
           <strong role="status" className="font-semibold">
-            {count === 1
-              ? '1 alteração não salva'
-              : `${count} alterações não salvas`}
+            {status}
           </strong>
           <span className="max-md:hidden">
             {' '}
@@ -69,7 +67,7 @@ function UnsavedBar({
         <button
           type="button"
           onClick={onDiscard}
-          className="h-11 rounded-lg border border-toast-foreground/40 px-3.5 text-sm font-medium outline-offset-2 hover:bg-white/10 focus-visible:outline-toast-action md:h-[38px]"
+          className="h-11 rounded-lg border border-toast-foreground/40 px-3.5 max-[359px]:px-2.5 text-sm font-medium outline-offset-2 hover:bg-white/10 focus-visible:outline-toast-action md:h-[38px]"
         >
           Descartar
         </button>
@@ -77,7 +75,7 @@ function UnsavedBar({
           size="md"
           disabled={blocked !== ''}
           onClick={onReview}
-          className="focus-visible:outline-toast-action max-md:h-11 max-md:flex-1"
+          className="focus-visible:outline-toast-action max-md:h-11 max-md:flex-1 max-[359px]:px-2"
         >
           Ver o que muda e salvar
         </WriteButton>
@@ -125,6 +123,15 @@ interface SaveChangesProps extends Review {
   onSave: () => Promise<boolean>;
   savedMessage: string;
   onDiscard: () => void;
+  /**
+   * Algo que ainda não existe: a barra aparece desde o começo. São o texto dela
+   * e o título da janela.
+   */
+  creating?: { status: string; title: string };
+  /** Se há algo a perder ao sair. Sem ela, é ter uma mudança. */
+  dirty?: boolean;
+  /** Outra janela da tela está aberta e cuida da pergunta de quem sai. */
+  paused?: boolean;
 }
 
 /**
@@ -142,6 +149,9 @@ export function SaveChanges({
   onSave,
   savedMessage,
   onDiscard,
+  creating,
+  dirty = changes.length > 0,
+  paused = false,
 }: SaveChangesProps) {
   const notify = useNotify();
   const [open, setOpen] = useState(false);
@@ -177,7 +187,7 @@ export function SaveChanges({
     }
   };
   // Só cabe uma pergunta por vez. Salvando, a da janela segura o Voltar.
-  const guard = changes.length > 0 && !saving && (
+  const guard = dirty && !saving && (
     <UnsavedGuard
       asking={false}
       busy={false}
@@ -188,9 +198,14 @@ export function SaveChanges({
 
   return (
     <>
-      {changes.length > 0 && (
+      {(changes.length > 0 || creating) && (
         <UnsavedBar
-          count={changes.length}
+          status={
+            creating?.status ??
+            (changes.length === 1
+              ? '1 alteração não salva'
+              : `${changes.length} alterações não salvas`)
+          }
           blocked={blocked}
           onDiscard={() => {
             onDiscard();
@@ -199,11 +214,11 @@ export function SaveChanges({
           onReview={() => void start()}
         />
       )}
-      {!open && guard}
+      {!open && !paused && guard}
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Antes de salvar, veja o que muda"
+        title={creating?.title ?? 'Antes de salvar, veja o que muda'}
         width={620}
         busy={saving}
         footer={

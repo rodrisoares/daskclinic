@@ -59,10 +59,16 @@ function withLocalChoices(
     before?.support?.accessId === session.support.accessId &&
     before.user.id === session.user.id;
   if (!isSame) return session;
-  const { theme, sidebarCollapsed, teamView } = before.user;
+  const { theme, sidebarCollapsed, teamView, servicesView } = before.user;
   return {
     ...session,
-    user: { ...session.user, theme, sidebarCollapsed, teamView },
+    user: {
+      ...session.user,
+      theme,
+      sidebarCollapsed,
+      teamView,
+      servicesView,
+    },
   };
 }
 
