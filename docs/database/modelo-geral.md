@@ -119,6 +119,7 @@ O `PendingSignup` fica solto: ele vira `User`, `Clinic`, `ClinicMember`, `Subscr
 - `platformRole` (`SUPER_ADMIN` | `ATTENDANT` | vazio). A equipe da plataforma não tem vínculo com clínicas (RN-ACE-09).
 - `theme` (`LIGHT` padrão | `DARK`, RF-ACE-12) e `sidebarCollapsed` (o menu lembra a escolha; vazio enquanto a pessoa não escolhe)
 - `teamView`, `servicesView` e `clinicsView` (`CARDS` padrão | `TABLE`): como a pessoa vê a equipe em Usuários, o catálogo de serviços e, na plataforma, a lista de clínicas
+- `patientsView` (`TABLE` padrão | `PREVIEW`): como a pessoa vê a lista de pacientes
 - Segurança, como no DaskFinances:
   - `emailVerifiedAt`;
   - `mustChangePassword` e `tempPasswordExpiresAt` (senha temporária de 24 h, RF-ACE-05);
@@ -389,11 +390,13 @@ erDiagram
 
 **`Patient`** · tipo C. O cadastro (RF-PAC-01 a 14). A mesma pessoa em duas clínicas tem dois cadastros (RN-PAC-03).
 - `number`: sequencial por clínica. É o "nº N" do "Paciente anonimizado nº N" (RN-PAC-04).
-- `name`, `phone` (obrigatório) e `phoneIsGuardians` (no menor, pode ser o celular do responsável)
+- `name` e `phone`: o celular próprio, obrigatório. Só o menor com responsável pode ficar sem, e o contato é o do responsável
+- `searchName`: o nome sem acento e em minúsculas, para a busca e a ordem. O banco preenche
 - `cpf`: opcional e válido. É único dentro da clínica, por um índice parcial (RN-PAC-01).
-- `birthDate` (`@db.Date`), `sex`, `email`, endereço
-- `origin` (`INSTAGRAM` | `REFERRAL` | `GOOGLE` | `WALK_IN` | `ONLINE_BOOKING` | `OTHER`), `originNote`, `notes`
-- `allergies`: alergias e contraindicações, mostradas em destaque
+- `birthDate` (`@db.Date`), `sex` (`FEMALE` | `MALE` | `OTHER`), `email`, `zipCode` e `address`
+- `origin` (`INSTAGRAM` | `REFERRAL` | `GOOGLE` | `WALK_IN` | `ONLINE_BOOKING` | `OTHER`), `notes`
+- `allergies` e `contraindications` (listas de opções fixas) e `otherAllergies` (texto), mostradas em destaque
+- `createdVia` (`QUICK` | `FULL`) e `createdById`
 - `referredByPatientId` ou `referredByName` (RF-PAC-12)
 - `noPromotions`, `noPromotionsAt` e `noPromotionsById` (vazio quando foi a paciente, pelo link; RN-PAC-10)
 - "Faltosa" é calculada pelas faltas no período (RN-AGE-10). `noShowTagClearedAt` e `noShowTagClearedReason` guardam quando a equipe tirou a etiqueta: só contam as faltas depois disso.
@@ -401,11 +404,11 @@ erDiagram
 - `isActive`, `deactivatedAt`, `anonymizedAt`, `deletionRequestedAt` (pedido de exclusão, RN-PAC-08)
 
 **`PatientGuardian`** · tipo C. O responsável legal do menor (RF-PAC-03, RN-PAC-07).
-- `patientId`, `name`, `cpf`, `phone`, `relationship`
-- `guardianPatientId`, quando o responsável também é paciente
-- `endedAt`: aos 18 anos, o responsável deixa de ser exigido e continua no histórico
+- `patientId`, `name`, `cpf`, `phone`, `relationship` (`MOTHER` | `FATHER` | `GRANDPARENT` | `LEGAL_GUARDIAN` | `OTHER`)
+- `guardianPatientId`, quando o responsável também é paciente. O nome, o CPF e o celular acompanham o cadastro dele
+- `endedAt`: preenchido quando a pessoa troca de responsável ou quando a data de nascimento passa a ser a de um maior. Só um fica sem ela. Aos 18 anos, o responsável deixa de ser exigido, pela data, e continua no histórico
 
-**`PatientTag`** e **`PatientTagAssignment`** · tipo C. As etiquetas livres da clínica (`name`, `color`) e a ligação delas com os pacientes. "Faltosa" e "Não quer promoções" não são etiquetas livres: são calculadas ou têm campo próprio.
+**`PatientTag`** e **`PatientTagAssignment`** · tipo C. As etiquetas livres da clínica (`name`) e a ligação delas com os pacientes. "Faltosa" e "Não quer promoções" não são etiquetas livres: são calculadas ou têm campo próprio.
 
 **`PatientMerge`** · tipo C. A junção de duplicados (RN-PAC-06):
 - `keptPatientId`, `mergedPatientId`, `mergedById`, `mergedAt`;

@@ -668,14 +668,17 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - **alergias e contraindicações**, exibidas em destaque.
 - **RF-PAC-03 [E]** Menor de idade: os dados do responsável legal (nome, CPF, celular e parentesco) são obrigatórios. É ele quem assina os termos.
 - **RF-PAC-04 [E]** Lista de cadastros incompletos: os que não têm CPF ou data de nascimento, e os de menor de idade sem responsável.
-- **RF-PAC-05 [E]** Busca por nome, CPF ou celular.
+- **RF-PAC-05 [E]** Busca por nome, CPF ou celular, na lista e na barra do topo (decidido em 26/12/2026):
+  - a do topo sugere até 8 pacientes enquanto a pessoa digita, os ativos primeiro. O inativo vem com a etiqueta "Inativo". Escolher um abre a página dele;
+  - o Enter sem escolher ninguém abre Pacientes com o texto na busca;
+  - sem resultado, dono e recepção veem "Cadastrar novo paciente".
 - **RF-PAC-06 [E]** Página do paciente com:
   - dados e próximos agendamentos;
   - histórico, saldo pendente e pacotes;
   - os termos pendentes (RN-ATD-09), as etiquetas "Faltosa" (RN-AGE-10) e "Não quer receber promoções" (RF-PAC-14) e as respostas do pós-atendimento (RF-AGE-17);
   - a ficha, só para quem tem permissão;
   - o botão "Editar", que abre o cadastro num modal por cima da própria página, já preenchido (RN-PAC-09).
-- **RF-PAC-07 [E]** Desativar paciente.
+- **RF-PAC-07 [E]** Desativar paciente, sem pedir motivo: a janela só diz o que acontece. Reativar é direto. Os dois vão para a auditoria (decidido em 26/12/2026).
 - **RF-PAC-08 [E]** Exportar os dados de um paciente, para entregar a ele uma cópia (LGPD). O arquivo é um ZIP com um PDF fácil de ler (cadastro, atendimentos e pagamentos), planilhas CSV e as fotos. Cada exportação fica registrada na auditoria.
 - **RF-PAC-09 [E]** Anonimização (LGPD), feita só pelo dono.
 - **RF-PAC-10 [I]** Importação de pacientes e serviços por planilha CSV. Os saldos de pacotes usam a mesma tela (RF-PCT-06):
@@ -687,9 +690,10 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
 - **RF-PAC-12 [I]** Indicações: quem indicou quem. Quem indicou pode ser um paciente cadastrado ou um nome digitado.
 - **RF-PAC-13 [I]** Lista de aniversariantes.
 - **RF-PAC-14 [I]** "Não quer receber promoções" (decidido em 15/12/2026): marcação permanente no cadastro, ligada pela clínica, a pedido da paciente, ou pela própria paciente no link do agendamento (RF-LNK-03). As regras estão na RN-PAC-10.
+- **RF-PAC-15 [E]** Etiquetas dos pacientes (decidido em 26/12/2026). As regras estão na RN-PAC-11.
 
 **Regras**
-- **RN-PAC-01:** o CPF é opcional. Quando preenchido, precisa ser válido e não pode se repetir dentro da clínica. Ao agendar um serviço com termo obrigatório, o sistema pede o CPF, com a saída "Ela não informou agora" (RN-AGE-12).
+- **RN-PAC-01:** o CPF é opcional. Quando preenchido, precisa ser válido e não pode se repetir dentro da clínica. Ao agendar um serviço com termo obrigatório, o sistema pede o CPF, com a saída "Ela não informou agora" (RN-AGE-12). Se o CPF é de um cadastro inativo, o aviso diz de quem é e oferece reativar ou abrir o cadastro.
 - **RN-PAC-02:** se o celular já estiver cadastrado, o sistema avisa que pode ser um duplicado, mas não impede o cadastro.
 - **RN-PAC-03:** a mesma pessoa em duas clínicas tem dois cadastros separados, porque cada clínica é dona dos próprios dados.
 - **RN-PAC-04:** a anonimização:
@@ -706,13 +710,13 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - juntar e desfazer ficam registrados na auditoria.
 - **RN-PAC-07:** menor de idade:
   - o cadastro rápido não pede a data de nascimento. Por isso, ao iniciar o primeiro atendimento de quem não tem data de nascimento, ou de menor sem responsável, o sistema pede esses dados antes de seguir;
-  - o celular de contato é o do responsável, e o da paciente é opcional. O responsável pode ser alguém que também é paciente da clínica;
+  - o celular de contato é o do responsável, e o da paciente é opcional. O responsável pode ser alguém que também é paciente da clínica: a busca mostra só maiores de 18 anos e preenche nome, CPF e celular. Se ele mudar um desses dados no próprio cadastro, o do menor acompanha, com registro na auditoria (decidido em 26/12/2026);
   - aos 18 anos, o responsável deixa de ser exigido e continua no histórico.
 - **RN-PAC-08:** o pedido de exclusão dos dados (LGPD) fica registrado no cadastro, com a data. Se ele não for atendido no prazo, que é de 15 dias por padrão e configurável, o dono recebe um aviso.
 - **RN-PAC-09:** editar o cadastro:
   - quem pode: o dono e a recepção; o profissional só consulta (matriz da seção 3.3);
   - o modal "Editar cadastro" tem os mesmos campos do cadastro completo, em seções que podem ser abertas em qualquer ordem, sem passo a passo e sem a escolha rápido/completo;
-  - valem as mesmas validações do cadastro: nome e celular obrigatórios, CPF válido e único na clínica (RN-PAC-01) e responsável legal do menor (RF-PAC-03);
+  - valem as mesmas validações do cadastro: nome e celular obrigatórios, CPF válido e único na clínica (RN-PAC-01) e responsável legal do menor (RF-PAC-03). Um menor que já estava sem responsável pode ter outras mudanças salvas e segue incompleto (decidido em 26/12/2026);
   - cada alteração fica na auditoria, com o campo, o valor de antes e o de depois (RF-AUD-01);
   - "Abrir o cadastro completo", na lista de cadastros incompletos (RF-PAC-04), abre o mesmo modal, com os campos que faltam destacados. Quando o cadastro fica completo, ele sai da lista.
 - **RN-PAC-10:** "Não quer receber promoções" (RF-PAC-14, decidido em 15/12/2026):
@@ -721,6 +725,16 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - a paciente sai das listas de pacientes sumidos e de aniversariantes (RN-REL-03 e RN-REL-06), e o envio automático de aniversário (RF-WPP-04) também a pula;
   - ela continua nas listas de orçamentos abertos, retornos vencidos e pacotes parados, que são do tratamento dela, com a etiqueta "Não quer promoções", para a recepção falar só do tratamento;
   - continua recebendo confirmação, lembrete, orientações, pós-atendimento e pesquisa de satisfação.
+- **RN-PAC-11:** etiquetas (decidido em 26/12/2026):
+  - toda clínica começa com VIP, Harmonização, Corporal, Pós-operatório e Primeira visita;
+  - dono e recepção criam outra no próprio cadastro. Renomear e apagar, só os donos. Apagar tira a etiqueta de todos os pacientes;
+  - até 50 etiquetas por clínica, com até 30 letras cada, e até 10 por paciente.
+- **RN-PAC-12:** a lista de pacientes (decidido em 26/12/2026):
+  - o profissional vê todos os pacientes da clínica, só para consultar: busca e filtros, sem cadastrar, editar nem desativar, e sem o saldo pendente;
+  - mostra 50 pacientes por página;
+  - a faixa de possível duplicado aparece só para os donos, que são quem junta (RN-PAC-06). A etiqueta em cada pessoa aparece para todos;
+  - no acesso de suporte, as alergias e as contraindicações ficam ocultas. O resto do cadastro aparece.
+- **RN-PAC-13:** limites do cadastro (decidido em 26/12/2026): nome e quem indicou, 120 letras; outras alergias, 300; endereço, 200; observações, 2.000; nascimento, de 1900 até hoje.
 
 ### 4.7 Agenda (AGE)
 

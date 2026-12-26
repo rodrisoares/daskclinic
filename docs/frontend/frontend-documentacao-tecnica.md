@@ -51,6 +51,7 @@ frontend/
 │   │   ├── form/            # o formulário e os campos
 │   │   ├── entry/           # a moldura e as peças das telas de entrada, com o captcha
 │   │   ├── notifications/   # as peças do sino e da central de avisos
+│   │   ├── patients/        # as janelas do cadastro de pacientes, a busca com sugestões e as etiquetas
 │   │   ├── settings/        # a base das telas de Configurações e a barra de salvar
 │   │   ├── subscription/    # o quadro da assinatura, a faixa e os botões com cadeado
 │   │   ├── two-factor/      # as etapas e os códigos de recuperação do 2FA
@@ -70,6 +71,7 @@ frontend/
 │   │   ├── legal/           # os documentos: nomes, endereços, datas e pedidos
 │   │   ├── navigation/      # o menu de cada perfil e as seções do Meu perfil
 │   │   ├── notifications/   # os avisos: pedidos, datas, tipos, ações e tempo real
+│   │   ├── patients/        # os pacientes: pedidos, textos, filtros, regras do cadastro e o que muda
 │   │   ├── platform/        # o painel: pedidos, textos, filtros e dias no horário de Brasília
 │   │   ├── plan/            # os preços por quantidade de vagas e ciclo, e as vagas de uma equipe
 │   │   ├── session/         # a sessão da API: quem está usando e em qual clínica
@@ -174,7 +176,7 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 |---|---|
 | lista em tabela | `DataTable` |
 | formulário | `useZodForm(schema, valores)` com `Form` e os campos |
-| janela, painel lateral ou folha | `Modal`, com `placement="side"` no painel, e `ModalCancel` no botão "Cancelar". `eyebrow` põe "Passo 1 de 2" em cima do título, e `closeLabel` muda o nome do X |
+| janela, painel lateral ou folha | `Modal`, com `placement="side"` no painel, e `ModalCancel` no botão "Cancelar". `eyebrow` põe "Passo 1 de 2" em cima do título, `closeLabel` muda o nome do X, e `titleAside` põe algo ao lado do título (o foco inicial vai ao primeiro campo) |
 | pergunta antes de uma ação | `useConfirm()` |
 | "Dados salvos." | `useNotify()`. O segundo argumento põe um botão, como "Desfazer" |
 | barra presa embaixo da tela | `useToastLift()`, para os avisos curtos aparecerem acima dela |
@@ -182,6 +184,8 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 | cartão com título, como os do Início e os de Meu plano | `SectionCard`. Com `soon`, ganha "Em breve"; o texto é o `SoonText` |
 | escolha entre poucas opções lado a lado | `Segmented`. Com muitas, `wrap`, que passa para a linha de baixo |
 | liga e desliga fora de um formulário | `Switch`. No formulário, `SwitchField`; com `switchFirst`, a chave fica à esquerda |
+| escolher um paciente enquanto se digita | `PatientSearch`. Com `floating`, as sugestões flutuam, como na barra do topo |
+| botões que ligam e desligam, numa fileira | `ChoiceGroup` com `ChoiceChip` |
 | janela aberta por um item, que começa do zero a cada vez | `useDialog()`, com a `key` da abertura |
 | campo com um texto colado, como "dias" ou "R$" | `AffixField`, ou `AffixBox` fora de um formulário |
 | lista de escolha fora de um formulário | `SelectBox` |
@@ -198,6 +202,7 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 - **Tabela:**
   - toda coluna de dado precisa do `sortValue`, e o TypeScript recusa sem ele. As de botões usam `kind: 'actions'`, `'detail'` ou `'choose'`, e o título vem pronto.
   - abaixo de 768 px de tela, ou de `minWidth` (640) de largura própria, vira cartões. A primeira coluna de dado é o título do cartão, e um dado vazio não aparece nele.
+  - `dense`: para muitas colunas, com letra e espaços menores. `dash` numa coluna põe "—" na tabela quando o dado falta.
   - lista que vem da API em partes: passar `sort` e `onSortChange`, e a API ordena. Tabela de ordem fixa: `fixedOrder`.
 - **Campos:** `TextField` (também e-mail, data e hora), `TextareaField`, `PasswordField`, `MaskedField`, `MoneyField`, `SelectField`, `RadioField`, `CheckboxField`, `SwitchField` e `NumberStepperField` (uma quantidade, com menos e mais).
 - **Erro do formulário todo:** aparece em cima, e o `Form` rola até ele quando está fora da vista.
@@ -285,6 +290,20 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 - **`seenAt`:** salvar ou conferir uma versão manda a data do protocolo que a janela mostra. Se a clínica o mudou depois, a conferência é recusada, e a janela troca para a mudança mais recente.
 - **Janela que salva e fecha:** ela guarda a versão de quando abriu. Senão, a resposta nova trocaria o conteúdo enquanto ela some.
 - **Em breve:** sala preferida e comissão.
+
+### Pacientes
+
+- **Endereços:** `/app/pacientes`, `/incompletos` e `/:id`. O profissional abre a lista só para ver, e o endereço dos incompletos não existe para ele. A página de um paciente ainda está em construção.
+- **Quem pode o quê:** `usePatientAccess()`, com `canEdit` e `isOwner`.
+- **Lista:** a API filtra, ordena e pagina (50 por vez). Tabela ou "Lista e prévia" fica na conta (`patientsView`); no celular, são sempre cartões.
+- **Filtros:** ficam no `state` do endereço, e não nele, para o nome e o CPF de uma busca não irem ao histórico do navegador. O Voltar e o F5 trazem a mesma lista. Com uma janela aberta, a gravação espera: trocar o endereço fecharia a janela.
+- **Busca do topo:** `PatientSearch`. O Enter sem escolher ninguém abre a lista com `state: { filters: { search } }`, e "Cadastrar novo paciente" usa `state: { newPatient: true }`.
+- **Regras do cadastro:** `lib/patients/patient-form.ts`, com um só `patientSchema()` para o rápido, o completo e a edição. O `changesOf()` monta o envio só com o que mudou.
+- **Avisos de repetido:** o `useOwners()` pergunta à API de quem já são o celular e o CPF. O celular só avisa; o CPF impede.
+- **Janelas:** `NewPatientDialog` (rápido, ou completo em 4 etapas) e `EditPatientDialog` (3 seções, em qualquer ordem). A de editar guarda o cadastro de quando abriu.
+- **Etiquetas:** o `TagPicker` cria ali mesmo. Os donos também renomeiam e apagam.
+- **Acesso de suporte:** a saúde vem `null` da API, e a seção mostra que o conteúdo está oculto.
+- **Em breve:** última visita, próximo horário, saldo, pacote, Agendar, juntar duplicados e importar planilha.
 
 ### Assinatura e somente leitura
 
@@ -422,7 +441,8 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 1208 testes em 76 arquivos.
+- **Hoje:** 1279 testes em 80 arquivos.
+  - `pages/patients/patients-pages.test.tsx`, `components/patients/patient-dialogs.test.tsx` e `lib/patients/*.test.ts`: a lista e a prévia de cada papel, os incompletos, as duas janelas, as etiquetas, a busca do topo e as regras do cadastro.
   - `pages/professionals/professionals-pages.test.tsx` e `lib/professionals/professionals.test.ts`: a lista, a tela de uma pessoa, a grade e quem perde horários.
   - `pages/profile/attending-sections.test.tsx`: o perfil profissional, a grade e a versão própria do protocolo, também com a clínica mudando no meio.
   - `lib/services/performers.test.ts`: quem realiza o serviço, com o preço e a duração próprios.

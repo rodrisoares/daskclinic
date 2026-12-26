@@ -65,7 +65,7 @@ backend/
 │   │   ├── errors/
 │   │   │   ├── error-codes.ts            # ErrorCode e as mensagens padrão de cada status
 │   │   │   ├── domain.exception.ts       # DomainException: a recusa da regra de negócio
-│   │   │   ├── field-error.ts            # fieldError(): a recusa de um campo, no formato dos DTOs
+│   │   │   ├── field-error.ts            # fieldError() e fieldErrors(): a recusa de um campo, ou de vários, no formato dos DTOs
 │   │   │   ├── describe-exception.ts     # traduz qualquer erro em status, código e mensagem
 │   │   │   └── api-exception.filter.ts   # o filtro global: formato comum, log e registro
 │   │   ├── logging/
@@ -107,6 +107,7 @@ backend/
 │   │   ├── clinic-settings/    # os dados, o logo, os horários e os parâmetros da clínica (seção 10)
 │   │   ├── services/           # o catálogo de serviços, o protocolo e as categorias (seção 10)
 │   │   ├── professionals/      # quem atende: o perfil, a grade e a versão própria do protocolo (seção 10)
+│   │   ├── patients/           # o cadastro de pacientes, a busca, a lista e as etiquetas (seção 10)
 │   │   ├── storage/            # os arquivos em disco e a cota (seção 10)
 │   │   ├── subscription/       # a situação da assinatura e o Meu plano (seção 10)
 │   │   ├── tasks/              # as tarefas agendadas (seção 10)
@@ -132,6 +133,7 @@ backend/
 │   │   ├── parts/clinic-settings.ts # os dados e os horários das clínicas de exemplo
 │   │   ├── parts/services.ts   # o catálogo da Clínica Modelo e as categorias de todas
 │   │   ├── parts/professionals.ts # os perfis, as grades e os serviços de quem atende
+│   │   ├── parts/patients.ts   # os pacientes das telas e as etiquetas de todas as clínicas
 │   │   ├── parts/notifications.ts # os avisos de exemplo de cada conta
 │   │   ├── seed-part.ts        # o formato de uma parte
 │   │   ├── seed-id.ts          # seedId(): o id fixo de um dado de exemplo
@@ -464,7 +466,7 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `POST /auth/password/forgot`, `/reset/preview`, `/reset` e `/change` | redefinir e trocar a senha. Na troca, `signOutOthers: false` deixa os outros aparelhos conectados |
 | `POST /auth/password/not-me/preview` e `/not-me` | o link "não fui eu": mostra o acesso (`kind: 'device'`) ou a troca de e-mail (`kind: 'email'`); encerra tudo, bloqueia a senha e devolve o token para criar outra. Na troca pedida pela clínica ou pelo suporte (`kind: 'email-request'`), só cancela, e o token vem vazio |
 | `PATCH /account/profile` | o nome e o celular, cada um por si: o que não vem fica como está, e o celular vazio é apagado. Devolve a sessão |
-| `PATCH /account/preferences` | o tema, o menu recolhido e o jeito de ver a equipe, a lista de clínicas e os serviços (`teamView`, `clinicsView` e `servicesView`), cada um por si |
+| `PATCH /account/preferences` | o tema, o menu recolhido e o jeito de ver a equipe, a lista de clínicas, os serviços e os pacientes (`teamView`, `clinicsView`, `servicesView` e `patientsView`), cada um por si |
 | `PUT` e `DELETE /account/photo` | a foto da conta, em PNG ou JPEG, até 1 MB. Devolvem a sessão |
 | `GET /people/:userId/photo` | a foto de alguém que quem pede enxerga. Para os outros, 404 |
 | `GET` e `PATCH /clinic-settings/profile` | os dados da clínica. Grava só o que veio e devolve tudo |
@@ -483,6 +485,12 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `GET` e `PATCH /my-professional`, `PUT` e `DELETE /my-professional/photo` | o próprio perfil, a grade e a foto de quem atende. Quem não atende recebe 403 |
 | `PUT` e `DELETE /my-professional/protocols/:serviceId`, `POST .../check` | escrever, tirar e marcar como conferida a versão própria do protocolo |
 | `PATCH /service-categories` | os nomes das categorias que mudaram. Devolve o catálogo |
+| `GET` e `POST /patients` | uma página da lista, com os filtros, a ordem, os totais e as etiquetas; cria um cadastro, rápido ou completo |
+| `GET` e `PATCH /patients/:id` | o cadastro inteiro. Grava só o que veio, e `null` esvazia |
+| `POST /patients/:id/deactivate` e `/reactivate` | tira da lista de ativos e devolve. Repetir não é erro |
+| `GET /patients/suggestions` | até 8 pacientes para a busca, com um limite de tentativas só dela |
+| `POST /patients/check` | quem já usa um celular ou um CPF. Vai no corpo, para o CPF não ficar no endereço |
+| `POST /patient-tags`, `PATCH` e `DELETE /patient-tags/:id` | cria uma etiqueta; muda o nome e apaga, só donos. Devolvem todas |
 | `GET`, `POST` e `DELETE /account/email-change`, `POST .../resend` e `.../confirm` | a troca do e-mail de acesso |
 | `POST /auth/email-confirm/preview` e `/auth/email-confirm` | o link da troca feita pelo suporte: para qual e-mail, e a confirmação, sem login |
 | `GET /notifications` e `/notifications/bell` | a central, em páginas de 20, e o sino, com os 20 mais recentes |
@@ -631,6 +639,26 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
   - Se a clínica apaga o protocolo, ou o serviço vira consulta, a versão fica guardada e escondida.
 - **Foto:** é a do perfil, e não a da conta. Conta no espaço da clínica, e `photo` traz só a versão: o endereço usa o id do perfil.
 
+### Pacientes (`modules/patients/`)
+
+- **Quem entra** (`patients.edit`): dono e recepção gravam, e quem só atende consulta. Desativar e reativar pede o `patients.deactivate`; mudar o "Não quer receber promoções", também o `patients.promotions-opt-out`. Criar uma etiqueta é de quem grava; mudar o nome e apagar, só dos donos. São 120 pedidos por minuto por pessoa, e outros 120 só para as sugestões.
+- **Lista** (`patient-queries.ts`): filtra, conta, ordena e pagina no banco, de 50 em 50. O SQL é escrito à mão, e o que a pessoa digita vai sempre como parâmetro. As linhas são lidas depois, pelo Prisma, só para os ids da página.
+  - O vazio fica no fim nas duas direções, e o empate se resolve pelo nome e pelo id. Uma página além da última devolve a última.
+  - A coluna `missing` ordena pela quantidade e depois pelos rótulos; a `origin`, pelo rótulo em português; a `age`, do mais novo para o mais velho.
+  - Medido com 20 mil pacientes: de 10 a 90 ms por consulta, e cerca de 0,4 s na ordem por etiquetas.
+- **Busca:** só números e pontuação, com 3 ou mais, procuram no CPF, no celular e no celular do responsável. O resto procura em qualquer parte do nome, sem acento. É com `strpos`, e não com `LIKE`: o `%` e o `_` são texto comum. As sugestões precisam de 2 letras ou de 3 números.
+- **Menor de idade** (`patient-dates.ts`): é calculado pela data de nascimento e pelo dia de hoje no fuso da clínica, sem tarefa agendada. Quem faz 18 anos deixa de mostrar o responsável, que continua guardado.
+- **Responsável** (`guardians.ts`): um por vez. Outro CPF é outra pessoa: a linha antiga é encerrada, e nasce uma nova.
+  - O menor novo precisa de um, também no cadastro rápido. O que já existia e ganha só a data de nascimento pode seguir sem, com `GUARDIAN` em `missing`. Tirar o de quem continua menor é recusado.
+  - Se o responsável é paciente, valem o nome, o CPF e o celular do cadastro dele, e as mudanças de lá acompanham. O que fica vazio lá não apaga o do menor.
+  - No maior de idade, o `guardian` do pedido é ignorado. Mudar a data para a de um maior encerra o responsável.
+- **Celular:** obrigatório, menos no menor com responsável. `phone` é o próprio, e `contactPhone`, o que se usa.
+- **CPF:** único na clínica, contando os inativos (`CONFLICT` no campo `cpf`). O celular repetido é aceito, e o `/patients/check` avisa antes.
+- **O que depende de mais de um campo** (`patient-fields.ts`): quem indicou existe só na origem "Indicação", e é um paciente ou um nome; "Nenhuma conhecida" não convive com outra alergia. O que veio no pedido vale mais do que o guardado. `ONLINE_BOOKING` não é escolhido por ninguém.
+- **Promoções:** voltar a receber exige o `confirmedPromotions`.
+- **`duplicates`:** o mesmo celular próprio, ou o mesmo nome e a mesma data de nascimento, só entre ativos. O menor e o responsável ligado a ele não contam. O resumo conta os pares, e só vai para quem pode juntar cadastros.
+- **Suporte:** `health` vem `null`, e um pedido com alergias ou contraindicações é recusado (`SUPPORT_CLOSED`), mesmo com as alterações liberadas.
+
 ### Arquivos enviados (`modules/storage/`)
 
 - **Onde ficam:** em `UPLOADS_DIR`, como `clinics/<clínica>/<arquivo>` e `users/<conta>/<versão>`. Nada do que a pessoa mandou entra no caminho. A pasta precisa entrar no backup junto com o banco.
@@ -724,6 +752,8 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 - **`clinic.*` das configurações:** `profile_changed`, `logo_changed`, `logo_removed`, `hours_changed` e `parameters_changed`, só na clínica, com o antes e o depois na coluna `changes`. O CPF sai pela metade. Salvar sem mudar nada não registra.
 - **`service.*`:** `created`, `changed`, `deactivated`, `reactivated`, `protocol_changed` (os textos dos passos) e `categories_renamed`, só na clínica, com o antes e o depois. O nome do serviço vai em `details.name`, e a categoria, pelo nome. Um pedido que inativa ou reativa e muda outra coisa dá dois registros.
 - **`professional.*`:** `changed` (o perfil e os serviços, pelos nomes), `schedule_changed`, `photo_changed`, `photo_removed` e `protocol_written`, `protocol_changed` e `protocol_removed` (os textos dos passos), só na clínica. O nome de exibição vai em `details.name`, e o serviço, em `details.service`. O preço e a duração próprios vão no `service.changed`, e as grades cortadas, no `clinic.hours_changed`, em `schedules`. Marcar como conferida não registra.
+- **`patient.*`:** `created`, `changed`, `deactivated`, `reactivated`, `promotions_opted_out` e `promotions_opted_in`, só na clínica e sempre com o `patientId`. A origem, as etiquetas, as promoções e a situação vão no `changes`. Os dados pessoais, a saúde, as observações, quem indicou e o responsável, só no `personalChanges`, inteiros. Quando o cadastro do responsável muda o do menor, o registro do menor tem `details.because: 'guardian_changed'`.
+- **`patient_tag.*`:** `created`, `renamed` e `deleted`, com o nome em `details.name` e, ao apagar, quantos pacientes a tinham.
 - **`clinic.*` do painel:** bloqueio, desbloqueio, teste estendido, começo do teste, convite de titular e preço mudado. **`prices.*`** e **`legal.version_*`** ficam só na plataforma, e a edição da versão agendada guarda o antes e o depois.
 - **Não são registrados:** o "Sair", o pedido do link de senha e menos de 5 senhas erradas sem entrada.
 - **O bloqueio é gravado depois da resposta:** a demora diria a quem tenta que a conta existe. Uma falha nele vai para o log, e o bloqueio continua valendo.
@@ -779,6 +809,8 @@ A Clínica Modelo tem 17 serviços, e as outras clínicas de exemplo, só as cat
 
 Na Clínica Modelo, três pessoas atendem, como nas telas, e a Carla e a Beatriz têm uma versão própria de um protocolo que a clínica mudou depois. Nas outras clínicas, os perfis são como nascem. Rodar de novo restaura os perfis das contas de exemplo; os de quem a pessoa cadastrou ficam, com a grade cortada pelo horário restaurado.
 
+A Clínica Modelo tem 16 pacientes, os das telas e uma inativa, e a segunda clínica tem 2, um deles com o mesmo CPF de alguém da Modelo. As idades e os aniversários do mês saem do dia em que o seed roda. Todas as clínicas de exemplo ganham as 5 etiquetas. Os pacientes e as etiquetas de quem testa ficam; se um deles usa o CPF de um exemplo, o exemplo fica sem CPF.
+
 - **Travas:** só grava num banco da própria máquina (também olha o `?host=` da URL), recusa `NODE_ENV=production` e recusa um banco com migration faltando.
 - **Tudo ou nada:** as partes rodam em ordem, numa transação só. Se uma falha, nada fica gravado, e a mensagem diz qual foi. Dois seeds ao mesmo tempo esperam um pelo outro.
 - **Rodar de novo** volta os exemplos ao original, com as datas contadas a partir de hoje, e não toca no que a pessoa cadastrou.
@@ -793,10 +825,11 @@ Na Clínica Modelo, três pessoas atendem, como nas telas, e a Carla e a Beatriz
 ### Unitários (`npm test`)
 
 - **Onde ficam:** arquivos `*.spec.ts` ao lado do código, dentro de `src/`. Não dependem de banco.
-- **Hoje:** 1378 testes em 105 arquivos.
+- **Hoje:** 1415 testes em 108 arquivos.
   - `modules/clinic-settings/*.spec.ts`: cada regra das configurações pela API, com quem pode, a somente leitura e a auditoria.
   - `modules/services/services.spec.ts`: cada regra do catálogo pela API: quem pode, cada limite dos dois lados, a espera no pedido parcial, o nome repetido, o protocolo e a auditoria.
   - `modules/professionals/professionals.spec.ts`: quem pode, os limites, a grade e o corte, os valores guardados, a versão própria, o aviso, a foto, as cores e a reativação.
+  - `modules/patients/patients.spec.ts`: quem pode, cada mensagem, o responsável, a indicação, as promoções, as etiquetas e a auditoria. O `patient-dates.spec.ts` confere as idades, também em 29/02.
   - `common/images/image.spec.ts` e `modules/storage/storage.spec.ts`: o tipo e os metadados das imagens, e a troca de um arquivo que falha no meio. As imagens de teste vêm do `src/test/images.ts`.
   - `modules/team/*.spec.ts`: cada ação da equipe e do convite pela API, com quem pode, as vagas, os limites, os avisos e a auditoria. A titularidade e a exigência do 2FA estão no `ownership.spec.ts`.
   - `modules/auth/*.spec.ts` e `modules/auth/two-factor/*.spec.ts`: o login inteiro pela API, com um banco falso em memória (`src/test/auth/`).
@@ -854,10 +887,11 @@ Na Clínica Modelo, três pessoas atendem, como nas telas, e a Carla e a Beatriz
 ### Integração (`npm run test:int`)
 
 - **Onde ficam:** arquivos `*.int-spec.ts` ao lado do código. Rodam no banco `daskclinic_test`, nunca no `daskclinic` (as travas estão na doc do banco).
-- **Hoje:** 250 testes em 31 arquivos.
+- **Hoje:** 266 testes em 33 arquivos.
   - `modules/clinic-settings/clinic-settings.int-spec.ts`: o isolamento, duas clínicas atrás do mesmo nome, envios de logo ao mesmo tempo, quem vê a foto e o suporte.
   - `modules/services/services.int-spec.ts`: o isolamento, o mesmo nome pedido ao mesmo tempo, a troca de nomes entre categorias, o suporte e cada `CHECK` da tabela. O `seed/parts/services.int-spec.ts` roda o seed de novo, com os nomes trocados e ocupados.
   - `modules/professionals/professionals.int-spec.ts`: o isolamento, os perfis criados pela migration, o corte da grade, a reativação, o aviso, a foto e cada `CHECK`. O `seed/parts/professionals.int-spec.ts` roda o seed de novo.
+  - `modules/patients/patients.int-spec.ts`: o isolamento, o CPF e o número em pedidos ao mesmo tempo, a busca, todas as ordens, os filtros, os duplicados, o suporte sem a saúde, o log sem dados pessoais e cada `CHECK`. O `seed/parts/patients.int-spec.ts` roda o seed de novo.
   - `modules/platform/platform.int-spec.ts`: o painel no banco: o que cada papel lê, as ações, os preços e os documentos.
   - `modules/team/team.int-spec.ts`: o isolamento, as regras das tabelas, duas pessoas disputando a última vaga e a titularidade aceita e cancelada ao mesmo tempo.
   - `modules/auth/auth.int-spec.ts`: o login no banco, com o papel da API: a sessão inteira, renovações e códigos do 2FA ao mesmo tempo, o link de senha, o isolamento das contas e as regras das tabelas.

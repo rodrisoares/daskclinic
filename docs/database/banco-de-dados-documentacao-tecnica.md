@@ -95,6 +95,7 @@ As duas vêm com o PostgreSQL (o instalador do Windows e a imagem oficial do Doc
 | `make_insert_only(tabela)` | `void` | torna a tabela só de inclusão: o gatilho e as permissões. Só nas migrations (seção 6) |
 | `anonymize_audit_log(paciente)` | `integer` | troca os dados pessoais de um paciente na auditoria da clínica do contexto, e devolve quantos registros mudou (seção 7) |
 | `notification_derived()` | `trigger` | preenche a ordem no sino e o texto da busca de um aviso |
+| `patient_derived()` | `trigger` | preenche o nome da busca e da ordem de um paciente (`searchName`) |
 | `notification_changed()` | `trigger` | manda o id da pessoa no canal `notification_changed`, quando a transação termina |
 
 - **GUCs do RLS:** as políticas leem os GUCs por estas funções.
@@ -246,7 +247,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 
 | Tabela | Tipo | O que guarda |
 |---|---|---|
-| `User` | própria | a conta: nome, e-mail (único, em minúsculas), hash da senha, papel na plataforma, senha temporária, o link de redefinição (só o hash), o celular, o tema, o menu recolhido e o jeito de ver a equipe, a lista de clínicas e os serviços (`teamView`, `clinicsView` e `servicesView`) e a foto (versão, tipo e tamanho) |
+| `User` | própria | a conta: nome, e-mail (único, em minúsculas), hash da senha, papel na plataforma, senha temporária, o link de redefinição (só o hash), o celular, o tema, o menu recolhido e o jeito de ver a equipe, a lista de clínicas, os serviços e os pacientes (`teamView`, `clinicsView`, `servicesView` e `patientsView`) e a foto (versão, tipo e tamanho) |
 | `EmailChangeRequest` | U | uma troca do e-mail de acesso: o antigo, o novo, o hash do código ou do link, as tentativas, de onde foi confirmada e o link "não fui eu" |
 | `UserTwoFactor` | U | o segredo do 2FA cifrado, o último código usado e os hashes dos códigos de recuperação |
 | `Session` | U | um aparelho conectado: o hash do token de renovação, a validade, a clínica ativa e como terminou |
@@ -311,6 +312,25 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **A grade dentro do horário da clínica** é regra da API: o banco confere só o formato e se o fim vem depois do começo (`WorkSchedule_times`).
 - **Versão própria** (`ProfessionalService_protocol`): os passos, a data e o `protocolSeenSteps` (o protocolo da clínica na última conferência) andam juntos. Cada lista tem de 1 a 50 passos.
 - **Tudo da mesma clínica:** as chaves para o vínculo, a foto, o perfil e o serviço levam o `clinicId`.
+
+### Pacientes
+
+| Tabela | Tipo | O que guarda |
+|---|---|---|
+| `Patient` | C | o cadastro: o número na clínica, o nome, o contato, o CPF, o nascimento, a origem e quem indicou, as alergias e contraindicações, as observações, as promoções, se está ativo e como nasceu |
+| `PatientGuardian` | C | um responsável de um menor, de agora ou do histórico (`endedAt`), com a ligação ao cadastro dele, se também for paciente |
+| `PatientTag` | C | uma etiqueta livre da clínica. Toda clínica nasce com 5 |
+| `PatientTagAssignment` | C | uma etiqueta num paciente |
+
+- **`searchName`:** o nome pelo `normalize_for_search()`, gravado pelo gatilho `Patient_derived`. A coluna usa a ordem `"C"`, a mesma em toda máquina, e o índice `("clinicId", "isActive", "searchName", "id")` serve a lista.
+- **`number`:** o seguinte ao maior da clínica, com a linha da clínica presa durante a gravação.
+- **CPF único na clínica** (`Patient_cpf_unique`): um índice parcial, que conta os inativos. Outra clínica pode ter o mesmo.
+- **Um responsável por vez** (`PatientGuardian_current_unique`): só um sem `endedAt`. Aos 18 anos nada muda na linha: a API calcula pela data.
+- **Sem celular, só com a data de nascimento** (`Patient_phone`). Se é mesmo um menor com responsável, quem confere é a API: o banco não olha outra tabela.
+- **O que anda junto:** quem indicou só na origem `REFERRAL`, um paciente ou um nome (`Patient_referral`); `NONE_KNOWN` sozinho (`Patient_health`); as promoções com a data (`Patient_promotions`); o inativo com a data (`Patient_active`).
+- **`noPromotionsById` vazio:** foi a própria pessoa, pelo link, ou o suporte. O `createdById` segue a mesma regra.
+- **Nome da etiqueta único** (`PatientTag_name_unique`), sem contar acentos nem maiúsculas.
+- **Tudo da mesma clínica:** as chaves para o paciente, a etiqueta, quem indicou e o responsável levam o `clinicId`.
 
 ### Documentos e aceites
 
@@ -431,6 +451,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261231120000_clinic_settings` | os dados da clínica e o espaço usado na `Clinic`, a foto na `User`, a `ClinicSettings`, a `BusinessHours`, a `ClinicClosure` e a `StoredFile` (tipo C), a `NationalHoliday` (tipo P), com os feriados até 2036, e a `ClinicSlugChange` (tipo CP). As clínicas que já existem ganham os parâmetros e o horário padrão (seção 7) |
 | `20270101120000_services` | a `ServiceCategory` e a `Service` (tipo C) e a coluna `servicesView` na `User`. As clínicas que já existem ganham as 5 categorias (seção 7) |
 | `20270102120000_professionals` | a `ProfessionalProfile`, a `WorkSchedule` e a `ProfessionalService` (tipo C) e o tipo de arquivo `PROFESSIONAL_PHOTO`. Quem já atende ganha o perfil, com a grade vazia e fora do link (seção 7) |
+| `20270103120000_patients` | a `Patient`, a `PatientGuardian`, a `PatientTag` e a `PatientTagAssignment` (tipo C) e a coluna `patientsView` na `User`. As clínicas que já existem ganham as 5 etiquetas (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;
