@@ -1,5 +1,6 @@
 import { sha256 } from '../../common/crypto/sha256';
 import { DEFAULT_TIME_ZONE } from '../../common/utils/zoned-time';
+import { removeAgendaProfiles } from '../remove-agenda-profiles';
 import { seedId } from '../seed-id';
 import type { SeedPart } from '../seed-part';
 import { userId } from './accounts';
@@ -34,6 +35,7 @@ export const newClinic: SeedPart = {
       update: clinic,
     });
     // Quem aceitou o exemplo volta ao começo.
+    await removeAgendaProfiles(tx, { clinicId: id });
     await tx.clinicMember.deleteMany({ where: { clinicId: id } });
     await tx.subscriptionNotice.deleteMany({ where: { clinicId: id } });
     await tx.priceChange.deleteMany({ where: { clinicId: id } });

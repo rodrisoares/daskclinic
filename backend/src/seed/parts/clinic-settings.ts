@@ -68,6 +68,10 @@ export const clinicSettings: SeedPart = {
         where: { id },
         data: { ...EMPTY, ...(isModelo && MODELO) },
       });
+      await tx.professionalProfile.updateMany({
+        where,
+        data: { photoFileId: null },
+      });
       await tx.storedFile.deleteMany({ where });
       // As trocas do nome no link recomeçam.
       await tx.clinicSlugChange.deleteMany({ where });

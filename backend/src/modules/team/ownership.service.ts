@@ -18,6 +18,7 @@ import { SecurityNotifier } from '../auth/security-notifier';
 import { SendLimiter } from '../auth/send-limiter';
 import { OWNERSHIP_LINK } from '../notifications/notification-types';
 import { NotificationsService } from '../notifications/notifications.service';
+import { syncAgendaProfile } from '../professionals/agenda-profile';
 import { closeOwnershipRequest } from './ownership-request';
 import {
   ownershipCanceledText,
@@ -236,6 +237,7 @@ export class OwnershipService {
           data: { isHolder },
         });
         if (count === 0) throw ownersChanged();
+        await syncAgendaProfile(tx, clinicId, { userId });
       };
       await change(request.fromUserId, false);
       await change(request.toUserId, true);

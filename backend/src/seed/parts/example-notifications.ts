@@ -1,4 +1,7 @@
-import type { NewNotification } from '../../modules/notifications/notification-types';
+import {
+  type NewNotification,
+  PROTOCOLS_LINK,
+} from '../../modules/notifications/notification-types';
 import { shortDateTime } from '../../common/utils/zoned-time';
 
 /*
@@ -523,8 +526,8 @@ export function professionalNotifications({
       category: 'agenda',
       title: 'Protocolo da clínica mudou',
       body: 'A Dra. Ana mudou o protocolo de Limpeza de pele. Confira a sua versão.',
-      link: '/app/meu-perfil',
-      screen: 'Meu perfil',
+      link: PROTOCOLS_LINK,
+      screen: 'Protocolos',
     },
     {
       at: [-3, '10:00'],

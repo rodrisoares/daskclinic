@@ -31,6 +31,8 @@ export const TEAM_LINK = '/app/administracao/usuarios';
 export const BELL_LINK = '/app/avisos';
 export const PLAN_LINK = '/app/administracao/plano';
 export const OWNERSHIP_LINK = '/app/administracao/titularidade';
+/** Os protocolos de quem atende, em Meu perfil. */
+export const PROTOCOLS_LINK = '/app/meu-perfil/protocolos';
 /** O 2FA, em Meu perfil. */
 export const TWO_FACTOR_LINK = '/app/meu-perfil/verificacao';
 

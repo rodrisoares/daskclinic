@@ -9,6 +9,9 @@ it('grava o convite pendente, o vencido com pedido e a vaga que a Ana criou', as
   const changes: Row[] = [];
   const none = () => Promise.resolve({ count: 0 });
   const tx = {
+    ...{ workSchedule: { deleteMany: none } },
+    ...{ professionalService: { deleteMany: none } },
+    ...{ professionalProfile: { deleteMany: none } },
     clinicMember: { deleteMany: none },
     clinicInvite: {
       updateMany: none,

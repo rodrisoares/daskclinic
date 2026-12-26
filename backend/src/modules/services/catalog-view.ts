@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import type { AgendaPerson, Performer, ServicePerson } from './performers';
 import { type ProtocolStep, storedSteps } from './protocol';
 import { SERVICE_FIELDS, type ServiceFields } from './service-fields';
 import { type ServiceUsage, usageOf } from './service-usage';
@@ -10,6 +11,8 @@ export interface ServiceListItem extends Omit<
   id: string;
   deactivatedAt: Date | null;
   usage: ServiceUsage;
+  /** Quem tem agenda agora e o realiza, por nome. */
+  performers: Performer[];
 }
 
 export interface ServicesView {
@@ -17,6 +20,8 @@ export interface ServicesView {
   categories: { id: string; name: string }[];
   /** Ativos e inativos, por nome. */
   services: ServiceListItem[];
+  /** Quem tem agenda agora, por nome. */
+  professionals: AgendaPerson[];
 }
 
 export interface ServiceView extends ServiceListItem {
@@ -29,6 +34,8 @@ export interface ServiceView extends ServiceListItem {
     /** `null`: foi pelo acesso de suporte. */
     updatedByName: string | null;
   } | null;
+  /** Todos com agenda agora, por nome, também quem não o realiza. */
+  professionals: ServicePerson[];
 }
 
 const { preInstructions, postInstructions, ...inList } = SERVICE_FIELDS;
@@ -42,7 +49,10 @@ export const WHOLE_SERVICE = {
 type Row = Prisma.ServiceGetPayload<{ select: typeof LIST_ITEM }>;
 type WholeRow = Prisma.ServiceGetPayload<{ select: typeof WHOLE_SERVICE }>;
 
-export const listItem = (row: Row): ServiceListItem => ({
+export const listItem = (
+  row: Row,
+  performers: Performer[],
+): ServiceListItem => ({
   ...{ id: row.id, name: row.name, categoryId: row.categoryId },
   ...{ kind: row.kind, consultationKind: row.consultationKind },
   ...{ durationMinutes: row.durationMinutes, priceCents: row.priceCents },
@@ -54,10 +64,22 @@ export const listItem = (row: Row): ServiceListItem => ({
   suggestedSessions: row.suggestedSessions,
   ...{ isActive: row.isActive, deactivatedAt: row.deactivatedAt },
   usage: usageOf(row.id),
+  performers,
 });
 
-export const wholeService = (row: WholeRow): ServiceView => ({
-  ...listItem(row),
+export const wholeService = (
+  row: WholeRow,
+  professionals: ServicePerson[],
+): ServiceView => ({
+  ...listItem(
+    row,
+    professionals
+      .filter(({ performs }) => performs)
+      .map(({ id, priceCents, durationMinutes }) => ({
+        ...{ professionalId: id, priceCents, durationMinutes },
+      })),
+  ),
+  professionals,
   preInstructions: row.preInstructions,
   postInstructions: row.postInstructions,
   protocol: row.protocolUpdatedAt && {

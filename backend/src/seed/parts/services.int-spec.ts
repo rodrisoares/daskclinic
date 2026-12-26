@@ -47,6 +47,7 @@ const mine = async (name: string) => {
 
 beforeAll(async () => {
   prisma = createTestPrisma();
+  await prisma.professionalService.deleteMany();
   await prisma.service.deleteMany();
   await seed();
 });
@@ -61,9 +62,11 @@ it('os 17 serviços na Clínica Modelo, e só as categorias nas outras', async (
   expect(rows.filter(({ isActive }) => !isActive)).toMatchObject([
     { name: 'Peeling de diamante' },
   ]);
-  expect(rows.find(({ protocolSteps }) => protocolSteps)).toMatchObject({
-    ...{ name: 'Preenchimento labial', protocolUpdatedById: userId('ana') },
-  });
+  const written = rows.filter(({ protocolSteps }) => protocolSteps);
+  expect(written.map(({ name }) => name).sort()).toEqual([
+    ...['Limpeza de pele', 'Preenchimento labial'],
+  ]);
+  expect(written[0].protocolUpdatedById).toBe(userId('ana'));
   expect(await prisma.service.count()).toBe(17);
   const jardins = clinicId('jardins');
   expect(categories.filter((row) => row.clinicId === jardins)).toHaveLength(5);

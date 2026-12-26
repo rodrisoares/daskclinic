@@ -8,6 +8,7 @@ import { CspReportModule } from './modules/csp-report/csp-report.module';
 import { ErrorLogModule } from './modules/error-log/error-log.module';
 import { HealthModule } from './modules/health/health.module';
 import { PlatformModule } from './modules/platform/platform.module';
+import { ProfessionalsModule } from './modules/professionals/professionals.module';
 import { RateLimitModule } from './modules/rate-limit/rate-limit.module';
 import { ServicesModule } from './modules/services/services.module';
 import { SubscriptionModule } from './modules/subscription/subscription.module';
@@ -33,6 +34,7 @@ import { PrismaModule } from './prisma/prisma.module';
     SubscriptionModule,
     ClinicSettingsModule,
     ServicesModule,
+    ProfessionalsModule,
     PlatformModule,
     SupportAccessModule,
     TasksModule,

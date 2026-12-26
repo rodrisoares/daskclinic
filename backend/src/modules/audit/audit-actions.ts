@@ -105,6 +105,15 @@ export const AUDIT_ACTIONS = {
   /** O protocolo da clínica: os textos dos passos, em ordem. */
   'service.protocol_changed': 'clinic',
   'service.categories_renamed': 'clinic',
+  /** Quem atende. `details.name`: o nome de exibição. O resto em `changes`. */
+  'professional.changed': 'clinic',
+  'professional.schedule_changed': 'clinic',
+  'professional.photo_changed': 'clinic',
+  'professional.photo_removed': 'clinic',
+  /** A versão própria do protocolo. `details.service`: o serviço. */
+  'professional.protocol_written': 'clinic',
+  'professional.protocol_changed': 'clinic',
+  'professional.protocol_removed': 'clinic',
   /** O acesso de suporte. O motivo fica no próprio acesso e na plataforma. */
   'support.started': 'support',
   /** Passou a ver como outra pessoa. */

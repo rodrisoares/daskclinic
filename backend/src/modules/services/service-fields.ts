@@ -58,6 +58,22 @@ export function nextFields(
   return next;
 }
 
+export type Wait = Pick<
+  ServiceFields,
+  'waitStartMinutes' | 'waitDurationMinutes'
+>;
+export const WAIT_MESSAGE = 'A espera precisa caber na duração do atendimento.';
+
+/** A espera cabe na duração. Sem uma das duas, não há o que conferir. */
+export const fitsWait = (
+  { waitStartMinutes: start, waitDurationMinutes: wait }: Wait,
+  durationMinutes: number | null,
+): boolean =>
+  start === null ||
+  wait === null ||
+  durationMinutes === null ||
+  start + wait <= durationMinutes;
+
 function assertWait({
   durationMinutes,
   waitStartMinutes: start,
@@ -71,10 +87,7 @@ function assertWait({
     );
   }
   if (start + wait > durationMinutes) {
-    throw fieldError(
-      'waitDurationMinutes',
-      'A espera precisa caber na duração do atendimento.',
-    );
+    throw fieldError('waitDurationMinutes', WAIT_MESSAGE);
   }
 }
 

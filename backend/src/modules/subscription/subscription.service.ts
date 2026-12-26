@@ -12,6 +12,7 @@ import {
   type ClientInfo,
   hidesValues,
 } from '../auth/auth-types';
+import { syncAgendaProfile } from '../professionals/agenda-profile';
 import { lockSeats, monthlyCents, takesSeat } from '../team/seats';
 import { activeMembership } from '../team/team-access';
 import { graceEnd, type Situation, situationOf } from './situation';
@@ -249,6 +250,7 @@ export class SubscriptionService {
             deactivatedById: auth.user.id,
           },
     });
+    await syncAgendaProfile(tx, where.clinicId, { id });
     await this.record(
       tx,
       auth,

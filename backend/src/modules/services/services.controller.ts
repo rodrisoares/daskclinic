@@ -13,6 +13,7 @@ import { RequirePermission } from '../../common/access/access.decorators';
 import type { AuthSession, ClientInfo } from '../auth/auth-types';
 import { Client, CurrentAuth } from '../auth/current-auth.decorator';
 import { RateLimit } from '../rate-limit/rate-limit.guard';
+import { OwnProtocolDto } from '../professionals/professionals.dto';
 import type { ServicesView, ServiceView } from './catalog-view';
 import { CategoriesService } from './categories.service';
 import {
@@ -75,6 +76,18 @@ export class ServicesController {
     @Client() client: ClientInfo,
   ): Promise<ServiceView> {
     return this.services.updateProtocol(auth, id, body, client);
+  }
+
+  @Put('services/:id/versions/:professionalId')
+  updateVersion(
+    @Param('id', ParseUUIDPipe) serviceId: string,
+    @Param('professionalId', ParseUUIDPipe) professionalId: string,
+    @Body() body: OwnProtocolDto,
+    @CurrentAuth() auth: AuthSession,
+    @Client() client: ClientInfo,
+  ): Promise<ServiceView> {
+    const ids = { serviceId, professionalId };
+    return this.services.updateVersion(auth, ids, body, client);
   }
 
   @Patch('service-categories')

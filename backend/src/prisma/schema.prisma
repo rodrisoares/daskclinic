@@ -240,6 +240,7 @@ model User {
   storedFiles            StoredFile[]
   slugChanges            ClinicSlugChange[]
   protocolsUpdated       Service[]
+  ownProtocolsUpdated    ProfessionalService[]
 }
 
 /// A troca do e-mail de acesso, confirmada pelo código mandado ao novo. Tipo U.
@@ -433,6 +434,9 @@ model Clinic {
   closures              ClinicClosure[]
   serviceCategories     ServiceCategory[]
   services              Service[]
+  professionals         ProfessionalProfile[]
+  workSchedules         WorkSchedule[]
+  professionalServices  ProfessionalService[]
 
   @@index([blockedById])
   @@index([createdById])
@@ -443,24 +447,25 @@ model Clinic {
 /// índice parcial deixa um titular só por clínica, e o titular e o "Eu também
 /// atendo" só existem num dono.
 model ClinicMember {
-  id                        String     @id @default(uuid())
+  id                        String               @id @default(uuid())
   clinicId                  String
   userId                    String
   role                      ClinicRole
-  isHolder                  Boolean    @default(false)
-  alsoAttends               Boolean    @default(false)
-  isActive                  Boolean    @default(true)
+  isHolder                  Boolean              @default(false)
+  alsoAttends               Boolean              @default(false)
+  isActive                  Boolean              @default(true)
   /// O aviso do teste, dispensado pela pessoa até esta data.
   trialNoticeDismissedUntil DateTime?
   deactivatedAt             DateTime?
   deactivatedById           String?
-  joinedAt                  DateTime   @default(now())
+  joinedAt                  DateTime             @default(now())
   lastAccessAt              DateTime?
-  createdAt                 DateTime   @default(now())
-  updatedAt                 DateTime   @updatedAt
-  clinic                    Clinic     @relation(fields: [clinicId], references: [id])
-  user                      User       @relation("Member", fields: [userId], references: [id])
-  deactivatedBy             User?      @relation("Deactivator", fields: [deactivatedById], references: [id], onDelete: SetNull)
+  createdAt                 DateTime             @default(now())
+  updatedAt                 DateTime             @updatedAt
+  clinic                    Clinic               @relation(fields: [clinicId], references: [id])
+  user                      User                 @relation("Member", fields: [userId], references: [id])
+  deactivatedBy             User?                @relation("Deactivator", fields: [deactivatedById], references: [id], onDelete: SetNull)
+  professional              ProfessionalProfile?
 
   @@unique([clinicId, userId])
   @@unique([clinicId, id])
@@ -1009,24 +1014,26 @@ model SupportAccessView {
 
 enum StoredFileKind {
   LOGO
+  PROFESSIONAL_PHOTO
 }
 
 /// Um arquivo da clínica. Tipo C. O conteúdo fica em disco, e só a API o
 /// entrega.
 model StoredFile {
-  id                String         @id @default(uuid())
+  id                String                @id @default(uuid())
   clinicId          String
   kind              StoredFileKind
   /// O caminho dentro da pasta dos arquivos, montado pela API.
-  storageKey        String         @unique @db.VarChar(200)
-  mimeType          String         @db.VarChar(100)
+  storageKey        String                @unique @db.VarChar(200)
+  mimeType          String                @db.VarChar(100)
   sizeBytes         Int
-  countsTowardQuota Boolean        @default(true)
+  countsTowardQuota Boolean               @default(true)
   uploadedById      String
-  createdAt         DateTime       @default(now())
-  clinic            Clinic         @relation("ClinicFiles", fields: [clinicId], references: [id], onDelete: Restrict)
-  uploadedBy        User           @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
-  logoOf            Clinic[]       @relation("ClinicLogo")
+  createdAt         DateTime              @default(now())
+  clinic            Clinic                @relation("ClinicFiles", fields: [clinicId], references: [id], onDelete: Restrict)
+  uploadedBy        User                  @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  logoOf            Clinic[]              @relation("ClinicLogo")
+  photoOf           ProfessionalProfile[]
 
   @@unique([clinicId, id])
   @@index([uploadedById])
@@ -1150,44 +1157,124 @@ enum ConsultationKind {
 /// único na clínica, contando os inativos e sem contar acentos nem maiúsculas.
 /// O banco confere isso, os limites e o que anda junto.
 model Service {
-  id                  String            @id @default(uuid())
+  id                  String                @id @default(uuid())
   clinicId            String
   categoryId          String
-  name                String            @db.VarChar(120)
+  name                String                @db.VarChar(120)
   kind                ServiceKind
   /// Só na consulta, e sempre nela.
   consultationKind    ConsultationKind?
   durationMinutes     Int
   priceCents          Int
   /// `#RRGGBB`, em maiúsculas.
-  color               String            @db.VarChar(7)
+  color               String                @db.VarChar(7)
   /// Segura a agenda depois do atendimento.
-  prepMinutes         Int               @default(0)
+  prepMinutes         Int                   @default(0)
   /// O intervalo em que a profissional fica livre: os dois campos ou nenhum,
   /// dentro da duração.
   waitStartMinutes    Int?
   waitDurationMinutes Int?
   /// No link público. Um inativo nunca aparece.
-  showOnline          Boolean           @default(false)
-  showPriceOnline     Boolean           @default(false)
+  showOnline          Boolean               @default(false)
+  showPriceOnline     Boolean               @default(false)
   returnAfterDays     Int?
   suggestedSessions   Int?
-  preInstructions     String?           @db.VarChar(2000)
-  postInstructions    String?           @db.VarChar(2000)
+  preInstructions     String?               @db.VarChar(2000)
+  postInstructions    String?               @db.VarChar(2000)
   /// `[{ id, text }]`, em ordem. O id de um passo não muda com o texto. Fica
   /// guardado quando o procedimento vira consulta.
   protocolSteps       Json?
   protocolUpdatedAt   DateTime?
   protocolUpdatedById String?
-  isActive            Boolean           @default(true)
+  isActive            Boolean               @default(true)
   deactivatedAt       DateTime?
-  createdAt           DateTime          @default(now())
-  updatedAt           DateTime          @updatedAt
-  clinic              Clinic            @relation(fields: [clinicId], references: [id], onDelete: Restrict)
-  category            ServiceCategory   @relation(fields: [clinicId, categoryId], references: [clinicId, id], onDelete: Restrict)
-  protocolUpdatedBy   User?             @relation(fields: [protocolUpdatedById], references: [id], onDelete: SetNull)
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  clinic              Clinic                @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  category            ServiceCategory       @relation(fields: [clinicId, categoryId], references: [clinicId, id], onDelete: Restrict)
+  protocolUpdatedBy   User?                 @relation(fields: [protocolUpdatedById], references: [id], onDelete: SetNull)
+  professionals       ProfessionalService[]
 
   @@unique([clinicId, id])
   @@index([clinicId, categoryId])
+  @@index([protocolUpdatedById])
+}
+
+// ---------------------------------------------------------------------------
+// Profissionais
+// ---------------------------------------------------------------------------
+
+/// Quem tem agenda, um perfil por vínculo. Tipo C.
+model ProfessionalProfile {
+  id          String                @id @default(uuid())
+  clinicId    String
+  memberId    String
+  displayName String                @db.VarChar(120)
+  specialty   String?               @db.VarChar(80)
+  /// O registro no conselho, como a pessoa o escreve.
+  council     String?               @db.VarChar(40)
+  /// `#RRGGBB`, em maiúsculas. Duas pessoas podem ter a mesma.
+  color       String                @db.VarChar(7)
+  photoFileId String?
+  /// No link público.
+  showOnline  Boolean               @default(false)
+  /// Tem agenda agora. Quem a perde guarda o perfil inteiro.
+  isActive    Boolean               @default(true)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  clinic      Clinic                @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  member      ClinicMember          @relation(fields: [clinicId, memberId], references: [clinicId, id], onDelete: Restrict)
+  photo       StoredFile?           @relation(fields: [clinicId, photoFileId], references: [clinicId, id], onDelete: Restrict)
+  schedules   WorkSchedule[]
+  services    ProfessionalService[]
+
+  @@unique([clinicId, id])
+  @@unique([clinicId, memberId])
+  @@index([clinicId, photoFileId])
+}
+
+/// A grade: um período por linha, sempre dentro do horário da clínica. Tipo C.
+model WorkSchedule {
+  id             String              @id @default(uuid())
+  clinicId       String
+  professionalId String
+  /// 1 é segunda, e 7 é domingo.
+  weekday        Int
+  /// `HH:MM`, no relógio da clínica. O banco confere.
+  opensAt        String              @db.VarChar(5)
+  closesAt       String              @db.VarChar(5)
+  clinic         Clinic              @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  professional   ProfessionalProfile @relation(fields: [clinicId, professionalId], references: [clinicId, id], onDelete: Restrict)
+
+  @@unique([clinicId, professionalId, weekday, opensAt])
+}
+
+/// Um serviço que alguém realiza, com o que é só dela nele. Tipo C. Desmarcar
+/// só desliga o `isActive`: os valores e a versão do protocolo ficam.
+model ProfessionalService {
+  id                  String              @id @default(uuid())
+  clinicId            String
+  professionalId      String
+  serviceId           String
+  isActive            Boolean             @default(true)
+  /// Vazios: valem os do serviço.
+  priceCents          Int?
+  durationMinutes     Int?
+  /// A versão própria, `[{ id, text }]`. Vazia: usa a da clínica.
+  protocolSteps       Json?
+  protocolUpdatedAt   DateTime?
+  protocolUpdatedById String?
+  /// O protocolo da clínica na última vez em que a versão foi escrita ou
+  /// conferida.
+  protocolSeenSteps   Json?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  clinic              Clinic              @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  professional        ProfessionalProfile @relation(fields: [clinicId, professionalId], references: [clinicId, id], onDelete: Restrict)
+  service             Service             @relation(fields: [clinicId, serviceId], references: [clinicId, id], onDelete: Restrict)
+  protocolUpdatedBy   User?               @relation(fields: [protocolUpdatedById], references: [id], onDelete: SetNull)
+
+  @@unique([clinicId, professionalId, serviceId])
+  @@index([clinicId, serviceId])
   @@index([protocolUpdatedById])
 }

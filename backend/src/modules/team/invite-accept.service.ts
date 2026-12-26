@@ -39,6 +39,7 @@ import {
   TEAM_LINK,
 } from '../notifications/notification-types';
 import { NotificationsService } from '../notifications/notifications.service';
+import { syncAgendaProfile } from '../professionals/agenda-profile';
 import { inviteInvalid } from './team-access';
 import { holderInviteTexts, inviteNewsEmail, inviteTexts } from './team-texts';
 import type {
@@ -324,6 +325,7 @@ export class InviteAcceptService {
             select: { id: true },
           });
         }
+        await syncAgendaProfile(tx, clinicId, { id: memberId });
         await this.legal.recordEntry(
           tx,
           { userId, clinicId },

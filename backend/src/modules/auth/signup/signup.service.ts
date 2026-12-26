@@ -14,6 +14,7 @@ import { AuditService } from '../../audit/audit.service';
 import { LegalService } from '../../legal/legal.service';
 import { createInitialSettings } from '../../clinic-settings/initial-settings';
 import { PricesService, type PricesView } from '../../prices/prices.service';
+import { syncAgendaProfile } from '../../professionals/agenda-profile';
 import { FixedWindowCounter } from '../../rate-limit/fixed-window';
 import type { SessionTokens } from '../auth-cookies';
 import { captchaMissing, invalidPassword } from '../auth-messages';
@@ -312,6 +313,7 @@ export class SignupService {
         select: { id: true },
       });
       await createInitialSettings(tx, ids.clinic);
+      await syncAgendaProfile(tx, ids.clinic, { id: memberId });
       // Outros cadastros à espera com este e-mail não valem mais.
       await tx.pendingSignup.deleteMany({ where: { email: row.email } });
       // Antes da auditoria, que devolve o papel de quem pede na transação.

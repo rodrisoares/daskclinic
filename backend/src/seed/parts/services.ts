@@ -47,6 +47,16 @@ const FILLER_PROTOCOL = [
   'Entregar as orientações pós-procedimento e marcar o retorno em 15 dias.',
 ];
 
+const SKIN_CLEANING_PROTOCOL = [
+  'Conferir a ficha de saúde e as alergias.',
+  'Higienizar e fazer a esfoliação suave.',
+  'Aplicar o emoliente e cobrir com filme por 10 minutos.',
+  'Extrair os comedões com luvas e gaze, sem forçar lesões inflamadas.',
+  'Aplicar a loção antisséptica e a máscara calmante por 15 minutos.',
+  'Finalizar com hidratante e protetor solar.',
+  'Orientar a paciente a não usar ácidos por 3 dias.',
+];
+
 /** O catálogo da Clínica Modelo, como nas telas. */
 export const EXAMPLE_SERVICES: readonly ExampleService[] = [
   {
@@ -62,6 +72,9 @@ export const EXAMPLE_SERVICES: readonly ExampleService[] = [
     ...{ key: 'limpeza-de-pele', name: 'Limpeza de pele' },
     ...{ category: 'Facial', minutes: 60, reais: 180 },
     ...{ online: true, prep: 15 },
+    protocol: {
+      ...{ updatedAt: '2026-12-05T13:00:00Z', steps: SKIN_CLEANING_PROTOCOL },
+    },
   },
   {
     ...{ key: 'microagulhamento', name: 'Microagulhamento' },

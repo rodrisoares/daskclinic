@@ -1,14 +1,27 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import { runAsClinic } from '../../common/context/request-context';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { fieldError } from '../../common/errors/field-error';
+import { byName } from '../../common/utils/by-name';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuditAction } from '../audit/audit-actions';
 import { AuditService } from '../audit/audit.service';
 import type { AuthSession, ClientInfo } from '../auth/auth-types';
-import { lockClinic } from '../clinic-settings/lock-clinic';
+import {
+  authorOf,
+  readInClinic,
+  type Saving,
+  saveInClinic,
+} from '../clinic-settings/clinic-saving';
+import { PROTOCOLS_LINK } from '../notifications/notification-types';
+import { NotificationsService } from '../notifications/notifications.service';
+import {
+  findVersion,
+  versionMissing,
+  writeVersion,
+} from '../professionals/own-protocol';
+import type { OwnProtocolDto } from '../professionals/professionals.dto';
 import { activeMembership } from '../team/team-access';
 import {
   LIST_ITEM,
@@ -19,6 +32,12 @@ import {
   wholeService,
 } from './catalog-view';
 import { nameKeys } from './name-keys';
+import {
+  agendaPeople,
+  performersByService,
+  savePerformers,
+  servicePeople,
+} from './performers';
 import {
   mergeSteps,
   protocolColumns,
@@ -40,62 +59,62 @@ import type {
   UpdateServiceDto,
 } from './services.dto';
 
-type Tx = Prisma.TransactionClient;
-
-/** Uma gravação no catálogo: a transação, a clínica e quem pediu. */
-interface Saving {
-  tx: Tx;
-  clinicId: string;
-  auth: AuthSession;
-  client: ClientInfo;
-}
-
 /** O catálogo de serviços da clínica. */
 @Injectable()
 export class ServicesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   list(auth: AuthSession): Promise<ServicesView> {
     const clinicId = activeMembership(auth).clinic.id;
-    return runAsClinic(clinicId, async () => {
-      const categories = await this.prisma.serviceCategory.findMany({
+    return readInClinic(this.prisma, clinicId, async (tx) => {
+      const categories = await tx.serviceCategory.findMany({
         where: { clinicId },
         orderBy: { sortOrder: 'asc' },
         select: { id: true, name: true },
       });
-      const services = await this.prisma.service.findMany({
+      const services = await tx.service.findMany({
         where: { clinicId },
         select: LIST_ITEM,
       });
+      const professionals = await agendaPeople(tx, clinicId);
+      const performersOf = await performersByService(
+        ...([tx, clinicId, professionals] as const),
+      );
       return {
+        professionals,
         categories: categories.map(({ id, name }) => ({ id, name })),
         services: services
-          .map(listItem)
-          .sort((a, b) =>
-            a.name.localeCompare(b.name, 'pt-BR', { numeric: true }),
-          ),
+          .map((row) => listItem(row, performersOf(row.id)))
+          .sort(byName(({ name }) => name)),
       };
     });
   }
 
   async view(auth: AuthSession, id: string): Promise<ServiceView> {
     const clinicId = activeMembership(auth).clinic.id;
-    const service = await runAsClinic(clinicId, () =>
-      this.prisma.service.findFirst({
+    return readInClinic(this.prisma, clinicId, async (tx) => {
+      const service = await tx.service.findFirst({
         where: { id, clinicId },
         select: WHOLE_SERVICE,
-      }),
-    );
-    if (!service) throw notFound();
-    return wholeService(service);
+      });
+      if (!service) throw notFound();
+      const professionals = await servicePeople(
+        tx,
+        { clinicId, serviceId: id },
+        service.kind === 'PROCEDURE' ? storedSteps(service.protocolSteps) : [],
+        auth,
+      );
+      return wholeService(service, professionals);
+    });
   }
 
   async create(
     auth: AuthSession,
-    { protocolSteps, ...body }: CreateServiceDto,
+    { protocolSteps, professionals, ...body }: CreateServiceDto,
     client: ClientInfo,
   ): Promise<ServiceView> {
     const next = nextFields(body);
@@ -115,11 +134,17 @@ export class ServicesService {
         },
         select: { id: true },
       });
+      const people = await savePerformers(
+        saving,
+        { ...next, id: created.id, isWaitNew: false },
+        professionals ?? [],
+      );
       await this.record(saving, 'service.created', created.id, next.name, {
         ...changesOf(filledFields(next), {}, { ...next, categoryId: category }),
         ...(steps.length > 0 && {
           protocolSteps: { from: null, to: stepTexts(steps) },
         }),
+        ...(people.length > 0 && { professionals: people }),
       });
       return created.id;
     });
@@ -129,7 +154,7 @@ export class ServicesService {
   async update(
     auth: AuthSession,
     id: string,
-    body: UpdateServiceDto,
+    { professionals, ...body }: UpdateServiceDto,
     client: ClientInfo,
   ): Promise<ServiceView> {
     await this.save(auth, client, async (saving) => {
@@ -141,7 +166,6 @@ export class ServicesService {
       if (!current) throw notFound();
       const next = nextFields(body, current);
       const changed = changedFields(current, next);
-      if (changed.length === 0) return;
       const [from, to] = [{ ...current }, { ...next }];
       if (changed.includes('categoryId')) {
         to.categoryId = await categoryName(saving, next.categoryId);
@@ -151,13 +175,25 @@ export class ServicesService {
         await assertNameFree(saving, next.name, id);
       }
       const turned = changed.includes('isActive');
-      await tx.service.updateMany({
-        where: { id, clinicId },
-        data: {
-          ...only(next, changed),
-          ...(turned && { deactivatedAt: next.isActive ? null : new Date() }),
+      if (changed.length > 0) {
+        await tx.service.updateMany({
+          where: { id, clinicId },
+          data: {
+            ...only(next, changed),
+            ...(turned && { deactivatedAt: next.isActive ? null : new Date() }),
+          },
+        });
+      }
+      const people = await savePerformers(
+        saving,
+        {
+          ...{ ...next, id },
+          isWaitNew:
+            changed.includes('waitStartMinutes') ||
+            changed.includes('waitDurationMinutes'),
         },
-      });
+        professionals ?? [],
+      );
       // Inativar tira do link: as duas mudanças ficam no mesmo registro.
       const status = changed.filter(
         (field) =>
@@ -172,8 +208,11 @@ export class ServicesService {
           ...([id, next.name, changesOf(status, from, to)] as const),
         );
       }
-      if (rest.length > 0) {
-        const changes = changesOf(rest, from, to);
+      if (rest.length > 0 || people.length > 0) {
+        const changes = {
+          ...changesOf(rest, from, to),
+          ...(people.length > 0 && { professionals: people }),
+        };
         await this.record(saving, 'service.changed', id, next.name, changes);
       }
     });
@@ -207,23 +246,73 @@ export class ServicesService {
       await this.record(saving, 'service.protocol_changed', id, service.name, {
         protocolSteps: { from, to },
       });
+      if (steps.length > 0) await this.tellVersions(saving, id, service.name);
     });
     return this.view(auth, id);
   }
 
-  /** Uma gravação por vez na clínica, com a auditoria na mesma transação. */
+  /** Os donos editam a versão de alguém, sem aviso para a pessoa. */
+  async updateVersion(
+    auth: AuthSession,
+    {
+      serviceId,
+      professionalId,
+    }: { serviceId: string; professionalId: string },
+    { steps, seenAt }: OwnProtocolDto,
+    client: ClientInfo,
+  ): Promise<ServiceView> {
+    await this.save(auth, client, async (saving) => {
+      await assertHasAgenda(saving, professionalId);
+      const ids = { professionalId, serviceId };
+      const target = await findVersion(saving, ids, {
+        evenInactive: true,
+        seenAt,
+      });
+      if (target.ownSteps.length === 0) throw versionMissing();
+      await writeVersion(this.audit, saving, target, steps);
+    });
+    return this.view(auth, serviceId);
+  }
+
   private save<T>(
     auth: AuthSession,
     client: ClientInfo,
     run: (saving: Saving) => Promise<T>,
   ): Promise<T> {
-    const clinicId = activeMembership(auth).clinic.id;
-    return runAsClinic(clinicId, () =>
-      this.prisma.$transaction(async (tx) => {
-        await lockClinic(tx, clinicId);
-        return run({ tx, clinicId, auth, client });
-      }),
-    );
+    return saveInClinic(this.prisma, auth, client, run);
+  }
+
+  /** Quem tem versão própria confere a sua. Quem mudou só vê o selo. */
+  private async tellVersions(
+    { tx, clinicId, auth }: Saving,
+    serviceId: string,
+    serviceName: string,
+  ): Promise<void> {
+    const rows = await tx.professionalService.findMany({
+      where: {
+        ...{ clinicId, serviceId, isActive: true },
+        protocolUpdatedAt: { not: null },
+        professional: { isActive: true },
+      },
+      select: {
+        professional: { select: { member: { select: { userId: true } } } },
+      },
+    });
+    const change = `mudou o protocolo de ${serviceName}. Confira a sua versão.`;
+    for (const { professional } of rows) {
+      const { userId } = professional.member;
+      if (!auth.support && userId === auth.user.id) continue;
+      await this.notifications.sendWithin(tx, userId, [
+        {
+          ...{ clinicId, kind: 'service.protocol_changed' },
+          ...{ category: 'agenda', title: 'Protocolo da clínica mudou' },
+          body: auth.support
+            ? `O protocolo de ${serviceName} mudou. Confira a sua versão.`
+            : `${auth.user.name} ${change}`,
+          ...{ link: PROTOCOLS_LINK, screen: 'Protocolos' },
+        },
+      ]);
+    }
   }
 
   private record(
@@ -245,6 +334,18 @@ export class ServicesService {
   }
 }
 
+/** A versão de quem está sem agenda fica guardada, e a tela não a mostra. */
+async function assertHasAgenda(
+  { tx, clinicId }: Saving,
+  id: string,
+): Promise<void> {
+  const profile = await tx.professionalProfile.findFirst({
+    where: { id, clinicId, isActive: true },
+    select: { id: true },
+  });
+  if (!profile) throw versionMissing();
+}
+
 const ONLY_PROCEDURES = 'Só os procedimentos têm protocolo.';
 
 const notFound = () =>
@@ -252,10 +353,6 @@ const notFound = () =>
     code: ErrorCode.NOT_FOUND,
     message: 'Este serviço não foi encontrado.',
   });
-
-/** Quem escreveu de verdade, também no acesso de suporte. */
-const authorOf = ({ support, user }: AuthSession) =>
-  support?.staff.id ?? user.id;
 
 /** A categoria precisa ser desta clínica. O nome vai para a auditoria. */
 async function categoryName(

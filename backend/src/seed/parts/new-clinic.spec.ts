@@ -10,13 +10,18 @@ it('a clínica espera o aceite: sem ninguém dentro e com o teste parado', async
   const tx = {
     ...{ clinic: { upsert }, subscription: { upsert } },
     clinicInvite: { upsert },
+    workSchedule: { deleteMany: deleteMany('schedules') },
+    professionalService: { deleteMany: deleteMany('links') },
+    professionalProfile: { deleteMany: deleteMany('profiles') },
     clinicMember: { deleteMany: deleteMany('members') },
     subscriptionNotice: { deleteMany: deleteMany('notices') },
     priceChange: { deleteMany: deleteMany('prices') },
   };
   const now = new Date('2026-12-22T12:00:00Z');
   await newClinic.run({ tx, now } as unknown as SeedContext);
-  expect(cleaned).toEqual(['members', 'notices', 'prices']);
+  expect(cleaned).toEqual([
+    ...['schedules', 'links', 'profiles', 'members', 'notices', 'prices'],
+  ]);
   expect(saved).toMatchObject([
     { id: NEW_CLINIC_ID, name: 'Espaço Vitta Estética' },
     { status: 'TRIAL', trialEndsAt: null },

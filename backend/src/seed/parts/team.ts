@@ -1,4 +1,5 @@
 import { sha256 } from '../../common/crypto/sha256';
+import { removeAgendaProfiles } from '../remove-agenda-profiles';
 import { seedId } from '../seed-id';
 import type { SeedPart } from '../seed-part';
 import { clinicId, userId } from './accounts';
@@ -36,9 +37,9 @@ export const team: SeedPart = {
       const { email } = person;
       const id = seedId(`invite:modelo:${email}`);
       // Quem aceitou o exemplo, ou foi convidado de novo, volta ao começo.
-      await tx.clinicMember.deleteMany({
-        where: { clinicId: clinic, user: { email } },
-      });
+      const member = { clinicId: clinic, user: { email } };
+      await removeAgendaProfiles(tx, member);
+      await tx.clinicMember.deleteMany({ where: member });
       await tx.clinicInvite.updateMany({
         where: { clinicId: clinic, email, status: 'PENDING', id: { not: id } },
         data: { status: 'CANCELED', canceledAt: now },

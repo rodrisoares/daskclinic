@@ -6,3 +6,6 @@ export const INITIAL_CATEGORIES = [
   { sortOrder: 4, name: 'Capilar' },
   { sortOrder: 5, name: 'Outros' },
 ] as const;
+
+/** A categoria dos injetáveis, pela ordem: a clínica pode mudar o nome. */
+export const INJECTABLES = 3;

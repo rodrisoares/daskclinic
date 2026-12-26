@@ -29,6 +29,7 @@ import { editedByTeamEmail } from '../auth/security-emails';
 import { SecurityNotifier } from '../auth/security-notifier';
 import { SessionService } from '../auth/session.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { syncAgendaProfile } from '../professionals/agenda-profile';
 import { SupportAccessStore } from '../support-access/support-access.store';
 import { assertFreeSeat, lockSeats, takesSeat } from './seats';
 import {
@@ -123,6 +124,7 @@ export class TeamService {
             data: { id: memberId, clinicId, userId, ...person, joinedAt: now },
             select: { id: true },
           });
+          await syncAgendaProfile(tx, clinicId, { id: memberId });
           await this.record(tx, auth, client, 'team.member_created', memberId, {
             ...person,
           });
@@ -283,6 +285,7 @@ export class TeamService {
           data: next,
         });
         if (count === 0) throw teamChanged();
+        await syncAgendaProfile(tx, clinicId, { id });
         await this.record(tx, auth, client, 'team.role_changed', id, {
           from: member.role,
           to: role,
@@ -329,6 +332,7 @@ export class TeamService {
           },
         });
         if (count === 0) throw teamChanged();
+        await syncAgendaProfile(tx, clinicId, { id });
         await this.record(tx, auth, client, 'team.member_deactivated', id);
         await this.cancelOwnership(tx, auth, client, member.user.id);
       }),
@@ -355,6 +359,7 @@ export class TeamService {
           data: { isActive: true, deactivatedAt: null, deactivatedById: null },
         });
         if (count === 0) return false;
+        await syncAgendaProfile(tx, clinicId, { id });
         await this.record(tx, auth, client, 'team.member_reactivated', id);
         return true;
       }),
@@ -387,6 +392,7 @@ export class TeamService {
         if (isChange === 0) return;
         if (alsoAttends) await assertFreeSeat(tx, clinic.id, seats);
         await tx.clinicMember.updateMany({ where, data: { alsoAttends } });
+        await syncAgendaProfile(tx, clinic.id, { id });
         await this.record(tx, auth, client, 'team.attendance_changed', id, {
           alsoAttends,
         });

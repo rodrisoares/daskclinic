@@ -24,10 +24,10 @@ import { cleanText } from '../../common/validation/clean-text';
 export const SERVICE_COLORS = [
   ...['#D6457A', '#1976D2', '#7C5CC4', '#2E9E5B', '#E07B1F', '#475467'],
 ];
-const MAX_STEPS = 50;
+export const MAX_STEPS = 50;
 
 /** Um texto que o banco aceita, com o acento junto da letra. */
-const Text = (shape: (text: string) => string | null) =>
+export const Text = (shape: (text: string) => string | null) =>
   Transform(({ value }: { value: unknown }) =>
     typeof value === 'string'
       ? shape(cleanText(value).normalize('NFC'))
@@ -50,6 +50,15 @@ const Instructions = () =>
     MaxLength(2000),
   );
 
+/** Uma das cores, em maiúsculas. */
+export const Color = () =>
+  applyDecorators(
+    Transform(({ value }: { value: unknown }) =>
+      typeof value === 'string' ? value.toUpperCase() : value,
+    ),
+    IsIn(SERVICE_COLORS, { message: 'Escolha uma das cores.' }),
+  );
+
 const Between = (min: number, max: number) =>
   applyDecorators(IsInt(), Min(min), Max(max));
 
@@ -58,6 +67,24 @@ const Kept = () =>
   ValidateIf(
     (dto, value) => value !== undefined || dto instanceof CreateServiceDto,
   );
+
+/** Quem realiza o serviço, com os valores próprios. `null`: o padrão. */
+export class PerformerDto {
+  /** O do perfil profissional. */
+  @IsUUID()
+  id: string;
+
+  @IsBoolean()
+  performs: boolean;
+
+  @IsOptional()
+  @Between(0, 9_999_999)
+  priceCents?: number | null;
+
+  @IsOptional()
+  @Between(5, 720)
+  durationMinutes?: number | null;
+}
 
 /** Só o que a pessoa mudou: o que não vem fica como está. */
 export class UpdateServiceDto {
@@ -85,11 +112,8 @@ export class UpdateServiceDto {
   @Between(0, 9_999_999)
   priceCents?: number;
 
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.toUpperCase() : value,
-  )
+  @Color()
   @Kept()
-  @IsIn(SERVICE_COLORS, { message: 'Escolha uma das cores.' })
   color?: string;
 
   @Kept()
@@ -130,6 +154,14 @@ export class UpdateServiceDto {
   @Kept()
   @IsBoolean()
   isActive?: boolean;
+
+  /** Só quem mudou. O serviço pode ficar sem ninguém. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(1000)
+  @ValidateNested({ each: true })
+  @Type(() => PerformerDto)
+  professionals?: PerformerDto[] | null;
 }
 
 export class NewStepDto {

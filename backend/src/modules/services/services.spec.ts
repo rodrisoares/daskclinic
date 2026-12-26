@@ -176,6 +176,7 @@ describe('serviço novo', () => {
         ],
         ...{ updatedAt: NOW, updatedByName: 'Ana Lima' },
       },
+      ...{ performers: [], professionals: [] },
     });
     expect(audits()).toHaveLength(1);
     expect(audits()[0]).toMatchObject({

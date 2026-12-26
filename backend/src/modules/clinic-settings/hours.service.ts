@@ -3,30 +3,34 @@ import type { ClinicClosure, LocalHolidayScope, Prisma } from '@prisma/client';
 import { runAsClinic } from '../../common/context/request-context';
 import { fieldError } from '../../common/errors/field-error';
 import { ErrorCode } from '../../common/errors/error-codes';
+import { byName } from '../../common/utils/by-name';
 import { localDate } from '../../common/utils/zoned-time';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import type { AuthSession, ClientInfo } from '../auth/auth-types';
+import { cutSchedules } from '../professionals/work-schedule';
 import { activeMembership } from '../team/team-access';
 import type { UpdateClinicHoursDto } from './clinic-settings.dto';
 import {
   assertHours,
   dayBefore,
-  type Period,
+  shownPeriods,
   sortPeriods,
   toDate,
   toDay,
+  type Week,
+  weekOf,
 } from './hours-rules';
 import { lockClinic } from './lock-clinic';
 
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 const RECESS_NAME = 'Recesso';
 
 export interface ClinicHoursView {
   /** Hoje, no fuso da clínica. */
   today: string;
-  /** Sempre os 7 dias, de segunda (1) a domingo (7). */
-  week: { weekday: (typeof WEEKDAYS)[number]; periods: Period[] }[];
+  week: Week;
+  /** As grades de quem tem agenda agora: encolher o horário as corta. */
+  schedules: { professionalId: string; displayName: string; week: Week }[];
   /** De hoje até o fim do ano que vem. */
   nationalHolidays: {
     id: string;
@@ -65,6 +69,15 @@ export class HoursService {
         where: { clinicId },
         orderBy: { opensAt: 'asc' },
       });
+      const people = await this.prisma.professionalProfile.findMany({
+        where: { clinicId, isActive: true },
+        select: {
+          ...{ id: true, displayName: true },
+          schedules: {
+            select: { weekday: true, opensAt: true, closesAt: true },
+          },
+        },
+      });
       const holidays = await this.prisma.nationalHoliday.findMany({
         where: {
           date: {
@@ -85,10 +98,12 @@ export class HoursService {
       );
       return {
         today,
-        week: WEEKDAYS.map((weekday) => ({
-          weekday,
-          periods: sortPeriods(hours.filter((row) => row.weekday === weekday)),
-        })),
+        week: weekOf(hours),
+        schedules: people
+          .sort(byName(({ displayName }) => displayName))
+          .map(({ id, displayName, schedules }) => ({
+            ...{ professionalId: id, displayName, week: weekOf(schedules) },
+          })),
         nationalHolidays: holidays.map(({ id, date, name }) => ({
           ...{ id, date: toDay(date), name, isClosed: !open.has(id) },
         })),
@@ -140,9 +155,6 @@ export class HoursService {
 
 type Tx = Prisma.TransactionClient;
 
-const shownPeriods = (periods: readonly Period[]) =>
-  periods.map(({ opensAt, closesAt }) => `${opensAt}-${closesAt}`);
-
 async function saveWeek(
   tx: Tx,
   clinicId: string,
@@ -166,7 +178,10 @@ async function saveWeek(
     }
     changed[weekday] = { from, to };
   }
-  return Object.keys(changed).length > 0 ? { week: changed } : {};
+  const days = Object.keys(changed);
+  if (days.length === 0) return {};
+  const schedules = await cutSchedules(tx, clinicId, days.map(Number));
+  return { week: changed, ...(schedules.length > 0 && { schedules }) };
 }
 
 /** Só o feriado em que a clínica abre tem uma linha. */

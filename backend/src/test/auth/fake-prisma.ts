@@ -456,7 +456,84 @@ export function createFakePrisma() {
   supportAccess.findMany = async (args) =>
     (await findAccesses(args)).map(wholeAccess);
 
+  // Quem atende: o perfil com o vínculo e a grade, e o que a pessoa realiza.
+  const workSchedule = unique(
+    ...['clinicId', 'professionalId', 'weekday', 'opensAt'],
+  );
+  const wholeProfile = (row: Row): Row => ({
+    ...row,
+    member: {
+      ...clinicMember.rows.find(({ id }) => id === row.memberId),
+      user: personOf(
+        clinicMember.rows.find(({ id }) => id === row.memberId)?.userId,
+      ),
+    },
+    schedules: workSchedule.rows.filter(
+      ({ professionalId }) => professionalId === row.id,
+    ),
+  });
+  const professionalProfile = table(wholeProfile, (row) => {
+    row.isActive ??= true;
+    row.showOnline ??= false;
+    row.specialty ??= null;
+    row.council ??= null;
+    row.photoFileId ??= null;
+  });
+  const findProfiles = professionalProfile.findMany;
+  professionalProfile.findMany = async (args) =>
+    (await findProfiles(args)).map(wholeProfile);
+  professionalProfile.findFirst = ({ where = {} }) =>
+    Promise.resolve(
+      professionalProfile.rows
+        .map(wholeProfile)
+        .find((row) => matches(row, where)) ?? null,
+    );
+  const service = table(
+    (row) => ({
+      ...row,
+      protocolUpdatedBy: personOf(row.protocolUpdatedById),
+    }),
+    (row) => {
+      row.isActive ??= true;
+      row.deactivatedAt ??= null;
+      row.protocolUpdatedAt ??= null;
+      if (row.protocolSteps === Prisma.DbNull) row.protocolSteps = null;
+    },
+  );
+  const wholeLink = (row: Row): Row => ({
+    ...row,
+    protocolUpdatedBy: personOf(row.protocolUpdatedById),
+    service: service.rows.find(({ id }) => id === row.serviceId),
+    professional: wholeProfile(
+      professionalProfile.rows.find(
+        ({ id }) => id === row.professionalId,
+      ) as Row,
+    ),
+  });
+  const professionalService = table(wholeLink, (row) => {
+    row.isActive ??= true;
+    row.priceCents ??= null;
+    row.durationMinutes ??= null;
+    row.protocolUpdatedAt ??= null;
+    for (const key of ['protocolSteps', 'protocolSeenSteps']) {
+      if (row[key] === Prisma.DbNull) row[key] = null;
+    }
+  });
+  professionalService.createMany = ({ data }) => {
+    data.forEach(professionalService.put);
+    return Promise.resolve({ count: data.length });
+  };
+  professionalService.findMany = ({ where = {} } = {}) =>
+    Promise.resolve(
+      professionalService.rows
+        .map(wholeLink)
+        .filter((row) => matches(row, where)),
+    );
+
   const fake = {
+    professionalProfile,
+    professionalService,
+    workSchedule,
     supportAccess,
     supportAccessView,
     pendingSignup: table(),
@@ -475,18 +552,7 @@ export function createFakePrisma() {
       row.scope ??= null;
     }),
     serviceCategory: unique('clinicId', 'sortOrder'),
-    service: table(
-      (row) => ({
-        ...row,
-        protocolUpdatedBy: personOf(row.protocolUpdatedById),
-      }),
-      (row) => {
-        row.isActive ??= true;
-        row.deactivatedAt ??= null;
-        row.protocolUpdatedAt ??= null;
-        if (row.protocolSteps === Prisma.DbNull) row.protocolSteps = null;
-      },
-    ),
+    service,
     clinicSlugChange: table(),
     storedFile: table(),
     priceChange,

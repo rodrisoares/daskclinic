@@ -259,7 +259,17 @@ it('no acesso de suporte, só estas gravações abrem com as alterações libera
     'ServicesController.create',
     'ServicesController.update',
     'ServicesController.updateProtocol',
+    'ServicesController.updateVersion',
     'ServicesController.renameCategories',
+    'ProfessionalsController.update',
+    'ProfessionalsController.setPhoto',
+    'ProfessionalsController.removePhoto',
+    'MyProfessionalController.update',
+    'MyProfessionalController.setPhoto',
+    'MyProfessionalController.removePhoto',
+    'MyProfessionalController.writeProtocol',
+    'MyProfessionalController.checkProtocol',
+    'MyProfessionalController.removeProtocol',
   ]);
 });
 
