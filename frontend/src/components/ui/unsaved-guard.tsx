@@ -7,6 +7,8 @@ interface UnsavedGuardProps {
   asking: boolean;
   /** Está salvando: o Voltar espera, sem perguntar. */
   busy: boolean;
+  /** Trocar só o que vem depois do `?` não sai da tela: não pergunta. */
+  allowsSamePath?: boolean;
   onDiscard: () => void;
   onKeepEditing: () => void;
 }
@@ -19,12 +21,15 @@ interface UnsavedGuardProps {
 export function UnsavedGuard({
   asking,
   busy,
+  allowsSamePath = false,
   onDiscard,
   onKeepEditing,
 }: UnsavedGuardProps) {
   // Salvando, só a própria tela pode navegar, como ao abrir o que foi criado.
   const blocker = useBlocker(
-    ({ historyAction }) => !busy || historyAction === NavigationType.Pop,
+    ({ historyAction, currentLocation, nextLocation }) =>
+      (!busy || historyAction === NavigationType.Pop) &&
+      !(allowsSamePath && currentLocation.pathname === nextLocation.pathname),
   );
   const blocked = blocker.state === 'blocked';
 

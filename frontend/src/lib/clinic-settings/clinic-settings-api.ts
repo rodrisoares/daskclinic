@@ -14,6 +14,8 @@ export interface ClinicProfile {
   /** Sempre "#RRGGBB", em maiúsculas. */
   brandColor: string;
   phone: string | null;
+  /** Só o nome de usuário, sem o "@". */
+  instagram: string | null;
   postalCode: string | null;
   street: string | null;
   number: string | null;

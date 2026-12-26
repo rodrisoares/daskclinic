@@ -12,6 +12,7 @@ const clinic = (over: Partial<SessionClinic> = {}): SessionClinic => ({
   joinedAt: '2026-03-02T15:00:00.000Z',
   twoFactorRequiredSince: null,
   situation: 'ACTIVE',
+  onboardingStep: null,
   ...over,
 });
 

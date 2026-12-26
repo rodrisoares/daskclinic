@@ -383,7 +383,6 @@ function ConfirmByLink({ token, onDone }: ConfirmProps & { token: string }) {
 }
 
 function Confirmed({ session, trialEndsAt }: SignupConfirmed) {
-  const { destination } = useSession();
   const clinic = session.clinics.find(
     ({ id }) => id === session.activeClinicId,
   );
@@ -403,9 +402,15 @@ function Confirmed({ session, trialEndsAt }: SignupConfirmed) {
           {clinic?.name}
         </strong>{' '}
         foi criada em teste grátis até {formatDate(lastDay)}, com tudo liberado.
+        Agora, 7 perguntas rápidas para deixar a clínica pronta: tipo, dados,
+        horários, serviços, equipe e o seu link de agendamento.
       </EntryHeading>
-      <Link to={destination} replace className={buttonStyles({ size: 'xl' })}>
-        Ir para o Início
+      <Link
+        to={ENTRY.onboarding}
+        replace
+        className={buttonStyles({ size: 'xl' })}
+      >
+        Começar o passo a passo
         <Icon name="arrowRight" strokeWidth={2} />
       </Link>
     </>

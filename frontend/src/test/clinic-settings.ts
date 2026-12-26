@@ -13,6 +13,7 @@ export const clinicProfile = (
   document: '11222333000181',
   brandColor: '#1976D2',
   phone: '11987654321',
+  instagram: null,
   postalCode: '01310100',
   street: 'Avenida Paulista',
   number: '1000',

@@ -7,6 +7,7 @@ import { FieldsSection } from './fields-section';
 import { HomeSection } from './home-section';
 import { NoticesSection } from './notices-section';
 import { NotificationsSection } from './notifications-section';
+import { OnboardingSection } from './onboarding-section';
 import { PatientsSection } from './patients-section';
 import { ProfessionalsSection } from './professionals-section';
 import { SettingsSection } from './settings-section';
@@ -152,5 +153,12 @@ export const CATALOG: CatalogEntry[] = [
     light: ['vf-r6b-inicio-dono', 'vf-r6b-cel-inicio-dono'],
     dark: [],
     Component: HomeSection,
+  },
+  {
+    id: 'passo-a-passo',
+    title: 'Passo a passo inicial',
+    light: ['vf-r7b-passo-a-passo'],
+    dark: [],
+    Component: OnboardingSection,
   },
 ];

@@ -9,6 +9,8 @@ export type ProfileKey =
  * bateria com a tela.
  */
 export const CLINIC_ROOT = '/app';
+/** O Início das telas da clínica. */
+export const CLINIC_HOME = '/app/inicio';
 export const PLATFORM_ROOT = '/plataforma';
 
 /** Administração › Meu plano. */
@@ -34,7 +36,7 @@ const HELP: HelpLink[] = [
 ];
 
 const CLINIC_COMMON = {
-  home: '/app/inicio',
+  home: CLINIC_HOME,
   profile: '/app/meu-perfil',
   notificationSettings: '/app/meu-perfil/avisos',
   notifications: '/app/avisos',

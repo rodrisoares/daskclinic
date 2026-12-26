@@ -1,10 +1,15 @@
 import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router';
 import { PlanNoticeCard } from '@/components/subscription/plan-notice-card';
+import { WriteButton } from '@/components/subscription/write-button';
 import { ErrorState } from '@/components/ui/screen-state';
+import { SectionCard } from '@/components/ui/section-card';
 import { LoadingLabel, Skeleton } from '@/components/ui/skeleton';
 import { useNotify } from '@/hooks/use-notify';
 import { useNow } from '@/hooks/use-now';
 import { errorMessage } from '@/lib/api/api-error';
+import { ENTRY } from '@/lib/navigation/entry-paths';
+import { LAST_STEP, STEP_NAMES } from '@/lib/onboarding/onboarding-drafts';
 import { activeClinicOf } from '@/lib/session/person';
 import { useSession } from '@/lib/session/session';
 import type { SessionClinic } from '@/lib/session/session-api';
@@ -19,6 +24,34 @@ import {
 } from '@/lib/subscription/use-subscription';
 import { OwnerCards, ProfessionalCards, ReceptionCards } from './home-cards';
 import { HomeHeader } from './home-parts';
+
+/** O passo a passo inicial que ficou pela metade. */
+function OnboardingCard({ step }: { step: number }) {
+  const navigate = useNavigate();
+  return (
+    <SectionCard
+      icon="checklist"
+      title="Continue de onde parou"
+      subtitle={`Passo ${step} de ${LAST_STEP} · ${STEP_NAMES[step - 1]}`}
+      actionBelow
+      action={
+        <WriteButton
+          closedInSupport
+          size="md"
+          className="max-md:h-11 max-md:w-full"
+          onClick={() => void navigate(ENTRY.onboarding)}
+        >
+          Continuar
+        </WriteButton>
+      }
+    >
+      <p className="text-sm leading-[1.45] text-label">
+        Termine o passo a passo para deixar a clínica pronta. O que você já
+        preencheu está salvo.
+      </p>
+    </SectionCard>
+  );
+}
 
 /** O quadro da assinatura, quando há algo a avisar. */
 function SubscriptionNotice({
@@ -100,12 +133,17 @@ const HOMES = {
 
 /** O Início das telas da clínica, uma versão para cada papel. */
 export function HomePage() {
-  const clinic = activeClinicOf(useSession().session);
+  const { session } = useSession();
+  const clinic = activeClinicOf(session);
   if (!clinic) return null;
+  const { onboardingStep } = clinic;
   const Home = HOMES[clinic.role];
   return (
     <div className="flex flex-col gap-3 md:gap-4">
       <HomeHeader clinic={clinic} />
+      {onboardingStep !== null && !session?.support && (
+        <OnboardingCard step={onboardingStep} />
+      )}
       <Home clinic={clinic} />
     </div>
   );

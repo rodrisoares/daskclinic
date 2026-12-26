@@ -6,7 +6,7 @@ import { useSession } from '@/lib/session/session';
 import { AppShell } from './app-shell';
 
 /** Vai para o login. Se a sessão terminou aqui, guarda a tela para a volta. */
-function LeaveToLogin() {
+export function LeaveToLogin() {
   const { rememberScreen, destination } = useSession();
   const { pathname, search } = useLocation();
   useEffect(() => {

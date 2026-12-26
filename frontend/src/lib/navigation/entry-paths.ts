@@ -19,6 +19,7 @@ export const ENTRY = {
   chooseClinic: '/escolher-clinica',
   acceptLegal: '/aceitar-termos',
   clinicBlocked: '/clinica-bloqueada',
+  onboarding: '/passo-a-passo',
 } as const;
 
 /** As vagas escolhidas no simulador do site, no endereço do cadastro. */

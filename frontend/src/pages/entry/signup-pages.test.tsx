@@ -7,6 +7,7 @@ import { forgetSignup } from '@/lib/session/signup-memory';
 import { apiErrorResponse } from '@/test/msw/api-error-response';
 import { server } from '@/test/msw/server';
 import { renderApp } from '@/test/render-app';
+import { onboardingView } from '@/test/onboarding';
 import { SESSIONS } from '@/test/sessions';
 
 type User = ReturnType<typeof renderApp>['user'];
@@ -25,7 +26,9 @@ const PRICES = {
 };
 const SESSION: SessionView = {
   ...SESSIONS.ana,
-  clinics: [{ ...SESSIONS.ana.clinics[0], name: 'Clínica Nova' }],
+  clinics: [
+    { ...SESSIONS.ana.clinics[0], name: 'Clínica Nova', onboardingStep: 1 },
+  ],
 };
 const CONFIRMED = { session: SESSION, trialEndsAt: '2026-12-30T02:59:59.999Z' };
 
@@ -339,7 +342,7 @@ describe('confirmar pelo código', () => {
     expect(button('Reenviar o código')).toBeDisabled();
   });
 
-  it('confirma, mostra o fim do teste e leva ao Início', async () => {
+  it('confirma, mostra o fim do teste e leva ao passo a passo', async () => {
     const sent = onPost('/confirm', CONFIRMED);
     const { user, path } = open();
     await send(user);
@@ -351,8 +354,13 @@ describe('confirmar pelo código', () => {
     );
     expect(sent).toEqual([{ ticket: 'comprovante', code: '123456' }]);
     expect(sessionStorage.getItem('daskclinic:signup-ticket')).toBeNull();
-    await user.click(link('Ir para o Início'));
-    expect(path()).toBe('/app/inicio');
+    server.use(
+      http.get(apiUrl('/onboarding'), () =>
+        HttpResponse.json(onboardingView()),
+      ),
+    );
+    await user.click(link('Começar o passo a passo'));
+    expect(path()).toBe('/passo-a-passo');
   });
 
   it('diz o que houve com cada código', async () => {

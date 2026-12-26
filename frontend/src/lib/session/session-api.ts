@@ -66,6 +66,8 @@ export interface SessionClinic {
   /** Desde quando ela exige o 2FA do papel da pessoa. */
   twoFactorRequiredSince: string | null;
   situation: ClinicSituation;
+  /** O passo em que o passo a passo inicial parou, só para quem o faz. */
+  onboardingStep: number | null;
 }
 
 /** Quem entrou, como a API conta. */

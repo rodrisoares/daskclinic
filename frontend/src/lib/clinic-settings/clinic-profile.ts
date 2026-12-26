@@ -53,6 +53,7 @@ export interface ProfileValues {
   document: string;
   brandColor: string;
   phone: string;
+  instagram: string;
   postalCode: string;
   street: string;
   number: string;
@@ -63,6 +64,15 @@ export interface ProfileValues {
   timezone: string;
   slug: string;
 }
+
+/** O nome de usuário, do que foi digitado ou colado: "@modelo" ou o endereço. */
+export const instagramUser = (text: string): string =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '')
+    .replace(/^@/, '')
+    .replace(/[/?#].*$/, '');
 
 const documentMask = (type: DocumentType) =>
   type === 'CPF' ? ('cpf' as const) : ('cnpj' as const);
@@ -76,6 +86,7 @@ export function toProfileValues(profile: ClinicProfile): ProfileValues {
     document: applyMask(documentMask(documentType), profile.document ?? ''),
     brandColor: profile.brandColor,
     phone: applyMask('phone', profile.phone ?? ''),
+    instagram: profile.instagram ? `@${profile.instagram}` : '',
     postalCode: applyMask('cep', profile.postalCode ?? ''),
     street: profile.street ?? '',
     number: profile.number ?? '',
@@ -98,6 +109,12 @@ const profileFields = z.object({
   document: z.string(),
   brandColor: z.string().refine(isBrandColor, COLOR_PROBLEM),
   phone: phone(),
+  instagram: z
+    .string()
+    .refine(
+      (text) => /^[a-z0-9._]{0,30}$/.test(instagramUser(text)),
+      'Digite o nome de usuário do Instagram, como @clinicamodelo.',
+    ),
   postalCode: cep(),
   street: optionalText(160),
   number: optionalText(20),
@@ -145,6 +162,7 @@ function toStored(values: ProfileValues) {
     document,
     brandColor: values.brandColor.trim().toUpperCase(),
     phone: removeMask('phone', values.phone) || null,
+    instagram: instagramUser(values.instagram) || null,
     postalCode: removeMask('cep', values.postalCode) || null,
     street: text(values.street),
     number: text(values.number),
@@ -167,6 +185,7 @@ const LABELS: Record<Field, string> = {
   document: 'CNPJ ou CPF',
   brandColor: 'Cor da clínica',
   phone: 'Telefone e WhatsApp',
+  instagram: 'Instagram',
   postalCode: 'CEP',
   street: 'Rua',
   number: 'Número',
@@ -195,6 +214,7 @@ function shown(field: Field, stored: Stored | ClinicProfile): string {
   if (field === 'timezone') return TIME_ZONES[value]?.short ?? value;
   if (field === 'slug') return PUBLIC_HOST + value;
   if (field === 'phone') return applyMask('phone', value);
+  if (field === 'instagram') return `@${value}`;
   if (field === 'postalCode') return applyMask('cep', value);
   if (field === 'document') {
     return applyMask(documentMask(stored.documentType ?? 'CNPJ'), value);

@@ -1,8 +1,8 @@
 import { useController } from 'react-hook-form';
 import type { Control } from 'react-hook-form';
+import { ColorDots } from '@/components/ui/color-dots';
 import { agendaTime } from '@/lib/services/service-draft';
 import type { AgendaPart, ServiceValues } from '@/lib/services/service-draft';
-import { SERVICE_COLORS } from '@/lib/services/service-texts';
 import { cn } from '@/lib/utils';
 
 /** A cor da faixa do agendamento. */
@@ -17,33 +17,11 @@ export function ServiceColorPicker<Output>({
   return (
     <div className="flex flex-col gap-2">
       <span className="text-sm font-medium text-label">Cor na agenda</span>
-      <div
-        role="group"
-        aria-label="Cor do serviço na agenda"
-        className="flex flex-wrap gap-2"
-      >
-        {SERVICE_COLORS.map(({ hex, name, text }) => {
-          const on = hex === value;
-          return (
-            <button
-              key={hex}
-              type="button"
-              aria-label={name}
-              aria-pressed={on}
-              onClick={() => onChange(hex)}
-              style={{ background: hex, color: text }}
-              className={cn(
-                'size-11 rounded-full text-[19px] leading-none font-bold disabled:cursor-not-allowed disabled:opacity-(--button-disabled-opacity) md:size-[34px]',
-                on
-                  ? 'border-[3px] border-foreground'
-                  : 'border-2 border-surface',
-              )}
-            >
-              {on && '✓'}
-            </button>
-          );
-        })}
-      </div>
+      <ColorDots
+        label="Cor do serviço na agenda"
+        value={value}
+        onChange={onChange}
+      />
       <span className="text-xs leading-[1.45] text-muted-foreground">
         É a faixa do agendamento na agenda, ao lado da cor da profissional.
       </span>

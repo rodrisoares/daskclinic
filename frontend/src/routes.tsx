@@ -28,6 +28,7 @@ import { HomePage } from '@/pages/home/home-page';
 import { LegalDocumentPage } from '@/pages/legal/legal-document-page';
 import { NotificationsPage } from '@/pages/notifications/notifications-page';
 import { IncompletePatientsPage } from '@/pages/patients/incomplete-page';
+import { OnboardingPage } from '@/pages/onboarding/onboarding-page';
 import { PatientPage } from '@/pages/patients/patient-page';
 import { PatientsPage } from '@/pages/patients/patients-page';
 import { ProfessionalPage } from '@/pages/professionals/professional-page';
@@ -103,6 +104,7 @@ const routes: RouteObject[] = [
       { path: ENTRY.chooseClinic, element: <ChooseClinicPage /> },
       { path: ENTRY.acceptLegal, element: <AcceptLegalPage /> },
       { path: ENTRY.clinicBlocked, element: <ClinicBlockedPage /> },
+      { path: ENTRY.onboarding, element: <OnboardingPage /> },
       internalRoutes(CLINIC_ROOT, false, [
         { path: 'inicio', element: <HomePage /> },
         { path: 'avisos', element: <NotificationsPage /> },

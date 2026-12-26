@@ -228,13 +228,22 @@ function ProfileForm({
               hint="O botão de WhatsApp do link abre este número."
               className="md:col-span-3"
             />
+            <TextField
+              control={control}
+              name="instagram"
+              label="Instagram"
+              placeholder="@"
+              autoComplete="off"
+              hint="Aparece no seu link de agendamento, para as pacientes conhecerem o seu trabalho."
+              className="md:col-span-3"
+            />
             <MaskedField
               control={control}
               name="postalCode"
               mask="cep"
               label="CEP"
               hint={<span role="status">{postalCodeHint}</span>}
-              className="md:col-span-3"
+              className="md:col-span-3 md:col-end-4"
             />
             <TextField
               control={control}
@@ -323,7 +332,7 @@ function OwnerClinicProfilePage() {
       title="Dados da clínica"
       description="Nome, documento, logo, cor, contato, fuso e o endereço do link público. Só os donos mudam as configurações, e tudo fica na auditoria."
       query={query}
-      skeleton={{ mobile: [555, 943, 717, 242], desktop: [307, 536, 348, 202] }}
+      skeleton={{ mobile: [555, 943, 830, 242], desktop: [307, 536, 454, 202] }}
     >
       {(profile) => <ProfileForm profile={profile} save={save} />}
     </SettingsPage>

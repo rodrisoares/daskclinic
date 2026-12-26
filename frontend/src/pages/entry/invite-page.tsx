@@ -40,6 +40,7 @@ import {
   ofClinic,
   toWhom,
 } from '@/lib/session/person';
+import { activeClinicOf } from '@/lib/session/person';
 import { useSession } from '@/lib/session/session';
 import { inviteApi } from '@/lib/session/session-api';
 import type {
@@ -623,7 +624,11 @@ function InviteWithToken({ token }: { token: string }) {
     const onAccepted = (answer: LoginResponse) => {
       if (answer.status !== 'SIGNED_IN') return;
       rememberKeepSignedIn(false);
-      signedIn(answer.session);
+      const clinic = activeClinicOf(answer.session);
+      signedIn(
+        answer.session,
+        clinic?.onboardingStep ? ENTRY.onboarding : undefined,
+      );
       setStep('done');
     };
     if (ticket) {
