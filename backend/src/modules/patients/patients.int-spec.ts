@@ -255,6 +255,27 @@ describe('pacientes no banco', () => {
     expect(await runAsSystem(() => prisma.patient.count())).toBe(0);
   });
 
+  it('guarda como foi o pedido, quem mudou as observações e as indicações', async () => {
+    const made = await create({ name: 'Rosa Prado', phone: PHONE });
+    const friend = await create({
+      ...{ name: 'Nina Reis', phone: PHONE, origin: 'REFERRAL' },
+      referredByPatientId: made.id,
+    });
+    const path = `/patients/${made.id}`;
+    const res = await ana.patch(path, {
+      ...{ noPromotions: true, promotionsVia: 'WHATSAPP', notes: 'De manhã' },
+    });
+    expect(view(res)).toMatchObject({
+      promotions: { via: 'WHATSAPP' },
+      notesEdited: { at: expect.any(String) as unknown },
+      referrals: [{ id: friend.id, name: 'Nina Reis', isActive: true }],
+    });
+    expect((await audits()).at(-1)).toMatchObject({
+      ...{ action: 'patient.promotions_opted_out' },
+      details: { via: 'WHATSAPP' },
+    });
+  });
+
   it('pedidos ao mesmo tempo: o CPF fica com um só, e os números não se repetem', async () => {
     const sent = await Promise.all(
       [CPF_1, CPF_1, CPF_1, CPF_2].map((cpf, i) =>
@@ -705,6 +726,8 @@ describe('pacientes no banco', () => {
       { allergies: ['NONE_KNOWN'] },
       { allergies: ['LATEX'], otherAllergies: 'camarão' },
       { noPromotions: true, noPromotionsAt: now },
+      { noPromotions: true, noPromotionsAt: now, noPromotionsVia: 'PHONE' },
+      { notesEditedAt: now },
       { isActive: false, deactivatedAt: now },
     ];
 
@@ -718,6 +741,7 @@ describe('pacientes no banco', () => {
       { allergies: ['NONE_KNOWN', 'LATEX'] },
       { allergies: ['NONE_KNOWN'], otherAllergies: 'camarão' },
       ...[{ noPromotions: true }, { noPromotionsAt: now }],
+      ...[{ noPromotionsVia: 'PHONE' }, { notesEditedById: VALID.id }],
       ...[{ isActive: false }, { deactivatedAt: now }],
     ];
 

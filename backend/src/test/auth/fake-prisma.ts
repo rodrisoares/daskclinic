@@ -543,6 +543,7 @@ export function createFakePrisma() {
       ...row,
       referredBy: patientOf(row.referredByPatientId),
       noPromotionsBy: personOf(row.noPromotionsById),
+      notesEditedBy: personOf(row.notesEditedById),
       createdBy: personOf(row.createdById),
       tags: patientTagAssignment.rows
         .filter(({ patientId }) => patientId === row.id)
@@ -563,6 +564,8 @@ export function createFakePrisma() {
     (row) => {
       row.isActive ??= true;
       row.noPromotionsAt ??= null;
+      row.noPromotionsVia ??= null;
+      row.notesEditedAt ??= null;
       row.searchName = plainText(String(row.name));
     },
   );

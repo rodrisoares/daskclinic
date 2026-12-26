@@ -251,6 +251,7 @@ model User {
   ownProtocolsUpdated    ProfessionalService[]
   patientsCreated        Patient[]              @relation("PatientAuthor")
   promotionsOptedOut     Patient[]              @relation("PromotionsAuthor")
+  editedPatientNotes     Patient[]              @relation("NotesAuthor")
 }
 
 /// A troca do e-mail de acesso, confirmada pelo código mandado ao novo. Tipo U.
@@ -1313,6 +1314,13 @@ enum PatientOrigin {
   OTHER
 }
 
+/// Como a pessoa pediu para não receber promoções.
+enum PromotionsRequest {
+  IN_PERSON
+  WHATSAPP
+  PHONE
+}
+
 /// O cadastro rápido ou o completo.
 enum PatientCreation {
   QUICK
@@ -1357,10 +1365,15 @@ model Patient {
   otherAllergies      String?                @db.VarChar(300)
   contraindications   String[]               @default([])
   notes               String?                @db.VarChar(2000)
+  /// A última mudança das observações, depois do cadastro.
+  notesEditedAt       DateTime?
+  notesEditedById     String?
   /// Não quer receber promoções. Sem o autor, foi a própria pessoa que marcou.
   noPromotions        Boolean                @default(false)
   noPromotionsAt      DateTime?
   noPromotionsById    String?
+  /// Vazio quando ninguém disse como foi o pedido.
+  noPromotionsVia     PromotionsRequest?
   isActive            Boolean                @default(true)
   deactivatedAt       DateTime?
   createdVia          PatientCreation
@@ -1371,6 +1384,7 @@ model Patient {
   referredBy          Patient?               @relation("Referral", fields: [clinicId, referredByPatientId], references: [clinicId, id], onDelete: Restrict)
   referrals           Patient[]              @relation("Referral")
   noPromotionsBy      User?                  @relation("PromotionsAuthor", fields: [noPromotionsById], references: [id], onDelete: SetNull)
+  notesEditedBy       User?                  @relation("NotesAuthor", fields: [notesEditedById], references: [id], onDelete: SetNull)
   createdBy           User?                  @relation("PatientAuthor", fields: [createdById], references: [id], onDelete: SetNull)
   guardians           PatientGuardian[]      @relation("Ward")
   wards               PatientGuardian[]      @relation("Guardian")
@@ -1382,6 +1396,7 @@ model Patient {
   @@index([clinicId, phone])
   @@index([clinicId, referredByPatientId])
   @@index([noPromotionsById])
+  @@index([notesEditedById])
   @@index([createdById])
 }
 

@@ -4,6 +4,7 @@ import {
   PatientCreation,
   PatientOrigin,
   PatientSex,
+  PromotionsRequest,
 } from '@prisma/client';
 import { Transform, Type } from 'class-transformer';
 import {
@@ -219,6 +220,11 @@ export class UpdatePatientDto extends PatientFieldsDto {
   @IsOptional()
   @IsBoolean()
   confirmedPromotions?: boolean;
+
+  /** Como a pessoa pediu para não receber. Só vale com o `noPromotions`. */
+  @IsOptional()
+  @IsEnum(PromotionsRequest)
+  promotionsVia?: PromotionsRequest | null;
 }
 
 export const SITUATIONS = ['ACTIVE', 'INACTIVE', 'ALL'] as const;

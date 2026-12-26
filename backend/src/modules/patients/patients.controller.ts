@@ -126,6 +126,12 @@ export class PatientsController {
     return this.patients.setActive(auth, id, true, client);
   }
 
+  @Get('patient-tags')
+  @RequirePermission('patients.edit', 'VIEW')
+  async listTags(@CurrentAuth() auth: AuthSession): Promise<{ tags: Tag[] }> {
+    return { tags: await this.patients.clinicTags(auth) };
+  }
+
   @Post('patient-tags')
   @HttpCode(200)
   createTag(

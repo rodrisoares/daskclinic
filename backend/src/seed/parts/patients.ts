@@ -1,4 +1,10 @@
-import type { PatientCreation, PatientOrigin, Prisma } from '@prisma/client';
+import type {
+  PatientCreation,
+  PatientOrigin,
+  PatientSex,
+  Prisma,
+  PromotionsRequest,
+} from '@prisma/client';
 import { DEFAULT_TIME_ZONE, localDate } from '../../common/utils/zoned-time';
 import { INITIAL_TAGS } from '../../modules/patients/initial-tags';
 import { ageOn, dateOf, monthOf } from '../../modules/patients/patient-dates';
@@ -27,7 +33,13 @@ interface ExamplePatient {
   since: string;
   tags?: TagName[];
   allergies?: Allergy[];
-  noPromotions?: { at: string; by: string | null };
+  noPromotions?: { at: string; by: string | null; via?: PromotionsRequest };
+  sex?: PatientSex;
+  email?: string;
+  zipCode?: string;
+  address?: string;
+  notes?: string;
+  notesEdited?: { at: string; by: string };
   /** A chave de quem é a mãe. */
   mother?: string;
   inactiveSince?: string;
@@ -42,6 +54,12 @@ export const EXAMPLE_PATIENTS: Partial<
       ...{ key: 'juliana-prado', name: 'Juliana Prado', age: 34 },
       ...{ phone: '11993204410', cpf: '31820495779', origin: 'INSTAGRAM' },
       ...{ since: '2024-03-12', tags: ['VIP'], allergies: ['LIDOCAINE'] },
+      ...{ sex: 'FEMALE', email: 'juliana.prado@exemplo.com' },
+      zipCode: '04117040',
+      address: 'Rua das Acácias, 120, ap. 52 · Vila Mariana, São Paulo/SP',
+      notes:
+        'Prefere horários pela manhã. Sensível a dor: oferecer anestésico tópico sem lidocaína.',
+      notesEdited: { at: '2026-11-12', by: 'fernanda' },
     },
     {
       ...{ key: 'mariana-alves', name: 'Mariana Alves', age: 29 },
@@ -105,7 +123,7 @@ export const EXAMPLE_PATIENTS: Partial<
       ...{ key: 'cristina-moura', name: 'Cristina Moura', age: 45 },
       ...{ phone: '11984523317', cpf: '41537260871', origin: 'INSTAGRAM' },
       since: '2025-03-18',
-      noPromotions: { at: '2026-11-20', by: 'fernanda' },
+      noPromotions: { at: '2026-11-20', by: 'fernanda', via: 'WHATSAPP' },
     },
     {
       ...{ key: 'gabriela-nunes', name: 'Gabriela Nunes', age: 33 },
@@ -240,11 +258,15 @@ async function saveClinic(
   for (const [i, example] of examples.entries()) {
     const { phone = null, cpf = null, origin = null, referredBy } = example;
     const { by = 'fernanda', noPromotions, inactiveSince } = example;
+    const { sex = null, email = null, zipCode = null } = example;
+    const { address = null, notes = null, notesEdited } = example;
     const data = {
       ...{ ...place, name: example.name, phone, origin },
       cpf: taken.has(cpf) ? null : cpf,
       birthDate: dateOf(birthDateFor(example, i, today)),
-      ...{ sex: null, email: null, zipCode: null, address: null, notes: null },
+      ...{ sex, email, zipCode, address, notes },
+      notesEditedAt: notesEdited ? morning(notesEdited.at) : null,
+      notesEditedById: notesEdited ? userId(notesEdited.by) : null,
       referredByPatientId: referredBy ? patientId(clinic, referredBy) : null,
       referredByName: null,
       allergies: example.allergies ?? [],
@@ -252,6 +274,7 @@ async function saveClinic(
       noPromotions: noPromotions !== undefined,
       noPromotionsAt: noPromotions ? morning(noPromotions.at) : null,
       noPromotionsById: noPromotions?.by ? userId(noPromotions.by) : null,
+      noPromotionsVia: noPromotions?.via ?? null,
       isActive: !inactiveSince,
       deactivatedAt: inactiveSince ? morning(inactiveSince) : null,
       createdVia: example.via ?? 'FULL',

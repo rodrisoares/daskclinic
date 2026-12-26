@@ -4,9 +4,11 @@ import type {
   PatientOrigin,
   PatientSex,
   Prisma,
+  PromotionsRequest,
 } from '@prisma/client';
 import { byName } from '../../common/utils/by-name';
 import type { AuthSession } from '../auth/auth-types';
+import { reaches } from '../permissions/permissions';
 import { activeMembership } from '../team/team-access';
 import { GUARDIAN } from './guardians';
 import { ageOf, dayOf, isMinorOn, monthOf, todayIn } from './patient-dates';
@@ -78,7 +80,22 @@ export interface PatientView extends Omit<PatientRow, 'guardian' | 'health'> {
   health:
     (PatientRow['health'] & { contraindications: Contraindication[] }) | null;
   /** `null`: recebe promoções. */
-  promotions: { at: Date; by: string | null } | null;
+  promotions: {
+    at: Date;
+    by: string | null;
+    via: PromotionsRequest | null;
+  } | null;
+  /** A última mudança das observações. `null` para quem só consulta. */
+  notesEdited: { at: Date; by: string | null } | null;
+  /** Quem veio por indicação dela, do mais novo para o mais antigo. */
+  referrals: Referral[];
+}
+
+export interface Referral {
+  id: string;
+  name: string;
+  isActive: boolean;
+  createdAt: Date;
 }
 
 export interface PatientsList {
@@ -108,7 +125,10 @@ export const WHOLE_PATIENT = {
   ...{ id: true, ...PATIENT_FIELDS, noPromotions: true, isActive: true },
   ...{ noPromotionsAt: true, createdAt: true, createdVia: true },
   referredBy: { select: { name: true } },
+  noPromotionsVia: true,
   noPromotionsBy: { select: { name: true } },
+  notesEditedAt: true,
+  notesEditedBy: { select: { name: true } },
   createdBy: { select: { name: true } },
   tags: { select: { tag: { select: { id: true, name: true } } } },
   guardians: { where: { endedAt: null }, select: GUARDIAN },
@@ -219,6 +239,14 @@ export async function patientView(
   if (!row) return null;
   const duplicates = (await duplicatesOf(tx, scope, [id])).get(id) ?? [];
   const { guardian, base } = common(row, scope.today, duplicates);
+  const referrals = await tx.patient.findMany({
+    where: { clinicId: scope.clinicId, referredByPatientId: id },
+    orderBy: [{ createdAt: 'desc' }, { number: 'desc' }],
+    select: { id: true, name: true, isActive: true, createdAt: true },
+  });
+  const canEdit =
+    auth.permissions !== null &&
+    reaches(auth.permissions['patients.edit'], 'ALL');
   return {
     ...base,
     ...{ sex: row.sex, email: row.email, zipCode: row.zipCode },
@@ -237,6 +265,14 @@ export async function patientView(
     promotions: row.noPromotionsAt && {
       at: row.noPromotionsAt,
       by: row.noPromotionsBy?.name ?? null,
+      via: row.noPromotionsVia,
     },
+    notesEdited:
+      canEdit && row.notesEditedAt
+        ? { at: row.notesEditedAt, by: row.notesEditedBy?.name ?? null }
+        : null,
+    referrals: referrals.map(({ id, name, isActive, createdAt }) => ({
+      ...{ id, name, isActive, createdAt },
+    })),
   };
 }

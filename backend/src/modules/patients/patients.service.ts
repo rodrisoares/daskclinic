@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
+import type { Prisma, PromotionsRequest } from '@prisma/client';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ErrorCode, messageFromStatus } from '../../common/errors/error-codes';
 import { fieldError } from '../../common/errors/field-error';
@@ -42,6 +42,7 @@ import {
   type PatientView,
   patientView,
   scopeOf,
+  type Tag,
   WHOLE_PATIENT,
 } from './patient-view';
 import {
@@ -91,6 +92,13 @@ export class PatientsService {
         patients: await patientRows(tx, auth, ids),
       };
     });
+  }
+
+  clinicTags(auth: AuthSession): Promise<Tag[]> {
+    const { clinicId } = scopeOf(auth);
+    return readInClinic(this.prisma, clinicId, (tx) =>
+      clinicTags(tx, clinicId),
+    );
   }
 
   suggest(
@@ -212,6 +220,7 @@ export class PatientsService {
     client: ClientInfo,
   ): Promise<PatientView> {
     const { tagIds, noPromotions, confirmedPromotions, guardian } = body;
+    const { promotionsVia = null } = body;
     assertHealthClosed(auth, body);
     const { today } = scopeOf(auth);
     await saveInClinic(this.prisma, auth, client, async (saving) => {
@@ -256,7 +265,11 @@ export class PatientsService {
           where: { id, clinicId },
           data: {
             ...columnsOf(next, changed),
-            ...(turnsPromotions && promotionColumns(noPromotions, auth)),
+            ...(turnsPromotions &&
+              promotionColumns(noPromotions, auth, promotionsVia)),
+            ...(changed.includes('notes') && {
+              ...{ notesEditedAt: new Date(), notesEditedById: authorOf(auth) },
+            }),
           },
         });
       }
@@ -287,6 +300,8 @@ export class PatientsService {
             changes: {
               noPromotions: { from: row.noPromotions, to: noPromotions },
             },
+            ...(noPromotions &&
+              promotionsVia && { details: { via: promotionsVia } }),
           },
         );
       }
@@ -387,10 +402,15 @@ function assertPhone({ phone }: PatientFields, hasGuardian: boolean): void {
   if (phone === null && !hasGuardian) throw fieldError('phone', PHONE_MESSAGE);
 }
 
-const promotionColumns = (noPromotions: boolean, auth: AuthSession) => ({
+const promotionColumns = (
+  noPromotions: boolean,
+  auth: AuthSession,
+  via: PromotionsRequest | null = null,
+) => ({
   noPromotions,
   noPromotionsAt: noPromotions ? new Date() : null,
   noPromotionsById: noPromotions ? authorOf(auth) : null,
+  noPromotionsVia: noPromotions ? via : null,
 });
 
 const notFound = () =>

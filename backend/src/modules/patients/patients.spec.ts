@@ -204,7 +204,10 @@ describe('o cadastro', () => {
       ...{ cpf: CPF_1, age: 34, sex: 'FEMALE', email: 'ju@exemplo.com' },
       ...{ zipCode: '01310100', address: 'Rua A, 1', notes: 'Oi' },
       ...{ missing: [], referredBy: { patientId: null, name: 'Bia' } },
-      ...{ noPromotions: true, promotions: { at: NOW, by: 'Ana Lima' } },
+      ...{
+        noPromotions: true,
+        promotions: { at: NOW, by: 'Ana Lima', via: null },
+      },
       // É aniversariante do mês, mas não quer promoções.
       birthday: null,
       health: { allergies: ['LIDOCAINE', 'LATEX'], otherAllergies: 'camarão' },
@@ -402,7 +405,7 @@ describe('a edição', () => {
     const { id } = await create();
     t.prisma.auditLog.rows.length = 0;
     const out = await change(id, { noPromotions: true });
-    expect(out.promotions).toEqual({ at: NOW, by: 'Ana Lima' });
+    expect(out.promotions).toEqual({ at: NOW, by: 'Ana Lima', via: null });
     for (const confirmedPromotions of [undefined, false]) {
       const res = await patch(id, { noPromotions: false, confirmedPromotions });
       expect(Object.keys(fields(res))).toEqual(['confirmedPromotions']);
@@ -419,7 +422,60 @@ describe('a edição', () => {
       ...{ noPromotions: true, noPromotionsAt: new Date(NOW) },
     });
     const seen = view(await ana.get(`/patients/${id}`));
-    expect(seen.promotions).toEqual({ at: NOW, by: null });
+    expect(seen.promotions).toEqual({ at: NOW, by: null, via: null });
+  });
+
+  it('guarda como a pessoa pediu para não receber', async () => {
+    const { id } = await create();
+    t.prisma.auditLog.rows.length = 0;
+    const body = { noPromotions: true, promotionsVia: 'WHATSAPP' };
+    expect((await change(id, body)).promotions?.via).toBe('WHATSAPP');
+    // Já marcado: nada muda, nem o jeito.
+    const again = { ...body, promotionsVia: 'PHONE' };
+    expect((await change(id, again)).promotions?.via).toBe('WHATSAPP');
+    expect(audits()).toMatchObject([{ details: { via: 'WHATSAPP' } }]);
+    await change(id, { noPromotions: false, confirmedPromotions: true });
+    expect(stored(id).noPromotionsVia).toBeNull();
+    const wrong = await patch(id, { noPromotions: true, promotionsVia: 'X' });
+    expect(Object.keys(fields(wrong))).toEqual(['promotionsVia']);
+    expect((await post({ promotionsVia: 'PHONE' })).status).toBe(400);
+  });
+
+  it('diz quem mudou as observações, menos a quem só consulta', async () => {
+    const { id, notesEdited } = await create({ notes: 'Prefere a manhã' });
+    expect(notesEdited).toBeNull();
+    const same = await change(id, { notes: 'Prefere a manhã', sex: 'OTHER' });
+    expect(same.notesEdited).toBeNull();
+    const seen = await change(id, { notes: 'Prefere a tarde' });
+    expect(seen.notesEdited).toEqual({ at: NOW, by: 'Ana Lima' });
+    const carla = await enter('PROFESSIONAL', 'Carla Souza');
+    expect(view(await carla.get(`/patients/${id}`))).toMatchObject({
+      ...{ notes: 'Prefere a tarde', notesEdited: null },
+    });
+    // O acesso de suporte não tem autor.
+    Object.assign(stored(id), { notesEditedById: null });
+    expect(view(await ana.get(`/patients/${id}`)).notesEdited).toEqual({
+      ...{ at: NOW, by: null },
+    });
+  });
+
+  it('mostra quem veio por indicação', async () => {
+    const { id, referrals } = await create();
+    expect(referrals).toEqual([]);
+    const friend = await create({
+      ...{ name: 'Bia Reis', origin: 'REFERRAL', referredByPatientId: id },
+    });
+    expect(view(await ana.get(`/patients/${id}`)).referrals).toEqual([
+      { id: friend.id, name: 'Bia Reis', isActive: true, createdAt: NOW },
+    ]);
+  });
+
+  it('lista as etiquetas, também para quem só consulta', async () => {
+    const carla = await enter('PROFESSIONAL', 'Carla Souza');
+    for (const browser of [ana, carla]) {
+      const { body } = await browser.get('/patient-tags');
+      expect((body as unknown as { tags: Tag[] }).tags).toHaveLength(5);
+    }
   });
 
   it('desativar e reativar, sem repetir o registro', async () => {

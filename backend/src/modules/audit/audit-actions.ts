@@ -122,7 +122,7 @@ export const AUDIT_ACTIONS = {
   'patient.changed': 'patients',
   'patient.deactivated': 'patients',
   'patient.reactivated': 'patients',
-  /** "Não quer receber promoções", marcado e desmarcado. */
+  /** "Não quer receber promoções". `details.via`: como a pessoa pediu. */
   'patient.promotions_opted_out': 'patients',
   'patient.promotions_opted_in': 'patients',
   /** As etiquetas. `details.name`, e quantos `patients` a tinham ao apagar. */
