@@ -19,6 +19,8 @@ interface ModalProps {
   eyebrow?: string;
   /** Uma linha menor embaixo do título. */
   subtitle?: ReactNode;
+  /** Ao lado do título, como a escolha entre dois modos. */
+  titleAside?: ReactNode;
   /** `side` é o painel que entra pela direita. No celular, os dois viram folha. */
   placement?: Placement;
   /** A largura no computador, em pixels. */
@@ -45,6 +47,7 @@ export function Modal({
   title,
   eyebrow,
   subtitle,
+  titleAside,
   placement = 'center',
   width = placement === 'side' ? 520 : 560,
   dirty = false,
@@ -87,7 +90,14 @@ export function Modal({
           <Dialog.Popup
             ref={popupRef}
             // No celular, o foco no campo subiria o teclado por cima da folha.
-            initialFocus={isDesktop ? undefined : popupRef}
+            initialFocus={
+              !isDesktop
+                ? popupRef
+                : titleAside
+                  ? // O primeiro campo, e não o que fica ao lado do título.
+                    () => popupRef.current?.querySelector('input') ?? true
+                  : undefined
+            }
             style={isDesktop ? { maxWidth: width } : undefined}
             className={surfaceStyles(placement)}
           >
@@ -106,9 +116,12 @@ export function Modal({
                     {eyebrow}
                   </p>
                 )}
-                <Dialog.Title className="font-heading text-lg leading-[1.3] font-semibold wrap-anywhere md:text-[19px]">
-                  {title}
-                </Dialog.Title>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Dialog.Title className="font-heading text-lg leading-[1.3] font-semibold wrap-anywhere md:text-[19px]">
+                    {title}
+                  </Dialog.Title>
+                  {titleAside}
+                </div>
                 {subtitle && (
                   <Dialog.Description className="text-[13px] text-muted-foreground">
                     {subtitle}

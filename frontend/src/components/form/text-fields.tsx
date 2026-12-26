@@ -175,6 +175,10 @@ interface MaskedFieldProps<
 > extends BaseFieldProps<Values, Name, Output> {
   mask: MaskName;
   autoComplete?: string;
+  /** Ao lado do rótulo, como a idade. */
+  aside?: ReactNode;
+  /** O campo que falta preencher, em destaque. */
+  highlight?: boolean;
 }
 
 /** CPF, CNPJ, telefone, CEP e data digitada. O campo guarda o texto com a máscara. */
@@ -192,6 +196,8 @@ export function MaskedField<
   className,
   mask,
   autoComplete,
+  aside,
+  highlight = false,
 }: MaskedFieldProps<Values, Name, Output>) {
   const {
     field: { ref: fieldRef, ...field },
@@ -210,7 +216,7 @@ export function MaskedField<
 
   return (
     <Field
-      {...{ label, optional, hint, className }}
+      {...{ label, optional, hint, className, aside }}
       error={fieldState.error?.message}
     >
       {(attributes) => (
@@ -236,7 +242,7 @@ export function MaskedField<
             setEdits((edits) => edits + 1);
             field.onChange(next);
           }}
-          className={CONTROL}
+          className={cn(CONTROL, highlight && 'border-warning bg-warning-soft')}
         />
       )}
     </Field>

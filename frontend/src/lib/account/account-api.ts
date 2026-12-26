@@ -2,6 +2,7 @@ import { api } from '@/lib/api/client';
 import type {
   AccountTheme,
   ListView,
+  PatientsView,
   SessionView,
 } from '@/lib/session/session-api';
 
@@ -13,6 +14,8 @@ export interface AccountPreferences {
   teamView: ListView;
   /** Como a lista de serviços abre. */
   servicesView: ListView;
+  /** Como a lista de pacientes abre. */
+  patientsView: PatientsView;
   /** Como a lista de clínicas da plataforma abre. */
   clinicsView: ListView;
 }

@@ -1,9 +1,11 @@
+import { Icon } from '@/components/icon';
+import type { IconName } from '@/components/icon';
 import { cn } from '@/lib/utils';
 
 interface SegmentedProps<Value extends string> {
   /** O nome do grupo, para o leitor de tela. */
   label: string;
-  options: readonly { value: Value; label: string }[];
+  options: readonly { value: Value; label: string; icon?: IconName }[];
   value: Value;
   onChange: (value: Value) => void;
   size?: 'md' | 'sm';
@@ -58,7 +60,14 @@ export function Segmented<Value extends string>({
                 : 'bg-button-secondary font-medium text-label hover:bg-[image:linear-gradient(var(--nav-hover),var(--nav-hover))]',
             )}
           >
-            {option.label}
+            {option.icon ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Icon name={option.icon} size={16} />
+                {option.label}
+              </span>
+            ) : (
+              option.label
+            )}
           </button>
         );
       })}

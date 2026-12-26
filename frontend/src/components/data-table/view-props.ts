@@ -9,6 +9,8 @@ export interface ViewProps<Row> {
   rows: readonly Row[];
   rowKey: (row: Row) => string;
   totals?: Record<string, ReactNode>;
+  /** Muitas colunas: letra e espaços menores, e títulos em duas linhas. */
+  dense?: boolean;
   /** Mostra as linhas cinza no lugar dos dados. */
   waiting: boolean;
   sort: Sort | undefined;

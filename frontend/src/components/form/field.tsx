@@ -71,6 +71,8 @@ interface FieldProps {
   className?: string;
   /** Algo maior que uma linha de ajuda, embaixo do campo, como uma lista. */
   details?: ReactNode;
+  /** Ao lado do rótulo, fora do nome do campo: uma etiqueta, a idade. */
+  aside?: ReactNode;
   /** Recebe os atributos que ligam o campo ao rótulo, à ajuda e ao erro. */
   children: (attributes: ControlAttributes) => ReactNode;
 }
@@ -83,6 +85,7 @@ export function Field({
   error,
   className,
   details,
+  aside,
   children,
 }: FieldProps) {
   const id = useId();
@@ -95,10 +98,13 @@ export function Field({
     .join(' ');
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-sm font-medium text-label">
-        {label}
-        {optional && <OptionalMark />}
-      </label>
+      <span className="flex flex-wrap items-center gap-x-1.5 text-sm">
+        <label htmlFor={id} className="font-medium text-label">
+          {label}
+          {optional && <OptionalMark />}
+        </label>
+        {aside}
+      </span>
       {children({
         id,
         'aria-invalid': error ? true : undefined,

@@ -157,7 +157,7 @@ describe('menu lateral recolhido', () => {
   it('começa recolhido no tablet, até a pessoa abrir', async () => {
     onPreferences();
     setViewportWidth(800);
-    const { user } = renderApp('/app/pacientes', { as: 'ana' });
+    const { user } = renderApp('/app/estoque', { as: 'ana' });
     await user.click(inNav().getByRole('button', { name: 'Abrir menu' }));
     expect(
       inNav().getByRole('button', { name: 'Recolher menu' }),
@@ -173,7 +173,7 @@ describe('menu lateral recolhido', () => {
       setViewportWidth(width);
       const { user, path } = renderApp('/app/inicio', { as: 'ana' });
 
-      for (const name of ['Agenda', 'Pacientes', 'Agenda', 'Início']) {
+      for (const name of ['Agenda', 'Vendas', 'Agenda', 'Início']) {
         await user.click(inNav().getByRole('link', { name }));
         expect(inNav().getByRole('button', { name: button })).toBeVisible();
       }
@@ -185,7 +185,7 @@ describe('menu lateral recolhido', () => {
 describe('barra do topo', () => {
   it('o Voltar fecha a lista de clínicas', async () => {
     const { user, router } = renderApp('/app/inicio', { as: 'ana' });
-    await user.click(inNav().getByRole('link', { name: 'Pacientes' }));
+    await user.click(inNav().getByRole('link', { name: 'Vendas' }));
     await user.click(
       screen.getByRole('button', { name: 'Clínica Modelo, trocar de clínica' }),
     );
@@ -438,7 +438,7 @@ describe('celular', () => {
 
   it('girar o aparelho troca a moldura e mantém a tela', () => {
     setViewportWidth(390);
-    renderApp('/app/pacientes', { as: 'ana' });
+    renderApp('/app/estoque', { as: 'ana' });
     const main = screen.getByRole('main');
 
     setViewportWidth(844);
@@ -446,7 +446,7 @@ describe('celular', () => {
     expect(screen.getByRole('main')).toBe(main);
     expect(inNav().getByRole('button', { name: 'Abrir menu' })).toBeVisible();
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Pacientes' }),
+      screen.getByRole('heading', { level: 1, name: 'Estoque' }),
     ).toBeInTheDocument();
   });
 });

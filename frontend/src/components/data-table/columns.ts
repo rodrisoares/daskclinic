@@ -16,6 +16,8 @@ export interface DataColumn<Row> extends ColumnBase<Row> {
   sortValue: (row: Row) => SortValue;
   /** Número e dinheiro ficam à direita. */
   align?: 'left' | 'right';
+  /** Vazia, a tabela mostra um traço. O cartão não mostra a linha. */
+  dash?: boolean;
 }
 
 /** Coluna de botões ou de escolha. O título é sempre o mesmo, e ela não ordena. */

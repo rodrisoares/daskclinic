@@ -5,6 +5,8 @@ export type ClinicRole = 'OWNER' | 'RECEPTION' | 'PROFESSIONAL';
 export type AccountTheme = 'LIGHT' | 'DARK';
 /** Como uma lista abre: em cartões ou na tabela. */
 export type ListView = 'CARDS' | 'TABLE';
+/** A lista de pacientes: a tabela, ou a lista com a prévia ao lado. */
+export type PatientsView = 'TABLE' | 'PREVIEW';
 export type PlatformRole = 'SUPER_ADMIN' | 'ATTENDANT';
 export type PendingStep =
   | 'CHANGE_PASSWORD'
@@ -80,6 +82,7 @@ export interface SessionView {
     sidebarCollapsed: boolean | null;
     teamView: ListView;
     servicesView: ListView;
+    patientsView: PatientsView;
     /** Só a equipe da plataforma usa. */
     clinicsView: ListView;
     passwordChangedAt: string | null;

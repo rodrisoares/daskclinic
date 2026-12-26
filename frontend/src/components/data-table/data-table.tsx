@@ -34,6 +34,8 @@ export interface DataTableProps<Row> {
   error?: { onRetry?: () => void; retrying?: boolean; description?: string };
   /** O que aparece sem nenhuma linha, em geral um `EmptyState`. */
   empty: ReactNode;
+  /** Muitas colunas: letra e espaços menores, e títulos em duas linhas. */
+  dense?: boolean;
   /** Abaixo desta largura, em pixels, as linhas viram cartões. */
   minWidth?: number;
 }

@@ -163,16 +163,6 @@ describe('a busca do topo', () => {
     );
     expect(top).toHaveValue('');
   });
-
-  it('não leva a lugar nenhum dentro de uma clínica', async () => {
-    const { user, path } = renderApp('/app/pacientes', { as: 'ana' });
-    const top = within(await screen.findByRole('search')).getByRole(
-      'searchbox',
-    );
-    const before = path();
-    await user.type(top, 'ana{Enter}');
-    expect(path()).toBe(before);
-  });
 });
 
 describe('as telas só do super admin', () => {

@@ -20,9 +20,10 @@ interface HeaderProps<Row> {
   column: Column<Row>;
   sort: Sort | undefined;
   onSort: ((column: string) => void) | undefined;
+  dense?: boolean;
 }
 
-function HeaderCell<Row>({ column, sort, onSort }: HeaderProps<Row>) {
+function HeaderCell<Row>({ column, sort, onSort, dense }: HeaderProps<Row>) {
   const sortable = isDataColumn(column) && onSort !== undefined;
   const direction = sort?.column === column.id ? sort.direction : undefined;
   return (
@@ -34,6 +35,7 @@ function HeaderCell<Row>({ column, sort, onSort }: HeaderProps<Row>) {
       style={{ width: column.width }}
       className={cn(
         'h-10 border-b border-surface-border bg-surface-raised px-3 text-[13px] font-semibold whitespace-nowrap text-label',
+        dense && 'px-2 leading-[1.3] whitespace-normal first:pl-4 last:pr-4',
         alignment(column),
       )}
     >
@@ -41,7 +43,10 @@ function HeaderCell<Row>({ column, sort, onSort }: HeaderProps<Row>) {
         <button
           type="button"
           onClick={() => onSort(column.id)}
-          className="inline-flex min-h-8 items-center rounded-xs hover:text-link"
+          className={cn(
+            'inline-flex min-h-8 items-center rounded-xs hover:text-link',
+            dense && alignment(column),
+          )}
         >
           {column.header}
           <span
@@ -64,9 +69,10 @@ function HeaderCell<Row>({ column, sort, onSort }: HeaderProps<Row>) {
 const CELL =
   'border-b border-overlay-divider px-3 py-2.5 align-middle text-sm font-normal';
 
-function cellStyle<Row>(column: Column<Row>): string {
+function cellStyle<Row>(column: Column<Row>, dense?: boolean): string {
   return cn(
     CELL,
+    dense && 'px-2 align-top text-[13px] first:pl-4 last:pr-4',
     alignment(column),
     isDataColumn(column) &&
       column.align === 'right' &&
@@ -84,6 +90,7 @@ export function TableView<Row>({
   waiting,
   sort,
   onSort,
+  dense,
 }: ViewProps<Row>) {
   return (
     <table className="w-full border-separate border-spacing-0">
@@ -91,7 +98,7 @@ export function TableView<Row>({
       <thead>
         <tr>
           {columns.map((column) => (
-            <HeaderCell key={column.id} {...{ column, sort, onSort }} />
+            <HeaderCell key={column.id} {...{ column, sort, onSort, dense }} />
           ))}
         </tr>
       </thead>
@@ -118,18 +125,27 @@ export function TableView<Row>({
                     <th
                       key={column.id}
                       scope="row"
-                      className={cellStyle(column)}
+                      className={cellStyle(column, dense)}
                     >
                       {column.cell(row)}
                     </th>
                   ) : (
-                    <td key={column.id} className={cellStyle(column)}>
+                    <td key={column.id} className={cellStyle(column, dense)}>
                       {column.kind === 'actions' ? (
-                        <div className="flex flex-wrap justify-end gap-2">
+                        <div
+                          className={cn(
+                            'flex flex-wrap justify-end',
+                            // A linha fica da altura do texto, e não do botão.
+                            dense ? '-my-2 gap-x-1' : 'gap-2',
+                          )}
+                        >
                           {column.cell(row)}
                         </div>
                       ) : (
-                        column.cell(row)
+                        (column.cell(row) ??
+                        (isDataColumn(column) && column.dash && (
+                          <span className="text-subtle">—</span>
+                        )))
                       )}
                     </td>
                   ),

@@ -36,6 +36,7 @@ function session(
       sidebarCollapsed: null,
       teamView: 'CARDS',
       servicesView: 'CARDS',
+      patientsView: 'TABLE',
       clinicsView: 'CARDS',
       passwordChangedAt: null,
       photoVersion: null,
