@@ -2,7 +2,7 @@
 
 Sistema online (SaaS) de gestão para clínicas de estética: agenda, pacientes, atendimento, financeiro e vendas. Cada clínica tem os seus dados isolados das demais, e o paciente não tem login: ele usa só os links públicos da clínica.
 
-> **Situação:** em construção. Hoje o repositório tem a estrutura da API e do front, com as checagens e os testes, e as duas partes já conversam entre si e com o banco. O front abre no site de vendas e já tem o cadastro da clínica, o login, o Início, o Meu perfil, os avisos, a equipe, o plano e o painel da plataforma, com o acesso de suporte. As outras telas de dentro aparecem como "em construção".
+> **Situação:** em construção. Hoje o repositório tem a estrutura da API e do front, com as checagens e os testes, e as duas partes já conversam entre si e com o banco. O front abre no site de vendas e já tem o cadastro da clínica, o login, o Início, o Meu perfil, os avisos, a equipe, o plano, o passo a passo inicial da clínica, as configurações, os serviços, os profissionais, os pacientes e o painel da plataforma, com o acesso de suporte. As outras telas de dentro aparecem como "em construção".
 
 ## Tecnologias
 

@@ -109,7 +109,7 @@ npm run dev
 
 Deixe esta janela aberta também e abra <http://localhost:5173> no navegador.
 
-**Deu certo se** aparecer o site de vendas da DaskClinic, com os preços no fim da seção "Perfis". Clique em "Entrar" e use uma das [contas de exemplo](#contas-de-exemplo) para ver o menu dela. Algumas telas de dentro ainda dizem "em construção". Em <http://localhost:5173/dev/componentes>, a seção "Conversa com a API" deve dizer que o banco está no ar.
+**Deu certo se** aparecer o site de vendas da DaskClinic, com os preços no fim da seção "Perfis". Clique em "Entrar" e use uma das [contas de exemplo](#contas-de-exemplo) para ver o menu dela. As configurações da clínica, os serviços, os profissionais e os pacientes já funcionam; a agenda e outras telas ainda dizem "em construção". Em <http://localhost:5173/dev/componentes>, a seção "Conversa com a API" deve dizer que o banco está no ar.
 
 Com tudo no ar, siga para [Agora teste](#agora-teste), no fim deste guia.
 
@@ -146,7 +146,7 @@ A senha de todas é `Modelo#2026`.
 
 **Os e-mails** do sistema, como o do link para criar uma senha nova, não são enviados na sua máquina: o texto, com o link, aparece na janela da API.
 
-**Para testar o cadastro de uma clínica,** abra <http://localhost:5173/cadastro> ou clique em "Testar 7 dias grátis" no site. O código e o link de confirmação aparecem na janela da API.
+**Para testar o cadastro de uma clínica,** abra <http://localhost:5173/cadastro> ou clique em "Testar 7 dias grátis" no site. O código e o link de confirmação aparecem na janela da API. Depois de confirmar, o passo a passo inicial prepara a clínica: horários, serviços e equipe.
 
 **As clínicas de exemplo** mostram cada situação da assinatura:
 
@@ -160,6 +160,8 @@ A senha de todas é `Modelo#2026`.
 | Studio Derme | cancelada |
 | Pele & Laser Moema | bloqueada |
 | Espaço Vitta Estética | em teste, com o convite da titular pendente |
+
+**Para testar os cadastros,** use a Clínica Modelo: ela já tem serviços, profissionais e pacientes de exemplo. A Ana muda tudo, a Fernanda cadastra pacientes e a Beatriz só consulta.
 
 **Para testar o acesso de suporte,** entre como Júlia ou Bruno, abra a página de uma clínica e clique em "Entrar pelo acesso de suporte". Você vê o sistema como a pessoa escolhida, só para leitura, por 15 minutos. Os donos recebem um aviso no sino.
 

@@ -370,7 +370,7 @@ Fica em `src/pages/onboarding/`, fora da moldura das telas, com o tema da conta.
 
 ### Avisos do sino
 
-- **`useBell()`** traz o que o sino mostra e os não lidos de cada clínica. **`useNotificationActions()`** muda os avisos e mostra o "Desfazer".
+- **`useBell()`** traz o que o sino mostra e os não lidos de cada clínica. **`useNotificationActions()`** muda os avisos e mostra o "Desfazer". Clicar num aviso da tela que já está aberta busca os dados dela de novo.
 - **Tempo real:** o `useLiveNotifications()`, ligado na moldura, abre o `EventSource` só com a aba à vista. Um "mudou" busca de novo o sino e as listas. Sem ele, a consulta é a cada 1 minuto.
 - **Adiado que volta:** o banco não avisa a hora. O front busca de novo no `nextReturnAt`.
 - **Datas:** no fuso da clínica (`clinic.timezone`); na plataforma, no de Brasília. O `<input>` manda o relógio, sem converter.
