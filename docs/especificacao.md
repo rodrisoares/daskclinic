@@ -576,7 +576,7 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - O nome antigo fica reservado por 90 dias, e só a própria clínica pode voltar a ele (decidido em 25/12/2026).
   - São até 3 trocas em 90 dias, contando a volta a um nome antigo. Depois, a tela diz a data em que a próxima fica livre (decidido em 25/12/2026).
 - **RN-CFG-02:** só o dono altera o horário de funcionamento e os feriados. As exceções do dia a dia são feitas com bloqueios na agenda (RF-AGE-06), que a recepção também pode criar.
-- **RN-CFG-03:** antes de salvar uma mudança no horário de funcionamento, um feriado ou um recesso, o sistema mostra o que fica de fora. Os agendamentos já marcados continuam marcados e ficam destacados para remarcar. As partes das grades dos profissionais que ficarem fora do novo horário deixam de valer.
+- **RN-CFG-03:** antes de salvar uma mudança no horário de funcionamento, um feriado ou um recesso, o sistema mostra o que fica de fora. Os agendamentos já marcados continuam marcados e ficam destacados para remarcar. As partes das grades dos profissionais que ficarem fora do novo horário deixam de valer: elas são cortadas de vez, e a janela de salvar lista quem perde horários (decidido em 25/12/2026).
 - **RN-CFG-05** (decidido em 25/12/2026): feriados e recessos.
   - Só entram datas de hoje em diante. O que já terminou sai da lista e fica guardado.
   - Um dia só tem um feriado, contando os nacionais, e dois recessos não se cruzam. O repetido é recusado com aviso. Um recesso pode passar por um feriado.
@@ -598,6 +598,12 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
 - **RN-PRO-01:** um profissional só pode ser agendado nos serviços que realiza.
 - **RN-PRO-02:** o profissional edita, em "Meu perfil", o próprio perfil profissional (foto, nome de exibição, especialidade e registro no conselho) e a própria grade de horários, sempre dentro do horário de funcionamento da clínica. Os serviços que realiza, a comissão, a cor na agenda e a presença no link público ficam com o dono. O dono que também atende edita o próprio perfil profissional e a própria grade do mesmo jeito, em "Meu perfil"; os serviços, a comissão, a cor e o link público dele ficam em Configurações › Profissionais.
 - **RN-PRO-03:** se uma mudança na grade deixar agendamentos fora dela, eles continuam marcados e ficam destacados na agenda. A mudança de grade fica registrada na auditoria.
+- **RN-PRO-04** (decidido em 25/12/2026): quem passa a atender (convite aceito, conta criada ou "Eu também atendo") ganha o perfil com o nome da conta, a primeira cor livre, a grade vazia, sem serviços e fora do link público.
+- **RN-PRO-05** (decidido em 25/12/2026): um profissional pode ficar sem serviços, e um serviço, sem ninguém. A tela só avisa que assim não dá para agendar.
+- **RN-PRO-06** (decidido em 25/12/2026): ao desmarcar um serviço, o preço, a duração e a versão do protocolo próprios ficam guardados e voltam se ele for marcado de novo. Se, nesse meio-tempo, a espera do serviço muda e não cabe mais na duração guardada, só essa duração é apagada, e a pessoa volta com a do serviço.
+- **RN-PRO-07** (decidido em 25/12/2026): o aviso "Sem registro no conselho" aparece só para quem faz algum serviço ativo de Injetáveis, mesmo com a categoria renomeada. O registro continua opcional.
+- **RN-PRO-08** (decidido em 25/12/2026): quem deixa de atender ou tem o acesso desativado fica com o perfil guardado. Ao voltar, tudo volta como estava, também a presença no link público.
+- **RN-PRO-09** (decidido em 25/12/2026): os limites. Nome de exibição até 120 letras, especialidade até 80 e registro até 40; até 2 períodos por dia na tela. Preço e duração próprios têm os limites do serviço (RN-SRV-07), e a espera precisa caber na duração própria.
 
 ### 4.5 Serviços (SRV)
 
@@ -631,12 +637,12 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - ela escreve a sua no grupo Atendimento do Meu perfil, para os serviços que realiza, partindo de uma cópia do protocolo da clínica;
   - a dona vê as versões de todas as profissionais na tela do serviço e também pode editar;
   - no atendimento, o "Ver protocolo" abre na versão da profissional, com o seletor "Meu protocolo / Da clínica" no alto do painel. Sem versão própria, abre o da clínica;
-  - quando a dona muda o protocolo da clínica, quem tem versão própria daquele serviço recebe um aviso para conferir a sua (4.17);
+  - quando a dona muda o protocolo da clínica, quem tem versão própria daquele serviço recebe um aviso para conferir a sua (4.17). Quem fez a mudança e também tem versão própria não recebe o aviso: vê só o selo "Conferir" (decidido em 25/12/2026);
   - toda mudança de protocolo, da clínica ou de uma profissional, vai para a auditoria (RF-AUD-01);
   - detalhes decididos no mockup (17/12/2026):
     - só os procedimentos têm protocolo; as consultas, como a avaliação e o retorno, não têm;
     - sem protocolo da clínica, não há versão própria: o serviço aparece como "A clínica ainda não escreveu o protocolo", e o "Ver protocolo" não aparece no atendimento;
-    - quem recebe o aviso compara as duas versões, lado a lado, com o que mudou marcado. "Marcar como conferida" mantém a versão dela, e salvar uma edição também conta como conferida. Enquanto não confere, o item "Protocolos" do Meu perfil mostra o selo "Conferir";
+    - quem recebe o aviso compara as duas versões, lado a lado, com o que mudou marcado. "Marcar como conferida" mantém a versão dela, e salvar uma edição também conta como conferida. Se a clínica muda o protocolo de novo com a comparação aberta, a versão não fica conferida: a janela avisa e mostra a mudança mais recente (decidido em 25/12/2026). Apagar o protocolo da clínica não avisa; escrevê-lo de novo avisa. Enquanto não confere, o item "Protocolos" do Meu perfil mostra o selo "Conferir";
     - "Voltar a usar o da clínica" apaga a versão própria, com confirmação;
     - quando a dona edita a versão de uma profissional, a profissional não recebe aviso. A mudança fica na auditoria;
     - a dona que atende também tem as suas versões no Meu perfil, e de lá tem o atalho para o protocolo da clínica, na tela do serviço;

@@ -297,6 +297,21 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **Protocolo** (`Service_protocol`): `protocolSteps` é uma lista JSON de 1 a 50 passos, `{ id, text }`, com a data da última mudança. Sem passos, a coluna é vazia. Ele fica guardado quando o procedimento vira consulta.
 - **A categoria é da mesma clínica:** a chave leva o `clinicId`.
 
+### Profissionais
+
+| Tabela | Tipo | O que guarda |
+|---|---|---|
+| `ProfessionalProfile` | C | o perfil de quem tem ou já teve agenda, um por vínculo: o nome de exibição, a especialidade, o registro no conselho, a cor, a foto e se aparece no link |
+| `WorkSchedule` | C | um período da grade: o dia da semana (1 é segunda), quando começa e quando termina |
+| `ProfessionalService` | C | um serviço que a pessoa realiza, ou já realizou: o preço e a duração próprios e a versão própria do protocolo |
+
+- **`ProfessionalProfile.isActive`:** tem agenda agora. Quem a perde guarda o perfil, a grade e os serviços.
+- **`ProfessionalService.isActive`:** marcado agora. Desmarcar não apaga a linha, e marcar de novo devolve os valores. O preço ou a duração vazios são os do serviço.
+- **Textos** (`ProfessionalProfile_texts`): o que não foi preenchido é vazio, e não um texto em branco.
+- **A grade dentro do horário da clínica** é regra da API: o banco confere só o formato e se o fim vem depois do começo (`WorkSchedule_times`).
+- **Versão própria** (`ProfessionalService_protocol`): os passos, a data e o `protocolSeenSteps` (o protocolo da clínica na última conferência) andam juntos. Cada lista tem de 1 a 50 passos.
+- **Tudo da mesma clínica:** as chaves para o vínculo, a foto, o perfil e o serviço levam o `clinicId`.
+
 ### Documentos e aceites
 
 | Tabela | Tipo | O que guarda |
@@ -415,6 +430,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20261230120000_support_access` | o tipo `SupportEndReason`, a `SupportAccess` e a `SupportAccessView` (tipo CP), a coluna `supportAccessId` na `Session`, a regra do registro do suporte na `AuditLog` e o texto maior na `Notification` (seção 7) |
 | `20261231120000_clinic_settings` | os dados da clínica e o espaço usado na `Clinic`, a foto na `User`, a `ClinicSettings`, a `BusinessHours`, a `ClinicClosure` e a `StoredFile` (tipo C), a `NationalHoliday` (tipo P), com os feriados até 2036, e a `ClinicSlugChange` (tipo CP). As clínicas que já existem ganham os parâmetros e o horário padrão (seção 7) |
 | `20270101120000_services` | a `ServiceCategory` e a `Service` (tipo C) e a coluna `servicesView` na `User`. As clínicas que já existem ganham as 5 categorias (seção 7) |
+| `20270102120000_professionals` | a `ProfessionalProfile`, a `WorkSchedule` e a `ProfessionalService` (tipo C) e o tipo de arquivo `PROFESSIONAL_PHOTO`. Quem já atende ganha o perfil, com a grade vazia e fora do link (seção 7) |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;

@@ -61,6 +61,7 @@ frontend/
 │   │   ├── account/         # a conta: pedidos, tema, menu recolhido e textos dos aparelhos
 │   │   ├── api/             # o cliente da API, os erros dela e o cache
 │   │   ├── clinic-settings/ # as Configurações: pedidos, cor, nome no link, horários e o que muda
+│   │   ├── professionals/   # quem atende: pedidos, textos, grade e o que muda
 │   │   ├── services/        # os serviços: pedidos, textos, protocolo e o que muda
 │   │   ├── errors/          # o envio dos erros do front à API
 │   │   ├── format/          # dinheiro, data, máscaras, CPF e CNPJ
@@ -188,6 +189,10 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 | foto de uma pessoa | `UserAvatar`, com `photo={photoUrl(...)}`. Sem foto, ou se ela não abrir, ficam as iniciais |
 | salvar uma tela de Configurações | `SaveChanges` |
 | situação | `StatusTag`, ou `AppointmentTag` na agenda |
+| foto ou nome de quem atende, na cor da agenda | `ProfessionalAvatar` e `ProfessionalPill`, com `small` nas listas |
+| um dia com horários, numa lista | `DayRow` |
+| escrever os passos de um protocolo | `StepsEditor`, com o `useStepsEditor()` |
+| campo de texto de um rascunho, sem o react-hook-form | `DraftTextField` |
 | carregando, vazio e erro | `Skeleton`, `FormSkeleton`, `TextSkeleton`, `EmptyState` e `ErrorState` |
 
 - **Tabela:**
@@ -266,7 +271,20 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 - **Serviço novo:** a barra aparece desde o começo, pelo `creating` do `SaveChanges`, mas sair só pergunta se algo foi preenchido (`dirty`).
 - **Link público:** num serviço novo, a avaliação liga a chave e os outros tipos a desligam, até a pessoa mexer nela. Inativo, ela fica desligada.
 - **Protocolo:** é salvo na hora, pela janela, fora da barra. Num serviço novo, os passos vão junto com a criação. Com a janela aberta, o `SaveChanges` fica `paused`, porque só cabe uma pergunta de saída por vez.
-- **Em breve:** quem realiza, termo, contraindicações, pós-atendimento e insumos aparecem no lugar, desligados (`SoonCards`).
+- **Quem realiza:** o `performersDraft()` (`lib/services/performers.ts`) junta quem mudou, com o preço e a duração próprios. Ao desmarcar, eles ficam guardados na API e voltam ao marcar de novo.
+- **Em breve:** termo, contraindicações, pós-atendimento e insumos aparecem no lugar, desligados (`SoonCards`).
+
+### Profissionais
+
+- **Endereços:** `/app/configuracoes/profissionais` e `/:id`, só para donos. Quem não tem agenda agora não tem tela: o endereço mostra "Página não encontrada".
+- **Dados:** `useProfessionals()` traz todos, os serviços e o horário da clínica. O `useSaveProfessionals()` troca a tela pela resposta. As outras telas buscam de novo ao abrir.
+- **Rascunho:** o `professionalDraft()` guarda só o que mudou, compara com o salvo e devolve as linhas, os efeitos e o envio.
+- **Grade:** as contas estão em `lib/professionals/schedule.ts`. O `scheduleProblem()` confere um dia contra o horário da clínica, e o `scheduleCuts()` lista quem perde horários quando a clínica muda os dela (tela Horários).
+- **Grupo Atendimento do Meu perfil:** Perfil profissional, Grade e Protocolos usam o `useMyProfessional()` e a moldura `MyProfessionalSection`. O selo "Conferir" do menu sai dos mesmos dados.
+- **Versão própria do protocolo:** o `lib/services/protocol-diff.ts` compara os passos pelo id que a versão já viu (`seenSteps`). É usado no Meu perfil (`MyProtocolDialog`) e na tela do serviço (`VersionDialog`).
+- **`seenAt`:** salvar ou conferir uma versão manda a data do protocolo que a janela mostra. Se a clínica o mudou depois, a conferência é recusada, e a janela troca para a mudança mais recente.
+- **Janela que salva e fecha:** ela guarda a versão de quando abriu. Senão, a resposta nova trocaria o conteúdo enquanto ela some.
+- **Em breve:** sala preferida e comissão.
 
 ### Assinatura e somente leitura
 
@@ -404,7 +422,10 @@ Para subir numa porta de teste: `npm run dev -- --port 5183`. A API só aceita e
 - **API nos testes:** o MSW (`src/test/msw/server.ts`) responde no lugar dela. As respostas de uma tela entram no teste dela, com `server.use(...)`, e o `apiErrorResponse()` monta uma recusa no formato comum.
   - Um pedido sem resposta combinada falha o teste, mesmo que a tela trate o erro.
   - Nos testes, a API fica na origem da página (`http://localhost:3000`), porque o jsdom aplica o CORS.
-- **Hoje:** 1158 testes em 72 arquivos.
+- **Hoje:** 1208 testes em 76 arquivos.
+  - `pages/professionals/professionals-pages.test.tsx` e `lib/professionals/professionals.test.ts`: a lista, a tela de uma pessoa, a grade e quem perde horários.
+  - `pages/profile/attending-sections.test.tsx`: o perfil profissional, a grade e a versão própria do protocolo, também com a clínica mudando no meio.
+  - `lib/services/performers.test.ts`: quem realiza o serviço, com o preço e a duração próprios.
   - `pages/team/team-page.test.tsx` e `lib/team/people.test.ts`: a equipe em cartões e em tabela, cada ação, as vagas e quem pode o quê.
   - `pages/entry/invite-page.test.tsx`: o convite com conta nova, com a que já existe, com o 2FA, vencido e recusado.
   - `pages/ownership/ownership-page.test.tsx` e `lib/team/two-factor-rules.test.ts`: a titularidade para cada pessoa, e os textos de quem precisa do 2FA.

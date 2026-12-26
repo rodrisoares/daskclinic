@@ -361,15 +361,15 @@ erDiagram
 ### Profissionais
 
 **`ProfessionalProfile`** · tipo C. O perfil de quem tem agenda (RF-PRO-01), ligado 1:1 ao `ClinicMember`. O agendamento aponta para este perfil.
-- `memberId` (único), `displayName`, `specialty`, `councilType` (CRM, CRBM, COREN…), `councilNumber`, `photoFileId`
-- `agendaColor`: uma cor da paleta, com o par do tema escuro (RN-ACE-15)
-- `showOnPublicPage` (RF-PRO-04)
-- `preferredRoomId` (RF-PRO-06): a sala preferida, opcional
-- `isActive`: segue o vínculo e a vaga. Se o dono desliga o "Eu também atendo", o perfil fica inativo, e o histórico continua apontando para ele.
+- `memberId` (único), `displayName`, `specialty`, `council` (o registro no conselho, num texto só, como "CRBM 12345/SP"), `photoFileId`
+- `color`: uma cor da paleta, com o par do tema escuro (RN-ACE-15). Duas pessoas podem ter a mesma
+- `showOnline` (RF-PRO-04): começa desligado
+- `preferredRoomId` (RF-PRO-06): a sala preferida, opcional (ainda não existe no banco: entra com as salas)
+- `isActive`: segue o vínculo e a vaga. Se o dono desliga o "Eu também atendo", o perfil fica inativo, e o histórico continua apontando para ele. Ao voltar, o perfil volta como estava, também o link (decidido em 25/12/2026).
 
-**`WorkSchedule`** · tipo C. A grade (RF-PRO-02), com uma linha por intervalo: `professionalId`, `weekday`, `startTime`, `endTime`. Ela fica sempre dentro do `BusinessHours`.
+**`WorkSchedule`** · tipo C. A grade (RF-PRO-02), com uma linha por intervalo: `professionalId`, `weekday`, `opensAt`, `closesAt`. Ela fica sempre dentro do `BusinessHours`: quando o horário da clínica diminui, a parte de fora é cortada de vez.
 
-**`ProfessionalService`** · tipo C. Os serviços que a profissional faz (RF-PRO-03, RN-PRO-01), com o preço e a duração dela, quando são diferentes dos do serviço (RN-SRV-04): `professionalId`, `serviceId`, `priceCents`, `durationMinutes`. A versão própria do protocolo (RN-SRV-05) fica em `protocolSteps` (JSON, vazio quando ela usa o da clínica), com `protocolUpdatedAt`.
+**`ProfessionalService`** · tipo C. Os serviços que a profissional faz (RF-PRO-03, RN-PRO-01), com o preço e a duração dela, quando são diferentes dos do serviço (RN-SRV-04): `professionalId`, `serviceId`, `priceCents`, `durationMinutes`. A versão própria do protocolo (RN-SRV-05) fica em `protocolSteps` (JSON, vazio quando ela usa o da clínica), com `protocolUpdatedAt` e `protocolUpdatedById`. O `protocolSeenSteps` guarda o protocolo da clínica na última conferência. Desmarcar o serviço desliga o `isActive` e guarda os valores e a versão.
 
 ### Serviços
 
