@@ -12,6 +12,7 @@ import {
   notification,
   SECURITY,
 } from '@/test/notifications';
+import { myProfessional } from '@/test/professionals';
 import { renderApp } from '@/test/render-app';
 import { setViewportWidth } from '@/test/viewport';
 
@@ -68,6 +69,29 @@ describe.each([
       expect(sent).toEqual({ ids: ['estoque'], isRead: true }),
     );
     expect(panel).not.toBeInTheDocument();
+  });
+
+  it('com a tela do aviso já aberta, clicar nele a atualiza', async () => {
+    const link = '/app/meu-perfil/protocolos';
+    bellIs(bellOf([notification({ title: 'Protocolo mudou', link })]));
+    let asked = 0;
+    server.use(
+      http.get(apiUrl('/my-professional'), () => {
+        asked += 1;
+        return HttpResponse.json(myProfessional());
+      }),
+      http.post(apiUrl('/notifications/read'), () =>
+        HttpResponse.json(changed(['estoque'])),
+      ),
+    );
+    setViewportWidth(width);
+    const { user } = renderApp(link, { as: 'carla' });
+    await waitFor(() => expect(asked).toBe(1));
+    await user.click(await bellButton(/^Avisos, \d/));
+    await user.click(
+      await screen.findByRole('link', { name: /Protocolo mudou/ }),
+    );
+    await waitFor(() => expect(asked).toBe(2));
   });
 
   it('"Marcar como lidos" avisa, e "Desfazer" manda tudo de volta', async () => {

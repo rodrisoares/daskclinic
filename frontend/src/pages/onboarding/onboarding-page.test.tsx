@@ -35,6 +35,10 @@ async function open(changes: Partial<OnboardingView> = {}, search = '') {
   const recorded = recordCalls();
   const app = renderApp(PATH + search, { session: sessionAtStep(view.step) });
   await screen.findByRole('progressbar');
+  // O passo entra no endereço logo depois, e a troca fecharia uma janela aberta.
+  await waitFor(() =>
+    expect(app.router.state.location.search).toContain('passo='),
+  );
   const next = (after: Partial<OnboardingView>) => ({ ...view, ...after });
   return { ...app, ...recorded, view, next };
 }

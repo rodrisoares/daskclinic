@@ -24,6 +24,7 @@ import {
   dayOf,
   PLATFORM_TIME_ZONE,
 } from '@/lib/notifications/notification-times';
+import { clinicArticle } from '@/lib/session/person';
 import { useSession } from '@/lib/session/session';
 import { signupApi } from '@/lib/session/session-api';
 import type { PendingSignup, SignupConfirmed } from '@/lib/session/session-api';
@@ -321,7 +322,8 @@ function ConfirmByLink({ token, onDone }: ConfirmProps & { token: string }) {
   return (
     <>
       <EntryHeading icon="mail" title="Confirme o seu e-mail">
-        Digite a senha que você criou no cadastro da{' '}
+        Digite a senha que você criou no cadastro{' '}
+        {clinicArticle(clinicName) ? 'da' : 'de'}{' '}
         <strong className="font-semibold wrap-anywhere text-foreground">
           {clinicName}
         </strong>
@@ -397,7 +399,7 @@ function Confirmed({ session, trialEndsAt }: SignupConfirmed) {
         title="E-mail confirmado"
         announce
       >
-        A{' '}
+        {clinicArticle(clinic?.name ?? '') && 'A '}
         <strong className="font-semibold wrap-anywhere text-foreground">
           {clinic?.name}
         </strong>{' '}

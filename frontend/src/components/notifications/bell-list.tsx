@@ -1,4 +1,5 @@
-import { Link } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useLocation } from 'react-router';
 import { ErrorState } from '@/components/ui/screen-state';
 import { LoadingLabel, Skeleton } from '@/components/ui/skeleton';
 import { useNow } from '@/hooks/use-now';
@@ -20,6 +21,8 @@ export function BellList({ timeZone, actions, className }: BellListProps) {
   const { data, isError, error, isFetching, refetch } = useBell();
   const now = useNow();
   const isSupport = useIsSupport();
+  const client = useQueryClient();
+  const { pathname } = useLocation();
 
   if (!data && isError) {
     return (
@@ -56,6 +59,9 @@ export function BellList({ timeZone, actions, className }: BellListProps) {
             onClick={() => {
               if (!item.isRead && !isSupport)
                 void actions.setRead(item.id, true);
+              // Com a tela do aviso já aberta, o link não a busca de novo.
+              if (item.link.split(/[?#]/)[0] === pathname)
+                void client.invalidateQueries();
             }}
             className={cn(
               'flex gap-2.5 px-4 py-2.5 text-[13px] leading-[1.45] text-foreground no-underline -outline-offset-2 hover:bg-row-hover',

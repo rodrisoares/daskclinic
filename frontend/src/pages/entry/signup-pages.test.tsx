@@ -363,6 +363,23 @@ describe('confirmar pelo código', () => {
     expect(path()).toBe('/passo-a-passo');
   });
 
+  it('sem "Clínica" no começo do nome, o artigo sai', async () => {
+    const [clinic] = CONFIRMED.session.clinics;
+    onPost('/confirm', {
+      ...CONFIRMED,
+      session: {
+        ...CONFIRMED.session,
+        clinics: [{ ...clinic, name: 'Espaço Lírio' }],
+      },
+    });
+    const { user } = open();
+    await send(user);
+    await screen.findByRole('heading', { name: 'E-mail confirmado' });
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /(?<!A )Espaço Lírio foi criada/,
+    );
+  });
+
   it('diz o que houve com cada código', async () => {
     onPost(
       '/confirm',
