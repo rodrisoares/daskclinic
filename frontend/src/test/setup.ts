@@ -39,6 +39,7 @@ beforeEach(() => {
   installMatchMedia();
   // O jsdom não desenha a página, então não tem para onde rolar.
   Element.prototype.scrollIntoView = vi.fn();
+  window.scrollTo = vi.fn();
 });
 
 afterEach(() => {

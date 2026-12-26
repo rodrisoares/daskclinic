@@ -300,7 +300,11 @@ describe('editar cadastro', () => {
   it('desmarcar as promoções pede a confirmação', async () => {
     one = patientView({
       noPromotions: true,
-      promotions: { at: '2026-11-20T15:00:00.000Z', by: 'Fernanda Lopes' },
+      promotions: {
+        at: '2026-11-20T15:00:00.000Z',
+        by: 'Fernanda Lopes',
+        via: null,
+      },
     });
     const { calls, answer } = recordCalls();
     answer('patch', '/patients/juliana', () => patientView());

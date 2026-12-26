@@ -5,6 +5,8 @@ import { buttonStyles } from '@/components/ui/button-styles';
 import { supportPath } from '@/lib/platform/paths';
 import { Notice } from '@/components/ui/notice';
 import { LoadingLabel, Skeleton } from '@/components/ui/skeleton';
+import { TabList } from '@/components/ui/tab-list';
+import { tabPanel } from '@/components/ui/tab-panel';
 import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useNow } from '@/hooks/use-now';
 import { ApiError } from '@/lib/api/api-error';
@@ -37,8 +39,6 @@ import { ExtendTrialDialog } from './extend-trial-dialog';
 import { HolderInviteCard } from './holder-invite';
 import { ChangeEmailDialog, MemberTwoFactorDialog } from './member-dialogs';
 import { AlertLine, ClinicTags } from './platform-parts';
-import { TabList } from './tab-list';
-import { tabPanel } from './tab-panel';
 import { useDialog } from '@/hooks/use-dialog';
 
 type TabId = 'resumo' | 'equipe' | 'assinatura' | 'suporte' | 'historico';

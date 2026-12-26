@@ -10,7 +10,6 @@ import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { StatusTag } from '@/components/ui/status-tag';
-import { formatDateTime } from '@/lib/format/format';
 import { applyMask } from '@/lib/format/masks';
 import {
   ADULT_AGE,
@@ -25,6 +24,8 @@ import {
   CONTRAINDICATION_LABELS,
   HIDDEN_HEALTH,
   ORIGIN_LABELS,
+  PROMOTIONS_EFFECTS,
+  promotionsText,
   RELATIONSHIP_LABELS,
   SEX_LABELS,
 } from '@/lib/patients/patient-texts';
@@ -450,9 +451,11 @@ export function OriginFields({
 function PromotionsField({
   form,
   patient,
+  timeZone,
 }: {
   form: PatientForm;
   patient?: PatientView;
+  timeZone: string;
 }) {
   const [noPromotions, name] = useWatch({
     control: form.control,
@@ -473,12 +476,12 @@ function PromotionsField({
         control={form.control}
         name="noPromotions"
         label={<span className="font-medium">Não quer receber promoções</span>}
-        hint="Sai das listas de sumidos e de aniversariantes, e não recebe o parabéns automático. Continua recebendo confirmação, lembrete, orientações, pós-atendimento e pesquisa de satisfação."
+        hint={PROMOTIONS_EFFECTS.join(' ')}
       />
       {noPromotions && (
         <p className="pb-1.5 pl-7 text-xs leading-[1.45]">
           {saved
-            ? `Marcado por ${saved.by ?? 'a própria pessoa, pelo link do agendamento'}, em ${formatDateTime(new Date(saved.at))}.`
+            ? promotionsText(saved, timeZone)
             : 'Marque só se foi um pedido da pessoa. Fica registrado quem marcou e quando, e o cadastro ganha a etiqueta "Não quer promoções".'}
         </p>
       )}
@@ -499,10 +502,12 @@ export function ContactSection({
   form,
   tags,
   patient,
+  timeZone,
 }: {
   form: PatientForm;
   tags: readonly TagWithCount[];
   patient?: PatientView;
+  timeZone: string;
 }) {
   const tagIds = useController({ control: form.control, name: 'tagIds' });
   return (
@@ -531,7 +536,7 @@ export function ContactSection({
         />
       </div>
       <OriginFields form={form} exceptId={patient?.id} />
-      <PromotionsField {...{ form, patient }} />
+      <PromotionsField {...{ form, patient, timeZone }} />
       <TagPicker
         tags={tags}
         value={tagIds.field.value}

@@ -212,7 +212,7 @@ describe('o que mudou', () => {
     referredBy: { patientId: 'ana', name: 'Ana' },
     origin: 'REFERRAL',
     noPromotions: true,
-    promotions: { at: '2026-12-01T15:00:00.000Z', by: 'Ana' },
+    promotions: { at: '2026-12-01T15:00:00.000Z', by: 'Ana', via: null },
   });
   const edit = (changes: Partial<PatientValues>, patient = saved) =>
     changesOf(

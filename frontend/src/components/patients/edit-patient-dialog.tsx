@@ -43,6 +43,8 @@ interface EditProps {
   timeZone: string;
   /** Aberta em Cadastros incompletos: o aviso diz se saiu da lista. */
   fromIncomplete?: boolean;
+  /** A seção que abre primeiro. */
+  startAt?: SectionId;
 }
 
 const WIDTH = 780;
@@ -55,13 +57,14 @@ function EditForm({
   tags,
   timeZone,
   fromIncomplete = false,
+  startAt = 'identification',
 }: Omit<EditProps, 'target'> & { patient: PatientView }) {
   const id = useId();
   const notify = useNotify();
   const { isSupport } = usePatientAccess();
-  const { run } = usePatientActions();
+  const { change } = usePatientActions();
   const today = clinicDay(useNow(), timeZone);
-  const [section, setSection] = useState<SectionId>('identification');
+  const [section, setSection] = useState<SectionId>(startAt);
   const schema = useMemo(
     () =>
       patientSchema({
@@ -101,7 +104,7 @@ function EditForm({
       return;
     }
     try {
-      const saved = await run(() => patientsApi.save(patient.id, changes));
+      const saved = await change(() => patientsApi.save(patient.id, changes));
       onClose();
       notify.success(
         saved.missing.length > 0
@@ -225,7 +228,7 @@ function EditForm({
             />
           )}
           {section === 'contact' && (
-            <ContactSection {...{ form, tags, patient }} />
+            <ContactSection {...{ form, tags, patient, timeZone }} />
           )}
         </div>
       </Form>

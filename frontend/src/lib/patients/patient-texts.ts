@@ -1,4 +1,6 @@
 import { joinNames } from '@/lib/session/person';
+import { formatDate } from '@/lib/format/format';
+import { clockTime, dayOf } from '@/lib/notifications/notification-times';
 import type {
   Allergy,
   Contraindication,
@@ -6,6 +8,8 @@ import type {
   Origin,
   PatientDuplicate,
   PatientRow,
+  PatientView,
+  PromotionsRequest,
   Relationship,
   Sex,
 } from './patients-api';
@@ -51,6 +55,21 @@ export const ALLERGY_LABELS: Record<Allergy, string> = {
   DIPYRONE: 'Dipirona',
 };
 
+/** O que a equipe faz por causa de cada alergia. */
+const ALLERGY_ADVICE: Partial<Record<Allergy, string>> = {
+  LIDOCAINE: 'Não usar anestésico com lidocaína.',
+  LATEX: 'Não usar luvas nem materiais de látex.',
+  HYALURONIC_ACID: 'Não usar produtos com ácido hialurônico.',
+  IODINE: 'Não usar produtos com iodo.',
+  DIPYRONE: 'Não indicar dipirona.',
+};
+
+export const adviceText = (allergies: readonly Allergy[]): string =>
+  allergies
+    .map((item) => ALLERGY_ADVICE[item])
+    .filter(Boolean)
+    .join(' ');
+
 export const CONTRAINDICATION_LABELS: Record<Contraindication, string> = {
   PREGNANT_OR_NURSING: 'Gestante ou amamentando',
   ANTICOAGULANT: 'Usa anticoagulante',
@@ -66,6 +85,18 @@ export const MISSING_LABELS: Record<Missing, string> = {
   BIRTH_DATE: 'data de nascimento',
   GUARDIAN: 'dados do responsável legal',
 };
+
+export const PROMOTIONS_REQUESTS: Record<PromotionsRequest, string> = {
+  IN_PERSON: 'Pessoalmente',
+  WHATSAPP: 'Pelo WhatsApp',
+  PHONE: 'Por telefone',
+};
+
+/** O que muda para quem não quer receber promoções. */
+export const PROMOTIONS_EFFECTS = [
+  'Sai das listas de sumidos e de aniversariantes, e não recebe o parabéns automático.',
+  'Continua recebendo confirmação, lembrete, orientações, pós-atendimento e pesquisa de satisfação.',
+] as const;
 
 export const NO_PROMOTIONS = 'Não quer promoções';
 export const HIDDEN_HEALTH = 'Conteúdo clínico oculto no acesso de suporte.';
@@ -204,3 +235,46 @@ export const tagNames = ({
   ...tags.map(({ name }) => name),
   ...(noPromotions ? [NO_PROMOTIONS] : []),
 ];
+
+/** O dia de um instante no fuso da clínica: "12/11/2026". */
+export const dateIn = (at: string, timeZone: string): string =>
+  formatDate(dayOf(clockTime(at, timeZone)));
+
+/** Quem marcou "Não quer receber promoções", quando e a pedido de quem. */
+export function promotionsText(
+  { at, by, via }: NonNullable<PatientView['promotions']>,
+  timeZone: string,
+): string {
+  const clock = clockTime(at, timeZone);
+  // Pelo link, ninguém diz como foi o pedido.
+  const who =
+    by ??
+    (via
+      ? 'alguém no acesso de suporte'
+      : 'a própria pessoa, pelo link do agendamento');
+  const request = via
+    ? `, a pedido da pessoa (${PROMOTIONS_REQUESTS[via].toLowerCase().replace('whatsapp', 'WhatsApp')})`
+    : '';
+  return `Marcado por ${who}, em ${formatDate(clock)}, às ${clock.slice(11, 16)}${request}.`;
+}
+
+const CAME_BY: Record<Origin, string> = {
+  INSTAGRAM: 'veio pelo Instagram',
+  REFERRAL: 'veio por indicação',
+  GOOGLE: 'veio pelo Google',
+  WALK_IN: 'veio por passagem',
+  ONLINE_BOOKING: 'veio pelo agendamento online',
+  OTHER: 'veio por outro meio',
+};
+
+/** "34 anos · nascimento em 17/02/1992 · paciente desde mar/2024". */
+export function profileText(patient: PatientView, timeZone: string): string {
+  const { age, birthDate, createdAt, origin } = patient;
+  const parts = [
+    age !== null && ageText(age),
+    birthDate && `nascimento em ${formatDate(birthDate)}`,
+    sinceText(createdAt, timeZone),
+    origin && CAME_BY[origin],
+  ];
+  return capitalized(parts.filter(Boolean).join(' · '));
+}

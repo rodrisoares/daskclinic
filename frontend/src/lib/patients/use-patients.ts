@@ -25,7 +25,7 @@ export function usePatients(query: PatientsQuery) {
   });
 }
 
-/** O cadastro inteiro, buscado de novo a cada janela que o abre. */
+/** O cadastro inteiro, buscado de novo a cada tela ou janela que o abre. */
 export function usePatient(id: string) {
   const { clinic } = useSession();
   return useQuery({
@@ -33,6 +33,17 @@ export function usePatient(id: string) {
     queryFn: ({ signal }) => patientsApi.one(id, signal),
     staleTime: 0,
     gcTime: 0,
+  });
+}
+
+/** As etiquetas da clínica, para a janela de edição fora da lista. */
+export function usePatientTags(enabled: boolean) {
+  const { clinic } = useSession();
+  return useQuery({
+    queryKey: [...rootKey(clinic?.id), 'tags'],
+    queryFn: ({ signal }) => patientsApi.tags(signal),
+    enabled,
+    staleTime: 0,
   });
 }
 
@@ -112,12 +123,26 @@ export function usePatientActions() {
     [client, clinicId],
   );
 
+  /** Muda um cadastro. A página dele, se está aberta, já mostra a resposta. */
+  const change = useCallback(
+    async (action: () => Promise<PatientView>): Promise<PatientView> => {
+      const patient = await run(action);
+      client.setQueriesData<PatientView>(
+        { queryKey: [...rootKey(clinicId), 'one', patient.id], exact: true },
+        patient,
+      );
+      return patient;
+    },
+    [run, client, clinicId],
+  );
+
   return useMemo(
     () => ({
       run,
+      change,
       reactivate: (id: string): Promise<PatientView> =>
-        run(() => patientsApi.reactivate(id)),
+        change(() => patientsApi.reactivate(id)),
     }),
-    [run],
+    [run, change],
   );
 }

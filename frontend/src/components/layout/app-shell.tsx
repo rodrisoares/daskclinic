@@ -5,6 +5,7 @@ import {
   useMediaQuery,
   WIDE_QUERY,
 } from '@/hooks/use-media-query';
+import { useScreenTop } from '@/hooks/use-screen-top';
 import { useFollowAccountTheme } from '@/lib/account/use-account-theme';
 import { useCurrentPage } from '@/lib/navigation/use-current-page';
 import { useLiveNotifications } from '@/lib/notifications/use-live-notifications';
@@ -39,6 +40,7 @@ export function AppShell() {
   useFollowClinic(menu.home);
   useLiveNotifications();
   useFollowAccountTheme();
+  useScreenTop();
   const title = current?.label ?? 'Página não encontrada';
   const [collapsed, setCollapsed] = useSidebarCollapsed(!isWide);
 

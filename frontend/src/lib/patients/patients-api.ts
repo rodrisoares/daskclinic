@@ -96,6 +96,16 @@ export interface PatientGuardian {
   patientId: string | null;
 }
 
+/** Como a pessoa pediu para não receber promoções. */
+export type PromotionsRequest = 'IN_PERSON' | 'WHATSAPP' | 'PHONE';
+
+export interface Referral {
+  id: string;
+  name: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
 export interface PatientView extends Omit<PatientRow, 'guardian' | 'health'> {
   sex: Sex | null;
   email: string | null;
@@ -105,7 +115,15 @@ export interface PatientView extends Omit<PatientRow, 'guardian' | 'health'> {
   guardian: PatientGuardian | null;
   health: (PatientHealth & { contraindications: Contraindication[] }) | null;
   /** Quem marcou "não quer receber promoções", e quando. `null`: recebe. */
-  promotions: { at: string; by: string | null } | null;
+  promotions: {
+    at: string;
+    by: string | null;
+    via: PromotionsRequest | null;
+  } | null;
+  /** A última mudança das observações. `null` também para quem só consulta. */
+  notesEdited: { at: string; by: string | null } | null;
+  /** Quem veio por indicação da pessoa, do mais novo para o mais antigo. */
+  referrals: Referral[];
 }
 
 /** O que a pessoa preenche num cadastro. */
@@ -135,6 +153,7 @@ export interface PatientFields {
 export type PatientChanges = Partial<PatientFields> & {
   /** A pessoa pediu para voltar a receber promoções. */
   confirmedPromotions?: true;
+  promotionsVia?: PromotionsRequest;
 };
 
 export type NewPatient = { mode: 'QUICK' | 'FULL'; name: string } & Partial<
@@ -238,6 +257,8 @@ export const patientsApi = {
     api.patch<PatientView>(`${ROOT}/${id}`, changes),
   deactivate: (id: string) => api.post<PatientView>(`${ROOT}/${id}/deactivate`),
   reactivate: (id: string) => api.post<PatientView>(`${ROOT}/${id}/reactivate`),
+  tags: (signal?: AbortSignal) =>
+    api.get<{ tags: TagWithCount[] }>(TAGS, { signal }),
   createTag: (name: string) =>
     api.post<{ tag: PatientTag; tags: TagWithCount[] }>(TAGS, { name }),
   renameTag: (id: string, name: string) =>

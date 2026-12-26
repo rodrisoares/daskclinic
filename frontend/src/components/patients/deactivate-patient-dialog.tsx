@@ -19,7 +19,7 @@ export function DeactivatePatientDialog({
   patient: { id: string; name: string };
   onDone: () => void;
 }) {
-  const { run } = usePatientActions();
+  const { change } = usePatientActions();
   const notify = useNotify();
   const [working, setWorking] = useState(false);
   const [failure, setFailure] = useState('');
@@ -28,7 +28,7 @@ export function DeactivatePatientDialog({
     setWorking(true);
     setFailure('');
     try {
-      await run(() => patientsApi.deactivate(patient.id));
+      await change(() => patientsApi.deactivate(patient.id));
       onClose();
       onDone();
       notify.success(`${patient.name}: cadastro desativado.`);

@@ -1,9 +1,7 @@
-import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '@/components/icon';
-import { SoonLink } from '@/components/soon-link';
+import { PatientNotices } from '@/components/patients/patient-notices';
 import { PatientChips } from '@/components/patients/patient-chips';
-import { WriteButton } from '@/components/subscription/write-button';
 import { Button } from '@/components/ui/button';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { SoonTag } from '@/components/ui/section-card';
@@ -13,16 +11,13 @@ import { patientPath } from '@/lib/patients/paths';
 import {
   ageText,
   allergiesText,
-  DUPLICATE_REASONS,
-  guardianText,
-  missingText,
   ORIGIN_LABELS,
   sinceText,
   sublineOf,
   tagNames,
 } from '@/lib/patients/patient-texts';
 import type { PatientRow } from '@/lib/patients/patients-api';
-import { initialsOf, joinNames, personColor } from '@/lib/session/person';
+import { initialsOf, personColor } from '@/lib/session/person';
 import { cn } from '@/lib/utils';
 import { PatientButtons } from './patient-table';
 import type { PatientListActions } from './patient-table';
@@ -70,14 +65,6 @@ export function PatientListItem({
   );
 }
 
-const BOX =
-  'flex flex-wrap items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[13px] leading-[1.45]';
-const BOX_LINK = 'font-medium text-current underline hover:no-underline';
-
-const Strong = ({ children }: { children: ReactNode }) => (
-  <strong className="font-medium">{children}</strong>
-);
-
 /** Um quadro cujo dado ainda não existe. */
 const SoonBox = ({ title }: { title: string }) => (
   <div className="flex min-w-0 flex-col items-start gap-1 rounded-[10px] bg-surface-raised-2 p-3">
@@ -100,7 +87,7 @@ export function PatientPreview({
   canEdit,
   ...buttons
 }: { patient: PatientRow; timeZone: string } & PatientListActions) {
-  const { name, age, contactPhone, missing, duplicates, guardian } = patient;
+  const { name, age, contactPhone } = patient;
   const allergies = allergiesText(patient.health);
   const rows: [string, string][] = [
     [
@@ -176,49 +163,10 @@ export function PatientPreview({
           </strong>
         </div>
       )}
-      {missing.length > 0 && (
-        <div className={cn(BOX, 'bg-tag-warning-bg text-tag-warning-text')}>
-          <span className="flex-[1_1_220px]">
-            <Strong>Cadastro incompleto.</Strong> Falta: {missingText(missing)}.
-          </span>
-          {canEdit && (
-            <WriteButton
-              variant="link"
-              size="sm"
-              className="-my-1.5 text-current underline"
-              onClick={() => buttons.onEdit(patient)}
-            >
-              Completar agora
-            </WriteButton>
-          )}
-        </div>
-      )}
-      {duplicates.length > 0 && (
-        <div
-          className={cn(
-            BOX,
-            'border border-pro-laranja-ring bg-notice-laranja-bg text-notice-laranja-text',
-          )}
-        >
-          <span className="flex-[1_1_220px] wrap-anywhere">
-            <Strong>Possível duplicado:</Strong>{' '}
-            {joinNames([name, ...duplicates.map((item) => item.name)])}{' '}
-            {DUPLICATE_REASONS[duplicates[0].reason]}.
-          </span>
-          {canEdit && (
-            <SoonLink className={BOX_LINK}>Comparar e juntar</SoonLink>
-          )}
-        </div>
-      )}
-      {patient.isMinor && guardian && (
-        <div className={cn(BOX, 'bg-notice-lilas-bg text-notice-lilas-text')}>
-          <span className="wrap-anywhere">
-            <Strong>Menor de idade.</Strong> Responsável:{' '}
-            {guardianText(guardian)}. O responsável assina os termos e recebe as
-            mensagens.
-          </span>
-        </div>
-      )}
+      <PatientNotices
+        {...{ patient, canEdit }}
+        onEdit={() => buttons.onEdit(patient)}
+      />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
         <SoonBox title="Próximo horário" />
         {canEdit && <SoonBox title="Saldo pendente" />}

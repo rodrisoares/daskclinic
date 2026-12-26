@@ -618,7 +618,7 @@ export function NewPatientDialog({
                 <IdentificationSection {...{ form, today, owners }} />
               )}
               {step === 1 && <HealthSection form={form} hidden={isSupport} />}
-              {step === 2 && <ContactSection form={form} tags={tags} />}
+              {step === 2 && <ContactSection {...{ form, tags, timeZone }} />}
               {isLast && (
                 <Review
                   {...{ values, age, tags }}

@@ -77,7 +77,7 @@ export const patientView = (
   ...{ sex: null, email: null, zipCode: null, address: null, notes: null },
   guardian: null,
   health: row.health && { ...row.health, contraindications: [] },
-  promotions: null,
+  ...{ promotions: null, notesEdited: null, referrals: [] },
   ...changes,
 });
 

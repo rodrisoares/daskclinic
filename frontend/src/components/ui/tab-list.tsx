@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { panelId, tabId } from './tab-panel';
 
@@ -6,6 +7,8 @@ interface TabListProps<Id extends string> {
   tabs: readonly { id: Id; label: string }[];
   current: Id;
   onChange: (id: Id) => void;
+  /** Numa linha só, que rola para o lado quando não cabe. */
+  scrolls?: boolean;
 }
 
 /** As abas de uma tela. As setas do teclado andam entre elas. */
@@ -14,12 +17,32 @@ export function TabList<Id extends string>({
   tabs,
   current,
   onChange,
+  scrolls = false,
 }: TabListProps<Id>) {
+  const listRef = useRef<HTMLDivElement>(null);
+  // A aba aberta fica à vista, sem mexer na rolagem da tela.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!scrolls || !list || !tab) return;
+    const start = tab.offsetLeft - list.offsetLeft;
+    const end = start + tab.offsetWidth;
+    if (start < list.scrollLeft) list.scrollLeft = start;
+    else if (end > list.scrollLeft + list.clientWidth) {
+      list.scrollLeft = end - list.clientWidth;
+    }
+  }, [scrolls, current]);
   return (
     <div
+      ref={listRef}
       role="tablist"
       aria-label={label}
-      className="flex flex-wrap gap-1 border-b border-surface-border"
+      className={cn(
+        'flex gap-1',
+        scrolls
+          ? 'min-w-0 overflow-x-auto'
+          : 'flex-wrap border-b border-surface-border',
+      )}
     >
       {tabs.map(({ id, label: name }, index) => {
         const on = id === current;
@@ -47,10 +70,18 @@ export function TabList<Id extends string>({
               document.getElementById(tabId(tabs[next].id))?.focus();
             }}
             className={cn(
-              '-mb-px inline-flex h-11 items-center border-b-2 px-3 text-sm whitespace-nowrap focus-visible:-outline-offset-2 md:h-10',
+              'inline-flex h-11 flex-none items-center border-b-2 px-3 text-sm whitespace-nowrap focus-visible:-outline-offset-2',
+              scrolls ? 'md:h-[46px]' : '-mb-px md:h-10',
               on
-                ? 'border-tab-active font-semibold text-nav-active-text'
-                : 'border-transparent font-medium text-subtle hover:text-foreground',
+                ? 'border-tab-active text-nav-active-text'
+                : 'border-transparent text-subtle hover:text-foreground',
+              scrolls
+                ? on
+                  ? 'font-medium'
+                  : 'text-label'
+                : on
+                  ? 'font-semibold'
+                  : 'font-medium',
             )}
           >
             {name}

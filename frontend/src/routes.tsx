@@ -28,6 +28,7 @@ import { HomePage } from '@/pages/home/home-page';
 import { LegalDocumentPage } from '@/pages/legal/legal-document-page';
 import { NotificationsPage } from '@/pages/notifications/notifications-page';
 import { IncompletePatientsPage } from '@/pages/patients/incomplete-page';
+import { PatientPage } from '@/pages/patients/patient-page';
 import { PatientsPage } from '@/pages/patients/patients-page';
 import { ProfessionalPage } from '@/pages/professionals/professional-page';
 import { ProfessionalsPage } from '@/pages/professionals/professionals-page';
@@ -111,6 +112,7 @@ const routes: RouteObject[] = [
           path: 'pacientes/incompletos',
           element: <IncompletePatientsPage />,
         },
+        { path: 'pacientes/:patientId', element: <PatientPage /> },
         { path: 'configuracoes/clinica', element: <ClinicProfilePage /> },
         { path: 'configuracoes/horarios', element: <HoursPage /> },
         { path: 'configuracoes/servicos', element: <ServicesPage /> },

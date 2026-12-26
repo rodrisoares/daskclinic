@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { ChoiceChip, ChoiceGroup } from '@/components/patients/choice-chips';
+import { HealthStrip } from '@/components/patients/health-strip';
 import { PatientChips, PatientTags } from '@/components/patients/patient-chips';
 import {
   CpfOwnerNote,
   PhoneOwnersNote,
 } from '@/components/patients/patient-notes';
+import { PatientNotices } from '@/components/patients/patient-notices';
+import { TabList } from '@/components/ui/tab-list';
 import type { PatientRow } from '@/lib/patients/patients-api';
 import { Card, Example } from './section';
 
@@ -35,6 +38,15 @@ const EVERYTHING = patient({
 });
 const OWNER = { id: 'exemplo', name: 'Pessoa Exemplo', isActive: true };
 
+const NO_HEALTH = {
+  ...{ allergies: [], otherAllergies: null, contraindications: [] },
+};
+const TABS = [
+  { id: 'resumo', label: 'Resumo' },
+  { id: 'agendamentos', label: 'Agendamentos' },
+  { id: 'dados', label: 'Dados do cadastro' },
+] as const;
+
 const TONES = [
   { tone: 'brand', label: 'Instagram' },
   { tone: 'danger', label: 'Látex' },
@@ -44,6 +56,7 @@ const TONES = [
 /** As etiquetas, os botões de escolha e os avisos do cadastro de pacientes. */
 export function PatientsSection() {
   const [on, setOn] = useState<readonly string[]>(['Látex']);
+  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('resumo');
   const toggle = (label: string) =>
     setOn(
       on.includes(label) ? on.filter((item) => item !== label) : [...on, label],
@@ -81,6 +94,34 @@ export function PatientsSection() {
           <CpfOwnerNote owner={{ ...OWNER, isActive: false }} />
           <PhoneOwnersNote owners={[OWNER]} mode="full" />
           <PhoneOwnersNote owners={[OWNER]} mode="edit" />
+        </Example>
+      </Card>
+      <Card>
+        <Example title="Faixa das alergias" className="flex-col items-stretch">
+          <HealthStrip health={{ ...NO_HEALTH, allergies: ['LIDOCAINE'] }} />
+          <HealthStrip
+            health={{ ...NO_HEALTH, contraindications: ['DIABETES'] }}
+          />
+          <HealthStrip health={{ ...NO_HEALTH, allergies: ['NONE_KNOWN'] }} />
+          <HealthStrip health={NO_HEALTH} onFill={() => undefined} />
+          <HealthStrip health={null} />
+        </Example>
+        <Example title="Faixas do paciente" className="flex-col items-stretch">
+          <PatientNotices
+            patient={EVERYTHING}
+            canEdit
+            showDuplicates
+            onEdit={() => undefined}
+          />
+        </Example>
+        <Example title="Abas que rolam para o lado">
+          <TabList
+            label="Exemplo de abas"
+            tabs={TABS}
+            current={tab}
+            onChange={setTab}
+            scrolls
+          />
         </Example>
       </Card>
     </>
