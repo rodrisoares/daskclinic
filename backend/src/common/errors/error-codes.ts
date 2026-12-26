@@ -123,7 +123,7 @@ export const ErrorCode = {
   PAST_DATE: 'PAST_DATE',
   /** Já há um feriado, ou um recesso, no dia. */
   DATE_TAKEN: 'DATE_TAKEN',
-  /** Já há um serviço, ou uma categoria, com o mesmo nome na clínica. */
+  /** Já há um serviço, uma categoria ou uma etiqueta com o mesmo nome na clínica. */
   NAME_TAKEN: 'NAME_TAKEN',
 } as const;
 

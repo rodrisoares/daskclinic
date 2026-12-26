@@ -119,6 +119,7 @@ function signedIn(changes: Partial<AuthSession> = {}, role = 'PROFESSIONAL') {
       teamView: 'CARDS' as const,
       clinicsView: 'CARDS' as const,
       servicesView: 'CARDS' as const,
+      patientsView: 'TABLE' as const,
       passwordChangedAt: null,
       tempPasswordExpiresAt: null,
       tempPasswordSetBy: null,
@@ -147,6 +148,7 @@ const staff = (role: 'SUPER_ADMIN' | 'ATTENDANT') => ({
     teamView: 'CARDS' as const,
     clinicsView: 'CARDS' as const,
     servicesView: 'CARDS' as const,
+    patientsView: 'TABLE' as const,
     passwordChangedAt: null,
     tempPasswordExpiresAt: null,
     tempPasswordSetBy: null,
@@ -270,6 +272,14 @@ it('no acesso de suporte, só estas gravações abrem com as alterações libera
     'MyProfessionalController.writeProtocol',
     'MyProfessionalController.checkProtocol',
     'MyProfessionalController.removeProtocol',
+    'PatientsController.check',
+    'PatientsController.create',
+    'PatientsController.update',
+    'PatientsController.deactivate',
+    'PatientsController.reactivate',
+    'PatientsController.createTag',
+    'PatientsController.renameTag',
+    'PatientsController.removeTag',
   ]);
 });
 

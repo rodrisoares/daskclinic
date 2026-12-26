@@ -530,7 +530,55 @@ export function createFakePrisma() {
         .filter((row) => matches(row, where)),
     );
 
+  // O cadastro de um paciente vem com as ligações dele.
+  const patientTag = unique('clinicId', 'name');
+  const patientTagAssignment = unique('patientId', 'tagId');
+  const patientGuardian = table(undefined, (row) => {
+    row.endedAt ??= null;
+  });
+  const patientOf = (id: unknown) =>
+    patient.rows.find((row) => row.id === id) ?? null;
+  const patient: ReturnType<typeof table> = table(
+    (row) => ({
+      ...row,
+      referredBy: patientOf(row.referredByPatientId),
+      noPromotionsBy: personOf(row.noPromotionsById),
+      createdBy: personOf(row.createdById),
+      tags: patientTagAssignment.rows
+        .filter(({ patientId }) => patientId === row.id)
+        .map(({ tagId }) => ({
+          tag: patientTag.rows.find(({ id }) => id === tagId),
+        })),
+      guardians: patientGuardian.rows.filter(
+        ({ patientId, endedAt }) => patientId === row.id && !endedAt,
+      ),
+      wards: patientGuardian.rows
+        .filter(
+          ({ guardianPatientId, endedAt }) =>
+            guardianPatientId === row.id && !endedAt,
+        )
+        .map(({ patientId }) => ({ patient: patientOf(patientId) }))
+        .filter((ward) => ward.patient?.isActive),
+    }),
+    (row) => {
+      row.isActive ??= true;
+      row.noPromotionsAt ??= null;
+      row.searchName = plainText(String(row.name));
+    },
+  );
+  const patients = patient.findMany;
+  patient.findMany = async (args) =>
+    Promise.all(
+      (await patients(args)).map(
+        async ({ id }) => (await patient.findUnique({ where: { id } })) as Row,
+      ),
+    );
+
   const fake = {
+    patient,
+    patientGuardian,
+    patientTag,
+    patientTagAssignment,
     professionalProfile,
     professionalService,
     workSchedule,

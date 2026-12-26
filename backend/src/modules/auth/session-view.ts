@@ -1,4 +1,4 @@
-import type { ClinicRole, ListView, Theme } from '@prisma/client';
+import type { ClinicRole, ListView, PatientsView, Theme } from '@prisma/client';
 import type { PendingStep } from '../../common/access/access.decorators';
 import type { StaffRole } from '../../common/context/request-context';
 import type { PermissionMap } from '../permissions/permissions';
@@ -64,6 +64,7 @@ export interface SessionView {
     teamView: ListView;
     clinicsView: ListView;
     servicesView: ListView;
+    patientsView: PatientsView;
     passwordChangedAt: Date | null;
     /** A foto fica em `/people/<id>/photo?v=<versão>`. */
     photoVersion: string | null;
@@ -132,6 +133,7 @@ export function sessionView(auth: AuthSession, csrfToken: string): SessionView {
       teamView: user.teamView,
       clinicsView: user.clinicsView,
       servicesView: user.servicesView,
+      patientsView: user.patientsView,
       passwordChangedAt: user.passwordChangedAt,
       photoVersion: user.photoVersion,
     },

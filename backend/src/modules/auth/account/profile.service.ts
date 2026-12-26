@@ -51,12 +51,15 @@ export class ProfileService {
     { user }: AuthSession,
     preferences: UpdatePreferencesDto,
   ): Promise<void> {
-    const { theme, sidebarCollapsed, teamView, clinicsView, servicesView } =
-      preferences;
+    const { theme, sidebarCollapsed } = preferences;
+    const { teamView, clinicsView, servicesView, patientsView } = preferences;
     await runAsUser(user.id, () =>
       this.prisma.user.updateMany({
         where: { id: user.id },
-        data: { theme, sidebarCollapsed, teamView, clinicsView, servicesView },
+        data: {
+          ...{ theme, sidebarCollapsed },
+          ...{ teamView, clinicsView, servicesView, patientsView },
+        },
       }),
     );
   }

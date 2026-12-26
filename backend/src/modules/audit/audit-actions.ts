@@ -114,6 +114,21 @@ export const AUDIT_ACTIONS = {
   'professional.protocol_written': 'clinic',
   'professional.protocol_changed': 'clinic',
   'professional.protocol_removed': 'clinic',
+  /**
+   * O cadastro de um paciente, sempre com o `patientId`. Os dados pessoais ficam
+   * só no `personalChanges`. `details.because`: o cadastro do responsável mudou.
+   */
+  'patient.created': 'patients',
+  'patient.changed': 'patients',
+  'patient.deactivated': 'patients',
+  'patient.reactivated': 'patients',
+  /** "Não quer receber promoções", marcado e desmarcado. */
+  'patient.promotions_opted_out': 'patients',
+  'patient.promotions_opted_in': 'patients',
+  /** As etiquetas. `details.name`, e quantos `patients` a tinham ao apagar. */
+  'patient_tag.created': 'patients',
+  'patient_tag.renamed': 'patients',
+  'patient_tag.deleted': 'patients',
   /** O acesso de suporte. O motivo fica no próprio acesso e na plataforma. */
   'support.started': 'support',
   /** Passou a ver como outra pessoa. */

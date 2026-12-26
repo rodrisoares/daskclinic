@@ -65,6 +65,10 @@ export const RLS_CATALOG = {
   ProfessionalProfile: 'C',
   WorkSchedule: 'C',
   ProfessionalService: 'C',
+  Patient: 'C',
+  PatientGuardian: 'C',
+  PatientTag: 'C',
+  PatientTagAssignment: 'C',
 } as const satisfies Record<Prisma.ModelName, RlsTableType>;
 
 /**

@@ -66,6 +66,7 @@ const PERSON_SELECT = {
   teamView: true,
   clinicsView: true,
   servicesView: true,
+  patientsView: true,
   passwordChangedAt: true,
   photoVersion: true,
   isActive: true,

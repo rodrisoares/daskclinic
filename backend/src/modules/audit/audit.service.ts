@@ -24,6 +24,10 @@ export interface AuditEntry {
   details?: Prisma.InputJsonObject;
   /** O antes e o depois, só na auditoria da clínica e sem dados pessoais. */
   changes?: Prisma.InputJsonObject;
+  /** O paciente do registro. Só na auditoria da clínica. */
+  patientId?: string;
+  /** Os dados pessoais dele, que a anonimização troca. Exige o `patientId`. */
+  personalChanges?: Prisma.InputJsonObject;
   client: { ip: string; userAgent: string };
   /**
    * Só na auditoria da plataforma: a clínica não vê o motivo nem o antes e
@@ -100,6 +104,8 @@ export class AuditService {
           ...actorOf(entry, support, clinicId),
           clinicId,
           changes: entry.changes,
+          patientId: entry.patientId,
+          personalChanges: entry.personalChanges,
           entityType: entity?.type,
           entityId: entity?.id,
         },

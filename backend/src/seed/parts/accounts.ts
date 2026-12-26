@@ -355,6 +355,7 @@ async function savePerson(
     teamView: 'CARDS' as const,
     clinicsView: 'CARDS' as const,
     servicesView: 'CARDS' as const,
+    patientsView: 'TABLE' as const,
     passwordHash,
     passwordChangedAt: tempPasswordFrom
       ? null

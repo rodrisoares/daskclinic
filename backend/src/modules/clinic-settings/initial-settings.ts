@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { INITIAL_TAGS } from '../patients/initial-tags';
 import { INITIAL_CATEGORIES } from '../services/initial-categories';
 
 /** Segunda a sexta, das 8h às 18h. */
@@ -8,7 +9,7 @@ export const INITIAL_HOURS = [1, 2, 3, 4, 5].map((weekday) => ({
 
 /**
  * O que toda clínica nova já tem: os parâmetros no padrão, o horário de
- * funcionamento e as categorias de serviços. Só a própria clínica grava estas
+ * funcionamento, as categorias de serviços e as etiquetas dos pacientes. Só a própria clínica grava estas
  * tabelas, então a transação passa a ser dela até o `AuditService.record()`,
  * que vem depois e devolve o contexto.
  */
@@ -26,5 +27,8 @@ export async function createInitialSettings(
   });
   await tx.serviceCategory.createMany({
     data: INITIAL_CATEGORIES.map((category) => ({ clinicId, ...category })),
+  });
+  await tx.patientTag.createMany({
+    data: INITIAL_TAGS.map((name) => ({ clinicId, name })),
   });
 }

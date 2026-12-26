@@ -1,6 +1,7 @@
 import type {
   ClinicRole,
   ListView,
+  PatientsView,
   SupportEndReason,
   Theme,
 } from '@prisma/client';
@@ -74,6 +75,7 @@ export interface AuthSession {
     teamView: ListView;
     clinicsView: ListView;
     servicesView: ListView;
+    patientsView: PatientsView;
     passwordChangedAt: Date | null;
     tempPasswordExpiresAt: Date | null;
     tempPasswordSetBy: { name: string } | null;

@@ -173,6 +173,12 @@ enum ListView {
   TABLE
 }
 
+/// A lista de pacientes: a tabela, ou a lista com a prévia ao lado.
+enum PatientsView {
+  TABLE
+  PREVIEW
+}
+
 model User {
   id                     String                 @id @default(uuid())
   name                   String                 @db.VarChar(120)
@@ -190,6 +196,8 @@ model User {
   clinicsView            ListView               @default(CARDS)
   /// Como o catálogo de serviços abre.
   servicesView           ListView               @default(CARDS)
+  /// Como a lista de pacientes abre.
+  patientsView           PatientsView           @default(TABLE)
   isActive               Boolean                @default(true)
   emailVerifiedAt        DateTime?
   passwordChangedAt      DateTime?
@@ -241,6 +249,8 @@ model User {
   slugChanges            ClinicSlugChange[]
   protocolsUpdated       Service[]
   ownProtocolsUpdated    ProfessionalService[]
+  patientsCreated        Patient[]              @relation("PatientAuthor")
+  promotionsOptedOut     Patient[]              @relation("PromotionsAuthor")
 }
 
 /// A troca do e-mail de acesso, confirmada pelo código mandado ao novo. Tipo U.
@@ -437,6 +447,10 @@ model Clinic {
   professionals         ProfessionalProfile[]
   workSchedules         WorkSchedule[]
   professionalServices  ProfessionalService[]
+  patients              Patient[]
+  patientGuardians      PatientGuardian[]
+  patientTags           PatientTag[]
+  patientTagAssignments PatientTagAssignment[]
 
   @@index([blockedById])
   @@index([createdById])
@@ -1277,4 +1291,149 @@ model ProfessionalService {
   @@unique([clinicId, professionalId, serviceId])
   @@index([clinicId, serviceId])
   @@index([protocolUpdatedById])
+}
+
+// ---------------------------------------------------------------------------
+// Pacientes
+// ---------------------------------------------------------------------------
+
+enum PatientSex {
+  FEMALE
+  MALE
+  OTHER
+}
+
+enum PatientOrigin {
+  INSTAGRAM
+  REFERRAL
+  GOOGLE
+  WALK_IN
+  /// Dada pelo sistema a quem se cadastra pelo link.
+  ONLINE_BOOKING
+  OTHER
+}
+
+/// O cadastro rápido ou o completo.
+enum PatientCreation {
+  QUICK
+  FULL
+}
+
+enum GuardianRelationship {
+  MOTHER
+  FATHER
+  GRANDPARENT
+  LEGAL_GUARDIAN
+  OTHER
+}
+
+/// O cadastro de um paciente. Tipo C. A mesma pessoa em duas clínicas tem dois.
+/// O CPF é único na clínica, contando os inativos. O banco confere isso, os
+/// formatos e o que anda junto.
+model Patient {
+  id                  String                 @id @default(uuid())
+  clinicId            String
+  /// Sequencial na clínica.
+  number              Int
+  name                String                 @db.VarChar(120)
+  /// O nome sem acento, para a busca e a ordem. Um gatilho grava.
+  searchName          String                 @default("")
+  /// Só os números, com o DDD. Vazio só no menor que tem responsável.
+  phone               String?                @db.VarChar(11)
+  /// Só os números.
+  cpf                 String?                @db.VarChar(11)
+  birthDate           DateTime?              @db.Date
+  sex                 PatientSex?
+  email               String?                @db.VarChar(254)
+  zipCode             String?                @db.VarChar(8)
+  address             String?                @db.VarChar(200)
+  origin              PatientOrigin?
+  /// Quem indicou: um paciente ou um nome digitado, e só na indicação.
+  referredByPatientId String?
+  referredByName      String?                @db.VarChar(120)
+  /// `NONE_KNOWN` quer dizer que a pessoa disse não ter. Vazio: ninguém
+  /// perguntou.
+  allergies           String[]               @default([])
+  otherAllergies      String?                @db.VarChar(300)
+  contraindications   String[]               @default([])
+  notes               String?                @db.VarChar(2000)
+  /// Não quer receber promoções. Sem o autor, foi a própria pessoa que marcou.
+  noPromotions        Boolean                @default(false)
+  noPromotionsAt      DateTime?
+  noPromotionsById    String?
+  isActive            Boolean                @default(true)
+  deactivatedAt       DateTime?
+  createdVia          PatientCreation
+  createdById         String?
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  clinic              Clinic                 @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  referredBy          Patient?               @relation("Referral", fields: [clinicId, referredByPatientId], references: [clinicId, id], onDelete: Restrict)
+  referrals           Patient[]              @relation("Referral")
+  noPromotionsBy      User?                  @relation("PromotionsAuthor", fields: [noPromotionsById], references: [id], onDelete: SetNull)
+  createdBy           User?                  @relation("PatientAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  guardians           PatientGuardian[]      @relation("Ward")
+  wards               PatientGuardian[]      @relation("Guardian")
+  tags                PatientTagAssignment[]
+
+  @@unique([clinicId, id])
+  @@unique([clinicId, number])
+  @@index([clinicId, isActive, searchName, id])
+  @@index([clinicId, phone])
+  @@index([clinicId, referredByPatientId])
+  @@index([noPromotionsById])
+  @@index([createdById])
+}
+
+/// O responsável legal de um menor. Tipo C. O banco aceita um só sem `endedAt`
+/// por paciente. Quem faz 18 anos deixa de precisar dele, e a linha fica.
+model PatientGuardian {
+  id                String               @id @default(uuid())
+  clinicId          String
+  patientId         String
+  name              String               @db.VarChar(120)
+  cpf               String               @db.VarChar(11)
+  phone             String               @db.VarChar(11)
+  relationship      GuardianRelationship
+  /// Quando o responsável também é paciente. O nome, o celular e o CPF
+  /// acompanham os do cadastro dele.
+  guardianPatientId String?
+  endedAt           DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  clinic            Clinic               @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  patient           Patient              @relation("Ward", fields: [clinicId, patientId], references: [clinicId, id], onDelete: Restrict)
+  guardianPatient   Patient?             @relation("Guardian", fields: [clinicId, guardianPatientId], references: [clinicId, id], onDelete: Restrict)
+
+  @@index([clinicId, patientId])
+  @@index([clinicId, guardianPatientId])
+}
+
+/// Uma etiqueta livre da clínica. Tipo C. O nome é único, sem contar acentos nem
+/// maiúsculas. O banco confere.
+model PatientTag {
+  id          String                 @id @default(uuid())
+  clinicId    String
+  name        String                 @db.VarChar(30)
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  clinic      Clinic                 @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  assignments PatientTagAssignment[]
+
+  @@unique([clinicId, id])
+}
+
+/// Uma etiqueta num paciente. Tipo C.
+model PatientTagAssignment {
+  id        String     @id @default(uuid())
+  clinicId  String
+  patientId String
+  tagId     String
+  createdAt DateTime   @default(now())
+  clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  patient   Patient    @relation(fields: [clinicId, patientId], references: [clinicId, id], onDelete: Restrict)
+  tag       PatientTag @relation(fields: [clinicId, tagId], references: [clinicId, id], onDelete: Restrict)
+
+  @@unique([clinicId, patientId, tagId])
+  @@index([clinicId, tagId])
 }

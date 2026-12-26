@@ -15,6 +15,7 @@ import { testAppRoleUrl } from '../../../test/integration/test-database';
 import { connectTestClient } from '../../../test/integration/test-pg';
 import type { OutgoingEmail } from '../../email/email-provider';
 import { EMAIL_PROVIDER } from '../../email/email.service';
+import { INITIAL_TAGS } from '../../patients/initial-tags';
 import { INITIAL_CATEGORIES } from '../../services/initial-categories';
 
 const PASSWORD = 'Senha-forte1';
@@ -131,7 +132,7 @@ describe('cadastro no banco', () => {
     expect(await rows(`SELECT id FROM "LegalAcceptance"`)).toHaveLength(3);
     expect(await rows(`SELECT id FROM "PendingSignup"`)).toEqual([]);
     // Nasce com os parâmetros no padrão, aberta de segunda a sexta e com as
-    // categorias de serviços.
+    // categorias de serviços e as etiquetas dos pacientes.
     expect(await rows(`SELECT * FROM "ClinicSettings"`)).toMatchObject([
       { clinicId, arrivalAlertMinutes: 15 },
     ]);
@@ -151,6 +152,11 @@ describe('cadastro no banco', () => {
     ).toEqual(
       INITIAL_CATEGORIES.map((category) => ({ clinicId, ...category })),
     );
+    const tags = await rows(`SELECT "clinicId", name FROM "PatientTag"`);
+    expect(tags.map(({ name }) => name).sort()).toEqual(
+      [...INITIAL_TAGS].sort(),
+    );
+    expect(tags.every((tag) => tag.clinicId === clinicId)).toBe(true);
     expect(
       await rows(
         `SELECT action, "clinicId" FROM "PlatformAuditLog" WHERE "clinicId" IS NOT NULL`,

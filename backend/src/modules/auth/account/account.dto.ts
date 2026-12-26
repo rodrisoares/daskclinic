@@ -1,5 +1,5 @@
 import { applyDecorators } from '@nestjs/common';
-import { ListView, Theme } from '@prisma/client';
+import { ListView, PatientsView, Theme } from '@prisma/client';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
@@ -15,7 +15,7 @@ import {
 import { Email, MAX_TYPED, OneLine } from '../auth.dto';
 
 /** Celular com DDD, só os números: 11 dígitos, com o 9 depois do DDD. */
-const MOBILE = /^[1-9][1-9]9\d{8}$/;
+export const MOBILE = /^[1-9][1-9]9\d{8}$/;
 export const IsMobile = () =>
   applyDecorators(
     Transform(({ value }: { value: unknown }) =>
@@ -59,6 +59,10 @@ export class UpdatePreferencesDto {
   @IsOptional()
   @IsEnum(ListView)
   servicesView?: ListView;
+
+  @IsOptional()
+  @IsEnum(PatientsView)
+  patientsView?: PatientsView;
 }
 
 export class StartEmailChangeDto {
