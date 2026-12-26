@@ -7,6 +7,7 @@ import { FieldsSection } from './fields-section';
 import { HomeSection } from './home-section';
 import { NoticesSection } from './notices-section';
 import { NotificationsSection } from './notifications-section';
+import { ProfessionalsSection } from './professionals-section';
 import { SettingsSection } from './settings-section';
 import { StatesSection } from './states-section';
 import { SubscriptionSection } from './subscription-section';
@@ -129,6 +130,13 @@ export const CATALOG: CatalogEntry[] = [
     light: ['vf-r8a-config-clinica', 'vf-r8b-config-parametros'],
     dark: [],
     Component: SettingsSection,
+  },
+  {
+    id: 'profissionais',
+    title: 'Profissionais e grade',
+    light: ['vf-r8b-config-profissionais', 'vf-r8b-config-servico-versao'],
+    dark: [],
+    Component: ProfessionalsSection,
   },
   {
     id: 'inicio',

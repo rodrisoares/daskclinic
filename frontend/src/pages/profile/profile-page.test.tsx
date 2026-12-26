@@ -11,6 +11,7 @@ import type { SessionView } from '@/lib/session/session-api';
 import { SESSION_SIGNAL_KEY } from '@/lib/session/session-provider';
 import { apiErrorResponse } from '@/test/msw/api-error-response';
 import { server } from '@/test/msw/server';
+import { myProfessional } from '@/test/professionals';
 import { renderApp } from '@/test/render-app';
 import { SESSIONS } from '@/test/sessions';
 import { setViewportWidth } from '@/test/viewport';
@@ -67,6 +68,7 @@ beforeEach(() => {
     () => new DOMRect(0, 0, 1000, 100),
   );
   on('get', '/account/email-change', json({ pending: null }));
+  on('get', '/my-professional', json(myProfessional({ protocols: [] })));
 });
 
 afterEach(() => {
@@ -103,9 +105,9 @@ describe('seções', () => {
       'Notificações no aparelhoEm breve',
     ];
     const attending = [
-      'Perfil profissionalEm breve',
-      'Grade de horáriosEm breve',
-      'ProtocolosEm breve',
+      'Perfil profissional',
+      'Grade de horários',
+      'Protocolos',
       'Agenda no celularEm breve',
     ];
     const limits = 'O que eu posso fazerEm breve';

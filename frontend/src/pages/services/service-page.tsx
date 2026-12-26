@@ -24,6 +24,8 @@ import { formatDate, onlyDigits } from '@/lib/format/format';
 import { setFormApiError } from '@/lib/forms/set-form-api-error';
 import { useZodForm } from '@/lib/forms/use-zod-form';
 import { clockTime } from '@/lib/notifications/notification-times';
+import { newPerformers, performersDraft } from '@/lib/services/performers';
+import type { PerformersDraft } from '@/lib/services/performers';
 import { servicePath, SERVICES_PATH } from '@/lib/services/paths';
 import {
   missingText,
@@ -33,6 +35,7 @@ import {
   serviceSchema,
   toFields,
   toValues,
+  waitEnd,
 } from '@/lib/services/service-draft';
 import type { ServiceValues } from '@/lib/services/service-draft';
 import {
@@ -46,6 +49,8 @@ import type {
   ProtocolStep,
   ServiceCategory,
   ServiceKind,
+  ServicePerformer,
+  ServiceProfessional,
   ServiceView,
 } from '@/lib/services/services-api';
 import {
@@ -53,11 +58,14 @@ import {
   useServiceActions,
   useServices,
 } from '@/lib/services/use-services';
+import { joinNames } from '@/lib/session/person';
 import { useReadOnly } from '@/lib/subscription/read-only';
 import { PlaceholderPage } from '@/pages/placeholder-page';
+import { PerformersCard } from './performers-card';
 import { ProtocolCard } from './protocol-card';
 import { ProtocolDialog } from './protocol-dialog';
 import { AgendaTimeBar, ServiceColorPicker } from './service-parts';
+import { VersionDialog } from './version-dialog';
 
 const PARENT = { label: 'Serviços', to: SERVICES_PATH };
 const options = <Value extends string>(texts: Record<Value, string>) =>
@@ -75,17 +83,9 @@ const NUMBER = { inputMode: 'numeric', clean: cleanNumber } as const;
 
 /** O que o serviço ainda vai ter, no lugar de cada um. */
 const SOON: Record<
-  'people' | 'health' | 'supplies',
+  'health' | 'supplies',
   { icon: IconName; title: string; subtitle: string }[]
 > = {
-  people: [
-    {
-      icon: 'patients',
-      title: 'Quem realiza, e por quanto',
-      subtitle:
-        'Marque quem faz o serviço: só elas aparecem para agendar. Preço e duração próprios são opcionais; em branco, vale o padrão.',
-    },
-  ],
   health: [
     {
       icon: 'document',
@@ -125,11 +125,14 @@ const SoonCards = ({ of }: { of: keyof typeof SOON }) =>
 function ServiceForm({
   service,
   categories,
+  professionals,
   timeZone,
 }: {
   /** `null`: um serviço novo. */
   service: ServiceView | null;
   categories: ServiceCategory[];
+  /** Quem tem agenda agora. */
+  professionals: ServiceProfessional[];
   timeZone: string;
 }) {
   const notify = useNotify();
@@ -146,7 +149,9 @@ function ServiceForm({
   const { kind, consultationKind, isActive, showOnline } = values;
   /** Os passos do serviço novo, que vão junto com a criação. */
   const [newSteps, setNewSteps] = useState<ProtocolStep[]>([]);
+  const [performers, setPerformers] = useState<PerformersDraft>({});
   const protocolDialog = useDialog<{ startAdding: boolean }>();
+  const versionDialog = useDialog<ServicePerformer>();
   /** Depois de mexer na chave do link, o tipo não a muda mais. */
   const choseLink = useRef(false);
   /** Como a chave do link estava antes de inativar. */
@@ -191,16 +196,24 @@ function ServiceForm({
   };
 
   const steps = service ? (service.protocol?.steps ?? []) : newSteps;
+  const people = performersDraft(
+    service?.professionals ?? newPerformers(professionals),
+    performers,
+    waitEnd(values),
+  );
   const draft = service
-    ? serviceDraft(service, values, categories)
-    : newServiceDraft(values, newSteps.length, categories);
+    ? serviceDraft(service, values, categories, people)
+    : newServiceDraft(values, newSteps.length, categories, people);
   const isDirty = service
     ? draft.rows.length > 0
-    : form.formState.isDirty || newSteps.length > 0;
+    : form.formState.isDirty ||
+      newSteps.length > 0 ||
+      people.performing.length > 0;
 
   const discard = () => {
     reset(start());
     setNewSteps([]);
+    setPerformers({});
     choseLink.current = false;
     linkBefore.current = service?.showOnline ?? false;
   };
@@ -216,11 +229,12 @@ function ServiceForm({
   const saveAll = async (): Promise<boolean> => {
     try {
       if (service) {
-        const { changes } = serviceDraft(service, values, categories);
+        const { changes } = serviceDraft(service, values, categories, people);
         const next = await saveService(() =>
           servicesApi.save(service.id, changes),
         );
         reset(toValues(next));
+        setPerformers({});
         linkBefore.current = next.showOnline;
       } else {
         const next = await saveService(() =>
@@ -230,6 +244,7 @@ function ServiceForm({
               newSteps.length > 0 && {
                 protocolSteps: newSteps.map(({ text }) => ({ text })),
               }),
+            ...(people.changes.length > 0 && { professionals: people.changes }),
           }),
         );
         // O Voltar não pode cair num formulário já usado.
@@ -244,10 +259,28 @@ function ServiceForm({
     }
   };
 
+  /** Quem recebe o aviso quando o protocolo muda: quem salva fica de fora. */
+  const noticed = (service?.professionals ?? [])
+    .filter(({ version, isMe }) => version && !isMe)
+    .map(({ displayName }) => displayName);
+  const pageGuard = isDirty && (
+    <UnsavedGuard
+      asking={false}
+      busy={false}
+      onDiscard={discard}
+      onKeepEditing={() => undefined}
+    />
+  );
+  const dateOf = (at: string) => formatDate(clockTime(at, timeZone));
+
   const saveProtocol = async (next: ProtocolStep[]) => {
     if (service) {
       await saveService(() => servicesApi.saveProtocol(service.id, next));
-      notify.success('Protocolo salvo. A mudança fica na auditoria.');
+      notify.success(
+        noticed.length > 0 && next.length > 0
+          ? `Protocolo salvo. ${joinNames(noticed)} ${noticed.length === 1 ? 'recebe' : 'recebem'} o aviso para conferir a versão própria.`
+          : 'Protocolo salvo. A mudança fica na auditoria.',
+      );
     } else {
       setNewSteps(next);
       notify.success(
@@ -260,7 +293,7 @@ function ServiceForm({
   const isConsultation = kind === 'CONSULTATION';
   const updatedBy = service?.protocol?.updatedByName;
   const updated = service?.protocol
-    ? `Atualizado em ${formatDate(clockTime(service.protocol.updatedAt, timeZone))}${updatedBy ? ` por ${updatedBy}` : ''}`
+    ? `Atualizado em ${dateOf(service.protocol.updatedAt)}${updatedBy ? ` por ${updatedBy}` : ''}`
     : '';
 
   return (
@@ -357,7 +390,14 @@ function ServiceForm({
             )}
           </fieldset>
         </SectionCard>
-        <SoonCards of="people" />
+        <PerformersCard
+          draft={people}
+          defaults={values}
+          readOnly={isReadOnly}
+          onChange={({ id }, next) =>
+            setPerformers((before) => ({ ...before, [id]: next }))
+          }
+        />
         <SectionCard icon="calendar" title="Tempo na agenda">
           <fieldset
             disabled={isReadOnly}
@@ -483,6 +523,11 @@ function ServiceForm({
                 : ''
             }
             onEdit={(startAdding) => protocolDialog.show({ startAdding })}
+            people={(service?.professionals ?? []).filter(
+              ({ performs }) => performs,
+            )}
+            dateOf={dateOf}
+            onOpenVersion={versionDialog.show}
           />
         )}
         <SoonCards of="supplies" />
@@ -494,21 +539,45 @@ function ServiceForm({
           serviceName={service?.name ?? (values.name.trim() || 'Serviço novo')}
           steps={steps}
           startAdding={protocolDialog.target.startAdding}
+          footnote={
+            !service
+              ? 'O protocolo é salvo junto com o serviço, quando você criar.'
+              : noticed.length > 0
+                ? `Ao salvar, ${joinNames(noticed)}, com versão própria, ${noticed.length === 1 ? 'recebe' : 'recebem'} um aviso no sino para conferir a sua. Toda mudança fica na auditoria.`
+                : 'Toda mudança fica na auditoria.'
+          }
           onSave={saveProtocol}
           onSame={() => {
             protocolDialog.props.onClose();
             notify.info('Nada mudou no protocolo.');
           }}
-          pageGuard={
-            isDirty && (
-              <UnsavedGuard
-                asking={false}
-                busy={false}
-                onDiscard={discard}
-                onKeepEditing={() => undefined}
-              />
-            )
-          }
+          pageGuard={pageGuard}
+        />
+      )}
+      {service?.protocol && versionDialog.target?.version && (
+        <VersionDialog
+          key={`versao-${versionDialog.round}`}
+          {...versionDialog.props}
+          serviceName={service.name}
+          person={versionDialog.target}
+          version={versionDialog.target.version}
+          clinic={service.protocol}
+          dateOf={dateOf}
+          onSave={async (next, seenAt) => {
+            const { id, displayName } = versionDialog.target!;
+            await saveService(() =>
+              servicesApi.saveVersion(service.id, id, next, seenAt),
+            );
+            notify.success(
+              `Versão de ${displayName} salva. A mudança fica na auditoria.`,
+            );
+            versionDialog.props.onClose();
+          }}
+          onSame={() => {
+            versionDialog.props.onClose();
+            notify.info('Nada mudou na versão.');
+          }}
+          pageGuard={pageGuard}
         />
       )}
       {(service || !isReadOnly) && (
@@ -516,9 +585,9 @@ function ServiceForm({
           changes={draft.rows}
           effects={draft.effects}
           acknowledge=""
-          blocked={missingText(values)}
+          blocked={missingText(values) || people.blocked}
           dirty={isDirty}
-          paused={protocolDialog.props.open}
+          paused={protocolDialog.props.open || versionDialog.props.open}
           creating={
             service
               ? undefined
@@ -542,8 +611,8 @@ function ServiceForm({
 }
 
 const SKELETON = {
-  mobile: [856, 194, 505, 216, 289, 156, 130, 130, 382, 322, 149],
-  desktop: [531, 115, 268, 185, 173, 115, 115, 115, 351, 265, 115],
+  mobile: [769, 716, 505, 216, 289, 156, 130, 130, 382, 322, 149],
+  desktop: [531, 458, 268, 185, 173, 115, 115, 115, 351, 265, 115],
 };
 
 function EditServicePage({ id, timeZone }: { id: string; timeZone: string }) {
@@ -557,7 +626,11 @@ function EditServicePage({ id, timeZone }: { id: string; timeZone: string }) {
   const query = {
     data:
       service.data && list.data
-        ? { service: service.data, categories: list.data.categories }
+        ? {
+            service: service.data,
+            categories: list.data.categories,
+            professionals: list.data.professionals,
+          }
         : undefined,
     isError: service.isError || list.isError,
     error: service.error ?? list.error,
@@ -583,13 +656,14 @@ function CreateServicePage({ timeZone }: { timeZone: string }) {
     <SettingsPage
       title="Novo serviço"
       parent={PARENT}
-      description="Preencha o básico; o resto é opcional e pode ficar para depois."
+      description="Preencha o básico e marque quem realiza; o resto é opcional e pode ficar para depois."
       query={query}
       skeleton={SKELETON}
     >
-      {({ categories }) => (
+      {({ categories, professionals }) => (
         <ServiceForm
           service={null}
+          professionals={professionals}
           categories={categories}
           timeZone={timeZone}
         />

@@ -1,5 +1,7 @@
 import { useId } from 'react';
+import { ProfessionalPill } from '@/components/professionals/professional-avatar';
 import { StatusTag } from '@/components/ui/status-tag';
+import { ownTermsTexts, performersOf } from '@/lib/services/performers';
 import {
   extrasOf,
   kindText,
@@ -13,12 +15,16 @@ import type { ServiceListProps } from './service-actions';
 
 function ServiceCard({
   service,
+  professionals,
   timeZone,
   ...actions
 }: { service: ServiceListItem } & Omit<ServiceListProps, 'services'>) {
   const id = useId();
   const { isActive, showOnline } = service;
   const extras = extrasOf(service);
+  const people = performersOf(service, professionals);
+  const own = ownTermsTexts(service, professionals);
+  const ownTexts = [...own.price, ...own.duration];
   return (
     <article
       aria-labelledby={id}
@@ -71,6 +77,22 @@ function ServiceCard({
             </StatusTag>
           ))}
         </div>
+      )}
+      {ownTexts.length > 0 && (
+        <p className="rounded-lg bg-surface-raised px-2.5 py-1.5 text-[13px] leading-[1.45] wrap-anywhere text-label">
+          Com {ownTexts.join(' · ')}
+        </p>
+      )}
+      {people.length > 0 ? (
+        <ul aria-label="Quem faz" className="flex flex-wrap gap-1.5">
+          {people.map((person) => (
+            <li key={person.id} className="flex max-w-full">
+              <ProfessionalPill small professional={person} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[13px] text-subtle">Ninguém marcado para fazer</p>
       )}
       <div className="mt-auto flex flex-wrap gap-2 pt-1 max-md:[&>a]:h-11 max-md:[&>button]:h-11">
         <ServiceButtons service={service} {...actions} />

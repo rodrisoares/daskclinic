@@ -56,5 +56,6 @@ export const clinicHours = (
     },
   ],
   recesses: [],
+  schedules: [],
   ...changes,
 });

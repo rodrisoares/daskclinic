@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { AffixBox } from '@/components/form/affix-field';
+import { StepsList } from '@/components/protocol/steps-editor';
 import { Field } from '@/components/form/field';
 import { SaveChanges } from '@/components/settings/save-changes';
 import { ImagePicker } from '@/components/ui/image-picker';
 import { useNotify } from '@/hooks/use-notify';
 import { newValues } from '@/lib/services/service-draft';
 import type { ServiceValues } from '@/lib/services/service-draft';
-import { StepsList } from '@/pages/services/protocol-dialog';
 import {
   AgendaTimeBar,
   ServiceColorPicker,

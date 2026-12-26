@@ -1,9 +1,101 @@
 import { WriteButton } from '@/components/subscription/write-button';
 import { Notice } from '@/components/ui/notice';
 import { SectionCard } from '@/components/ui/section-card';
+import { ProfessionalPill } from '@/components/professionals/professional-avatar';
+import { StepsList } from '@/components/protocol/steps-editor';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/icon';
+import { StatusTag } from '@/components/ui/status-tag';
 import { stepsText } from '@/lib/services/protocol';
-import type { ProtocolStep } from '@/lib/services/services-api';
-import { StepsList } from './protocol-dialog';
+import type {
+  ProtocolStep,
+  ServicePerformer,
+} from '@/lib/services/services-api';
+import { cn } from '@/lib/utils';
+import { versionText } from '@/lib/services/protocol-diff';
+
+/** Quem realiza o serviço, com a versão própria ou a da clínica. */
+function Versions({
+  people,
+  dateOf,
+  onOpen,
+}: {
+  people: ServicePerformer[];
+  dateOf: (at: string) => string;
+  onOpen: (person: ServicePerformer) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-2.5 border-t border-surface-border pt-3.5">
+      <div className="flex flex-col gap-0.5">
+        <h3 className="text-[15px] font-semibold">Versões de quem atende</h3>
+        <p className="text-xs leading-[1.4] text-subtle">
+          Cada profissional pode ter a sua, escrita no Meu perfil a partir de
+          uma cópia deste protocolo. No atendimento, abre a versão própria. Você
+          pode ver e editar.
+        </p>
+      </div>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-3.5">
+        {people.map((person) => {
+          const { version } = person;
+          return (
+            <li
+              key={person.id}
+              className={cn(
+                'flex min-w-0 flex-col items-start gap-2.5 rounded-[14px] border px-4 py-3.5',
+                version?.isOutdated
+                  ? 'border-warning-soft-border'
+                  : 'border-surface-border',
+              )}
+            >
+              <ProfessionalPill professional={person} />
+              <StatusTag
+                className="rounded-xl whitespace-normal"
+                tone={
+                  version
+                    ? version.isOutdated
+                      ? 'warning'
+                      : 'info'
+                    : 'neutral'
+                }
+              >
+                {version
+                  ? `Versão própria${version.isOutdated ? ' · a clínica mudou depois' : ''}`
+                  : 'Usa o da clínica'}
+              </StatusTag>
+              <span className="text-[13px] leading-[1.45] text-subtle">
+                {version
+                  ? versionText(version, dateOf)
+                  : 'No atendimento, abre o protocolo da clínica.'}
+              </span>
+              {version?.isOutdated && (
+                <span className="flex items-start gap-1.5 text-[13px] leading-[1.45] text-warning-soft-text">
+                  <Icon
+                    name="bell"
+                    size={16}
+                    strokeWidth={2}
+                    className="mt-px"
+                  />
+                  Ainda não conferida
+                </span>
+              )}
+              {version && (
+                <Button
+                  variant="secondary"
+                  className="mt-auto max-md:h-11"
+                  onClick={() => onOpen(person)}
+                >
+                  <Icon name="eye" strokeWidth={2} />
+                  Ver versão
+                  <span className="sr-only"> de {person.displayName}</span>
+                </Button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
 
 /** Os passos que a profissional consulta no atendimento. */
 export function ProtocolCard({
@@ -11,6 +103,9 @@ export function ProtocolCard({
   updated,
   locked,
   onEdit,
+  people,
+  dateOf,
+  onOpenVersion,
 }: {
   steps: ProtocolStep[];
   /** "Atualizado em 02/12/2026 por Ana Lima", depois de salvo. */
@@ -18,6 +113,10 @@ export function ProtocolCard({
   /** Por que ainda não dá para escrever, ou vazio. */
   locked: string;
   onEdit: (startAdding: boolean) => void;
+  /** Quem realiza o serviço salvo. Vazio num serviço novo. */
+  people: ServicePerformer[];
+  dateOf: (at: string) => string;
+  onOpenVersion: (person: ServicePerformer) => void;
 }) {
   const isEmpty = steps.length === 0;
   return (
@@ -69,6 +168,15 @@ export function ProtocolCard({
           </div>
           <StepsList steps={steps} />
         </div>
+      )}
+      {!isEmpty && !locked && people.length > 0 && (
+        <>
+          <Notice>
+            Quando você muda o protocolo, quem tem versão própria recebe um
+            aviso para conferir a sua. Toda mudança fica na auditoria.
+          </Notice>
+          <Versions people={people} dateOf={dateOf} onOpen={onOpenVersion} />
+        </>
       )}
     </SectionCard>
   );

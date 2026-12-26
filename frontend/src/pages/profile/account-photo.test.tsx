@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { apiUrl } from '@/lib/api/api-url';
 import type { SessionView } from '@/lib/session/session-api';
 import { server } from '@/test/msw/server';
+import { myProfessional } from '@/test/professionals';
 import { renderApp } from '@/test/render-app';
 import { SESSIONS } from '@/test/sessions';
 import { stubResizeObserver } from '@/test/support';
@@ -25,6 +26,9 @@ beforeEach(() => {
   server.use(
     http.get(apiUrl('/account/email-change'), () =>
       HttpResponse.json({ pending: null }),
+    ),
+    http.get(apiUrl('/my-professional'), () =>
+      HttpResponse.json(myProfessional()),
     ),
   );
 });

@@ -77,6 +77,8 @@ export interface ClinicHours {
     scope: HolidayScope;
   }[];
   recesses: { id: string; startDate: string; endDate: string; name: string }[];
+  /** A grade de quem tem agenda agora. */
+  schedules: { professionalId: string; displayName: string; week: WeekDay[] }[];
 }
 
 export interface ClinicHoursChanges {

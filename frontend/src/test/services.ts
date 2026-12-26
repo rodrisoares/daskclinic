@@ -1,16 +1,11 @@
+import { CATEGORIES } from './services-categories';
 import type {
   ServiceListItem,
   ServicesView,
   ServiceView,
 } from '@/lib/services/services-api';
 
-export const CATEGORIES = [
-  { id: 'cat-facial', name: 'Facial' },
-  { id: 'cat-corporal', name: 'Corporal' },
-  { id: 'cat-injetaveis', name: 'Injetáveis' },
-  { id: 'cat-capilar', name: 'Capilar' },
-  { id: 'cat-outros', name: 'Outros' },
-];
+export { CATEGORIES };
 
 /** Um procedimento simples, menos o que o teste mudar. */
 export const service = (changes: Partial<ServiceView> = {}): ServiceView => ({
@@ -32,6 +27,8 @@ export const service = (changes: Partial<ServiceView> = {}): ServiceView => ({
   isActive: true,
   deactivatedAt: null,
   usage: { futureAppointments: 0, soldPackages: 0 },
+  performers: [],
+  professionals: [],
   preInstructions: null,
   postInstructions: null,
   protocol: null,
@@ -87,6 +84,7 @@ const evaluation: ServiceListItem = service({
 export const servicesView = (
   changes: Partial<ServicesView> = {},
 ): ServicesView => ({
+  professionals: [],
   categories: CATEGORIES,
   services: [evaluation, service(), inactive, filler()],
   ...changes,

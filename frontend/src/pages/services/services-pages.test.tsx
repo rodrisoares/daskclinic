@@ -6,6 +6,7 @@ import type { ServicesView, ServiceView } from '@/lib/services/services-api';
 import { apiErrorResponse } from '@/test/msw/api-error-response';
 import { server } from '@/test/msw/server';
 import { recordCalls } from '@/test/record-calls';
+import { outdatedVersion, performer, performerAna } from '@/test/professionals';
 import { renderApp } from '@/test/render-app';
 import { CATEGORIES, filler, service, servicesView } from '@/test/services';
 import { SESSIONS } from '@/test/sessions';
@@ -461,7 +462,7 @@ describe('um serviço', () => {
       screen.getByText('3 passos · Atualizado em 02/12/2026 por Ana Lima'),
     ).toBeVisible();
     expect(screen.queryByRole('button', { name: REVIEW })).toBeNull();
-    expect(screen.getAllByText('Em breve').length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText('Em breve').length).toBeGreaterThanOrEqual(4);
   });
 
   it('manda só o que mudou', async () => {
@@ -651,5 +652,83 @@ describe('um serviço', () => {
         'Conferir a anamnese.!',
       );
     });
+  });
+});
+
+describe('quem realiza e as versões', () => {
+  const people = [
+    performerAna(),
+    performer({ priceCents: 120000, version: outdatedVersion() }),
+  ];
+  const open = () => {
+    one = filler({ professionals: people });
+    return renderApp(`${ROOT}/preenchimento`, { as: 'ana' });
+  };
+
+  it('manda só quem mudou', async () => {
+    const { calls, answer } = recordCalls();
+    answer('patch', '/services/preenchimento', () => one);
+    const { user } = open();
+    const duration = await screen.findByLabelText(
+      'Duração própria de Dra. Ana Lima',
+    );
+    expect(
+      screen.getByLabelText('Preço próprio de Dra. Carla Souza'),
+    ).toHaveValue('1.200,00');
+    await user.type(duration, '40');
+    expect(screen.getByText(/A espera precisa caber/)).toBeVisible();
+    expect(
+      screen.getByText('Corrija a duração de Dra. Ana Lima para salvar.'),
+    ).toBeVisible();
+    await user.clear(duration);
+    await user.type(duration, '75');
+    await user.click(screen.getByRole('checkbox', { name: /Dra. Carla/ }));
+    await click(user, REVIEW);
+    await click(user, 'Salvar');
+    await toast(/^Serviço salvo/);
+    expect(calls[0].body).toEqual({
+      professionals: [
+        { id: 'pro-ana', performs: true, durationMinutes: 75 },
+        { id: 'pro-carla', performs: false },
+      ],
+    });
+  });
+
+  it('sem ninguém marcado, só avisa', async () => {
+    one = filler({ professionals: [performer({ performs: false })] });
+    renderApp(`${ROOT}/preenchimento`, { as: 'ana' });
+    expect(await screen.findByText(/^Ninguém marcado/)).toBeVisible();
+  });
+
+  it('abre a versão, edita e salva', async () => {
+    const { calls, answer } = recordCalls();
+    answer('put', '/services/preenchimento/versions/pro-carla', () => one);
+    const { user } = open();
+    await click(user, /^Ver versão\s*de Dra. Carla/);
+    const dialog = within(
+      await screen.findByRole('dialog', { name: 'Versão de Dra. Carla Souza' }),
+    );
+    expect(
+      dialog.getByText('1 passo diferente do protocolo da clínica.'),
+    ).toBeVisible();
+    await click(user, 'Editar a versão de Dra. Carla');
+    const step = await screen.findByLabelText('Passo 2');
+    expect(screen.getByText('Diferente da clínica')).toBeVisible();
+    await user.clear(step);
+    await user.type(step, 'Fotografar os lábios.');
+    expect(screen.queryByText('Diferente da clínica')).toBeNull();
+    await click(user, 'Salvar a versão de Dra. Carla');
+    await toast(/^Versão de Dra. Carla Souza salva/);
+    expect(calls[0].body).toMatchObject({
+      steps: [{ id: 'v1' }, { id: 'v2', text: 'Fotografar os lábios.' }, {}],
+    });
+  });
+
+  it('ao mudar o protocolo, diz quem recebe o aviso', async () => {
+    const { user } = open();
+    await click(user, 'Editar protocolo');
+    expect(
+      await screen.findByText(/^Ao salvar, Dra. Carla Souza, com versão/),
+    ).toBeVisible();
   });
 });

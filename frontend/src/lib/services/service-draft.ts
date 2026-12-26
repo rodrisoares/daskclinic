@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { SettingsChange } from '@/lib/clinic-settings/settings-change';
 import { formatMoney } from '@/lib/format/format';
 import { money, optionalText, requiredText } from '@/lib/forms/schemas';
+import type { performersDraft } from './performers';
 import { stepsText } from './protocol';
 import {
   colorName,
@@ -14,6 +15,7 @@ import {
 import type {
   ConsultationKind,
   ServiceCategory,
+  ServiceChanges,
   ServiceFields,
   ServiceKind,
   ServiceView,
@@ -239,7 +241,7 @@ function shown(
 
 export interface ServiceDraft {
   /** Só o que mudou, para a API. */
-  changes: Partial<ServiceFields>;
+  changes: ServiceChanges;
   /** As linhas do "o que muda". */
   rows: SettingsChange[];
   /** O que acontece depois de salvar. */
@@ -266,11 +268,21 @@ function diff(
   return { changed, rows };
 }
 
+type People = ReturnType<typeof performersDraft>;
+
+/** Até que minuto vai a espera, ou zero. */
+export const waitEnd = ({
+  waitStartMinutes: start,
+  waitDurationMinutes: wait,
+}: ServiceValues): number =>
+  start === '' || wait === '' ? 0 : Number(start) + Number(wait);
+
 /** A diferença entre o serviço salvo e o que está na tela. */
 export function serviceDraft(
   saved: ServiceView,
   values: ServiceValues,
   categories: ServiceCategory[],
+  people: People,
 ): ServiceDraft {
   const after = toFields(values);
   // O nome antigo pode ter espaços que hoje seriam tirados: mexer noutro campo não o muda.
@@ -281,15 +293,29 @@ export function serviceDraft(
   const steps = saved.protocol?.steps.length ?? 0;
 
   const effects: string[] = [];
-  if (has('priceCents')) {
+  if (has('priceCents') || people.pricesChanged) {
     effects.push(
       'O preço novo vale para os próximos agendamentos, cobranças e orçamentos. O que já foi cobrado ou orçado não muda.',
     );
   }
-  if (has('durationMinutes', 'prepMinutes')) {
+  if (has('durationMinutes', 'prepMinutes') || people.durationsChanged) {
     effects.push(
       'Os agendamentos já marcados mantêm a duração antiga; os próximos usam a nova.',
     );
+  }
+  if (people.peopleChanged) {
+    effects.push(
+      'Só dá para agendar com quem está marcado. Agendamentos já marcados continuam.',
+    );
+    if (
+      people.people.some(
+        ({ person, values }) => person.performs && !values.performs,
+      )
+    ) {
+      effects.push(
+        'O preço, a duração e o protocolo próprios de quem saiu ficam guardados e voltam se você marcar de novo.',
+      );
+    }
   }
   if (has('isActive')) {
     const { futureAppointments, soldPackages } = saved.usage;
@@ -313,10 +339,11 @@ export function serviceDraft(
         : `O protocolo guardado volta a aparecer, com ${stepsText(steps)}.`,
     );
   }
-  const changes: Partial<ServiceFields> = Object.fromEntries(
+  const changes: ServiceChanges = Object.fromEntries(
     changed.map((field) => [field, after[field]]),
   );
-  return { changes, rows, effects };
+  if (people.changes.length > 0) changes.professionals = people.changes;
+  return { changes, rows: [...rows, ...people.rows], effects };
 }
 
 /** O que muda ao criar: só o que é diferente de como a tela abre. */
@@ -324,6 +351,7 @@ export function newServiceDraft(
   values: ServiceValues,
   stepCount: number,
   categories: ServiceCategory[],
+  people: People,
 ): Omit<ServiceDraft, 'changes'> {
   const start = newValues(categories[0]?.id ?? '');
   const after = toFields(values);
@@ -332,6 +360,21 @@ export function newServiceDraft(
   const rows = diff(before, after, categories).rows.map((row) =>
     row.label === LABELS.priceCents ? { ...row, from: '(vazio)' } : row,
   );
+  if (people.performing.length > 0) {
+    rows.push({
+      label: 'Quem realiza',
+      from: '(ninguém)',
+      to: people.performing
+        .map(({ person, values: own }) => {
+          const terms = [
+            own.priceCents !== null && formatMoney(own.priceCents),
+            own.durationMinutes !== '' && `${own.durationMinutes} min`,
+          ].filter(Boolean);
+          return `${person.displayName}${terms.length > 0 ? ` (${terms.join(', ')})` : ''}`;
+        })
+        .join(', '),
+    });
+  }
   if (values.kind === 'PROCEDURE' && stepCount > 0) {
     rows.push({
       label: 'Protocolo',

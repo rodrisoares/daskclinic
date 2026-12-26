@@ -44,11 +44,6 @@ export const withBreak = ([period]: Period[]): Period[] => [
   { opensAt: BREAK_END, closesAt: period.closesAt },
 ];
 
-/** Junta os dois períodos num só. */
-export const withoutBreak = ([first, second]: Period[]): Period[] => [
-  { opensAt: first.opensAt, closesAt: second.closesAt },
-];
-
 /** O que há de errado nos horários de um dia, ou vazio. */
 export function periodsProblem(periods: Period[]): string {
   if (

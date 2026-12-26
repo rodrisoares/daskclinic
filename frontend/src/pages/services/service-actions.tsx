@@ -10,11 +10,16 @@ import { useNotify } from '@/hooks/use-notify';
 import { errorMessage, isSessionOver } from '@/lib/api/api-error';
 import { servicePath } from '@/lib/services/paths';
 import { servicesApi } from '@/lib/services/services-api';
-import type { ServiceListItem } from '@/lib/services/services-api';
+import type {
+  ServiceListItem,
+  ServiceProfessional,
+} from '@/lib/services/services-api';
 import { useServiceActions } from '@/lib/services/use-services';
 
 export interface ServiceListProps {
   services: ServiceListItem[];
+  /** Quem tem agenda agora. */
+  professionals: ServiceProfessional[];
   timeZone: string;
   /** O serviço que está sendo reativado agora. */
   reactivating: string | null;
@@ -33,7 +38,7 @@ export function ServiceButtons({
   service: ServiceListItem;
   /** Na tabela, sem caixa. */
   compact?: boolean;
-} & Omit<ServiceListProps, 'services' | 'timeZone'>) {
+} & Omit<ServiceListProps, 'services' | 'timeZone' | 'professionals'>) {
   const variant = compact ? 'link' : 'secondary';
   const name = <span className="sr-only"> {service.name}</span>;
   if (!service.isActive) {

@@ -6,6 +6,7 @@ import { apiErrorResponse } from '@/test/msw/api-error-response';
 import { server } from '@/test/msw/server';
 import { clinicDetail } from '@/test/platform';
 import { recordCalls } from '@/test/record-calls';
+import { myProfessional } from '@/test/professionals';
 import { renderApp } from '@/test/render-app';
 import { SESSIONS } from '@/test/sessions';
 import {
@@ -246,6 +247,11 @@ describe('o que fica fechado', () => {
   const unlocked = supportView({ unlockedSecondsLeft: 300, wasUnlocked: true });
 
   it('o Meu perfil não mostra a conta', async () => {
+    server.use(
+      http.get(apiUrl('/my-professional'), () =>
+        HttpResponse.json(myProfessional()),
+      ),
+    );
     renderApp('/app/meu-perfil/senha', {
       session: viewedSession('ana', unlocked),
     });

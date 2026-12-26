@@ -27,6 +27,8 @@ import { SignupPage } from '@/pages/entry/signup-page';
 import { HomePage } from '@/pages/home/home-page';
 import { LegalDocumentPage } from '@/pages/legal/legal-document-page';
 import { NotificationsPage } from '@/pages/notifications/notifications-page';
+import { ProfessionalPage } from '@/pages/professionals/professional-page';
+import { ProfessionalsPage } from '@/pages/professionals/professionals-page';
 import { ProfilePage } from '@/pages/profile/profile-page';
 import { OwnershipPage } from '@/pages/ownership/ownership-page';
 import { ClinicPage } from '@/pages/platform/clinic-page';
@@ -109,6 +111,14 @@ const routes: RouteObject[] = [
         {
           path: 'configuracoes/servicos/:serviceId',
           element: <ServicePage />,
+        },
+        {
+          path: 'configuracoes/profissionais',
+          element: <ProfessionalsPage />,
+        },
+        {
+          path: 'configuracoes/profissionais/:professionalId',
+          element: <ProfessionalPage />,
         },
         { path: 'configuracoes/parametros', element: <ParametersPage /> },
         { path: 'administracao/usuarios', element: <TeamPage /> },

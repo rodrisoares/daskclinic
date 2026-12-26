@@ -11,8 +11,8 @@ import {
   recessProblem,
   weekdayOf,
   withBreak,
-  withoutBreak,
 } from './clinic-hours';
+import { joinPeriods } from '@/lib/professionals/schedule';
 
 const day = (opensAt: string, closesAt: string) => ({ opensAt, closesAt });
 
@@ -20,7 +20,7 @@ describe('os períodos do dia', () => {
   it('põe e tira o intervalo', () => {
     const split = withBreak([day('08:00', '18:00')]);
     expect(split).toEqual([day('08:00', '12:00'), day('13:00', '18:00')]);
-    expect(withoutBreak(split)).toEqual([day('08:00', '18:00')]);
+    expect(joinPeriods(split, 1)).toEqual([day('08:00', '18:00')]);
   });
 
   it('o intervalo só cabe se o dia passa das 12:00 às 13:00', () => {

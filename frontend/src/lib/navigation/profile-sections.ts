@@ -43,10 +43,9 @@ const ATTENDING: ProfileSectionGroup = {
       id: 'perfil-profissional',
       label: 'Perfil profissional',
       icon: 'briefcase',
-      soon: true,
     },
-    { id: 'grade', label: 'Grade de horários', icon: 'calendar', soon: true },
-    { id: 'protocolos', label: 'Protocolos', icon: 'clipboard', soon: true },
+    { id: 'grade', label: 'Grade de horários', icon: 'calendar' },
+    { id: 'protocolos', label: 'Protocolos', icon: 'clipboard' },
     {
       id: 'agenda-no-celular',
       label: 'Agenda no celular',

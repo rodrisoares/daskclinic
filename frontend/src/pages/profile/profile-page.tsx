@@ -10,6 +10,7 @@ import type {
   ProfileSection,
   ProfileSectionId,
 } from '@/lib/navigation/profile-sections';
+import { useMyProfessional } from '@/lib/professionals/use-professionals';
 import { inClinic, ofClinic, roleOf } from '@/lib/session/person';
 import { useSession } from '@/lib/session/session';
 import type { Person } from '@/lib/session/session';
@@ -20,6 +21,9 @@ import { PasswordSection } from './password-section';
 import { PersonalDataSection } from './personal-data-section';
 import { ProfileNav } from './profile-nav';
 import type { ProfileLinkState } from './profile-nav';
+import { ProfessionalSection } from './professional-section';
+import { ProtocolsSection } from './protocols-section';
+import { ScheduleSection } from './schedule-section';
 import { SectionCard } from './section-card';
 import { SessionsSection } from './sessions-section';
 import { ThemeSection } from './theme-section';
@@ -31,6 +35,9 @@ const READY: Partial<Record<ProfileSectionId, ComponentType>> = {
   verificacao: TwoFactorSection,
   sessoes: SessionsSection,
   tema: ThemeSection,
+  'perfil-profissional': ProfessionalSection,
+  grade: ScheduleSection,
+  protocolos: ProtocolsSection,
 };
 
 /** "Recepção da Clínica Modelo", embaixo do título. */
@@ -86,6 +93,12 @@ export function ProfilePage() {
   const { session, person } = useSession();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const { section: id } = useParams();
+  const attends = session
+    ? profileSections(session)
+        .flatMap(({ sections }) => sections)
+        .some((section) => section.id === 'protocolos')
+    : false;
+  const mine = useMyProfessional(attends);
   const location = useLocation();
   const navigate = useNavigate();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -119,6 +132,9 @@ export function ProfilePage() {
       groups={groups}
       current={current}
       twoFactorEnabled={session.twoFactorEnabled}
+      outdatedProtocol={
+        mine.data?.protocols.some(({ own }) => own?.isOutdated) ?? false
+      }
       mobile={!isDesktop}
     />
   );

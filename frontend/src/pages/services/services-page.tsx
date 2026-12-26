@@ -88,7 +88,7 @@ function CategoryGroup({
 }
 
 function ServicesList({
-  view: { categories, services },
+  view: { categories, services, professionals },
   timeZone,
 }: {
   view: ServicesView;
@@ -228,7 +228,7 @@ function ServicesList({
           <CategoryGroup
             key={group.category.id}
             {...group}
-            {...{ view, timeZone, reactivating }}
+            {...{ view, timeZone, professionals, reactivating }}
             onDeactivate={dialog.show}
             onReactivate={(service) => void reactivate(service)}
           />

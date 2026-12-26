@@ -17,6 +17,8 @@ interface ProfileNavProps {
   groups: ProfileSectionGroup[];
   current?: ProfileSection;
   twoFactorEnabled: boolean;
+  /** A clínica mudou um protocolo em que a pessoa tem versão própria. */
+  outdatedProtocol: boolean;
   /** No celular, a lista é a tela toda, e cada item abre outra. */
   mobile?: boolean;
 }
@@ -27,12 +29,20 @@ export function ProfileNav({
   groups,
   current,
   twoFactorEnabled,
+  outdatedProtocol,
   mobile = false,
 }: ProfileNavProps) {
   const state: ProfileLinkState = { fromList: mobile };
 
   const tagOf = ({ id, soon }: ProfileSection) => {
     if (soon) return <StatusTag className="px-2 py-0.5">Em breve</StatusTag>;
+    if (id === 'protocolos' && outdatedProtocol) {
+      return (
+        <StatusTag tone="warning" className="px-2 py-0.5 font-semibold">
+          Conferir
+        </StatusTag>
+      );
+    }
     if (id !== 'verificacao') return null;
     return (
       <StatusTag

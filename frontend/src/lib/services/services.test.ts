@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { performersDraft } from './performers';
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES, filler, service } from '@/test/services';
 import {
@@ -257,7 +258,12 @@ describe('conferência dos campos', () => {
 
 describe('o que muda', () => {
   const draft = (changes: Partial<ServiceValues>, saved = service()) =>
-    serviceDraft(saved, { ...toValues(saved), ...changes }, CATEGORIES);
+    serviceDraft(
+      saved,
+      { ...toValues(saved), ...changes },
+      CATEGORIES,
+      performersDraft([], {}, 0),
+    );
 
   it('sem mexer, não muda nada', () => {
     expect(draft({})).toEqual({ changes: {}, rows: [], effects: [] });
@@ -372,7 +378,12 @@ describe('o que muda', () => {
 describe('serviço novo', () => {
   it('mostra o que foi preenchido, com o preço zero e os passos', () => {
     const typed = { ...newValues('cat-facial'), name: 'Novo', priceCents: 0 };
-    const { rows, effects } = newServiceDraft(typed, 2, CATEGORIES);
+    const { rows, effects } = newServiceDraft(
+      typed,
+      2,
+      CATEGORIES,
+      performersDraft([], {}, 0),
+    );
     expect(rows).toEqual([
       { label: 'Nome', from: '(vazio)', to: 'Novo' },
       { label: 'Preço padrão', from: '(vazio)', to: 'R$\u00a00,00' },
@@ -388,7 +399,12 @@ describe('serviço novo', () => {
       showOnline: true,
       isActive: false,
     };
-    const { rows, effects } = newServiceDraft(typed, 2, CATEGORIES);
+    const { rows, effects } = newServiceDraft(
+      typed,
+      2,
+      CATEGORIES,
+      performersDraft([], {}, 0),
+    );
     expect(rows.map(({ label }) => label)).not.toContain('Protocolo');
     expect(effects).toEqual([
       'O serviço passa a aparecer no link público.',
