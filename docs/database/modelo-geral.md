@@ -399,6 +399,8 @@ erDiagram
 - `createdVia` (`QUICK` | `FULL`) e `createdById`
 - `referredByPatientId` ou `referredByName` (RF-PAC-12)
 - `noPromotions`, `noPromotionsAt` e `noPromotionsById` (vazio quando foi a paciente, pelo link; RN-PAC-10)
+- `noPromotionsVia` (`IN_PERSON` | `WHATSAPP` | `PHONE`): como foi o pedido, se informado
+- `notesEditedAt` e `notesEditedById`: a última edição das observações
 - "Faltosa" é calculada pelas faltas no período (RN-AGE-10). `noShowTagClearedAt` e `noShowTagClearedReason` guardam quando a equipe tirou a etiqueta: só contam as faltas depois disso.
 - `isPreRegistration` (pré-cadastro criado pelo link, RN-LNK-05)
 - `isActive`, `deactivatedAt`, `anonymizedAt`, `deletionRequestedAt` (pedido de exclusão, RN-PAC-08)

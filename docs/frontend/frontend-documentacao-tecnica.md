@@ -116,6 +116,7 @@ frontend/
 - **Menu recolhido:** a escolha fica na conta (`sidebarCollapsed`). Sem ela, vale a largura. Se a API recusar, volta e avisa. Só o botão muda o menu: trocar de tela não o abre nem o recolhe. Numa janela baixa, a lista rola até a tela atual.
 - **Painéis** (sino, conta, clínica, ajuda e "Mais"): usam o `usePanelOpen()`, que deixa só um aberto por vez e os fecha quando a tela muda.
 - **Trocar de clínica:** só para quem tem mais de uma. No computador, na barra do topo; no celular, na lista do avatar. O `useClinicSwitch()` vai ao Início antes de trocar, para uma janela preenchida perguntar primeiro.
+- **Rolagem:** o `useScreenTop()` abre cada tela nova no topo. No Voltar, quem repõe o ponto é o navegador; trocar a aba ou o filtro não mexe na rolagem.
 
 ### Site de vendas
 
@@ -192,6 +193,7 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 | escolher uma imagem do aparelho | `ImagePicker`, com `prepareLogo()` ou `preparePhoto()` |
 | foto de uma pessoa | `UserAvatar`, com `photo={photoUrl(...)}`. Sem foto, ou se ela não abrir, ficam as iniciais |
 | salvar uma tela de Configurações | `SaveChanges` |
+| abas dentro de uma tela | `TabList` com o `tabPanel()`. Com `scrolls`, ficam numa linha que rola para o lado |
 | situação | `StatusTag`, ou `AppointmentTag` na agenda |
 | foto ou nome de quem atende, na cor da agenda | `ProfessionalAvatar` e `ProfessionalPill`, com `small` nas listas |
 | um dia com horários, numa lista | `DayRow` |
@@ -293,7 +295,7 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 
 ### Pacientes
 
-- **Endereços:** `/app/pacientes`, `/incompletos` e `/:id`. O profissional abre a lista só para ver, e o endereço dos incompletos não existe para ele. A página de um paciente ainda está em construção.
+- **Endereços:** `/app/pacientes`, `/incompletos` e `/:id`. O profissional abre a lista só para ver, e o endereço dos incompletos não existe para ele.
 - **Quem pode o quê:** `usePatientAccess()`, com `canEdit` e `isOwner`.
 - **Lista:** a API filtra, ordena e pagina (50 por vez). Tabela ou "Lista e prévia" fica na conta (`patientsView`); no celular, são sempre cartões.
 - **Filtros:** ficam no `state` do endereço, e não nele, para o nome e o CPF de uma busca não irem ao histórico do navegador. O Voltar e o F5 trazem a mesma lista. Com uma janela aberta, a gravação espera: trocar o endereço fecharia a janela.
@@ -303,6 +305,12 @@ Fica em `src/pages/site/` e abre em `/`, fora do `SessionGate`: aparece na hora,
 - **Janelas:** `NewPatientDialog` (rápido, ou completo em 4 etapas) e `EditPatientDialog` (3 seções, em qualquer ordem). A de editar guarda o cadastro de quando abriu.
 - **Etiquetas:** o `TagPicker` cria ali mesmo. Os donos também renomeiam e apagam.
 - **Acesso de suporte:** a saúde vem `null` da API, e a seção mostra que o conteúdo está oculto.
+- **Página do paciente** (`patient-page.tsx`): o cabeçalho, a faixa das alergias (`HealthStrip`), os avisos (`PatientNotices`, os mesmos da prévia), os quadros e as abas de cada papel (`TABS`). A aba aberta fica no endereço (`?aba=dados`); uma que não é do papel abre a primeira.
+  - Dono e recepção abrem no Resumo; quem só atende abre na Ficha e não tem quadros nem botões que gravam.
+  - Cada parte que ainda não existe mostra "Em breve". Para ligar uma, trocar o cartão em `patient-cards.tsx` ou dar um conteúdo à aba em `patient-page.tsx`.
+  - O carregando tem as alturas de cada papel, em `LOADING_SIZES`. Mudou o cabeçalho, medir de novo.
+  - A orientação de cada alergia fica em `adviceText()`, de `lib/patients/patient-texts.ts`.
+  - O `change()` do `usePatientActions()` grava e troca o cadastro aberto pela resposta.
 - **Em breve:** última visita, próximo horário, saldo, pacote, Agendar, juntar duplicados e importar planilha.
 
 ### Assinatura e somente leitura

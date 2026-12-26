@@ -490,6 +490,7 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 | `POST /patients/:id/deactivate` e `/reactivate` | tira da lista de ativos e devolve. Repetir não é erro |
 | `GET /patients/suggestions` | até 8 pacientes para a busca, com um limite de tentativas só dela |
 | `POST /patients/check` | quem já usa um celular ou um CPF. Vai no corpo, para o CPF não ficar no endereço |
+| `GET /patient-tags` | as etiquetas da clínica, para a página do paciente |
 | `POST /patient-tags`, `PATCH` e `DELETE /patient-tags/:id` | cria uma etiqueta; muda o nome e apaga, só donos. Devolvem todas |
 | `GET`, `POST` e `DELETE /account/email-change`, `POST .../resend` e `.../confirm` | a troca do e-mail de acesso |
 | `POST /auth/email-confirm/preview` e `/auth/email-confirm` | o link da troca feita pelo suporte: para qual e-mail, e a confirmação, sem login |
@@ -655,7 +656,9 @@ O `AccessGuard` roda antes do `RateLimitGuard`. Ele confere o token, lê a sess�
 - **Celular:** obrigatório, menos no menor com responsável. `phone` é o próprio, e `contactPhone`, o que se usa.
 - **CPF:** único na clínica, contando os inativos (`CONFLICT` no campo `cpf`). O celular repetido é aceito, e o `/patients/check` avisa antes.
 - **O que depende de mais de um campo** (`patient-fields.ts`): quem indicou existe só na origem "Indicação", e é um paciente ou um nome; "Nenhuma conhecida" não convive com outra alergia. O que veio no pedido vale mais do que o guardado. `ONLINE_BOOKING` não é escolhido por ninguém.
-- **Promoções:** voltar a receber exige o `confirmedPromotions`.
+- **Promoções:** voltar a receber exige o `confirmedPromotions`. Ao marcar, a edição pode dizer como foi o pedido (`promotionsVia`: `IN_PERSON`, `WHATSAPP` ou `PHONE`), que volta em `promotions.via` e vai para a auditoria em `details.via`.
+- **Observações:** cada mudança do texto guarda quem fez e quando, em `notesEdited`. Quem só consulta recebe `null`, e o texto do cadastro inicial não conta como edição.
+- **Indicações:** o cadastro inteiro traz em `referrals` todos os que a pessoa indicou, também os inativos, do mais novo ao mais antigo.
 - **`duplicates`:** o mesmo celular próprio, ou o mesmo nome e a mesma data de nascimento, só entre ativos. O menor e o responsável ligado a ele não contam. O resumo conta os pares, e só vai para quem pode juntar cadastros.
 - **Suporte:** `health` vem `null`, e um pedido com alergias ou contraindicações é recusado (`SUPPORT_CLOSED`), mesmo com as alterações liberadas.
 

@@ -328,6 +328,8 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 - **Um responsável por vez** (`PatientGuardian_current_unique`): só um sem `endedAt`. Aos 18 anos nada muda na linha: a API calcula pela data.
 - **Sem celular, só com a data de nascimento** (`Patient_phone`). Se é mesmo um menor com responsável, quem confere é a API: o banco não olha outra tabela.
 - **O que anda junto:** quem indicou só na origem `REFERRAL`, um paciente ou um nome (`Patient_referral`); `NONE_KNOWN` sozinho (`Patient_health`); as promoções com a data (`Patient_promotions`); o inativo com a data (`Patient_active`).
+- **`noPromotionsVia`:** como foi o pedido, só com `noPromotions` ligado (`Patient_promotions_request`). Vazio quando não foi informado.
+- **`notesEditedAt` e `notesEditedById`:** a última edição das observações. O autor só existe com a data (`Patient_notes_editor`), e fica vazio quando foi o suporte.
 - **`noPromotionsById` vazio:** foi a própria pessoa, pelo link, ou o suporte. O `createdById` segue a mesma regra.
 - **Nome da etiqueta único** (`PatientTag_name_unique`), sem contar acentos nem maiúsculas.
 - **Tudo da mesma clínica:** as chaves para o paciente, a etiqueta, quem indicou e o responsável levam o `clinicId`.
@@ -452,6 +454,7 @@ As falhas inesperadas da API (5xx), gravadas pelo `ErrorLogService` como o siste
 | `20270101120000_services` | a `ServiceCategory` e a `Service` (tipo C) e a coluna `servicesView` na `User`. As clínicas que já existem ganham as 5 categorias (seção 7) |
 | `20270102120000_professionals` | a `ProfessionalProfile`, a `WorkSchedule` e a `ProfessionalService` (tipo C) e o tipo de arquivo `PROFESSIONAL_PHOTO`. Quem já atende ganha o perfil, com a grade vazia e fora do link (seção 7) |
 | `20270103120000_patients` | a `Patient`, a `PatientGuardian`, a `PatientTag` e a `PatientTagAssignment` (tipo C) e a coluna `patientsView` na `User`. As clínicas que já existem ganham as 5 etiquetas (seção 7) |
+| `20270104120000_patient_page` | na `Patient`, como foi o pedido de não receber promoções e quem editou as observações e quando |
 
 - **Aplicar,** dentro de `backend/`, com backup antes:
   - `npx prisma migrate deploy`;

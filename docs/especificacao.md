@@ -677,7 +677,8 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - histórico, saldo pendente e pacotes;
   - os termos pendentes (RN-ATD-09), as etiquetas "Faltosa" (RN-AGE-10) e "Não quer receber promoções" (RF-PAC-14) e as respostas do pós-atendimento (RF-AGE-17);
   - a ficha, só para quem tem permissão;
-  - o botão "Editar", que abre o cadastro num modal por cima da própria página, já preenchido (RN-PAC-09).
+  - o botão "Editar", que abre o cadastro num modal por cima da própria página, já preenchido (RN-PAC-09);
+  - a visão de cada papel, na RN-PAC-14.
 - **RF-PAC-07 [E]** Desativar paciente, sem pedir motivo: a janela só diz o que acontece. Reativar é direto. Os dois vão para a auditoria (decidido em 26/12/2026).
 - **RF-PAC-08 [E]** Exportar os dados de um paciente, para entregar a ele uma cópia (LGPD). O arquivo é um ZIP com um PDF fácil de ler (cadastro, atendimentos e pagamentos), planilhas CSV e as fotos. Cada exportação fica registrada na auditoria.
 - **RF-PAC-09 [E]** Anonimização (LGPD), feita só pelo dono.
@@ -721,6 +722,7 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - "Abrir o cadastro completo", na lista de cadastros incompletos (RF-PAC-04), abre o mesmo modal, com os campos que faltam destacados. Quando o cadastro fica completo, ele sai da lista.
 - **RN-PAC-10:** "Não quer receber promoções" (RF-PAC-14, decidido em 15/12/2026):
   - dono e recepção marcam. Fica registrado quem marcou e quando, ou "marcado pela paciente", pelo link;
+  - na página do paciente, quem marca diz como foi o pedido: pessoalmente, pelo WhatsApp ou por telefone (decidido em 26/12/2026);
   - desmarcar pede a confirmação de que a paciente pediu e vai para a auditoria. Pelo link, ela mesma pode desmarcar;
   - a paciente sai das listas de pacientes sumidos e de aniversariantes (RN-REL-03 e RN-REL-06), e o envio automático de aniversário (RF-WPP-04) também a pula;
   - ela continua nas listas de orçamentos abertos, retornos vencidos e pacotes parados, que são do tratamento dela, com a etiqueta "Não quer promoções", para a recepção falar só do tratamento;
@@ -735,6 +737,12 @@ A matriz é o padrão de cada papel. O dono pode ajustar as linhas para uma pess
   - a faixa de possível duplicado aparece só para os donos, que são quem junta (RN-PAC-06). A etiqueta em cada pessoa aparece para todos;
   - no acesso de suporte, as alergias e as contraindicações ficam ocultas. O resto do cadastro aparece.
 - **RN-PAC-13:** limites do cadastro (decidido em 26/12/2026): nome e quem indicou, 120 letras; outras alergias, 300; endereço, 200; observações, 2.000; nascimento, de 1900 até hoje.
+- **RN-PAC-14:** a página do paciente (decidido em 26/12/2026):
+  - dono e recepção abrem no Resumo. O profissional abre na Ficha, só consulta o cadastro e não vê os quadros de saldo, pacote e crédito;
+  - alergia aparece numa faixa vermelha, com a orientação das 5 alergias da lista (lidocaína, látex, ácido hialurônico, iodo e dipirona). As digitadas aparecem sem orientação. Só contraindicação: faixa amarela. Nada preenchido: "Alergias não informadas", com "Preencher" para dono e recepção;
+  - "Dados do cadastro" é igual para todos. As observações ficam no Resumo e, para o profissional, nesta aba. Dono e recepção veem quem as editou por último e quando;
+  - "Indicou" mostra as 5 pessoas mais recentes e "Ver todos";
+  - avisos de menor de idade e de cadastro incompleto. O de possível duplicado, só para os donos.
 
 ### 4.7 Agenda (AGE)
 
